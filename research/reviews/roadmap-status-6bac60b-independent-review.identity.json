@@ -1,0 +1,9 @@
+{
+  "format": "traceweave-private-review-summary-identity-v1",
+  "reviewedCommit": "6bac60b8891952595503060829e379bad3c7835d",
+  "originalSha256": "ceef787998b678eea9ed5629bed62e0414625f66c837a1ff9f32d2b707d89cb7",
+  "originalBytes": 5607,
+  "retainedSummarySha256": "0764de2c3d3eb104241c4155204c5581dbcee55be2181e642c99e42697282437",
+  "representation": "labelled summary; private filesystem locators and attachment links omitted; original retained unchanged privately",
+  "acceptanceScope": "seven-line roadmap current-status correction only"
+}
