@@ -850,7 +850,7 @@ A key held by an agent runtime says nothing about the human. A key held by a per
 
 **Design choices.** The statement gets **no** creator or agent field in this draft (`authorship-claim` covers attempts). If the owner wants the generating tool recorded, add it later only as a claim (`claims.generator`), shown as claimed. By default, the creator key belongs to the person or organisation, and an agent uses it only through the local tool with the person's consent. MCP's "human in the loop" SHOULD applies.
 
-**Required wording.** Every rendering of an agent-made registration uses only the §11 templates, includes the per-key bound sentence and the two fixed §11 sentences, and adds this one (`notice-missing`):
+**Required wording.** Every rendering of an agent-made registration uses only the §11 templates, includes the per-key bound sentence and the three fixed §11 sentences, and adds this one (`notice-missing`):
 
 > A registration made by or through an agent shows which key signed it and, for a hosted witness, which authenticated caller presented the digest; it does not show whether a person or an agent created the content, or on whose behalf.
 
