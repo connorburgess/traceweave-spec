@@ -30,6 +30,8 @@ The prior unpublished PDQ candidate `849d433583e43e56991d679abb88d525b61cea05`, 
 
 The current published checkpoint is `b2c0830ab52c9d37dae94f303d4dc76d9d5d0b06`, mapped from curated `c58e7dab6589776d12f940da2aea48403137e27d` and preserved as an ancestor. This status-only successor retains accepted `6bac60b8891952595503060829e379bad3c7835d` and a labelled independent disposition with original identity. Only the WEB.5 header and six TW current-status suffixes are reconciled to accepted bounded evidence. Gate criteria/counts, claim inventory/exclusions, TW-05/M3 and TW-08/embedding holds and historical receipts remain unchanged; no new capability, release or runtime approval follows.
 
+The published checkpoint `a8309b247096ae1a2b24ffbce541e0e9aed5d74e`, mapped from curated `cb2daa8d73e7e3bd7e886d5d32832299ed4dd1e8`, is preserved as an ancestor. This successor retains independently accepted `975a3d761a2081dfe8f52cc7494932dc26f7b8b9`: only the factual two-to-three fixed-notice count in registration §19.5 changes. I4 version alignment remains unadopted and excluded. Labelled independent disposition retains original identity. No gate, criterion, count, checker, schema, fixture or hold changes follow.
+
 ## Reproducing
 
 `python3 tools/public_history_scrub.py rewrite --branch NAME --source <source commit>` with the private rules file. The rules are not in this repository in any form. Rules file SHA-256: `362950c0c62ec6549d270070b03d0b632b516423563163d1f44695d1c654ac2b`.
@@ -55,7 +57,7 @@ Every version of `tools/public_history_scrub.py` that held the rules was removed
 
 ## Verification of the commits listed here
 
-`python3 tools/public_history_scrub.py scan` over the 286 commits and 4059 objects of the rewritten history before the map commit, in plain text, ROT13 and base64 decodings, over blobs, paths, messages and author and committer headers:
+`python3 tools/public_history_scrub.py scan` over the 289 commits and 4073 objects of the rewritten history before the map commit, in plain text, ROT13 and base64 decodings, over blobs, paths, messages and author and committer headers:
 
 | Category | Hits |
 | --- | --- |
@@ -72,84 +74,17 @@ Every version of `tools/public_history_scrub.py` that held the rules was removed
 
 | Cited as | Old id | New id |
 | --- | --- | --- |
-| `58c25a9` | `58c25a9e13a9` | `62294bdd0ae5` |
-| `b13cb68` | `b13cb6877711` | `ea027ebe5a68` |
-| `215145b` | `215145baaa79` | `7fb3d1ddb749` |
-| `3a640b3` | `3a640b3af721` | `d0c959799be2` |
-| `3b6e9f3` | `3b6e9f3f6922` | `1ce99d635839` |
-| `f84343b` | `f84343b19e68` | `6807cb9d96ca` |
-| `be51871` | `be51871217c3` | `c8b053ae1fb4` |
-| `34eea25` | `34eea2587916` | `da719106e7a9` |
-| `a625c97` | `a625c97d17b7` | `b4b5471f4ff5` |
-| `6f787a0` | `6f787a0630eb` | `5a3465ecb793` |
-| `a77c657` | `a77c65745a3d` | `5ddc71120540` |
-| `28f5b6d` | `28f5b6d88351` | `2211862b7172` |
-| `16ebc94` | `16ebc94f5c9a` | `4fd94d44cba9` |
-| `c512550` | `c512550ffd57` | `db8e60dbcae7` |
-| `f42156d` | `f42156dc5ba8` | `e397e59fa78e` |
-| `de9a5b7` | `de9a5b7131d9` | `863bca247a43` |
-| `4d0288f` | `4d0288ffe05a` | `5e29802eb91f` |
-| `95fb157` | `95fb157ec5bb` | `aebb49f51946` |
-| `0bc4e23` | `0bc4e23432ac` | `0766f3a39235` |
-| `5facdd4` | `5facdd4e9274` | `54d49bf9843c` |
-| `51033c9` | `51033c911163` | `688e37093883` |
-| `1b51807` | `1b51807301f0` | `9696d4569eba` |
-| `07c98cad440e3797d0ddc0c4b8c2bfb06a36dbd7` | `07c98cad440e` | `185aaf367a92` |
-| `e7e7149` | `e7e714987ace` | `037aa20d6fb6` |
-| `1df04f9` | `1df04f922161` | `856016afeb17` |
-| `07c98ca` | `07c98cad440e` | `185aaf367a92` |
-| `6ded8a3` | `6ded8a3d6923` | `4cb75f5f3c56` |
-| `24bb4b8483dc86966cb7c8277130bb816b0c6b3f` | `24bb4b8483dc` | `f024316078fd` |
-| `24bb4b8` | `24bb4b8483dc` | `f024316078fd` |
-| `284ce4e` | `284ce4e1f3b2` | `8c703bbcff24` |
-| `409d486` | `409d486cc02c` | `dec460e84334` |
-| `4fa00c7` | `4fa00c7d00eb` | `f4bd1095b048` |
-| `12a1459` | `12a1459c62e3` | `3d3a5e7ed0f6` |
-| `73b6d5c` | `73b6d5cfd116` | `a68bfd46ad0f` |
-| `ca8fb4f` | `ca8fb4f51df7` | `a8445ef0d431` |
-| `db2848c` | `db2848c1e8ec` | `b210a142d331` |
-| `0db8b44` | `0db8b44097b6` | `c87655a88151` |
-| `3b5f24e` | `3b5f24ecd756` | `548394878bff` |
-| `73b6d5cfd116a1d13a2463638e4e2448280db958` | `73b6d5cfd116` | `a68bfd46ad0f` |
-| `db2848c1e8ec7c8465c066f5bff26863a803d440` | `db2848c1e8ec` | `b210a142d331` |
-| `b3a3a2c` | `b3a3a2c99b52` | `1a4cbea6c987` |
-| `5d0a863` | `5d0a8630d4a5` | `6476a51e6de2` |
-| `6f39e50` | `6f39e50f3302` | `b47b8945b9d6` |
-| `0c7523c` | `0c7523c23613` | `52049a8a0591` |
-| `dbd109b` | `dbd109bce3cf` | `44179c47fe77` |
-| `835f6c0` | `835f6c0df461` | `3ced88b0f2fc` |
-| `3147237` | `31472373d24c` | `7f1ec2fb48f5` |
-| `a78aace` | `a78aace574a6` | `d9c4efa5a883` |
-| `d3d4788` | `d3d4788ffe83` | `e95339bc4e48` |
-| `d3af1ee` | `d3af1ee07595` | `b91606abb533` |
-| `c708b20` | `c708b203165f` | `5de16269a9bf` |
-| `76afd60` | `76afd6006786` | `89ad40c9c310` |
-| `62b81eb` | `62b81ebf6621` | `3ea5aa2980b0` |
-| `9f50798` | `9f50798d8de8` | `f68bacfb8b64` |
-| `4fa00c7d00eb24c5a39866b05e8b6aeca27174b2` | `4fa00c7d00eb` | `f4bd1095b048` |
-| `12a1459c62e3539e02ef174e0fbf6d909b199eb4` | `12a1459c62e3` | `3d3a5e7ed0f6` |
-| `11e975e34720235543ae9a22ff5a199e9be10d56` | `11e975e34720` | `a170a47b8d84` |
-| `0075c8f394b31a946d279a358e2c71a47a7f60d9` | `0075c8f394b3` | `639cb855bd1b` |
-| `0bd15f8e6cb3999045786c4977a67cbb9ed52849` | `0bd15f8e6cb3` | `2abda2c39334` |
-| `d6c09e05829ccd95159ea9e19ff7f71f8c239f4e` | `d6c09e05829c` | `3d89d451eb12` |
-| `afca82c` | `afca82c41d54` | `d66e4b942c8c` |
-| `a2a7c9f` | `a2a7c9fff730` | `b4e22fe138c3` |
-| `a2a7c9fff730867cc040e2a17934dbda6af6ee87` | `a2a7c9fff730` | `b4e22fe138c3` |
-| `41628be` | `41628be879a8` | `f396a4133b56` |
-| `a4ea8d4` | `a4ea8d46fa7c` | `d61f45c9c203` |
-| `ccb04f6` | `ccb04f618be4` | `b558df0774af` |
-| `ccb04f618be462dd26ee15ab83e1539f34510d4a` | `ccb04f618be4` | `b558df0774af` |
-| `d2dd3df` | `d2dd3dfdffab` | `d0cbf79610b7` |
-| `e10f33e` | `e10f33ecbe93` | `a06631610a8b` |
-| `6213b39` | `6213b39aa1a4` | `c8986f4c5c6e` |
-| `0823f1d` | `0823f1d91143` | `cae4883ee992` |
-| `c402191` | `c402191166e9` | `f9ced808fa54` |
-| `11e975e` | `11e975e34720` | `a170a47b8d84` |
-| `631e71e` | `631e71e22994` | `4d9c9173dfde` |
-| `6bac60b8891952595503060829e379bad3c7835d` | `6bac60b88919` | `1db87b7b8769` |
-| `c58e7dab6589776d12f940da2aea48403137e27d` | `c58e7dab6589` | `b2c0830ab52c` |
+| `d74d0eb` | `d74d0eb0bdad` | `1a6a7ae55810` |
+| `2186523` | `21865235e8b0` | `3b3bd3337ca2` |
+| `dba683b` | `dba683b29d9d` | `094b349513a9` |
+| `5250eae` | `5250eae2b4aa` | `f4286095482e` |
+| `5c3d9c5` | `5c3d9c545d5f` | `dfe65e31dc7b` |
+| `66aec94` | `66aec94e47f3` | `c5808d69a8e9` |
+| `1c7043f` | `1c7043fef8a2` | `82c9bca0d4c3` |
+| `975a3d761a2081dfe8f52cc7494932dc26f7b8b9` | `975a3d761a20` | `6bcd7d21d00c` |
+| `cb2daa8d73e7e3bd7e886d5d32832299ed4dd1e8` | `cb2daa8d73e7` | `a8309b247096` |
 
-Ancestry was checked for all 2850 pairs of these 76 ids in both directions: the relation is the same before and after the rewrite (0 mismatches).
+Ancestry was checked for all 36 pairs of these 9 ids in both directions: the relation is the same before and after the rewrite (0 mismatches).
 
 ## All commits, oldest first
 
@@ -455,3 +390,6 @@ Ancestry was checked for all 2850 pairs of these 76 ids in both directions: the 
 | 298 | `c58e7dab6589` | `b2c0830ab52c` | kept | Update public history map for combined PDQ and offline checker evidence |
 | 299 | `6bac60b88919` | `1db87b7b8769` | kept | Reconcile roadmap summaries with accepted gate evidence |
 | 300 | `632ee2f916f7` | `564f727651af` | kept | Retain independent roadmap status correction disposition |
+| 301 | `cb2daa8d73e7` | `a8309b247096` | kept | Update public history map for roadmap status reconciliation |
+| 302 | `975a3d761a20` | `6bcd7d21d00c` | kept | Correct fixed registration notice count |
+| 303 | `1db3777f11ef` | `231a70228e4d` | kept | Retain independent fixed-notice count disposition |
