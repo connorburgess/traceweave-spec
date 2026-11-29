@@ -1,0 +1,11 @@
+{
+  "kind": "portable-independent-source-review-summary",
+  "reviewedCommit": "975a3d761a2081dfe8f52cc7494932dc26f7b8b9",
+  "reviewedTree": "899171c4e0e9b353b00cd5ee65a5eb126eace176",
+  "originalReportSha256": "7311f790bebf4005fa8495cbbfcd11e3cd2b13e064cec254dc3a8206aed784c6",
+  "originalReportBytes": 2875,
+  "originalManifestSha256": "6b251644096c3c0a47100416b77b971f924486b41c2f472a0ffb6591cf1b6807",
+  "retainedSummarySha256": "11f2adb6796e2a9ce09584ba396652bc40476beb3ab0ac3c8da6526a8f594314",
+  "retainedSummaryBytes": 1583,
+  "adaptation": "Labelled summary omitting private locators; not exact original or review of later candidate metadata"
+}
