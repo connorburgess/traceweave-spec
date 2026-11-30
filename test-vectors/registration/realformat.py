@@ -112,24 +112,32 @@ def _read(data, pos, max_depth=None):
     refused as it is reached."""
     tag, start, end = _header(data, pos, len(data))
     root = Node._of(tag, data, start, end)
-    stack = []
-    if tag & 0x20:
-        root.children = []
-        stack.append((root, start, end))
+    if not tag & 0x20:
+        return root, end
+    root.children = []
+    stack = [(root.children, start, end)]  # (children list being filled, next position, end of contents)
+    new = Node.__new__
     while stack:
-        parent, p, stop = stack[-1]
+        siblings, p, stop = stack[-1]
         if p >= stop:
             stack.pop()
             continue
-        ctag, cstart, cend = _header(data, p, stop)
-        stack[-1] = (parent, cend, stop)
-        child = Node._of(ctag, data, cstart, cend)
-        parent.children.append(child)
+        if p + 2 <= stop and data[p + 1] < 0x80 and data[p] & 0x1F != 0x1F:  # short form, the common case
+            ctag, cstart = data[p], p + 2
+            cend = cstart + data[p + 1]
+            if cend > stop:
+                raise Bad("evidence-shape", "DER length beyond data")
+        else:
+            ctag, cstart, cend = _header(data, p, stop)
+        stack[-1] = (siblings, cend, stop)
+        child = new(Node)
+        child.tag, child._value, child._data, child._start, child._end, child.children = ctag, None, data, cstart, cend, None
+        siblings.append(child)
         if max_depth is not None and len(stack) > max_depth:
             raise Bad("evidence-shape", "DER nested too deeply")
         if ctag & 0x20:
             child.children = []
-            stack.append((child, cstart, cend))
+            stack.append((child.children, cstart, cend))
     return root, end
 
 
@@ -151,46 +159,58 @@ STRICT_DER_MAX_DEPTH = 64
 def strict_der_ok(data):
     """X.690 strict DER, checked through every nested constructed element, as the verifiers check the whole
     RFC 3161 response and the TSTInfo inside it (design 6.2): one element filling `data`; low tag numbers and
-    definite, minimal lengths (_read); a universal tag never number 0, SEQUENCE, SET, EXTERNAL and EMBEDDED PDV
+    definite, minimal lengths (_header); a universal tag never number 0, SEQUENCE, SET, EXTERNAL and EMBEDDED PDV
     constructed and every other universal type primitive; BOOLEAN one octet 00 or FF; INTEGER and ENUMERATED
     minimal; NULL empty; OBJECT IDENTIFIER well formed, arcs of any size; BIT STRING with at most 7 unused bits,
     none when empty, all of them zero. Non-universal tags are only parsed. OCTET STRING and BIT STRING contents
-    are not descended into. Nesting deeper than 64 levels is refused."""
+    are not descended into. Nesting deeper than 64 levels is refused.
+    The check scans offsets in `data` and builds no tree, so it is linear in the size of `data`."""
+    limit = len(data)
     try:
-        node, end = _read(data, 0, STRICT_DER_MAX_DEPTH)
+        tag, start, end = _header(data, 0, limit)
     except Bad:
         return False
-    if end != len(data):
+    if end != limit:
         return False
-
-    def primitive_ok(num, v):
-        if num == 0x01:
-            return v in (b"\x00", b"\xff")
-        if num in (0x02, 0x0A):
-            return der_int_ok(v)
-        if num == 0x05:
-            return not v
-        if num == 0x06:
-            return oid_value_ok(v)
-        if num == 0x03:
-            return bool(v) and v[0] <= 7 and (len(v) > 1 or v[0] == 0) and not (len(v) > 1 and v[-1] & ((1 << v[0]) - 1))
-        return True
-
-    stack = [(node, 0)]
-    while stack:
-        n, depth = stack.pop()
+    stack = []  # (position of the next element, end of the parent's contents, depth of the parent's elements)
+    depth = 0
+    while True:
         if depth > STRICT_DER_MAX_DEPTH:
             return False
-        constructed = bool(n.tag & 0x20)
-        if not n.tag & 0xC0:
-            num = n.tag & 0x1F
-            if num == 0 or constructed != (num in (0x08, 0x0B, 0x10, 0x11)):
+        constructed = tag & 0x20
+        if not tag & 0xC0:
+            num = tag & 0x1F
+            if num == 0 or bool(constructed) != (num in (0x08, 0x0B, 0x10, 0x11)):
                 return False
-            if not constructed and not primitive_ok(num, n.value):
-                return False
+            if not constructed:
+                size = end - start
+                if num == 0x05:
+                    ok = size == 0
+                elif num == 0x01:
+                    ok = size == 1 and data[start] in (0x00, 0xFF)
+                elif num in (0x02, 0x0A):
+                    ok = der_int_ok(data[start:min(end, start + 2)])
+                elif num == 0x06:
+                    ok = oid_value_ok(data[start:end])
+                elif num == 0x03:
+                    ok = size > 0 and data[start] <= 7 and (size > 1 or data[start] == 0) \
+                        and not (size > 1 and data[end - 1] & ((1 << data[start]) - 1))
+                else:
+                    ok = True
+                if not ok:
+                    return False
         if constructed:
-            stack.extend((c, depth + 1) for c in n.children)
-    return True
+            stack.append((start, end, depth + 1))
+        while stack and stack[-1][0] >= stack[-1][1]:
+            stack.pop()
+        if not stack:
+            return True
+        p, stop, depth = stack[-1]
+        try:
+            tag, start, end = _header(data, p, stop)
+        except Bad:
+            return False
+        stack[-1] = (end, stop, depth)
 
 
 def parse(data):
