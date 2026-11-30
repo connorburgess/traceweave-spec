@@ -44,7 +44,7 @@ Revision status (before promotion): draft-5 of 2026-11-24, with the follow-up `d
   - RFC 5280 path validation at `genTime`: basic constraints, key usage, validity, path length and critical extensions (D4). Every chain vector is cross-checked against `openssl ts -verify`.
   - The TSTInfo version and duplicate signed attributes are checked (D8).
   - The supported algorithms are stated (D7).
-- **Revocation** names one certificate, never everything under a root (§6.7; D5). The renewal basis is stated (§6.6; D9).
+- **Revocation** names one certificate and applies to the paths through it; an entry naming the pinned root covers every path under that root (§6.7; D5). The renewal basis is stated (§6.6; D9).
 - **Renderings** (§11; D6): a rendering of a simulated result must start with the marker line. Keys are shown with 128 bits of their SHA-256, not the 64-bit hint.
 - **Gate text** (§15): REG.1–REG.4 fixed as the review asked.
 - Object version strings end in `draft-4`.
