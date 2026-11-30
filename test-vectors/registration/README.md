@@ -167,6 +167,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-unused-root-missing-file.json` | verification-result | Design 10 step 1: the policy lists a further TSA root whose rootCertificate file does not exist; no evidence uses it, so it is never read and both evidences are valid. |
 | `fixtures/verification-result-real.json` | verification-result | Not simulated: both real-format evidences verify; anchors computed from the pinned root certificate and header file. |
 | `fixtures/verification-result-recovery-key.json` | verification-result | RD18: after the thief's rotation is disputed, the owner's recovery key, listed in the policy from 2026-11-29, is trusted for later bounds. |
+| `fixtures/verification-result-rekor-log-index-max.json` | verification-result | Design 6.2: rekorV2.logIndex 2^63 - 1, the largest accepted. |
 | `fixtures/verification-result-renewal-cycle.json` | verification-result | Design 6.6, V = 2032: two renewals that renew each other. Neither is renewed by the other, so both are expired-unrenewed; only evidence 0 (TSA B) bounds the signature. |
 | `fixtures/verification-result-renewed.json` | verification-result | Verified in 2032: TSA A's token survives its certificate's expiry through the 2030 renewal; TSA B's does not. |
 | `fixtures/verification-result-retired-and-rotated-same-time.json` | verification-result | D1: a retirement and a rotation of one key at the same proved time are both `disputed`; no trust flows. |
@@ -246,6 +247,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-unlisted-root-unread.json` | bundle | The real proof with version 2, under a root the policy does not list. |
 | `aux/bundle-real-witness-two-faults-imprint-then-root.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0 has a wrong imprint and evidence 1's root certificate file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-witness-two-faults-root-then-imprint.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0's root certificate file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape. |
+| `aux/bundle-rekor-log-index-max.json` | bundle | bundle-three-roots with the rekor-v2 logIndex 2^63 - 1. |
 | `aux/bundle-renewal-cycle.json` | bundle | Evidence 1 renews evidence 2 and evidence 2 renews evidence 1; both TSA A certificates expire in 2031. |
 | `aux/bundle-root-kind-other.json` | bundle | Evidence 0, an RFC 3161 placeholder, names root kind log-key. |
 | `aux/bundle-same-anchor.json` | bundle | Two TSA tokens under one trust anchor. |
@@ -286,6 +288,7 @@ A fixture registers nothing and proves nothing.
 | `aux/key-event-retired-by-successor.json` | key-event | The successor retires the old key after the rotation. |
 | `aux/key-event-retired-invalid-signature.json` | key-event | A retirement of the creator key whose signature does not verify; its time evidence is over the signature as written. |
 | `aux/key-event-retired-later-proof.json` | key-event | The same signed retirement as key-event-retired, with a later proof. |
+| `aux/key-event-retired-wrong-target.json` | key-event | A retirement whose first evidence names another signature digest. |
 | `aux/key-event-retired.json` | key-event | The owner retires the key, proved 2026-11-26T03:00. |
 | `aux/key-event-rotation-after-retirement.json` | key-event | Whoever later holds the retired key rotates it to the thief. |
 | `aux/key-event-rotation-conflicting.json` | key-event | A second rotation of the same key to a different successor. |
@@ -338,7 +341,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 308 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 318 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -504,8 +507,13 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-key-event-bundle-version-missing` | `envelope-shape` | A key-event bundle with no bundleVersion; it must carry the fixed bundle version. |
 | `neg-key-event-bundle-version` | `envelope-shape` | A key-event bundle with an earlier version string; it must carry the fixed bundle version. |
 | `neg-key-event-envelope-not-object` | `envelope-shape` | Design 8: the key event's envelope is a string; envelope-shape, as in a registration bundle (key-event-signatures is for a signature list of another length). |
+| `neg-key-event-evidence-type` | `evidence-shape` | Design 8: the key event's first evidence has a removed type; an evidence fault keeps its own code. |
+| `neg-key-event-evidence-wrong-target-in-result` | `evidence-wrong-target` | Design 8: the only fault is in the key event: its first evidence names another signature digest. The verification reports the evidence's own code, evidence-wrong-target; a valid result is claimed anyway. |
+| `neg-key-event-evidence-wrong-target` | `evidence-wrong-target` | Design 8: the key event's first evidence names another signature digest. |
 | `neg-key-event-ignored` | `key-event-ignored` | A compromise event covering the bound is ignored; signer still `trusted` (W10). |
+| `neg-key-event-payload-base64` | `envelope-shape` | Design 8: the key event's payload is not base64; an envelope fault is envelope-shape, as in a registration bundle. |
 | `neg-key-event-shape` | `key-event-shape` | Compromise event without its claimed start. |
+| `neg-key-event-statement-duplicate-key` | `duplicate-key` | Design 8: the key event's signed statement repeats a key (signed as written); a repeated key is duplicate-key, in a key event's statement as in a registration statement. |
 | `neg-key-event-statement-type` | `key-event-shape` | Design 8: the key event's statement has a statement _type that is not in-toto's. |
 | `neg-key-event-subject-digest-not-object` | `key-event-shape` | Design 8: the key event's statement has a subject digest that is a number. |
 | `neg-key-event-subject-mismatch` | `key-event-shape` | B3: the event's keyid hint names the creator key but its subject digest names another key. |
@@ -621,6 +629,11 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-reference-transposed` | `reference-check` | Two adjacent characters swapped. |
 | `neg-reference-wrong-check` | `reference-check` | The check character is off by one. |
 | `neg-reference-wrong-prefix` | `reference-shape` | Unknown version prefix tw2-. |
+| `neg-rekor-body-not-object` | `evidence-shape` | Design 6.2: the rekor-v2 evidence's rekorV2 is a number, not an object holding logIndex. |
+| `neg-rekor-log-index-missing` | `evidence-shape` | Design 6.2: the rekor-v2 evidence has no logIndex; logIndex is a required integer from 0 to 2^63 - 1. |
+| `neg-rekor-log-index-negative` | `evidence-shape` | Design 6.2: the rekor-v2 evidence has logIndex -1; logIndex is a required integer from 0 to 2^63 - 1. |
+| `neg-rekor-log-index-over-max` | `evidence-shape` | Design 6.2: the rekor-v2 evidence has logIndex 2^63; logIndex is a required integer from 0 to 2^63 - 1. |
+| `neg-rekor-log-index-string` | `evidence-shape` | Design 6.2: the rekor-v2 evidence has logIndex "0", a string; logIndex is a required integer from 0 to 2^63 - 1. |
 | `neg-rendering-reference-mismatch` | `reference-mismatch` | A rendering shows the reference of another statement. |
 | `neg-rendering-unlisted-line` | `rendering-unlisted-line` | A harmless line outside the template list is still refused. |
 | `neg-rendering-witness-misattributed` | `key-bound-misattributed` | The "Witnessed:" line gives the direct TSA A token's bound instead of the witness's. |

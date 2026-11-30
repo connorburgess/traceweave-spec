@@ -2764,6 +2764,67 @@ def build_open_placeholder_expired():
         result_for(B3, policy_with(verificationTime="2032-01-01T00:00:00Z"), simulated=False), bundle=B3, artifacts=ART))
 
 
+def build_open_key_event_codes():
+    """Design 8: a fault in a key-event bundle has the code it would have in a registration bundle; a repeated key in the key
+    event's statement is duplicate-key. Design 6.2: rekorV2.logIndex is a required integer from 0 to 2^63 - 1."""
+    kb, st = key_event("retired")
+
+    def resign(k, payload):
+        k["envelope"]["payload"] = base64.b64encode(payload).decode()
+        sig = C.ed25519_sign(CREATOR[0], C.pae(C.PAYLOAD_TYPE, payload))
+        k["envelope"]["signatures"][0]["sig"] = base64.b64encode(sig).decode()
+        for e in k["timeEvidence"]:
+            e["target"]["sha256"] = C.sha(sig)
+        return k
+
+    neg = lambda name, desc, obj, code: write("negative", f"neg-{name}", fixture("key-event", f"Design 8: {desc}.", obj, code))
+    neg("key-event-statement-duplicate-key", "the key event's signed statement repeats a key (signed as written); a repeated key is "
+        "duplicate-key, in a key event's statement as in a registration statement",
+        resign(copy.deepcopy(kb), C.jcs(st).replace(b'"predicate":{', b'"predicate":{"event":"retired",', 1)), "duplicate-key")
+    k = copy.deepcopy(kb)
+    k["envelope"]["payload"] = "!!!"
+    neg("key-event-payload-base64", "the key event's payload is not base64; an envelope fault is envelope-shape, as in a registration "
+        "bundle", k, "envelope-shape")
+    k = copy.deepcopy(kb)
+    k["timeEvidence"][0]["type"] = "cosigned-checkpoint"
+    neg("key-event-evidence-type", "the key event's first evidence has a removed type; an evidence fault keeps its own code", k,
+        "evidence-shape")
+    k = copy.deepcopy(kb)
+    k["timeEvidence"][0]["target"]["sha256"] = "00" * 32
+    neg("key-event-evidence-wrong-target", "the key event's first evidence names another signature digest", k, "evidence-wrong-target")
+
+    three = json.loads((HERE / B3).read_text())["object"]
+    i = next(j for j, e in enumerate(three["timeEvidence"]) if e["type"] == "rekor-v2")
+    for name, value, desc in [("missing", None, "has no logIndex"), ("negative", -1, "has logIndex -1"),
+                              ("over-max", 2**63, "has logIndex 2^63"), ("string", "0", "has logIndex \"0\", a string")]:
+        b = copy.deepcopy(three)
+        if value is None:
+            del b["timeEvidence"][i]["rekorV2"]["logIndex"]
+        else:
+            b["timeEvidence"][i]["rekorV2"]["logIndex"] = value
+        write("negative", f"neg-rekor-log-index-{name}", fixture("bundle", f"Design 6.2: the rekor-v2 evidence {desc}; logIndex is a "
+                                                                 "required integer from 0 to 2^63 - 1.", b, "evidence-shape", artifacts=ART))
+    b = copy.deepcopy(three)
+    b["timeEvidence"][i]["rekorV2"] = 0
+    write("negative", "neg-rekor-body-not-object", fixture("bundle", "Design 6.2: the rekor-v2 evidence's rekorV2 is a number, not an "
+                                                           "object holding logIndex.", b, "evidence-shape", artifacts=ART))
+    k = copy.deepcopy(kb)
+    k["timeEvidence"][0]["target"]["sha256"] = "00" * 32
+    write("aux", "key-event-retired-wrong-target", fixture("key-event", "A retirement whose first evidence names another signature "
+                                                           "digest.", k))
+    vr = json.loads((HERE / "fixtures/verification-result.json").read_text())
+    write("negative", "neg-key-event-evidence-wrong-target-in-result", fixture(
+        "verification-result", "Design 8: the only fault is in the key event: its first evidence names another signature digest. The "
+        "verification reports the evidence's own code, evidence-wrong-target; a valid result is claimed anyway.", vr["object"],
+        "evidence-wrong-target", bundle=B3, artifacts=ART, keyEvents=["aux/key-event-retired-wrong-target.json"]))
+    b = copy.deepcopy(three)
+    b["timeEvidence"][i]["rekorV2"]["logIndex"] = 2**63 - 1
+    write("aux", "bundle-rekor-log-index-max", fixture("bundle", "bundle-three-roots with the rekor-v2 logIndex 2^63 - 1.", b))
+    rel = "aux/bundle-rekor-log-index-max.json"
+    write("fixtures", "verification-result-rekor-log-index-max", fixture(
+        "verification-result", "Design 6.2: rekorV2.logIndex 2^63 - 1, the largest accepted.", result_for(rel), bundle=rel, artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2783,5 +2844,6 @@ if __name__ == "__main__":
     build_open_witness_line()
     build_open_key_event_invalid_signature()
     build_open_placeholder_expired()
+    build_open_key_event_codes()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

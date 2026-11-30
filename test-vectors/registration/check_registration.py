@@ -846,7 +846,8 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None, own=None):
         return check_real_evidence(ev, tgt["sha256"], s, out)
     body = ev.get(body_key)
     if ev["type"] == "rekor-v2":
-        if not isinstance(body, dict) or set(body) - {"logIndex"}:
+        # Design 6.2: logIndex is required, an integer from 0 to 2^63 - 1 (a Rekor v2 log index is a signed 64-bit integer).
+        if not isinstance(body, dict) or set(body) != {"logIndex"} or not count(body["logIndex"], 0, 2**63 - 1):
             out.add("evidence-shape")
             return None
         return s
@@ -1462,9 +1463,9 @@ def load_event_bundles(items, policy, simulated, out):
             out.add("key-event-signatures")
             continue
         inner = set()
-        ctx = check_bundle(bundle, {}, inner, statement_check=lambda st, a, o: check_key_event_statement(st, o))
+        ctx = key_event_bundle(bundle, inner)
         if ctx is None or inner - {"signature-invalid"}:
-            out.add("key-event-shape")
+            out.update((inner - {"signature-invalid"}) or {"key-event-shape"})
             continue
         pred = ctx["statement"]["predicate"]
         try:
@@ -2066,14 +2067,28 @@ def check_key_event_statement(st, out):
         out.add("key-event-shape")
 
 
+def key_event_bundle(bundle, out):
+    """Design 8: a key-event bundle is read like a registration bundle, and a fault has the code it would have there
+    (envelope-shape, an evidence's own code, duplicate-key), except that a document that is not strict JSON and a
+    statement that is not a key event are key-event-shape. Returns the bundle context, or None with codes in `out`."""
+    if not json_strict_ok(bundle):
+        out.add("key-event-shape")  # not strict JSON: nested too deep, or a fraction or exponent
+        return None
+    inner = set()
+    ctx = check_bundle(bundle, {}, inner, statement_check=lambda st, a, o: check_key_event_statement(st, o))
+    if "statement-shape" in inner:
+        inner.discard("statement-shape")
+        inner.add("key-event-shape")  # a payload that is not a strict JSON statement
+    out.update(inner)
+    return ctx
+
+
 def check_key_event(bundle, meta, out):
     sigs = bundle.get("envelope", {}).get("signatures") if isinstance(bundle, dict) and isinstance(bundle.get("envelope"), dict) else None
     if isinstance(sigs, list) and len(sigs) != 1:
         out.add("key-event-signatures")  # F1
         return
-    inner = set()
-    check_bundle(bundle, {}, inner, statement_check=lambda st, a, o: check_key_event_statement(st, o))
-    out.update(inner)
+    key_event_bundle(bundle, out)
 
 
 # ------------------------------------------------------------------ A2A and MCP (design section 19)
