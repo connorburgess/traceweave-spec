@@ -63,8 +63,9 @@ class Node:
         return len(self.children)
 
 
-def _read(data, pos):
-    if pos + 2 > len(data):
+def _header(data, pos, limit):
+    """(tag, content start, content end) of the element at `pos`, which must end by `limit`. Raises Bad."""
+    if pos + 2 > limit:
         raise Bad("evidence-shape", "truncated DER")
     tag = data[pos]
     if tag & 0x1F == 0x1F:
@@ -73,24 +74,43 @@ def _read(data, pos):
     pos += 2
     if length & 0x80:
         n = length & 0x7F
-        if n == 0 or n > 4 or pos + n > len(data):
+        if n == 0 or n > 4 or pos + n > limit:
             raise Bad("evidence-shape", "bad DER length")
         length = int.from_bytes(data[pos:pos + n], "big")
         if length < 128 or data[pos] == 0:
             raise Bad("evidence-shape", "non-minimal DER length")
         pos += n
     end = pos + length
-    if end > len(data):
+    if end > limit:
         raise Bad("evidence-shape", "DER length beyond data")
-    content = data[pos:end]
-    node = Node(tag, content)
+    return tag, pos, end
+
+
+def _read(data, pos, max_depth=None):
+    """The element at `pos` and the position after it. Iterative, so nesting of any depth is read without
+    recursion. With `max_depth`, an element nested more than that many levels below the outermost one is
+    refused as it is reached."""
+    tag, start, end = _header(data, pos, len(data))
+    root = Node(tag, data[start:end])
+    stack = []
     if tag & 0x20:
-        node.children = []
-        p = 0
-        while p < len(content):
-            child, p = _read(content, p)
-            node.children.append(child)
-    return node, end
+        root.children = []
+        stack.append((root, start, end))
+    while stack:
+        parent, p, stop = stack[-1]
+        if p >= stop:
+            stack.pop()
+            continue
+        ctag, cstart, cend = _header(data, p, stop)
+        stack[-1] = (parent, cend, stop)
+        child = Node(ctag, data[cstart:cend])
+        parent.children.append(child)
+        if max_depth is not None and len(stack) > max_depth:
+            raise Bad("evidence-shape", "DER nested too deeply")
+        if ctag & 0x20:
+            child.children = []
+            stack.append((child, cstart, cend))
+    return root, end
 
 
 STRICT_DER_MAX_DEPTH = 64
@@ -105,11 +125,28 @@ def strict_der_ok(data):
     none when empty, all of them zero. Non-universal tags are only parsed. OCTET STRING and BIT STRING contents
     are not descended into. Nesting deeper than 64 levels is refused."""
     try:
-        node = parse(data)
+        node, end = _read(data, 0, STRICT_DER_MAX_DEPTH)
     except Bad:
         return False
+    if end != len(data):
+        return False
 
-    def ok(n, depth):
+    def primitive_ok(num, v):
+        if num == 0x01:
+            return v in (b"\x00", b"\xff")
+        if num in (0x02, 0x0A):
+            return der_int_ok(v)
+        if num == 0x05:
+            return not v
+        if num == 0x06:
+            return oid_value_ok(v)
+        if num == 0x03:
+            return bool(v) and v[0] <= 7 and (len(v) > 1 or v[0] == 0) and not (len(v) > 1 and v[-1] & ((1 << v[0]) - 1))
+        return True
+
+    stack = [(node, 0)]
+    while stack:
+        n, depth = stack.pop()
         if depth > STRICT_DER_MAX_DEPTH:
             return False
         constructed = bool(n.tag & 0x20)
@@ -117,23 +154,11 @@ def strict_der_ok(data):
             num = n.tag & 0x1F
             if num == 0 or constructed != (num in (0x08, 0x0B, 0x10, 0x11)):
                 return False
-            if not constructed:
-                v = n.value
-                if num == 0x01:
-                    return v in (b"\x00", b"\xff")
-                if num in (0x02, 0x0A):
-                    return der_int_ok(v)
-                if num == 0x05:
-                    return not v
-                if num == 0x06:
-                    return oid_value_ok(v)
-                if num == 0x03:
-                    return bool(v) and v[0] <= 7 and (len(v) > 1 or v[0] == 0) and not (len(v) > 1 and v[-1] & ((1 << v[0]) - 1))
-        if not constructed:
-            return True
-        return all(ok(c, depth + 1) for c in n.children)
-
-    return ok(node, 0)
+            if not constructed and not primitive_ok(num, n.value):
+                return False
+        if constructed:
+            stack.extend((c, depth + 1) for c in n.children)
+    return True
 
 
 def parse(data):
@@ -151,8 +176,22 @@ def _len(n):
 
 
 def encode(node):
-    content = b"".join(encode(c) for c in node.children) if node.children is not None else node.value
-    return bytes([node.tag]) + _len(len(content)) + content
+    """DER bytes of a node tree, built without recursion."""
+    done = {}  # by node identity; a node may appear more than once in a tree
+    stack = [(node, False)]
+    while stack:
+        n, expanded = stack.pop()
+        if id(n) in done:
+            continue
+        if n.children is None:
+            done[id(n)] = bytes([n.tag]) + _len(len(n.value)) + n.value
+        elif expanded:
+            content = b"".join(done[id(c)] for c in n.children)
+            done[id(n)] = bytes([n.tag]) + _len(len(content)) + content
+        else:
+            stack.append((n, True))
+            stack.extend((c, False) for c in reversed(n.children))
+    return done[id(node)]
 
 
 def oid_value_ok(value):

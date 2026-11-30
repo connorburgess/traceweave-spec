@@ -886,9 +886,24 @@ def build_ots_and_limits():
     ]:
         neg(f"tsa-{name}", fixture("evidence", f"Design 6.2 strict DER: {desc} The token is refused.",
                                    real_evidence("rfc3161", sig, token, good_request), "evidence-shape", bundle=BR))
+    def nested(n):
+        node = C.RF.Node(0x05, b"")
+        for _ in range(n):
+            node = C.RF.Node(0x30, children=[node])
+        return node
+
+    # Strict DER nests at most 64 levels below the outermost element; the attribute value sits at level 9.
+    for n, desc in [(56, "56 nested SEQUENCEs, so the innermost NULL is 65 levels below the outermost element, one past the limit"),
+                    (1000, "1,000 nested SEQUENCEs")]:
+        neg(f"tsa-strict-der-nesting-{n}", fixture(
+            "evidence", f"Design 6.2 strict DER: an unsigned attribute holds {desc}. The token is refused.",
+            real_evidence("rfc3161", sig, token_with(unsigned_attribute(nested(n))), good_request), "evidence-shape", bundle=BR))
     for name, edit, desc in [
             ("unsigned-attribute", unsigned_attribute(C.RF.Node(0x01, b"\xff")),
              "Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid."),
+            ("nesting-at-limit", unsigned_attribute(nested(55)),
+             "Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the "
+             "outermost element; the token is valid."),
             ("decoy-year-0000", first_decoy(root_copy(lambda tbs: tbs[tbs_i(tbs) + 3].children.__setitem__(0, C.RF.Node(0x18, b"00000101000000Z")))),
              "Design 6.2 step 6: a decoy certificate placed first has notBefore 0000-01-01T00:00:00Z as a GeneralizedTime. Year 0 is a "
              "valid date in the proleptic Gregorian calendar, so the decoy is well-formed and the token is valid."),

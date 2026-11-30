@@ -118,6 +118,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-fractional-low.json` | verification-result | Design 6.2 step 11: genTime 2026-11-30T09:41:04.01Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T09:41:05Z; genTime fraction at most 0.4 s, so genTime + 600 ms stays within the next second: rounding each part up separately would give one second more. |
 | `fixtures/verification-result-real-issued-by-end-entity.json` | verification-result | D4: TSA certificate issued by an end-entity (CA:FALSE) certificate. Outcome `path-invalid`. |
 | `fixtures/verification-result-real-min-confirmations-max.json` | verification-result | Policy bound: minConfirmations 2^53 - 1, the largest accepted; no height qualifies. OpenTimestamps outcome `insufficient-confirmations`. |
+| `fixtures/verification-result-real-nesting-at-limit.json` | verification-result | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
 | `fixtures/verification-result-real-policy-large-arc.json` | verification-result | Design 6.2: TSTInfo.policy 2.25.329800735698586629295641978511506172918 has a 128-bit arc; it is well-formed and matches the policy's entry by DER bytes, so the token is valid. |
 | `fixtures/verification-result-real-policy-oid-not-canonical.json` | verification-result | Design 6.2 step 7: policy OIDs are matched by DER bytes, and configured strings that are not canonical OIDs (2.999.01, 2.999.1.0., 02.999.1) never match the token's 2.999.1; outcome `wrong-policy`. |
 | `fixtures/verification-result-real-request-fields.json` | verification-result | Design 6.2 RFC 3161 requests: reqPolicy 2.25.<128-bit arc> is checked for structure only, and absent hash AlgorithmIdentifier parameters are accepted; the token is valid. |
@@ -156,6 +157,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-ecdsa.json` | bundle | D7: a valid token from an ECDSA TSA; this checker reports it `unsupported`, never as a forgery. |
 | `aux/bundle-real-expired-intermediate.json` | bundle | TSA certificate under an intermediate that expired in 2021. |
 | `aux/bundle-real-issued-by-end-entity.json` | bundle | TSA certificate issued by an end-entity (CA:FALSE) certificate. |
+| `aux/bundle-real-nesting-at-limit.json` | bundle | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
 | `aux/bundle-same-anchor.json` | bundle | Two TSA tokens under one trust anchor. |
 | `aux/bundle-second-successor-late.json` | bundle | A registration signed by the second successor, 2026-12-15. |
 | `aux/bundle-second-successor.json` | bundle | A registration signed by the second successor, 2026-12-10. |
@@ -231,7 +233,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 227 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 229 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -506,6 +508,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-tsa-signing-cert-mismatch` | `tsa-signing-cert-mismatch` | ESSCertIDv2 names another certificate (RFC 5816). |
 | `neg-tsa-strict-der-decoy-dn-type` | `evidence-shape` | Design 6.2 strict DER: a decoy certificate placed first has a subject attribute type OID 55 80 03 (a sub-identifier starting with 0x80). The token is refused. |
 | `neg-tsa-strict-der-decoy-serial` | `evidence-shape` | Design 6.2 strict DER: a decoy certificate placed first has a serial number with a superfluous leading zero byte. The token is refused. |
+| `neg-tsa-strict-der-nesting-1000` | `evidence-shape` | Design 6.2 strict DER: an unsigned attribute holds 1,000 nested SEQUENCEs. The token is refused. |
+| `neg-tsa-strict-der-nesting-56` | `evidence-shape` | Design 6.2 strict DER: an unsigned attribute holds 56 nested SEQUENCEs, so the innermost NULL is 65 levels below the outermost element, one past the limit. The token is refused. |
 | `neg-tsa-strict-der-status` | `evidence-shape` | Design 6.2 strict DER: the PKIStatusInfo status INTEGER is written 02 02 00 00, not minimal. The token is refused. |
 | `neg-tsa-strict-der-unsigned-boolean` | `evidence-shape` | Design 6.2 strict DER: an unsigned attribute holds the BOOLEAN 01, which DER writes only as 00 or FF. The token is refused. |
 | `neg-tsa-structure-attribute-values-tag` | `evidence-shape` | Design 6.2 token structure: the first signed attribute's values are a TeletexString instead of a SET. |
