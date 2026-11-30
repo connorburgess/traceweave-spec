@@ -2624,6 +2624,38 @@ def build_open_witness_renewal():
         "time by the renewal beside it, so the witness counts.", result_for(rel, pol), bundle=rel, artifacts=ART))
 
 
+def build_open_witness_groups():
+    """Design 6.3: a witness joins only the group of the candidate that gives its bound, and a witness that does not
+    count merges no groups."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    pol = copy.deepcopy(POLICY)
+    pol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+
+    def witness_with(evs_of):
+        wb = witness_bundle(C.sha(sig))
+        ws = base64.b64decode(wb["envelope"]["signatures"][0]["sig"])
+        wb["timeEvidence"] = evs_of(ws)
+        return evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+
+    two_tsas = witness_with(lambda ws: [tsa(ws, "b", "2026-11-23T10:00:07Z"), tsa(ws, "a", "2026-11-23T10:00:03Z")])
+    uncounted = witness_with(lambda ws: [tsa(ws, "a", "2032-01-01T00:00:00Z")])
+    on_b = witness_with(lambda ws: [tsa(ws, "b", "2026-11-23T10:00:05Z")])
+    for name, evs, desc in [
+            ("witness-chosen-group", [tsa(sig, "b"), two_tsas],
+             "a direct TSA B token and a witness with two counted candidates, TSA B (later, listed first) and TSA A (earlier). The "
+             "witness's bound is TSA A's, so it joins TSA A's group only, and with the direct token it is two sources: `quorum-met`"),
+            ("witness-uncounted-no-merge", [tsa(sig, "a"), uncounted, on_b],
+             "a direct TSA A token; a witness whose only candidate (TSA A, genTime outside its certificate) is `invalid`, so the witness "
+             "does not count; and a counted witness on TSA B under the same witness key. The uncounted witness merges no groups, so "
+             "there are two sources: `quorum-met`"),
+    ]:
+        rel = f"aux/bundle-{name}.json"
+        write("aux", f"bundle-{name}", fixture("bundle", f"Design 6.3: {desc}.", bundle_of(env, evs)))
+        write("fixtures", f"verification-result-{name}", fixture("verification-result", f"Design 6.3, traceweave-witness: {desc}.",
+                                                                 result_for(rel, pol), bundle=rel, artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2637,5 +2669,6 @@ if __name__ == "__main__":
     build_open_cap_before_expiry()
     build_open_renewal_cycles()
     build_open_witness_renewal()
+    build_open_witness_groups()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

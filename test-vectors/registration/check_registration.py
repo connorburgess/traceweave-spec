@@ -943,7 +943,7 @@ def check_real_evidence(ev, target_sha, s, out):
 
 def check_witness_evidence(body, target_sha, s, out, policy=None):
     """A hosted witness's statement as time evidence (S4): its bound comes from its own TSA token, so it
-    depends on two anchors: the witness key and that TSA."""
+    depends on two anchors: the witness key and the TSA of the candidate that gives the bound (set in _outcome)."""
     if set(body) != {"bundle"}:
         out.add("evidence-shape")
         return None
@@ -958,7 +958,6 @@ def check_witness_evidence(body, target_sha, s, out, policy=None):
     s["inner"] = w["inner"]
     s["all"], s["cand"] = w["all"], w["cand"]
     s["late"] = w["late"]
-    s["anchors"] = s["anchors"] + [e["anchors"][0] for e in w["inner"]]
     return s
 
 
@@ -1244,10 +1243,13 @@ def _outcome(i, e, summaries, policy, simulated, memo):
             o, t = outs[j]
             first = first or o
             if o in COUNTED and t is not None and (best is None or t < best[1]):
-                best = (o, t)
+                best = (o, t, sub_anchor(e["all"][j]))
         if best is None:
             # No candidate counts: the witness has the first candidate's own outcome, as both verifiers give it.
             return (first or "invalid"), None
+        # Design 6.3: the witness joins the group of the candidate that gives its bound (the earliest, the first
+        # listed among equal bounds), and no other candidate's.
+        e["anchors"] = e["anchors"][:1] + [best[2]]
         return _final(e, simulated, best[1], memo)
     if e["type"] == "opentimestamps":
         if not e["real"]:
@@ -1357,9 +1359,14 @@ def _outcome(i, e, summaries, policy, simulated, memo):
             return "expired-unrenewed", None
     return _final(e, simulated, not_after, memo)
 
+def sub_anchor(e):
+    return e["anchors"][0]
+
+
 def independence_classes(policy, counted):
-    """Union-find over the policy's independence groups (S4): an evidence that rests on several anchors
-    joins their groups, so two evidences sharing any group count once."""
+    """Union-find over the policy's independence groups (S4): a counted evidence that rests on several anchors
+    joins their groups, so two evidences sharing any group count once. Evidence that does not count never
+    merges groups (design 6.3)."""
     groups = {r["anchorSha256"]: r["independenceGroup"] for r in policy["timeRoots"]}
     parent = {}
 
