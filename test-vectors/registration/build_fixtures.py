@@ -234,7 +234,7 @@ def reference_of(bundle_rel):
     return C.text_reference(C.sha(base64.b64decode(obj["envelope"]["payload"])))
 
 
-def render(result, name="sum.go", artifact=ARTIFACT, context=None, witness=None, bundle_rel=B3):
+def render(result, name="sum.go", artifact=ARTIFACT, context=None, bundle_rel=B3):
     o = result["outcomes"]
     h = C.sha(artifact)
     lines = ["Simulated: time evidence is placeholder only."] if result["simulated"] else []
@@ -255,8 +255,7 @@ def render(result, name="sum.go", artifact=ARTIFACT, context=None, witness=None,
             lines.append(f"No proved time for key {t['keyid']}.")
         if t["notAfterAnyRoot"]:
             lines.append(f"Time sources for key {t['keyid']}: {t['distinctRoots']} independent, {t['quorum']} required; the earliest single source says {t['notAfterAnyRoot']}.")
-    if witness:
-        lines.append(witness)
+    lines += C.witness_lines(result, json.loads((HERE / bundle_rel).read_text())["object"])
     lines.append(f"Reference: {reference_of(bundle_rel)}.")
     ai = o.get("declaredAiUse")
     if ai and ai["status"] == "declared-not-checked":
@@ -2072,10 +2071,11 @@ def build_agent(sig, result):
     write("fixtures", "a2a-task-witness", fixture("a2a-task", "Completed task: one artifact holding the signed witness statement and the witness's RFC 3161 placeholder.",
                                                    witness_task(presented), request="fixtures/a2a-request-witness.json"))
     write("fixtures", "mcp-tool-register", fixture("mcp-tool", "Illustrative MCP 2026-07-28 Tool for the local route.", mcp_tool()))
-    wline = "Witnessed: the caller placeholder-subject-0001 presented the signature digest no later than 2026-11-23T10:00:04Z, according to the witness's time-stamp authority."
-    ren = {"renderingVersion": C.RENDERING_VERSION, "result": "fixtures/verification-result.json", "context": "agent",
-           "lines": render(result, context="agent", witness=wline)}
-    write("fixtures", "rendering-agent", fixture("rendering", "User-facing text for a registration made through an agent.", ren))
+    wres = json.loads((HERE / "fixtures/verification-result-witness-independent.json").read_text())["object"]
+    ren = {"renderingVersion": C.RENDERING_VERSION, "result": "fixtures/verification-result-witness-independent.json", "context": "agent",
+           "lines": render(wres, context="agent", bundle_rel="aux/bundle-witness-independent.json")}
+    write("fixtures", "rendering-agent", fixture("rendering", "User-facing text for a registration made through an agent, with a hosted "
+                                                 "witness: its \"Witnessed:\" line follows the time lines.", ren))
 
     neg = lambda name, doc: write("negative", f"neg-{name}", doc)
     neg("content-on-wire", fixture("a2a-request", "Sends the file itself as a raw part to the hosted witness.",
@@ -2701,6 +2701,25 @@ def build_open_witness_faults():
         "the witness signature, so the witness has no candidate and is `invalid`.", result_for(rel, pol), bundle=rel, artifacts=ART))
 
 
+def build_open_witness_line():
+    """Design 11: the "Witnessed:" line is required for each counted witness and must carry its caller and bound."""
+    ren = json.loads((HERE / "fixtures/rendering-agent.json").read_text())["object"]
+    line = next(x for x in ren["lines"] if x.startswith("Witnessed: "))
+    write("negative", "neg-rendering-witness-missing", fixture(
+        "rendering", "The rendering of a result with a counted witness leaves out its \"Witnessed:\" line.",
+        dict(ren, lines=[x for x in ren["lines"] if x != line]), "notice-missing"))
+    write("negative", "neg-rendering-witness-misattributed", fixture(
+        "rendering", "The \"Witnessed:\" line gives the direct TSA A token's bound instead of the witness's.",
+        dict(ren, lines=[x.replace("10:00:04Z", "10:00:01Z") if x == line else x for x in ren["lines"]]), "key-bound-misattributed",
+        ["notice-missing"]))
+    plain = json.loads((HERE / "fixtures/rendering.json").read_text())["object"]
+    lines = list(plain["lines"])
+    lines.insert(next(i for i, x in enumerate(lines) if x.startswith("Reference: ")), line)
+    write("negative", "neg-rendering-witness-without-witness", fixture(
+        "rendering", "A \"Witnessed:\" line in the rendering of a result that has no witness evidence.", dict(plain, lines=lines),
+        "key-bound-misattributed"))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2716,5 +2735,6 @@ if __name__ == "__main__":
     build_open_witness_renewal()
     build_open_witness_groups()
     build_open_witness_faults()
+    build_open_witness_line()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

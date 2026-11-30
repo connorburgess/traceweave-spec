@@ -721,7 +721,7 @@ A registration does not show **authorship**, **originality**, **ownership** or *
 | `Time sources for key <key>: <distinctRoots> independent, <quorum> required; the earliest single source says <notAfterAnyRoot>.` | step 10 |
 | `No proved time for key <key>.` | step 10, for a signature with no bound |
 | `Creation time claimed by the registrant, not proved: <T>.` | step 11 |
-| `Witnessed: the caller <subject> presented the signature digest no later than <T>, according to the witness's time-stamp authority.` | §19 witness; T is the witness's TSA bound, not its clock (S8) |
+| `Witnessed: the caller <subject> presented the signature digest no later than <T>, according to the witness's time-stamp authority.` | §19 witness: **required, one line per counted witness evidence** (`valid` or `placeholder-assumed-valid`, with a bound), in evidence order after the time lines. The subject is the witness statement's `caller.subject`, and T is that evidence's `notAfter`: the witness's TSA bound, not its clock (S8; `rendering-agent`) |
 
 The text must also contain the three fixed sentences, and for agent-made registrations the §19.5 sentence:
 
@@ -735,9 +735,9 @@ The third sentence is new in draft-3 (S8). Each bound is an upper bound, so an e
 - A line outside the templates is `rendering-unlisted-line`, even a harmless one.
 - An unlisted line that also uses an authorship or ownership word is additionally `authorship-claim`. The words are `author…`, `wrote`, `written`, `belongs`, `your`, `claim to`, `registered to you`, `first to create`, `priority`, `created`, `creator`, `own…`, `original…`, `copyright`, `proves`, `proof`, `establish…`, `authentic…`, `verified`, `genuine`, `legitimate`. This rejects the four renderings the review's checker accepted (`neg-authorship-claim-1` to `-4`).
 - An unlisted line that orders registrations or times (`before`, `after`, `earlier`, `later`, `first`, `sooner`, `precede`, `predate`, `older`, `newer`) is additionally `ordering-claim` (`neg-ordering-claim`).
-- A bound sentence for a key without that bound is `key-bound-misattributed`.
+- A bound sentence for a key without that bound is `key-bound-misattributed`, and so is a "Witnessed:" line that matches no counted witness's caller and bound (`neg-rendering-witness-misattributed`, `neg-rendering-witness-without-witness`).
 - A bound sentence carrying the claimed time is `claimed-as-proved`.
-- A missing fixed sentence, or a missing bound sentence for a key that has a bound, is `notice-missing`.
+- A missing fixed sentence, a missing bound sentence for a key that has a bound, or a missing "Witnessed:" line for a counted witness is `notice-missing` (`neg-rendering-witness-missing`).
 - **Never shown** (§4.7): "AI-generated", "AI-written" or "made by AI" as a property of the content; "human-written", "human-made", "written by a human" or "not AI"; any sentence with a person as subject. An unlisted line with such words is `ai-origin-claim`.
 - A rendering of a simulated result without the marker as its first line is `simulated-unmarked` (D6; review case `neg-simulated-unmarked`). A production renderer refuses simulated results outright (REG.4).
 

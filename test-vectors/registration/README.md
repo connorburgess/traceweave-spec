@@ -46,7 +46,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/key-event-rotation.json` | key-event | The key names its successor; time-stamped like a registration. |
 | `fixtures/mcp-tool-register.json` | mcp-tool | Illustrative MCP 2026-07-28 Tool for the local route. |
 | `fixtures/registration-set.json` | registration-set | Two registrations by one producer: nonces differ. |
-| `fixtures/rendering-agent.json` | rendering | User-facing text for a registration made through an agent. |
+| `fixtures/rendering-agent.json` | rendering | User-facing text for a registration made through an agent, with a hosted witness: its "Witnessed:" line follows the time lines. |
 | `fixtures/rendering-ai-use-absent.json` | rendering | No claim: the optional absent sentence; never shown as "no AI". |
 | `fixtures/rendering-ai-use-generated.json` | rendering | The fixed declaration sentence and the fixed not-checked sentence. |
 | `fixtures/rendering-ai-use-modified.json` | rendering | The fixed declaration sentence and the fixed not-checked sentence. |
@@ -332,7 +332,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 305 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 308 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -617,6 +617,9 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-reference-wrong-prefix` | `reference-shape` | Unknown version prefix tw2-. |
 | `neg-rendering-reference-mismatch` | `reference-mismatch` | A rendering shows the reference of another statement. |
 | `neg-rendering-unlisted-line` | `rendering-unlisted-line` | A harmless line outside the template list is still refused. |
+| `neg-rendering-witness-misattributed` | `key-bound-misattributed` | The "Witnessed:" line gives the direct TSA A token's bound instead of the witness's. |
+| `neg-rendering-witness-missing` | `notice-missing` | The rendering of a result with a counted witness leaves out its "Witnessed:" line. |
+| `neg-rendering-witness-without-witness` | `key-bound-misattributed` | A "Witnessed:" line in the rendering of a result that has no witness evidence. |
 | `neg-renewal-of-itself` | `evidence-shape` | Design 6.6: evidence 1 names its own token as the token it renews. A renewal must name another evidence, so this is evidence-shape. |
 | `neg-renewal-wrong-target` | `evidence-wrong-target` | Renewal whose target digest is not the renewed token's bytes. |
 | `neg-report-digest` | `report-digest` | The link names a different report body. |

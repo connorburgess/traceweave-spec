@@ -1941,6 +1941,20 @@ def check_set(obj, meta, out):
         seen.add(nonce)
 
 
+def witness_lines(result, bundle):
+    """Design 11: one "Witnessed:" line per counted witness evidence, in evidence order, with the caller its statement
+    names and that evidence's bound."""
+    lines = []
+    for o in result["outcomes"]["timeEvidence"]:
+        if o.get("type") != "traceweave-witness" or o["outcome"] not in COUNTED or not o.get("notAfter"):
+            continue
+        wb = bundle["timeEvidence"][o["index"]]["witness"]["bundle"]
+        caller = json.loads(b64d(wb["envelope"]["payload"]))["predicate"]["caller"]["subject"]
+        lines.append(f"Witnessed: the caller {caller} presented the signature digest no later than {o['notAfter']}, "
+                     "according to the witness's time-stamp authority.")
+    return lines
+
+
 def check_rendering(ren, meta, out):
     """Allow-list of line templates (design section 11), checked against the result they render."""
     if not isinstance(ren, dict) or not {"renderingVersion", "result", "lines"} <= set(ren) <= {"renderingVersion", "result", "lines", "context"} \
@@ -1961,6 +1975,8 @@ def check_rendering(ren, meta, out):
         out.add("result-mismatch")
     claimed = result["outcomes"]["claimedCreatedAt"]["value"]
     bound_keys = set()
+    result_bundle = load_fixture(strict_loads((HERE / ren["result"]).read_text(encoding="utf-8"))["fixture"]["bundle"])
+    witnessed, shown_witnessed = witness_lines(result, result_bundle), set()
     declared = result["outcomes"].get("declaredAiUse")
     if not declared or declared.get("status") != "declared-not-checked":
         declared = None
@@ -2015,9 +2031,15 @@ def check_rendering(ren, meta, out):
                     out.add("reference-mismatch")
         elif kind == "claimed" and m.group(1) != claimed:
             out.add("result-mismatch")
+        elif kind == "witness":
+            if line not in witnessed:
+                out.add("key-bound-misattributed")  # no counted witness with this caller and bound
+            shown_witnessed.add(line)
     for kid, t in times.items():
         if t["notAfterAnyRoot"] and kid not in bound_keys:
             out.add("notice-missing")
+    if set(witnessed) - shown_witnessed:
+        out.add("notice-missing")  # every counted witness has its line
 
 
 # ------------------------------------------------------------------ key events
