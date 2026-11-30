@@ -806,7 +806,11 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None, own=None):
         out.add("evidence-shape")
         return None
     if real:
-        if ev["notice"] != REAL_NOTICE or ev["type"] not in ("rfc3161", "opentimestamps"):
+        # Design 6.2: a real evidence's notice is any string and is not interpreted (the vectors carry REAL_NOTICE).
+        if not isinstance(ev["notice"], str):
+            out.add("evidence-shape")
+            return None
+        if ev["type"] not in ("rfc3161", "opentimestamps"):
             out.add("placeholder-unlabelled")
     elif not isinstance(ev["notice"], str) or not ev["notice"].startswith("PLACEHOLDER"):
         out.add("placeholder-unlabelled")

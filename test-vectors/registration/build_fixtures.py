@@ -2905,6 +2905,24 @@ def build_open_extra_keys():
                                                  artifacts=vr["fixture"]["artifacts"]))
 
 
+def build_open_real_notice():
+    """Design 6.2: a real evidence's notice is any string, not interpreted; a notice that is not a string is evidence-shape."""
+    vr = json.loads((HERE / "fixtures/verification-result-real.json").read_text())
+    meta = vr["fixture"]
+    real = json.loads((HERE / meta["bundle"]).read_text())["object"]
+    b = copy.deepcopy(real)
+    b["timeEvidence"][0]["notice"] = "Issued by an example TSA."
+    write("aux", "bundle-real-notice-free", fixture("bundle", "bundle-real with another notice on its RFC 3161 evidence.", b))
+    rel = "aux/bundle-real-notice-free.json"
+    write("fixtures", "verification-result-real-notice-free", fixture(
+        "verification-result", "Design 6.2: a real evidence's notice is any string and is not interpreted, so the token is valid.",
+        result_for(rel, vr["object"]["policy"], artifacts=meta["artifacts"], simulated=False), bundle=rel, artifacts=meta["artifacts"]))
+    b = copy.deepcopy(real)
+    b["timeEvidence"][0]["notice"] = 1
+    write("negative", "neg-real-notice-not-string", fixture("bundle", "Design 6.2: a real evidence whose notice is a number.", b,
+                                                            "evidence-shape", artifacts=meta["artifacts"]))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2927,5 +2945,6 @@ if __name__ == "__main__":
     build_open_key_event_codes()
     build_open_simulated()
     build_open_extra_keys()
+    build_open_real_notice()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

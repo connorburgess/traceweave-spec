@@ -136,6 +136,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-key-event-placeholder.json` | verification-result | Design 10: a bundle with only real evidence, and a key event whose evidence is placeholder only. Placeholder evidence was read, so the result is simulated. |
 | `fixtures/verification-result-real-min-confirmations-max.json` | verification-result | Policy bound: minConfirmations 2^53 - 1, the largest accepted; no height qualifies. OpenTimestamps outcome `insufficient-confirmations`. |
 | `fixtures/verification-result-real-nesting-at-limit.json` | verification-result | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
+| `fixtures/verification-result-real-notice-free.json` | verification-result | Design 6.2: a real evidence's notice is any string and is not interpreted, so the token is valid. |
 | `fixtures/verification-result-real-ots-version-long.json` | verification-result | Design 6.2: an OpenTimestamps proof's version is a varuint, read in any of its encodings; 81 00 is 1, and the proof is valid. |
 | `fixtures/verification-result-real-path-lookalike-1024-first.json` | verification-result | Design 6.2 step 6: a look-alike of Int One with a 1,024-bit key, placed before the real Int One; the valid path through Int One is found. Outcome `valid`. |
 | `fixtures/verification-result-real-path-lookalike-1024-last.json` | verification-result | Design 6.2 step 6: a look-alike of Int One with a 1,024-bit key, placed after the real Int One; the token is valid. Outcome `valid`. |
@@ -226,6 +227,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-expired-intermediate.json` | bundle | TSA certificate under an intermediate that expired in 2021. |
 | `aux/bundle-real-issued-by-end-entity.json` | bundle | TSA certificate issued by an end-entity (CA:FALSE) certificate. |
 | `aux/bundle-real-nesting-at-limit.json` | bundle | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
+| `aux/bundle-real-notice-free.json` | bundle | bundle-real with another notice on its RFC 3161 evidence. |
 | `aux/bundle-real-ots-version-long.json` | bundle | The real proof with its version, 1, written as the varuint 81 00. |
 | `aux/bundle-real-path-lookalike-1024-first.json` | bundle | Design 6.2 step 6: a look-alike of Int One with a 1,024-bit key, placed before the real Int One; the valid path through Int One is found. |
 | `aux/bundle-real-path-lookalike-1024-last.json` | bundle | Design 6.2 step 6: a look-alike of Int One with a 1,024-bit key, placed after the real Int One; the token is valid. |
@@ -343,7 +345,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 336 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 337 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -614,6 +616,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-real-header-file-missing-wrong-target` | `evidence-shape` | Design 10 step 1: the proof's file digest has one byte flipped, and the header file does not exist; the file is read before the evidence's own checks, so the verification is evidence-shape. A valid result is claimed anyway. |
 | `neg-real-issued-by-end-entity-accepted` | `quorum-miscount` | D4 (review case): TSA certificate issued by an end-entity (CA:FALSE) certificate. The token is reported valid anyway. |
 | `neg-real-labelled-placeholder` | `placeholder-unlabelled` | Design 6.2: a real token labelled placeholder: true. |
+| `neg-real-notice-not-string` | `evidence-shape` | Design 6.2: a real evidence whose notice is a number. |
 | `neg-real-ots-forked-headers` | `quorum-miscount` | D3 (review case): headers re-mined on the pinned first header at easy difficulty, attested time 2001-01-01; reported valid anyway. |
 | `neg-real-ots-other-chain` | `quorum-miscount` | Header file that does not contain the attested block; the proof is reported valid anyway. |
 | `neg-real-ots-wrong-target` | `evidence-wrong-target` | A real-format proof for another digest. |
