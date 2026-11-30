@@ -635,6 +635,17 @@ def build_ots_and_limits():
         neg(f"policy-{name.removesuffix('-max')}-over-max", fixture("verification-result", f"Policy bound: {key} 2^53, one past the largest accepted; the policy is refused.",
                                                                    over, "result-mismatch", bundle=BR, artifacts=ART))
 
+    # Policy bound: quorum 1 to 2^53 - 1, like the other policy integers.
+    p = copy.deepcopy(rp)
+    p["quorum"] = C.MAX_SAFE_INTEGER
+    res = result_for(BR, p, simulated=False)
+    write("fixtures", "verification-result-real-quorum-max", fixture(
+        "verification-result", "Policy bound: quorum 2^53 - 1, the largest accepted; two independent roots do not meet it.", res, bundle=BR, artifacts=ART))
+    over = copy.deepcopy(res)
+    over["policy"]["quorum"] = C.MAX_SAFE_INTEGER + 1
+    neg("policy-quorum-over-max", fixture("verification-result", "Policy bound: quorum 2^53, one past the largest accepted; the policy is refused.",
+                                          over, "result-mismatch", bundle=BR, artifacts=ART))
+
     # Change 2, RFC 3161 requests: crafted TimeStampReq variants beside the good token (the request is unsigned).
     req = C.RF.parse(real_bytes("rfc3161-request.der"))
     version, imprint, rest = req[0], req[1], req.children[2:]
@@ -1057,6 +1068,49 @@ def build_ots_and_limits():
                                                real_evidence("rfc3161", sig, whole_token(policy_arc(n)), good_request),
                                                "tsa-signature-invalid", bundle=BR))
 
+    # Design 6.2 (D7): an RSA key is used only with a 2,048- to 8,192-bit modulus and an odd exponent from 3 to
+    # 2^32 - 1; any other is unsupported. The signer certificate's key is replaced (its ESSCertIDv2 hash follows, and
+    # the signature has the modulus's length), so no key is needed: inside the bounds the signature is checked and
+    # fails, outside them the token is unsupported.
+    def signer_key(nbits=None, e=None):
+        def apply(t):
+            sid_serial = si_of(t)[1][1].value
+            cs = certs_of(sd_of(t))
+            cert = next(c for c in cs.children if C.RF.Cert(C.RF.encode(c)).serial_der == sid_serial)
+            tbs = cert[0]
+            spki = tbs[(1 if tbs[0].tag == 0xA0 else 0) + 5]
+            rsa = C.RF.parse(spki[1].value[1:])
+            n = rsa[0].value if nbits is None else ((1 << nbits) - 1).to_bytes(nbits // 8 + 1, "big")
+            ev = rsa[1].value if e is None else e.to_bytes(e.bit_length() // 8 + 1, "big")
+            spki.children[1] = C.RF.Node(0x03, b"\x00" + C.RF.encode(C.RF.Node(0x30, children=[C.RF.Node(0x02, n), C.RF.Node(0x02, ev)])))
+            der = C.RF.encode(cert)
+            ess = attr_of(t, "1.2.840.113549.1.9.16.2.47")[1][0][0][0]
+            next(c for c in ess.children if c.tag == 0x04).value = hashlib.sha256(der).digest()
+            si_of(t).children[5] = C.RF.Node(0x04, b"\x01" * len(n.lstrip(b"\x00")))
+        return apply
+
+    for name, kw, desc in [
+            ("2047-bits", dict(nbits=2047), "a 2,047-bit modulus, one bit short of the range"),
+            ("8193-bits", dict(nbits=8193), "an 8,193-bit modulus, one bit past the range"),
+            ("exponent-even", dict(e=65536), "the even exponent 65,536"),
+            ("exponent-2-32-plus-1", dict(e=2 ** 32 + 1), "the exponent 2^32 + 1, past the range"),
+    ]:
+        ev = real_evidence("rfc3161", sig, whole_token(signer_key(**kw)), good_request)
+        write("aux", f"bundle-real-signer-key-{name}", fixture("bundle", f"The signer certificate's RSA key has {desc}.", bundle_of(env, [ev, ots_good])))
+        rel = f"aux/bundle-real-signer-key-{name}.json"
+        write("fixtures", f"verification-result-real-signer-key-{name}", fixture(
+            "verification-result", f"Design 6.2 (D7): the signer certificate's RSA key has {desc}, so the token's signature is not checked "
+            "and the outcome is `unsupported`.", result_for(rel, rp, simulated=False), bundle=rel, artifacts=ART))
+    for name, kw, desc in [
+            ("2048-bits", dict(nbits=2048), "a 2,048-bit modulus, the smallest used"),
+            ("8192-bits", dict(nbits=8192), "an 8,192-bit modulus, the largest used"),
+            ("exponent-3", dict(e=3), "the exponent 3, the smallest used"),
+            ("exponent-2-32-minus-1", dict(e=2 ** 32 - 1), "the exponent 2^32 - 1, the largest used"),
+    ]:
+        neg(f"tsa-signer-key-{name}", fixture("evidence", f"Design 6.2 (D7): the signer certificate's RSA key has {desc}, so the token's "
+                                             "signature is checked, and it is not valid.",
+                                             real_evidence("rfc3161", sig, whole_token(signer_key(**kw)), good_request), "tsa-signature-invalid", bundle=BR))
+
     def lookalike_only(sd):
         field = certs_of(sd)
         sig_bits = field.children[0].children[2]
@@ -1227,6 +1281,27 @@ def build_ots_and_limits():
         rel = f"aux/bundle-{name}.json"
         write("fixtures", f"verification-result-{name}", fixture("verification-result", f"Simulated: {desc}.", result_for(rel), bundle=rel,
                                                                 artifacts=ART))
+
+    # Design 10 step 1: a document nested more than 64 levels deep (objects and arrays, the top level counting as 1)
+    # is not strict JSON. Witness bundles nested inside one another add four levels each: 14 give depth 61, 15 give 65.
+    def nested_witnesses(presented_sig, levels):
+        wb = witness_bundle(C.sha(presented_sig))
+        if levels > 1:
+            wb["timeEvidence"].append(nested_witnesses(base64.b64decode(wb["envelope"]["signatures"][0]["sig"]), levels - 1))
+        return evidence("traceweave-witness", presented_sig, "witness", {"bundle": wb})
+
+    envn, sigsn = envelope(statement())
+    wpol = copy.deepcopy(POLICY)
+    wpol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+    write("aux", "bundle-witness-nested-depth-61", fixture("bundle", "14 witness bundles nested inside one another: JSON depth 61.",
+                                                           bundle_of(envn, [tsa(sigsn[0]), nested_witnesses(sigsn[0], 14)])))
+    write("fixtures", "verification-result-witness-nested-depth-61", fixture(
+        "verification-result", "Simulated, design 10 step 1: 14 witness bundles nested inside one another, JSON depth 61, within the 64 "
+        "levels a document may nest; the evidences are read.", result_for("aux/bundle-witness-nested-depth-61.json", wpol),
+        bundle="aux/bundle-witness-nested-depth-61.json", artifacts=ART))
+    neg("json-nested-depth-65", fixture("bundle", "Design 10 step 1: 15 witness bundles nested inside one another, JSON depth 65; a document "
+                                        "nested more than 64 levels deep is not strict JSON.",
+                                        bundle_of(envn, [tsa(sigsn[0]), nested_witnesses(sigsn[0], 15)]), "envelope-shape"))
 
     # Placeholder policy OIDs are compared as strings, unchanged (the DER rule is for real tokens).
     env1, sigs1 = envelope(statement())

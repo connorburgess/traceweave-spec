@@ -123,9 +123,14 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-policy-oid-1024-chars.json` | verification-result | Design 6.2 step 7: the token's policy is 2.999.<ones> of 1,024 characters, and the policy lists exactly that OID, the longest accepted; the token is valid. |
 | `fixtures/verification-result-real-policy-oid-1025-chars.json` | verification-result | Design 6.2 step 7: the token's policy is 2.999.<ones> of 1,025 characters, and the policy lists exactly that OID, one character past the limit, so the entry is not canonical and never matches; outcome `wrong-policy`. |
 | `fixtures/verification-result-real-policy-oid-not-canonical.json` | verification-result | Design 6.2 step 7: policy OIDs are matched by DER bytes, and configured strings that are not canonical OIDs (2.999.01, 2.999.1.0., 02.999.1) never match the token's 2.999.1; outcome `wrong-policy`. |
+| `fixtures/verification-result-real-quorum-max.json` | verification-result | Policy bound: quorum 2^53 - 1, the largest accepted; two independent roots do not meet it. |
 | `fixtures/verification-result-real-request-extension-contents-unread.json` | verification-result | Design 6.2 RFC 3161 requests: the request has an extension SEQUENCE whose contents, FF FF, are not a DER element. Extensions are read only as a list of SEQUENCEs, so the token is valid. |
 | `fixtures/verification-result-real-request-extension-deep.json` | verification-result | Design 6.2 RFC 3161 requests: the request has an extension of 100,000 nested SEQUENCEs around a NULL (about 0.5 MB). Extensions are read only as a list of SEQUENCEs, so the token is valid. |
 | `fixtures/verification-result-real-request-fields.json` | verification-result | Design 6.2 RFC 3161 requests: reqPolicy 2.25.<128-bit arc> is checked for structure only, and absent hash AlgorithmIdentifier parameters are accepted; the token is valid. |
+| `fixtures/verification-result-real-signer-key-2047-bits.json` | verification-result | Design 6.2 (D7): the signer certificate's RSA key has a 2,047-bit modulus, one bit short of the range, so the token's signature is not checked and the outcome is `unsupported`. |
+| `fixtures/verification-result-real-signer-key-8193-bits.json` | verification-result | Design 6.2 (D7): the signer certificate's RSA key has an 8,193-bit modulus, one bit past the range, so the token's signature is not checked and the outcome is `unsupported`. |
+| `fixtures/verification-result-real-signer-key-exponent-2-32-plus-1.json` | verification-result | Design 6.2 (D7): the signer certificate's RSA key has the exponent 2^32 + 1, past the range, so the token's signature is not checked and the outcome is `unsupported`. |
+| `fixtures/verification-result-real-signer-key-exponent-even.json` | verification-result | Design 6.2 (D7): the signer certificate's RSA key has the even exponent 65,536, so the token's signature is not checked and the outcome is `unsupported`. |
 | `fixtures/verification-result-real-signer-lookalike-first.json` | verification-result | Design 6.2 step 3: a copy of the TSA certificate with its last signature byte flipped, placed first. It has the SignerInfo's issuer and serial but not the hash the ESSCertID binds, so the real certificate is the signer and the token is valid. |
 | `fixtures/verification-result-real-signer-wide-arc-dn.json` | verification-result | Design 6.2 step 6: the TSA certificate's subject DN has an attribute of type 2.25.<128-bit arc>. DN attribute types are compared as bytes and never decoded, so the certificate is read and the token is valid. |
 | `fixtures/verification-result-real-unsigned-attribute.json` | verification-result | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
@@ -147,6 +152,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-single-source-event.json` | verification-result | S1: a key event affects the key and the signature has no quorum bound: `disputed`, never `trusted`. |
 | `fixtures/verification-result-stripped.json` | verification-result | Removing an evidence can only make the bounds later (N3). |
 | `fixtures/verification-result-witness-independent.json` | verification-result | S4: witness on TSA B plus direct TSA A: two classes, `quorum-met`. |
+| `fixtures/verification-result-witness-nested-depth-61.json` | verification-result | Simulated, design 10 step 1: 14 witness bundles nested inside one another, JSON depth 61, within the 64 levels a document may nest; the evidences are read. |
 | `fixtures/verification-result-witness-shared-tsa.json` | verification-result | S4: the witness rests on TSA A, so it and the direct token form one class: `below-quorum`. |
 | `fixtures/verification-result-wrong-policy.json` | verification-result | TSA A's token policy OID is not one the verifier accepts: `wrong-policy`. |
 | `fixtures/verification-result-year-0000-before-certificate.json` | verification-result | Simulated: a placeholder token with genTime 0000-03-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; genTime is before notBefore, so the token is invalid. |
@@ -169,6 +175,10 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-policy-oid-1025-chars.json` | bundle | A token whose TSTInfo.policy is 2.999.<ones>, 1,025 characters in dotted form. |
 | `aux/bundle-real-request-extension-contents-unread.json` | bundle | A request with an extension SEQUENCE whose contents, FF FF, are not a DER element. |
 | `aux/bundle-real-request-extension-deep.json` | bundle | A request with an extension of 100,000 nested SEQUENCEs around a NULL (about 0.5 MB). |
+| `aux/bundle-real-signer-key-2047-bits.json` | bundle | The signer certificate's RSA key has a 2,047-bit modulus, one bit short of the range. |
+| `aux/bundle-real-signer-key-8193-bits.json` | bundle | The signer certificate's RSA key has an 8,193-bit modulus, one bit past the range. |
+| `aux/bundle-real-signer-key-exponent-2-32-plus-1.json` | bundle | The signer certificate's RSA key has the exponent 2^32 + 1, past the range. |
+| `aux/bundle-real-signer-key-exponent-even.json` | bundle | The signer certificate's RSA key has the even exponent 65,536. |
 | `aux/bundle-real-witness-two-faults-imprint-then-root.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0 has a wrong imprint and evidence 1's root certificate file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-witness-two-faults-root-then-imprint.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0's root certificate file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape. |
 | `aux/bundle-same-anchor.json` | bundle | Two TSA tokens under one trust anchor. |
@@ -181,6 +191,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-thief.json` | bundle | A registration signed by the thief's key after the hijacking rotation. |
 | `aux/bundle-two-tsa-units.json` | bundle | Tokens from two signing certificates under TSA A's root, plus Bitcoin. |
 | `aux/bundle-witness-independent.json` | bundle | Direct TSA A token plus a witness whose token comes from TSA B. |
+| `aux/bundle-witness-nested-depth-61.json` | bundle | 14 witness bundles nested inside one another: JSON depth 61. |
 | `aux/bundle-witness-shared-tsa.json` | bundle | Direct TSA A token plus a witness whose own token also comes from TSA A. |
 | `aux/bundle-year-0000-before-certificate.json` | bundle | Simulated: a placeholder token with genTime 0000-03-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; genTime is before notBefore, so the token is invalid. |
 | `aux/bundle-year-0000-ots-margin.json` | bundle | Simulated: a placeholder proof with blockTime 0000-12-31T23:00:00Z; its bound, two hours later, is 0001-01-01T01:00:00Z. |
@@ -249,7 +260,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 235 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 241 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -393,6 +404,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-fixture-shape` | `fixture-shape` | Fixture notice removed. |
 | `neg-forbidden-field` | `forbidden-field` | Fingerprints in the statement. |
 | `neg-hosted-plain-http` | `content-on-wire` | Digests-only witness offered over plain HTTP. |
+| `neg-json-nested-depth-65` | `envelope-shape` | Design 10 step 1: 15 witness bundles nested inside one another, JSON depth 65; a document nested more than 64 levels deep is not strict JSON. |
 | `neg-key-bound-misattributed` | `key-bound-misattributed` | A later co-signature inherits the earlier signature's bound (W8). |
 | `neg-key-bound-misattributed-rendering` | `key-bound-misattributed` | The co-signer is given the first signature's bound (W8). |
 | `neg-key-event-ignored` | `key-event-ignored` | A compromise event covering the bound is ignored; signer still `trusted` (W10). |
@@ -440,6 +452,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-policy-min-confirmations-over-max` | `result-mismatch` | Policy bound: minConfirmations 2^53, one past the largest accepted; the policy is refused. |
 | `neg-policy-min-confirmations-zero` | `result-mismatch` | Draft-4 review: minConfirmations 0 would admit headers forged above the checkpoint; the policy is refused. |
 | `neg-policy-negative-lookback` | `result-mismatch` | Draft-4 review: a negative compromise look-back is refused. |
+| `neg-policy-quorum-over-max` | `result-mismatch` | Policy bound: quorum 2^53, one past the largest accepted; the policy is refused. |
 | `neg-possession-mismatch` | `possession-mismatch` | Possession digest not computed from the content. |
 | `neg-predicate-type` | `predicate-type` | Draft-2 predicate type. |
 | `neg-profile-mismatch` | `profile-mismatch` | Registered profile differs from the report's. |
@@ -526,6 +539,10 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-tsa-request-policy-non-minimal` | `evidence-shape` | Design 6.2 RFC 3161 requests: A request whose reqPolicy OID has a non-minimal sub-identifier. |
 | `neg-tsa-request-version-2` | `evidence-shape` | Design 6.2 RFC 3161 requests and hash parameters: A request with version 2. |
 | `neg-tsa-signature-invalid` | `tsa-signature-invalid` | genTime edited after signing: messageDigest no longer matches. |
+| `neg-tsa-signer-key-2048-bits` | `tsa-signature-invalid` | Design 6.2 (D7): the signer certificate's RSA key has a 2,048-bit modulus, the smallest used, so the token's signature is checked, and it is not valid. |
+| `neg-tsa-signer-key-8192-bits` | `tsa-signature-invalid` | Design 6.2 (D7): the signer certificate's RSA key has an 8,192-bit modulus, the largest used, so the token's signature is checked, and it is not valid. |
+| `neg-tsa-signer-key-exponent-2-32-minus-1` | `tsa-signature-invalid` | Design 6.2 (D7): the signer certificate's RSA key has the exponent 2^32 - 1, the largest used, so the token's signature is checked, and it is not valid. |
+| `neg-tsa-signer-key-exponent-3` | `tsa-signature-invalid` | Design 6.2 (D7): the signer certificate's RSA key has the exponent 3, the smallest used, so the token's signature is checked, and it is not valid. |
 | `neg-tsa-signer-lookalike-only` | `tsa-signing-cert-mismatch` | Design 6.2 step 3: the TSA certificate is replaced by a copy with its last signature byte flipped. No certificate with the SignerInfo's issuer and serial has the hash the ESSCertID binds. |
 | `neg-tsa-signer-wide-arc-eku` | `evidence-shape` | A valid token (openssl ts -verify OK) whose TSA certificate's extended key usage lists timeStamping and 2.25.<128-bit arc>. EKU purposes are decoded, so the entry is not a well-formed certificate and the token is refused. |
 | `neg-tsa-signer-wide-arc-extension` | `evidence-shape` | A valid token (openssl ts -verify OK) whose TSA certificate carries a non-critical extension with OID 2.25.<128-bit arc>. An extnID is decoded and an arc of 2^64 or more is refused, so the entry is not a well-formed certificate and the token is refused. |

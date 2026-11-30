@@ -328,9 +328,21 @@ def encode_oid_any_length(text):
     return out
 
 
+OID_SUBID_MAX_BYTES = 64  # longer sub-identifiers are not written in decimal (oid)
+
+
 def oid(node):
+    """The dotted form of an OBJECT IDENTIFIER, for comparing with known OIDs and keying extensions. A value with
+    a sub-identifier longer than OID_SUBID_MAX_BYTES bytes is named `der:<hex>` instead: decimal conversion of
+    such an arc costs more than linear time, and no OID this checker compares with has one. Distinct values
+    keep distinct names, and a `der:` name never equals a dotted OID."""
     if node.tag != 0x06:
         raise Bad("evidence-shape", "expected an OID")
+    run = 0
+    for byte in node.value:
+        run = run + 1 if byte & 0x80 else 0
+        if run >= OID_SUBID_MAX_BYTES:
+            return "der:" + node.value.hex()
     subids, v = [], 0
     for byte in node.value:
         v = (v << 7) | (byte & 0x7F)
@@ -506,6 +518,9 @@ def _cert_oids_decodable(root):
     return all(n.tag == 0x06 and _oid_decodable(n.value) for n in oids)
 
 
+RSA_MIN_MODULUS_BITS, RSA_MAX_MODULUS_BITS = 2048, 8192
+
+
 class Cert:
     def __init__(self, der):
         self.der = der
@@ -526,7 +541,12 @@ class Cert:
         self.n = self.e = None
         if self.key_alg == "1.2.840.113549.1.1.1":
             rsa = parse(spki[1].value[1:])
-            self.n, self.e = integer(rsa[0]), integer(rsa[1])
+            n, e = integer(rsa[0]), integer(rsa[1])
+            # As the verifiers: only a 2,048- to 8,192-bit modulus with an odd exponent 3 <= e < 2^32 is used. A
+            # key outside these bounds is kept unusable, like a non-RSA key (design 6.2, D7); this also bounds the
+            # cost of one signature check.
+            if RSA_MIN_MODULUS_BITS <= n.bit_length() <= RSA_MAX_MODULUS_BITS and n > 0 and 3 <= e < 1 << 32 and e & 1:
+                self.n, self.e = n, e
         self.sig_alg = oid(root[1][0])
         self.signature = root[2].value[1:]
         self.extensions = {}
@@ -856,7 +876,9 @@ def _parse_tst_info(tst_der):
     imprint_alg = hash_alg(mi[0])
     _shape(ch[3].tag == 0x02 and ch[4].tag == 0x18, "TSTInfo serialNumber and genTime")
     whole, frac = parse_gen_time(ch[4])
-    fields = {"version": 1, "policyOid": oid(ch[1]), "policyDer": ch[1].value, "hashAlg": imprint_alg,
+    # TSTInfo.policy is matched by its DER bytes (design 6.2 step 7) and never written out, so it is not decoded:
+    # a token may carry a policy OID of any size.
+    fields = {"version": 1, "policyOid": None, "policyDer": ch[1].value, "hashAlg": imprint_alg,
               "hashAlgDer": mi[0][0].value, "hash": mi[1].value.hex(), "serial": integer(ch[3]),
               "genTimeWhole": whole, "genTimeFraction": frac,
               "genTime": whole + timedelta(seconds=1) if frac else whole,  # rounded up (N1)
@@ -1120,9 +1142,61 @@ def validate_path(signer, certs, root, at):
                 return "pathLenConstraint exceeded"
         return None
 
+    # Each (child, issuer) signature is checked at most once, and the search does not enter a certificate from
+    # which, within the depth left, it could neither reach a certificate signed by the root nor a signature check
+    # that raises (an unsupported algorithm or key). Such a branch cannot end in a path, append an error or raise,
+    # so skipping it changes nothing the search returns or raises; it keeps the search small when certificates
+    # sign one another without leading to the root. Reaching the root is computed backwards from it, checking
+    # signatures only with keys of certificates already shown to chain to it; reaching a raising check is
+    # over-estimated from issuer and subject names alone, with no signature checked.
+    signed = {}
+
+    def signed_by(child, issuer):
+        key = (id(child), id(issuer))
+        if key not in signed:
+            try:
+                signed[key] = cert_signed_by(child, issuer)
+            except Bad as bad:
+                signed[key] = bad
+        got = signed[key]
+        if isinstance(got, Bad):
+            raise got
+        return got
+
+    def raises(child, issuer):  # cert_signed_by would raise, without checking the signature
+        return child.issuer_der == issuer.subject_der and (child.sig_alg != "1.2.840.113549.1.1.11" or issuer.n is None)
+
+    def distances(seeds, edge):
+        dist = dict(seeds)
+        frontier = list(seeds)
+        while frontier:
+            nxt = []
+            for y in frontier:
+                for x in certs:
+                    if x is not y and id(x) not in dist and x.issuer_der == certs_by_id[y].subject_der and edge(x, certs_by_id[y]):
+                        dist[id(x)] = dist[y] + 1
+                        nxt.append(id(x))
+            frontier = nxt
+        return dist
+
+    def signed_quietly(x, y):
+        try:
+            return signed_by(x, y)
+        except Bad:
+            return False
+
+    certs_by_id = {id(c): c for c in certs}
+    to_root = distances({id(c): 0 for c in certs if raises(c, root) or signed_quietly(c, root)}, signed_quietly)
+    to_raise = distances({id(c): 0 for c in certs if any(i is not c and raises(c, i) for i in certs)}, lambda x, y: True)
+
+    def worth_entering(cand, length):  # `cand` would be the length-th certificate of the path
+        d = to_root.get(id(cand))
+        e = to_raise.get(id(cand))
+        return (d is not None and length + d <= 6) or (e is not None and length + e <= 5)
+
     def build(path):
         current = path[-1]
-        if cert_signed_by(current, root):
+        if signed_by(current, root):
             full = path + [root]
             problem = check(full)
             if problem is None:
@@ -1133,7 +1207,9 @@ def validate_path(signer, certs, root, at):
         for cand in certs:
             if cand in path or cand.subject_der != current.issuer_der:
                 continue
-            if cert_signed_by(current, cand):
+            if raises(current, cand):
+                signed_by(current, cand)  # raises, where the search always did
+            if worth_entering(cand, len(path) + 1) and signed_by(current, cand):
                 found = build(path + [cand])
                 if found:
                     return found
@@ -1275,16 +1351,18 @@ def compact_target(bits):
     return mantissa >> (8 * (3 - exponent)) if exponent <= 3 else mantissa << (8 * (exponent - 3))
 
 
+def header_ok_at(chain, h):
+    """Header h has enough proof of work for its own nBits and, above the first, links to header h - 1."""
+    hdr = chain[h]
+    target = compact_target(int.from_bytes(hdr[72:76], "little"))
+    if target is None or int.from_bytes(hashlib.sha256(hashlib.sha256(hdr).digest()).digest(), "little") > target:
+        return False
+    return not h or hdr[4:36] == hashlib.sha256(hashlib.sha256(chain[h - 1]).digest()).digest()
+
+
 def header_ok(chain, height):
     """Proof of work and linkage from the pinned first header to `height`."""
-    for h in range(height + 1):
-        hdr = chain[h]
-        target = compact_target(int.from_bytes(hdr[72:76], "little"))
-        if target is None or int.from_bytes(hashlib.sha256(hashlib.sha256(hdr).digest()).digest(), "little") > target:
-            return False
-        if h and hdr[4:36] != hashlib.sha256(hashlib.sha256(chain[h - 1]).digest()).digest():
-            return False
-    return True
+    return all(header_ok_at(chain, h) for h in range(height + 1))
 
 
 def header_hash(hdr):
