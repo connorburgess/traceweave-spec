@@ -2220,7 +2220,7 @@ def check_witness_bundle(wb, presented, out, policy=None):
     key_out = set()
     keys = read_keys(wb["verificationMaterial"], key_out)
     if key_out:
-        out.update(key_out)  # a malformed key list or key: envelope-shape, as at 57298ec (the verifiers differ)
+        out.add("witness-shape")  # design 10 step 2: a malformed key list or key in a witness bundle is witness-shape
         return None
     env_out = set()
     opened = open_envelope(wb["envelope"], keys, env_out)

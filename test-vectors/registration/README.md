@@ -350,7 +350,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 373 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 377 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -625,6 +625,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-public-key-hex-invalid` | `envelope-shape` | Design 10 step 2: a public key whose publicKeyHex is not hexadecimal. |
 | `neg-public-key-hex-null` | `envelope-shape` | Design 10 step 2: a public key whose publicKeyHex is null. |
 | `neg-public-key-keyid-object` | `envelope-shape` | Design 10 step 2: a public key whose keyid is an object. |
+| `neg-public-keys-not-list` | `envelope-shape` | Design 10 step 2: a bundle with a publicKeys that is an object. |
 | `neg-quorum-miscount` | `quorum-miscount` | The Rekor entry, which has no time, counted as a fourth root. |
 | `neg-quorum-same-anchor` | `quorum-miscount` | Two tokens under one CA counted as two roots (W3). |
 | `neg-real-33-certificates` | `evidence-shape` | Design 6.2 step 6: 33 entries in the certificates field (the TSA certificate and 32 copies of the test root certificate), one past the limit. |
@@ -780,6 +781,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-tsa-structure-wrapper-tag` | `evidence-shape` | Design 6.2 token structure: the ContentInfo content wrapper tagged [2] instead of [0]. |
 | `neg-tsa-token-hash-params` | `evidence-shape` | Design 6.2 RFC 3161 requests and hash parameters: A token whose SignerInfo digestAlgorithm (unsigned) has parameters other than NULL. |
 | `neg-verification-material-extra-key` | `envelope-shape` | Design 10 step 1: verificationMaterial has a key its shape does not list; every object is closed. |
+| `neg-verification-material-not-object` | `envelope-shape` | Design 10 step 2: a bundle with a verificationMaterial that is a list. |
 | `neg-witness-65-nested` | `witness-shape` | Design 10 step 1: 64 witness evidences, the first holding one more in its witness bundle: 65 in all. |
 | `neg-witness-authorship` | `authorship-claim` | Witness statement asserts the caller is the author. |
 | `neg-witness-bundle-extra-key` | `witness-shape` | Design 10 step 1: a witness bundle has a key its shape does not list; witness-shape. |
@@ -804,6 +806,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-witness-predicate-request-id-number` | `witness-shape` | Design 19: the witness statement has a requestMessageId that is a number. |
 | `neg-witness-predicate-type` | `witness-shape` | Design 19: the witness statement has another predicateType. |
 | `neg-witness-predicate-version` | `witness-shape` | Design 19: the witness statement has another witnessVersion. |
+| `neg-witness-public-key-alg` | `witness-shape` | Design 10 step 2: a witness bundle whose only key has alg "x"; a malformed listed key in a witness bundle is witness-shape. |
+| `neg-witness-public-keys-not-list` | `witness-shape` | Design 6.2: a witness bundle whose publicKeys is an object; a fault inside a witness bundle is witness-shape. |
 | `neg-witness-shape` | `witness-shape` | Witness statement without the caller it authenticated. |
 | `neg-witness-shared-tsa` | `quorum-miscount` | S4: a witness and the TSA its time comes from counted as two sources. |
 | `neg-witness-signature-invalid` | `witness-shape` | Design 6.2: the witness statement's signature does not verify under the witness key; the bundle is refused as witness-shape, not given the per-signature outcome signature-invalid. |

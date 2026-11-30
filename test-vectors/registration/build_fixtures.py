@@ -3130,6 +3130,30 @@ def build_open_time_evidence_list():
                                                                "structure is envelope-shape.", b, "envelope-shape", artifacts=ART))
 
 
+def build_open_verification_material():
+    """Design 10 step 2: malformed verificationMaterial is envelope-shape in a bundle and witness-shape in a witness bundle."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, change, desc in [("verification-material-not-object", lambda b: b.__setitem__("verificationMaterial", []),
+                                "a verificationMaterial that is a list"),
+                               ("public-keys-not-list", lambda b: b["verificationMaterial"].__setitem__("publicKeys", {}),
+                                "a publicKeys that is an object")]:
+        b = copy.deepcopy(three)
+        change(b)
+        write("negative", f"neg-{name}", fixture("bundle", f"Design 10 step 2: a bundle with {desc}.", b, "envelope-shape", artifacts=ART))
+    env, sigs = envelope(statement())
+    wb = witness_bundle(C.sha(sigs[0]))
+    wa = witness_bundle(C.sha(sigs[0]))
+    wa["verificationMaterial"]["publicKeys"][0]["alg"] = "x"
+    write("negative", "neg-witness-public-key-alg", fixture(
+        "bundle", "Design 10 step 2: a witness bundle whose only key has alg \"x\"; a malformed listed key in a witness bundle is "
+        "witness-shape.", bundle_of(env, [tsa(sigs[0]), evidence("traceweave-witness", sigs[0], "witness", {"bundle": wa})]),
+        "witness-shape", artifacts=ART))
+    wb["verificationMaterial"]["publicKeys"] = {}
+    write("negative", "neg-witness-public-keys-not-list", fixture(
+        "bundle", "Design 6.2: a witness bundle whose publicKeys is an object; a fault inside a witness bundle is witness-shape.",
+        bundle_of(env, [tsa(sigs[0]), evidence("traceweave-witness", sigs[0], "witness", {"bundle": wb})]), "witness-shape", artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3161,5 +3185,6 @@ if __name__ == "__main__":
     build_open_placeholder_notice()
     build_open_policy_types()
     build_open_time_evidence_list()
+    build_open_verification_material()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")
