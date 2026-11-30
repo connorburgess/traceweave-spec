@@ -3089,6 +3089,18 @@ def build_open_refusal_order():
                                                  bundle=bundle, artifacts=ART, keyEvents=events))
 
 
+def build_open_placeholder_notice():
+    """Design 6.2: a placeholder notice that is missing or not a string is evidence-shape, like the token."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, change, desc in [("missing", lambda e: e.pop("notice"), "no notice"), ("not-string", lambda e: e.__setitem__("notice", 1),
+                                                                                     "a notice that is a number")]:
+        b = copy.deepcopy(three)
+        change(b["timeEvidence"][0])
+        write("negative", f"neg-placeholder-notice-{name}", fixture(
+            "bundle", f"Design 6.2: a placeholder evidence with {desc}. A field that is absent or of the wrong type is malformed "
+            "(evidence-shape), not mislabelled.", b, "evidence-shape", artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3117,5 +3129,6 @@ if __name__ == "__main__":
     build_open_empty_type()
     build_open_evidence_cap()
     build_open_refusal_order()
+    build_open_placeholder_notice()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

@@ -806,11 +806,11 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None, own=None):
     if not base - {"root"} <= set(ev) or extra - allowed_extra:
         out.add("evidence-shape")  # a missing root is read with the root, after the target (root-not-anchored)
         return None
+    if not isinstance(ev["notice"], str):
+        out.add("evidence-shape")  # design 6.2: a notice that is not a string is malformed, placeholder or real
+        return None
     if real:
         # Design 6.2: a real evidence's notice is any string and is not interpreted (the vectors carry REAL_NOTICE).
-        if not isinstance(ev["notice"], str):
-            out.add("evidence-shape")
-            return None
         if ev["type"] not in ("rfc3161", "opentimestamps"):
             out.add("placeholder-unlabelled")
     elif not isinstance(ev["notice"], str) or not ev["notice"].startswith("PLACEHOLDER"):

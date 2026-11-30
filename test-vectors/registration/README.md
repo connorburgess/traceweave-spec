@@ -350,7 +350,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 362 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 364 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -583,6 +583,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-placeholder-bound-past-9999-simulated` | `evidence-shape` | Design 6.2 step 11: with a simulated result the placeholder's bound is computed, and one past 9999-12-31T23:59:59Z makes the verification evidence-shape. A result is claimed anyway. |
 | `neg-placeholder-labelled-real` | `placeholder-unlabelled` | Design 6.2: placeholder data (a token and notice starting PLACEHOLDER) labelled `placeholder: false`; the labels are read before any file the root names, so the missing root certificate is never reported. |
 | `neg-placeholder-not-boolean` | `evidence-shape` | Design 6.2: an evidence's placeholder is 1, not a boolean. |
+| `neg-placeholder-notice-missing` | `evidence-shape` | Design 6.2: a placeholder evidence with no notice. A field that is absent or of the wrong type is malformed (evidence-shape), not mislabelled. |
+| `neg-placeholder-notice-not-string` | `evidence-shape` | Design 6.2: a placeholder evidence with a notice that is a number. A field that is absent or of the wrong type is malformed (evidence-shape), not mislabelled. |
 | `neg-placeholder-token-missing` | `evidence-shape` | Design 6.2: a placeholder evidence with no token. |
 | `neg-placeholder-token-not-string` | `evidence-shape` | Design 6.2: a placeholder whose token is a number. |
 | `neg-placeholder-unlabelled` | `placeholder-unlabelled` | Placeholder presented as a real token. |
