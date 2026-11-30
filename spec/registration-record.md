@@ -645,6 +645,8 @@ Pasted text cannot carry metadata, so a registrant can paste a short reference n
 
 **Simulated results.** A verifier may be asked for a simulated result (fixtures and tests only; REG.4). The result says `simulated: true` exactly when one was asked for **and** placeholder evidence was read: in the bundle, in a witness bundle or in a key-event bundle. A bundle with only real evidence and no placeholder key event gives `simulated: false` even when a simulated result was asked for (`neg-simulated-without-placeholder`), and a placeholder key event alone makes the result simulated (`verification-result-real-key-event-placeholder`).
 
+**Inputs in the result.** The result's `inputs.keyEvents` lists the SHA-256 of each key-event bundle file in ascending order, not in the order the files were given, so supplying the same events in another order gives the same result, byte for byte (B2; `verification-result-event-order-a`, `-b`).
+
 Every step reports its own outcome, and a failure in one step does not change another step's outcome.
 
 1. **Parse** strictly: no duplicate keys (`duplicate-key`). Base64 fields may be standard or URL-safe, because DSSE says verifiers "MUST accept either" (S7; `bundle-url-safe`). Outcome `envelope`: `ok` | `malformed` (`envelope-shape`, which also covers one key signing twice: `neg-duplicate-signer`). These limits bound the work one input can cause:
