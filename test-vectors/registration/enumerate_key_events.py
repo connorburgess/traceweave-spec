@@ -67,7 +67,7 @@ import os
 import random
 import sys
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -85,7 +85,7 @@ C = _load("check_registration", HERE / "check_registration.py")
 K, S, S2, A, J = (hashlib.sha256(f"enumeration key {n}".encode()).hexdigest() for n in ("K", "S", "S2", "A", "J"))
 NAMES = {K: "K", S: "S", S2: "S2", A: "A", J: "J"}
 NEXT_HONEST = {K: S, S: S2, S2: None}
-T0 = datetime(2027, 1, 1, tzinfo=timezone.utc)
+T0 = C.parse_time("2027-01-01T00:00:00Z")
 STEPS = {"-40d": -40, "-10d": -10, "0": 0, "+10d": 10, "+40d": 40}
 CLAIMS = (2, 20, 60)
 LOOKBACK = timedelta(days=30)
@@ -358,8 +358,6 @@ def loading_sample(n, seed=20261124):
         items, dict_evs = [], []
         for i, e in enumerate(evs):
             mode = rng.choice(["ok"] * 6 + ["bad-signature", "no-proved-time", "subject-mismatch", "foreign-signature"])
-            if e["event"] == "compromised":  # a compromise claim is part of the statement
-                e["claimed"] = e["claimed"].replace(microsecond=0)
             pred = {}
             if e["event"] == "rotated":
                 pred["successorPublicKeyHex"] = keys[e["successor"]][2].hex()

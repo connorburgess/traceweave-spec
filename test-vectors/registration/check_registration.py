@@ -29,9 +29,12 @@ import hashlib
 import importlib.util
 import io
 import json
+import math
 import re
 import sys
-from datetime import datetime, timedelta, timezone
+import time
+from datetime import timedelta
+from fractions import Fraction
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -83,6 +86,15 @@ AGENT_SENTENCE = ("A registration made by or through an agent shows which key si
 EVIDENCE_TYPES = {"rfc3161": ("tsa-certificate-chain", "rfc3161"), "opentimestamps": ("bitcoin-proof-of-work", "opentimestamps"),
                   "rekor-v2": ("log-key", "rekorV2"), "traceweave-witness": ("witness-service-key", "witness")}
 OTS_MARGIN = timedelta(seconds=7200)
+UNEXPECTED = []  # exceptions check_real_evidence turned into evidence-shape; empty in every test run
+# Safety limits (design 10 step 1 and 6.3), as the Rust and Go verifiers enforce them.
+MAX_SAFE_INTEGER = 2 ** 53 - 1          # minConfirmations (from 1) and a checkpoint height (from 0)
+MAX_SIGNATURES_PER_ENVELOPE = 64        # more is envelope-shape
+MAX_WITNESS_EVIDENCES = 64              # per bundle, counting those nested in witness bundles; more is witness-shape
+MAX_BUNDLE_BYTES = 16 << 20             # a bundle or key-event bundle file; more is input-too-large
+MAX_POLICY_BYTES = 1 << 20              # a policy file; more is input-too-large
+MAX_ROOT_CERTIFICATE_BYTES = 256 << 10  # a root certificate named by a policy; more is evidence-shape
+MAX_HEADER_FILE_BYTES = 256 << 20       # a header file named by a policy; more is evidence-shape
 RETAIN_REASONS = {"unspecified", "affiliationChanged", "superseded", "cessationOfOperation"}  # RFC 3161 section 4 item 1
 ALL_REASONS = RETAIN_REASONS | {"keyCompromise", None}
 EVIDENCE_OUTCOMES = {"valid", "invalid", "wrong-target", "pending", "untrusted-root", "unsupported", "wrong-policy",
@@ -137,8 +149,11 @@ CODES = [
     "subject-mismatch", "subject-name", "time-in-statement", "tsa-eku-invalid", "tsa-imprint-mismatch",
     "tsa-nonce-mismatch", "tsa-signature-invalid", "tsa-signing-cert-mismatch", "trust-without-quorum", "simulated-unmarked", "extra-event-changed-result", "key-event-signatures",
     "reference-shape", "reference-check", "reference-mismatch", "ai-use-shape", "ai-origin-claim", "ai-use-affected-outcome",
-    "content-on-wire", "a2a-shape", "mcp-tool-shape", "witness-shape",
+    "content-on-wire", "a2a-shape", "mcp-tool-shape", "witness-shape", "input-too-large",
 ]
+# Codes no committed fixture can carry, each exercised by a wrong-implementation case instead: a negative
+# fixture for input-too-large would itself have to be a file over 16 MiB.
+SELF_TESTED_CODES = {"input-too-large"}
 
 # A2A 1.0 field names (ProtoJSON of specification/a2a.proto at tag v1.0.1); required fields first.
 A2A_CARD = ({"name", "description", "supportedInterfaces", "version", "capabilities", "defaultInputModes",
@@ -392,11 +407,55 @@ def strict_loads(text):
     def constant(value):
         raise ValueError("non-finite number")
 
-    return json.loads(text, object_pairs_hook=pairs, parse_constant=constant)
+    def integer(digits):
+        # An integer of more than JSON_INT_DIGITS digits is read as +-10^JSON_INT_DIGITS, which is past every range a
+        # field allows, so it is refused like any out-of-range value; reading it exactly would take more than linear
+        # time (and Python refuses it).
+        if len(digits) - digits.startswith("-") <= JSON_INT_DIGITS:
+            return int(digits)
+        return -JSON_INT_HUGE if digits.startswith("-") else JSON_INT_HUGE
+
+    try:
+        return json.loads(text, object_pairs_hook=pairs, parse_constant=constant, parse_int=integer)
+    except RecursionError:
+        raise ValueError("JSON nested too deeply to read") from None
+
+
+JSON_INT_DIGITS = 1000
+JSON_INT_HUGE = 10 ** JSON_INT_DIGITS
+JSON_MAX_DEPTH = 64  # as both verifiers: a bundle, policy, key event or statement nested deeper is not strict JSON
+
+
+def json_depth_ok(value):
+    """Whether a JSON value nests objects and arrays at most JSON_MAX_DEPTH deep, the top level counting as 1."""
+    stack = [(value, 1)]
+    while stack:
+        item, depth = stack.pop()
+        if isinstance(item, (dict, list)):
+            if depth > JSON_MAX_DEPTH:
+                return False
+            stack.extend((child, depth + 1) for child in (item.values() if isinstance(item, dict) else item))
+    return True
+
+
+class TooLarge(ValueError):
+    pass
+
+
+def capped(data, limit):
+    """Design 10 step 1: an input file longer than its cap is refused before it is parsed."""
+    if len(data) > limit:
+        raise TooLarge(f"{len(data)} bytes, more than {limit}")
+    return data
+
+
+def read_capped(path, limit):
+    with open(path, "rb") as f:
+        return capped(f.read(limit + 1), limit)
 
 
 def load_fixture(rel):
-    return strict_loads((HERE / rel).read_text(encoding="utf-8"))["object"]
+    return strict_loads(read_capped(HERE / rel, MAX_BUNDLE_BYTES).decode("utf-8"))["object"]
 
 
 def jcs(value):
@@ -458,7 +517,27 @@ def catalogue_commitment(nonce, catalogue):
 
 
 def parse_time(text):
-    return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    """`YYYY-MM-DDTHH:MM:SSZ` naming a valid date of the proleptic Gregorian calendar (year 0000 included), hour
+    below 24, minute and second below 60, as the verifiers read it, as an exact RF.Instant. Raises ValueError
+    otherwise."""
+    if not isinstance(text, str) or not TIME.fullmatch(text):
+        raise ValueError(f"not a time: {text!r}")
+    return RF.civil_time(text[0:4] + text[5:7] + text[8:10] + text[11:13] + text[14:16] + text[17:19])
+
+
+def is_time(value):
+    """Whether `value` is a time parse_time accepts."""
+    try:
+        parse_time(value)
+        return True
+    except ValueError:
+        return False
+
+
+def minus_seconds(value, seconds):
+    """`value` less `seconds`, exactly, for any look-back up to 2^53 - 1 (the result may precede year 0000; it is
+    only compared, never written)."""
+    return RF.Instant(value.timestamp() - seconds)
 
 
 def fmt_time(value):
@@ -480,14 +559,16 @@ def load_source(ref):
     raise KeyError(ref)
 
 
-def walk_keys(value, path=""):
-    if isinstance(value, dict):
-        for key, item in value.items():
-            yield key, path + "/" + key
-            yield from walk_keys(item, path + "/" + key)
-    elif isinstance(value, list):
-        for i, item in enumerate(value):
-            yield from walk_keys(item, f"{path}/{i}")
+def walk_keys(value):
+    """Every object key in a JSON value, at any depth, without recursion (a parent's keys before its children's)."""
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            yield from item
+            stack.extend(reversed(list(item.values())))
+        elif isinstance(item, list):
+            stack.extend(reversed(item))
 
 
 def shape(obj, spec, code, out):
@@ -528,7 +609,7 @@ def check_statement(st, artifacts, out):
     if not isinstance(pred, dict):
         out.add("statement-shape")
         return
-    for key, _ in walk_keys(pred):
+    for key in walk_keys(pred):
         if key in FORBIDDEN_KEYS:
             out.add("forbidden-field")
         if key in TIME_KEYS:
@@ -568,7 +649,7 @@ def check_statement(st, artifacts, out):
     if "claims" in pred:
         claims = pred["claims"]
         if not isinstance(claims, dict) or set(claims) - {"createdAt", "aiUse"} or not claims \
-                or ("createdAt" in claims and not TIME.match(str(claims["createdAt"]))):
+                or ("createdAt" in claims and not is_time(claims["createdAt"])):
             out.add("statement-shape")
         elif "aiUse" in claims:
             check_ai_use(claims["aiUse"], out)
@@ -604,7 +685,7 @@ def open_envelope(env, keys, out):
         return None
     payload = b64d(env["payload"])
     sigs = env["signatures"]
-    if payload is None or not isinstance(sigs, list) or not sigs:
+    if payload is None or not isinstance(sigs, list) or not 1 <= len(sigs) <= MAX_SIGNATURES_PER_ENVELOPE:
         out.add("envelope-shape")
         return None
     sig_bytes, outcomes, kids, digests = [], [], [], []
@@ -636,6 +717,9 @@ def open_envelope(env, keys, out):
     except (ValueError, UnicodeDecodeError):
         out.add("statement-shape")
         return None
+    if not json_depth_ok(st):
+        out.add("statement-shape")  # not strict JSON: nested more than 64 levels deep
+        return None
     return payload, st, sig_bytes, outcomes, kids, digests
 
 
@@ -647,10 +731,12 @@ def token_bytes(ev):
     return str(ev.get("token")).encode("utf-8")
 
 
-def check_evidence(ev, sig_bytes, out, tokens=None):
-    """Structural, target and producer-obligation checks (design section 6). Returns a summary dict or None."""
+def check_evidence(ev, sig_bytes, out, tokens=None, policy=None):
+    """Structural, target and producer-obligation checks (design section 6). Returns a summary dict or None.
+    With a policy, the evidences inside a witness bundle have their files read in turn (check_witness_bundle)."""
     base = {"evidenceVersion", "type", "placeholder", "notice", "target", "root", "token"}
-    if not isinstance(ev, dict) or ev.get("type") not in EVIDENCE_TYPES or ev.get("evidenceVersion") != EVIDENCE_VERSION:
+    if not isinstance(ev, dict) or not isinstance(ev.get("type"), str) or ev["type"] not in EVIDENCE_TYPES \
+            or ev.get("evidenceVersion") != EVIDENCE_VERSION:
         out.add("evidence-shape")
         return None
     root_kind, body_key = EVIDENCE_TYPES[ev["type"]]
@@ -705,7 +791,7 @@ def check_evidence(ev, sig_bytes, out, tokens=None):
         out.add("evidence-shape")
         return None
     if ev["type"] == "traceweave-witness":
-        return check_witness_evidence(body, tgt["sha256"], s, out)
+        return check_witness_evidence(body, tgt["sha256"], s, out, policy)
     if ev["type"] == "opentimestamps":
         status = body.get("status")
         if status == "pending":
@@ -716,12 +802,22 @@ def check_evidence(ev, sig_bytes, out, tokens=None):
         if status != "complete" or set(body) != {"status", "blockTime"} or not TIME.match(str(body["blockTime"])):
             out.add("evidence-shape")
             return None
-        s["time"] = parse_time(body["blockTime"]) + OTS_MARGIN
+        try:
+            block = parse_time(body["blockTime"])
+        except ValueError:
+            out.add("evidence-shape")  # not a valid date
+            return None
+        seconds = block.timestamp() + int(OTS_MARGIN.total_seconds())
+        if seconds > MAX_NOT_AFTER:
+            out.add("evidence-shape")  # design 6.2 step 11: a bound past 9999-12-31T23:59:59Z
+            return None
+        s["time"] = RF.Instant(seconds)
         return s
     req = {"genTime", "policyOid", "nonce", "requestNonce", "signerCertificate"}
     if not req <= set(body) or set(body) - req - {"accuracySeconds"} or not TIME.match(str(body["genTime"])) \
             or not OID.match(str(body["policyOid"])) or not HEX16.match(str(body["nonce"])) or not HEX16.match(str(body["requestNonce"])) \
-            or not isinstance(body.get("accuracySeconds", 0), int) or not isinstance(body["signerCertificate"], dict) \
+            or not isinstance(body.get("accuracySeconds", 0), int) or isinstance(body.get("accuracySeconds"), bool) \
+            or not 0 <= body.get("accuracySeconds", 0) <= MAX_SAFE_INTEGER or not isinstance(body["signerCertificate"], dict) \
             or set(body["signerCertificate"]) != {"notBefore", "notAfter", "sha256"} \
             or not all(TIME.match(str(body["signerCertificate"][k])) for k in ("notBefore", "notAfter")) \
             or not HEX64.match(str(body["signerCertificate"]["sha256"])):
@@ -729,8 +825,14 @@ def check_evidence(ev, sig_bytes, out, tokens=None):
         return None
     if body["nonce"] != body["requestNonce"]:
         out.add("tsa-nonce-mismatch")
-    s.update(time=parse_time(body["genTime"]), accuracy=body.get("accuracySeconds"), policyOid=body["policyOid"],
-             cert=(parse_time(body["signerCertificate"]["notBefore"]), parse_time(body["signerCertificate"]["notAfter"])),
+    try:
+        gen, nb, na = (parse_time(body["genTime"]), parse_time(body["signerCertificate"]["notBefore"]),
+                       parse_time(body["signerCertificate"]["notAfter"]))
+    except ValueError:
+        out.add("evidence-shape")  # not a valid date
+        return None
+    s.update(time=gen, accuracy=body.get("accuracySeconds"), policyOid=body["policyOid"],
+             cert=(nb, na),
              pathCerts=[body["signerCertificate"]["sha256"]])
     return s
 
@@ -743,18 +845,23 @@ def check_real_evidence(ev, target_sha, s, out):
         return None
     try:
         if ev["type"] == "rfc3161":
-            request = RF.parse_request(b64d(ev["request"])) if b64d(ev.get("request")) else None
+            request = None
+            if "request" in ev:
+                request = b64d(ev["request"])
+                if request is None:
+                    out.add("evidence-shape")
+                    return None
             fields = RF.parse_response(data)
             signer = RF.check_token(fields, target_sha, request)
             s.update(time=fields["genTime"], accuracy=fields["accuracy"], policyOid=fields["policyOid"],
+                     policyDer=fields["policyDer"], exact=(fields["genTimeWhole"], fields["genTimeFraction"], fields["accuracyExact"]),
                      cert=(signer.not_before, signer.not_after), signer=signer, certs=fields["certs"])
             return s
-        digest, atts = RF.ots_parse(data)
-        if digest.hex() != target_sha:
-            out.add("evidence-wrong-target")
-            return None
+        digest, atts = RF.ots_parse(data, bytes.fromhex(target_sha) if HEX64.match(str(target_sha)) else b"")
         s["ots"] = [(int(RF._Reader(p).varuint()), c) for k, p, c in atts if k == RF.OTS_BITCOIN]
         s["pending"] = not s["ots"] and any(k == RF.OTS_PENDING for k, _, _ in atts)
+        if not s["ots"] and not s["pending"]:
+            raise RF.Bad("evidence-shape", "no Bitcoin or pending attestation")  # design 6.2, as both verifiers
         return s
     except RF.Bad as bad:
         if bad.code == "unsupported-algorithm":
@@ -762,16 +869,22 @@ def check_real_evidence(ev, target_sha, s, out):
             return s
         out.add(bad.code)
         return None
+    except (IndexError, KeyError, TypeError, ValueError, AttributeError, UnicodeDecodeError, OverflowError) as exc:
+        # Design 6.2: a token or proof that cannot be read is evidence-shape. The readers above are meant to
+        # raise Bad for every such input; anything that reaches here is recorded so tests can find it.
+        UNEXPECTED.append(f"{type(exc).__name__}: {exc}")
+        out.add("evidence-shape")
+        return None
 
 
-def check_witness_evidence(body, target_sha, s, out):
+def check_witness_evidence(body, target_sha, s, out, policy=None):
     """A hosted witness's statement as time evidence (S4): its bound comes from its own TSA token, so it
     depends on two anchors: the witness key and that TSA."""
     if set(body) != {"bundle"}:
         out.add("evidence-shape")
         return None
     inner_out = set()
-    w = check_witness_bundle(body["bundle"], target_sha, inner_out)
+    w = check_witness_bundle(body["bundle"], target_sha, inner_out, policy)
     out.update(inner_out)
     if w is None or not w["inner"]:
         return None
@@ -783,8 +896,21 @@ def check_witness_evidence(body, target_sha, s, out):
     return s
 
 
-def check_bundle(bundle, artifacts, out, statement_check=None):
+def witness_count(evidences):
+    """traceweave-witness evidences in a list, counting those nested in their witness bundles."""
+    n = 0
+    for ev in evidences if isinstance(evidences, list) else []:
+        if isinstance(ev, dict) and ev.get("type") == "traceweave-witness":
+            inner = ev.get("witness", {}).get("bundle", {}) if isinstance(ev.get("witness"), dict) else {}
+            n += 1 + witness_count(inner.get("timeEvidence") if isinstance(inner, dict) else None)
+    return n
+
+
+def check_bundle(bundle, artifacts, out, statement_check=None, policy=None):
     statement_check = statement_check or check_statement
+    if not json_depth_ok(bundle):
+        out.add("envelope-shape")  # not strict JSON: nested more than 64 levels deep
+        return None
     if not isinstance(bundle, dict) or set(bundle) != {"bundleVersion", "envelope", "verificationMaterial", "timeEvidence"} \
             or bundle["bundleVersion"] != BUNDLE_VERSION or not isinstance(bundle["timeEvidence"], list):
         out.add("envelope-shape")
@@ -795,16 +921,198 @@ def check_bundle(bundle, artifacts, out, statement_check=None):
         return None
     payload, st, sig_bytes, sig_outcomes, kids, digests = opened
     statement_check(st, artifacts, out)
+    # Design 10 step 1: at most 64 witness evidences, counting nested ones; checked after the envelope and
+    # statement, before any evidence is evaluated, as both verifiers do.
+    if witness_count(bundle["timeEvidence"]) > MAX_WITNESS_EVIDENCES:
+        out.add("witness-shape")
+        return None
     tokens = [token_bytes(ev) for ev in bundle["timeEvidence"]]
-    evidence = [check_evidence(ev, sig_bytes, out, tokens) for ev in bundle["timeEvidence"]]
+    evidence = check_evidences(bundle["timeEvidence"], sig_bytes, out, tokens, None if policy is None else PolicyView.of(policy))
     return {"payload": payload, "statement": st, "sigs": sig_bytes, "sigOutcomes": sig_outcomes, "keyids": kids,
             "keyDigests": digests, "keys": keys, "evidence": evidence}
 
 
 # ------------------------------------------------------------------ verification (design section 10)
 
+class VerificationShape(Exception):
+    """A condition that makes the whole verification evidence-shape (design 6.2, 10 step 1)."""
+
+
+MAX_NOT_AFTER = 253402300799  # 9999-12-31T23:59:59Z, the latest RFC 3339 time with a four-digit year
+
+
+def bound_time(epoch_seconds):
+    """A notAfter from integer seconds since the epoch; a bound past 9999-12-31T23:59:59Z is evidence-shape
+    (design 6.2 step 11)."""
+    if epoch_seconds > MAX_NOT_AFTER:
+        raise VerificationShape("notAfter past 9999-12-31T23:59:59Z")
+    return RF.Instant(epoch_seconds)
+
+
+class PolicyFileError(VerificationShape):
+    """A file a policy root names, needed by an evidence, is missing, unreadable or over its cap: the whole
+    verification is evidence-shape (design 10 step 1), as in the verifiers."""
+
+
+def policy_file(rel, limit):
+    try:
+        return read_capped(HERE / str(rel), limit)
+    except (OSError, TooLarge) as exc:
+        raise PolicyFileError(str(rel)) from exc
+
+
+NEEDED_FILE = {"rfc3161": ("rootCertificate", MAX_ROOT_CERTIFICATE_BYTES), "opentimestamps": ("headerFile", MAX_HEADER_FILE_BYTES)}
+
+
+def check_evidences(evidences, sig_bytes, out, tokens, policy):
+    """Design 10 step 1: evidences are taken in order and the first one refused stops the run, in a bundle and
+    in a witness bundle alike. With a policy, each evidence's needed file is read as soon as its root is found,
+    before its token or proof (PolicyFileError propagates for a file; a token or proof refusal leaves its code in
+    `out`); a witness evidence's own evidences are read one at a time as they are reached."""
+    summaries = []
+    for ev in evidences:
+        if policy is not None:
+            read_needed_files([ev], policy)
+        before = set(out)
+        summaries.append(check_evidence(ev, sig_bytes, out, tokens, policy))
+        if out - before:
+            break
+    return summaries
+
+
+def read_needed_files(evidences, policy):
+    """Read, under its cap, the file each real evidence's root names, in evidence order; raise PolicyFileError
+    for the first that is missing, unreadable or oversized. A root no evidence uses is never read, and the
+    evidences inside a witness bundle are read only when that bundle is checked (design 10 step 1)."""
+    view = PolicyView.of(policy)
+    for ev in evidences if isinstance(evidences, list) else []:
+        if not isinstance(ev, dict):
+            continue
+        root = ev.get("root")
+        if ev.get("placeholder") is not False or not isinstance(ev.get("type"), str) or ev["type"] not in NEEDED_FILE \
+                or not isinstance(root, dict):
+            continue
+        r = view.root(root.get("anchorSha256"), EVIDENCE_TYPES[ev["type"]][0])
+        key, limit = NEEDED_FILE[ev["type"]]
+        if r is not None and key in r:
+            view.file(r[key], limit)
+
+
 def find_root(policy, anchor, kind):
-    return next((r for r in policy["timeRoots"] if r["anchorSha256"] == anchor and r["kind"] == kind), None)
+    return PolicyView.of(policy).root(anchor, kind)
+
+
+def _hashable(value):
+    try:
+        hash(value)
+        return True
+    except TypeError:
+        return False
+
+
+class PolicyView:
+    """A policy indexed for one verification run, so that each lookup an evidence makes costs the same however
+    many roots, revocation entries or policy OIDs the policy lists, and the files and header chains it names
+    are read and checked once. It returns what a first-match scan of the policy returns. The policy must not
+    change while a view of it is used."""
+
+    @staticmethod
+    def of(policy):
+        return policy if isinstance(policy, PolicyView) else PolicyView(policy)
+
+    def __init__(self, policy):
+        self.policy = policy
+        self._roots = self._revocation_data = None
+        self._by_cert, self._ders, self._strings, self._files, self._chains = {}, {}, {}, {}, {}
+
+    def root(self, anchor, kind):
+        """The first time root with this anchor and kind, or None."""
+        if self._roots is None:
+            self._roots = {}
+            for r in self.policy["timeRoots"]:
+                if _hashable(r["anchorSha256"]) and _hashable(r["kind"]):
+                    self._roots.setdefault((r["anchorSha256"], r["kind"]), r)
+        return self._roots.get((anchor, kind)) if _hashable(anchor) and _hashable(kind) else None
+
+    def revocation_data(self, anchor):
+        """The first revocationData entry for this anchor, or None."""
+        if self._revocation_data is None:
+            self._revocation_data = {}
+            for rd in self.policy["revocationData"]:
+                if _hashable(rd["anchorSha256"]):
+                    self._revocation_data.setdefault(rd["anchorSha256"], rd)
+        return self._revocation_data.get(anchor) if _hashable(anchor) else None
+
+    def revocations(self, rd, certificate_sha256):
+        """The entries of `rd` naming this certificate, in order."""
+        index = self._by_cert.get(id(rd))
+        if index is None:
+            index = {}
+            for rev in rd["revocations"]:
+                index.setdefault(rev["certificateSha256"], []).append(rev)
+            self._by_cert[id(rd)] = index
+        return index.get(certificate_sha256, [])
+
+    def policy_matches(self, root, policy_der=None, policy_oid=None):
+        """Design 6.2 step 7: whether a listed policy OID matches a real token's DER (each entry encoded once) or
+        equals a placeholder's string."""
+        listed = root.get("policyOids", [])
+        if not isinstance(listed, list):  # not specified; kept as a plain scan
+            return any(RF.encode_oid(p) == policy_der for p in listed) if policy_der is not None else policy_oid in listed
+        if policy_der is not None:
+            ders = self._ders.get(id(root))
+            if ders is None:
+                ders = self._ders[id(root)] = {d for d in map(RF.encode_oid, listed) if d is not None}
+            return policy_der in ders
+        strings = self._strings.get(id(root))
+        if strings is None:
+            strings = self._strings[id(root)] = {p for p in listed if _hashable(p)}
+        return policy_oid in strings if _hashable(policy_oid) else policy_oid in listed
+
+    def file(self, rel, limit):
+        """policy_file, read once per run."""
+        key = (str(rel), limit)
+        if key not in self._files:
+            self._files[key] = policy_file(rel, limit)
+        return self._files[key]
+
+    def chain(self, rel):
+        """The header chain in a header file, read and split once per run; raises like headers_from_file."""
+        key = str(rel)
+        if key not in self._chains:
+            try:
+                self._chains[key] = HeaderChain(RF.headers_from_file(self.file(rel, MAX_HEADER_FILE_BYTES)))
+            except RF.Bad as bad:
+                self._chains[key] = bad
+        got = self._chains[key]
+        if isinstance(got, RF.Bad):
+            raise got
+        return got
+
+
+class HeaderChain:
+    """A header chain whose checks are made once: RF.header_ok for every height up to the highest asked for,
+    proceeding from the first header, and RF.linked_to_checkpoint per checkpoint."""
+
+    def __init__(self, headers):
+        self.headers, self._ok_below, self._bad, self._linked = headers, 0, False, {}
+
+    def header_ok(self, height):
+        """RF.header_ok(self.headers, height), checking each header at most once in the run."""
+        h = self._ok_below
+        while not self._bad and h <= height:
+            if not RF.header_ok_at(self.headers, h):
+                self._bad = True
+                break
+            h += 1
+        self._ok_below = h
+        return height < self._ok_below
+
+    def linked_to_checkpoint(self, height, checkpoint_height, checkpoint_sha256):
+        key = (height, checkpoint_height, checkpoint_sha256)
+        if key not in self._linked:
+            self._linked[key] = RF.linked_to_checkpoint(self.headers, height, checkpoint_height, checkpoint_sha256)
+        return self._linked[key]
 
 
 def evidence_outcome(i, summaries, policy, simulated, memo=None):
@@ -830,7 +1138,10 @@ def _outcome(i, e, summaries, policy, simulated, memo):
         return "pending", None
     if e.get("unsupported"):
         return "unsupported", None
-    root = find_root(policy, e["anchors"][0], e["kind"])
+    view = memo.get("_view")
+    if view is None or view.policy is not policy:
+        view = memo["_view"] = PolicyView(policy)
+    root = view.root(e["anchors"][0], e["kind"])
     if root is None:
         return "untrusted-root", None
     if e["type"] == "traceweave-witness":
@@ -838,7 +1149,7 @@ def _outcome(i, e, summaries, policy, simulated, memo):
         sub = list(inner)
         best = None
         for j, ie in enumerate(sub):
-            o, t = _outcome(None, ie, sub, policy, simulated, {})
+            o, t = _outcome(None, ie, sub, policy, simulated, {"_view": view})
             if o in COUNTED and t is not None and (best is None or t < best[1]):
                 best = (o, t)
         if best is None:
@@ -850,71 +1161,111 @@ def _outcome(i, e, summaries, policy, simulated, memo):
         if "headerFile" not in root:
             return "unsupported", None
         try:
-            chain = RF.headers_from_file((HERE / root["headerFile"]).read_bytes())
+            chain = view.chain(root["headerFile"])
         except RF.Bad:
             return "untrusted-root", None
-        if not chain or sha(chain[0]) != root["anchorSha256"]:
+        if not chain.headers or sha(chain.headers[0]) != root["anchorSha256"]:
             return "untrusted-root", None
         cp = root.get("checkpoint")
         if not cp:
             return "unsupported", None  # D3: a header source is trusted only up to a pinned checkpoint
-        best = None
+        # The header source itself: the checkpoint is in it, hashes to the pinned value, and every header up to
+        # it links to its parent. Otherwise no attestation can be checked against it.
+        if not chain.linked_to_checkpoint(0, cp["height"], cp["headerSha256"]):
+            return "invalid", None
+        # Design 6.2, one sufficiently deep attestation is enough. Every Bitcoin attestation is evaluated, in any
+        # order. One above the checkpoint is too recent to check (the header source is not trusted there).
+        # One that fails its Merkle root or proof of work (from the first header up to its height) is skipped.
+        # Of the rest, those with height <= checkpoint.height - minConfirmations qualify, and the others are too
+        # recent. Duplicates are evaluated like any other attestation.
+        qualifying, too_recent = [], False
         for height, commitment in e["ots"]:
-            if height >= len(chain) or chain[height][36:68] != commitment or not RF.header_ok(chain, height) \
-                    or not RF.linked_to_checkpoint(chain, height, cp["height"], cp["headerSha256"]):
+            if height > cp["height"]:
+                too_recent = True
+                continue
+            if chain.headers[height][36:68] != commitment or not chain.header_ok(height):
                 continue
             if height > cp["height"] - root["minConfirmations"]:
-                return "insufficient-confirmations", None
-            t = RF.header_time(chain[height]) + OTS_MARGIN
-            best = t if best is None else min(best, t)
-        return ("invalid", None) if best is None else ("valid", best)
+                too_recent = True
+                continue
+            qualifying.append(RF.header_time(chain.headers[height]) + OTS_MARGIN)
+        if qualifying:
+            return "valid", min(qualifying)  # the earliest block time among the qualifying ones, not the lowest height
+        return ("insufficient-confirmations" if too_recent else "invalid"), None
     if e["type"] == "rekor-v2":
         return _final(e, simulated, None)
     # rfc3161, placeholder or real
+    floor = e["exact"][0] if e["real"] else e["time"]
+    data = view.revocation_data(e["anchors"][0])
+
+    def cert_revoked(sha256_hex):
+        """Step 9 for one certificate: an entry naming it with no reasonCode or keyCompromise (RFC 3161 section 4
+        items 1-2), or with a retained reason and revokedAt no later than genTime."""
+        return data is not None and any(rev["reasonCode"] not in RETAIN_REASONS or floor >= parse_time(rev["revokedAt"])
+                                        for rev in view.revocations(data, sha256_hex))
+
     if e["real"]:
         if "rootCertificate" not in root:
             return "unsupported", None
         try:
-            root_cert = RF.Cert((HERE / root["rootCertificate"]).read_bytes())
+            root_cert = RF.Cert(view.file(root["rootCertificate"], MAX_ROOT_CERTIFICATE_BYTES))
         except RF.Bad:
             return "untrusted-root", None
         if root_cert.sha256() != root["anchorSha256"]:
             return "untrusted-root", None
         try:
-            path = RF.validate_path(e["signer"], e["certs"], root_cert, e["time"])
+            # Step 6 prefers a valid path on which no certificate is revoked for this token (step 9).
+            path = RF.validate_path(e["signer"], e["certs"], root_cert, (e["exact"][0], e["time"]), lambda c: cert_revoked(c.sha256()))
         except RF.Bad as bad:
             return ("unsupported" if bad.code == "unsupported-algorithm" else "path-invalid"), None
         e = dict(e, pathCerts=[c.sha256() for c in path])
-    if e["policyOid"] not in root.get("policyOids", []):
+    # Step 7: a real token's policy is matched by DER bytes, arcs of any size; a configured string that is not a
+    # canonical OID never matches. A placeholder's policyOid is compared as a string, as before.
+    if e["real"]:
+        if not view.policy_matches(root, policy_der=e["policyDer"]):
+            return "wrong-policy", None
+    elif not view.policy_matches(root, policy_oid=e["policyOid"]):
         return "wrong-policy", None
-    if not e["cert"][0] <= e["time"] <= e["cert"][1]:
+    if not (e["cert"][0] <= floor and e["time"] <= e["cert"][1]):
         return "invalid", None
-    data = next((rd for rd in policy["revocationData"] if rd["anchorSha256"] == e["anchors"][0]), None)
     if data is None:
         return "no-revocation-data", None
-    for rev in data["revocations"]:
-        # D5: an entry names one certificate (leaf or intermediate) by SHA-256 and applies only to paths through it.
-        if rev["certificateSha256"] not in e["pathCerts"]:
-            continue
-        # RFC 3161 section 4 items 1-2: no reasonCode, or keyCompromise, invalidates every token of that key.
-        if rev["reasonCode"] not in RETAIN_REASONS or e["time"] >= parse_time(rev["revokedAt"]):
-            return "revoked", None
+    # D5: an entry names one certificate (leaf or intermediate) by SHA-256 and applies only to paths through it.
+    if any(cert_revoked(c) for c in e["pathCerts"]):
+        return "revoked", None
     accuracy = e["accuracy"] if e["accuracy"] is not None else root.get("accuracySeconds")
+    if not isinstance(accuracy, int) or isinstance(accuracy, bool) or accuracy < 0:
+        # A policy accuracySeconds that is not a non-negative integer is not specified, and the verifiers differ
+        # (one refuses the policy, one ignores the value); the reference ignores it.
+        accuracy = None
     if accuracy is None:
         return "unsupported", None
+    # Step 11 (N1): notAfter = genTime + accuracy, rounded up to the whole second once, on the exact sum. It is
+    # computed, and the 9999-12-31T23:59:59Z cap applied, before the expiry check, as in the verifiers.
+    if e["real"]:
+        whole, frac, acc = e["exact"]
+        total = frac + (acc if acc is not None else accuracy)
+        not_after = bound_time(whole.timestamp() + math.ceil(total))
+    else:
+        not_after = bound_time(e["time"].timestamp() + accuracy)
     if parse_time(policy["verificationTime"]) > e["cert"][1]:
         # Renewal (design 6.6, RFC 4998 timestamp renewal): a valid token over this token's bytes,
         # bounded no later than the expiry of this token's TSA certificate.
         renewed = False
-        for j, other in enumerate(summaries):
-            if i is not None and other is not None and other["target"] == ("evidence", i):
-                o, t = evidence_outcome(j, summaries, policy, simulated, memo)
-                if o in COUNTED and t is not None and t <= e["cert"][1]:
-                    renewed = True
+        renewers = memo.get("_renewers")
+        if renewers is None or renewers[0] is not summaries:
+            index = {}
+            for j, other in enumerate(summaries):
+                if other is not None and other["target"][0] == "evidence":
+                    index.setdefault(other["target"][1], []).append(j)
+            renewers = memo["_renewers"] = (summaries, index)
+        for j in renewers[1].get(i, []) if i is not None else []:  # the tokens over this token's bytes, in order
+            o, t = evidence_outcome(j, summaries, policy, simulated, memo)
+            if o in COUNTED and t is not None and t <= e["cert"][1]:
+                renewed = True
         if not renewed:
             return "expired-unrenewed", None
-    return _final(e, simulated, e["time"] + timedelta(seconds=accuracy))
-
+    return _final(e, simulated, not_after)
 
 def independence_classes(policy, counted):
     """Union-find over the policy's independence groups (S4): an evidence that rests on several anchors
@@ -954,12 +1305,39 @@ def signature_bounds(summaries, outcomes, policy, n_sigs):
     return out
 
 
+RENEWAL_IN_PROGRESS = ("renewal-in-progress", None)  # never counted, never written
+
+
 def outcomes_for(ctx, policy, simulated):
+    """Every evidence's outcome. A renewal is evaluated before the evidence it renews, iteratively, so a chain of
+    renewals of any length needs no recursion. In a cycle of renewals (A renews B and B renews A, or A renews
+    itself) an evidence still being evaluated does not renew; the verifiers differ on such cycles."""
+    summaries = ctx["evidence"]
+    renewers = {}
+    for j, other in enumerate(summaries):
+        if other is not None and other["target"][0] == "evidence":
+            renewers.setdefault(other["target"][1], []).append(j)
     memo = {}
-    return [evidence_outcome(i, ctx["evidence"], policy, simulated, memo) for i in range(len(ctx["evidence"]))]
+    for start in range(len(summaries)):
+        if start in memo:
+            continue
+        memo[start] = RENEWAL_IN_PROGRESS
+        stack = [(start, 0)]
+        while stack:
+            node, k = stack[-1]
+            kids = renewers.get(node, [])
+            if k < len(kids):
+                stack[-1] = (node, k + 1)
+                if kids[k] not in memo:
+                    memo[kids[k]] = RENEWAL_IN_PROGRESS
+                    stack.append((kids[k], 0))
+                continue
+            stack.pop()
+            memo[node] = _outcome(node, summaries[node], summaries, policy, simulated, memo)  # still in progress inside
+    return [memo[i] for i in range(len(summaries))]
 
 
-FAR = datetime.max.replace(tzinfo=timezone.utc)
+FAR = RF.Instant(MAX_NOT_AFTER + 1)  # later than any time a fixture or a bound can name
 
 
 def load_events(event_paths, policy, simulated, out):
@@ -1013,7 +1391,7 @@ def evaluate_events(evs, policy):
     `compromised` event for K disputes rotations and retirements of K with E >= max(Tc, E_c - lookback),
     except the rotation that gives the report's own signer standing: a successor's report never disputes
     its own appointment."""
-    lookback = timedelta(seconds=policy["compromiseLookbackSeconds"])
+    lookback = policy["compromiseLookbackSeconds"]
     order = sorted(evs, key=lambda e: (e["E"] or FAR, e["hash"]))
     applied, status, superseded, standing = [], {}, {}, {}
     for e in order:
@@ -1051,7 +1429,7 @@ def evaluate_events(evs, policy):
             disputed |= {h for _, _, h in group}
     for c in applied:
         if c["event"] == "compromised":
-            start = max(c["claimed"], c["E"] - lookback)
+            start = max(c["claimed"], minus_seconds(c["E"], lookback))
             for r in applied:
                 own = standing[c["hash"]]
                 # The exemption covers the report's own appointment: every rotation of the target to the
@@ -1080,9 +1458,10 @@ def signer_trust(digest, sig_outcome, bound, policy, ok_events, all_applied):
         return "not-evaluated"
     b = bound["quorum"]  # S1: event decisions use the quorum bound only
     trusted_from = {k: None for k in policy["trustedKeys"]}
+    trusted = set(policy["trustedKeys"])
     for rk in policy.get("recoveryKeys", []):
         # A recovery key replaces a trusted key, and only for bounds from its own notBefore (RD18).
-        if rk["recovers"] in policy["trustedKeys"] and rk["keySha256"] not in trusted_from:
+        if rk["recovers"] in trusted and rk["keySha256"] not in trusted_from:
             trusted_from[rk["keySha256"]] = parse_time(rk["notBefore"])
     for r in sorted((e for e in ok_events if e["event"] == "rotated"), key=lambda e: (e["E"], e["hash"])):
         since = trusted_from.get(r["target"], FAR)
@@ -1098,12 +1477,12 @@ def signer_trust(digest, sig_outcome, bound, policy, ok_events, all_applied):
     if since is not None and (b is None or b < since):
         return "untrusted"
     status = "trusted"
-    lookback = timedelta(seconds=policy["compromiseLookbackSeconds"])
+    lookback = policy["compromiseLookbackSeconds"]
     for e in all_applied:  # disputed events never grant trust, but they still restrict it
         if e["target"] != digest:
             continue
         if e["event"] == "compromised":
-            start = max(e["claimed"], e["E"] - lookback)
+            start = max(e["claimed"], minus_seconds(e["E"], lookback))
             if b is None or b >= e["E"]:
                 status = "untrusted"
             elif b >= start and status == "trusted":
@@ -1124,10 +1503,11 @@ def expected_result(ctx, artifacts, policy, simulated, bundle_sha, event_paths, 
     st = ctx["statement"]
     pred = st["predicate"]
     outs = outcomes_for(ctx, policy, simulated)
+    view = PolicyView(policy)
     ev_out = []
     for i, (e, (o, t)) in enumerate(zip(ctx["evidence"], outs)):
         target = None if e is None else ({"signatureIndex": e["target"][1]} if e["target"][0] == "sig" else {"evidenceIndex": e["target"][1]})
-        rd = None if e is None else next((r for r in policy["revocationData"] if r["anchorSha256"] == e["anchors"][0]), None)
+        rd = None if e is None else view.revocation_data(e["anchors"][0])
         ev_out.append({"index": i, "target": target, "type": e["type"] if e else None, "anchorSha256": e["anchors"][0] if e else None,
                        "outcome": o, "notAfter": fmt_time(t), "revocationDataAsOf": rd["asOf"] if rd and e["type"] == "rfc3161" else None})
     bounds = signature_bounds(ctx["evidence"], outs, policy, len(ctx["sigs"]))
@@ -1196,16 +1576,16 @@ def check_policy(policy, out, simulated=False):
         except ValueError:
             return False
 
-    if not isinstance(policy, dict):
+    if not isinstance(policy, dict) or not json_depth_ok(policy):
         out.add("result-mismatch")
         return False
     if "trustedKeyids" in policy or any(HEX16.match(str(k)) for k in policy.get("trustedKeys", [])):
         out.add("key-identity-by-hint")  # B3: trust is by SHA-256 of the full key, never the 64-bit hint
         return False
     lb = policy.get("compromiseLookbackSeconds")
-    if set(policy) != POLICY_KEYS or not isinstance(policy["quorum"], int) or isinstance(policy["quorum"], bool) or policy["quorum"] < 1 \
+    if set(policy) != POLICY_KEYS or not isinstance(policy["quorum"], int) or isinstance(policy["quorum"], bool) or not 1 <= policy["quorum"] <= MAX_SAFE_INTEGER \
             or not all(HEX64.match(str(k)) for k in policy["trustedKeys"]) or not valid_time(policy["verificationTime"]) \
-            or not isinstance(lb, int) or isinstance(lb, bool) or lb < 0 \
+            or not isinstance(lb, int) or isinstance(lb, bool) or not 0 <= lb < 2 ** 63 \
             or not isinstance(policy["recoveryKeys"], list) \
             or any(not isinstance(rk, dict) or set(rk) != {"keySha256", "recovers", "notBefore"} or not HEX64.match(str(rk["keySha256"]))
                    or not HEX64.match(str(rk["recovers"])) or not valid_time(rk["notBefore"]) for rk in policy["recoveryKeys"]):
@@ -1222,21 +1602,22 @@ def check_policy(policy, out, simulated=False):
         # a production policy must validate checkpoint/confirmations even without headerFile.
         if r["kind"] == "bitcoin-proof-of-work" and (not simulated or "headerFile" in r):
             mc, cp = r.get("minConfirmations"), r.get("checkpoint")
-            if not isinstance(mc, int) or isinstance(mc, bool) or mc < 1 or not isinstance(cp, dict) or set(cp) != {"height", "headerSha256"} \
-                    or not isinstance(cp["height"], int) or isinstance(cp["height"], bool) or cp["height"] < 0 or not HEX64.match(str(cp["headerSha256"])):
-                out.add("result-mismatch")  # draft-4 review: minConfirmations and the checkpoint shape are validated
+            if not isinstance(mc, int) or isinstance(mc, bool) or not 1 <= mc <= MAX_SAFE_INTEGER or not isinstance(cp, dict) \
+                    or set(cp) != {"height", "headerSha256"} or not isinstance(cp["height"], int) or isinstance(cp["height"], bool) \
+                    or not 0 <= cp["height"] <= MAX_SAFE_INTEGER or not HEX64.match(str(cp["headerSha256"])):
+                out.add("result-mismatch")  # draft-4 review: minConfirmations and the checkpoint shape are validated; both at most 2^53 - 1
                 return False
     for rd in policy["revocationData"]:
-        if set(rd) != {"anchorSha256", "source", "asOf", "revocations"} or not TIME.match(str(rd["asOf"])) \
+        if set(rd) != {"anchorSha256", "source", "asOf", "revocations"} or not valid_time(rd["asOf"]) \
                 or any(set(rev) != {"certificateSha256", "revokedAt", "reasonCode"} or rev["reasonCode"] not in ALL_REASONS
-                       or not HEX64.match(str(rev["certificateSha256"])) for rev in rd["revocations"]):
+                       or not HEX64.match(str(rev["certificateSha256"])) or not valid_time(rev["revokedAt"]) for rev in rd["revocations"]):
             out.add("result-mismatch")
             return False
     return True
 
 
 def check_result(res, meta, out):
-    for key, _ in walk_keys(res):
+    for key in walk_keys(res):
         k = key.lower()
         if k in SINGLE_VERDICT_KEYS:
             out.add("single-verdict")
@@ -1247,15 +1628,27 @@ def check_result(res, meta, out):
     if not check_policy(res.get("policy"), out, simulated=res.get("simulated") is True):
         return
     bundle_path = HERE / meta["bundle"]
-    bundle = strict_loads(bundle_path.read_text(encoding="utf-8"))["object"]
+    try:
+        bundle = strict_loads(read_capped(bundle_path, MAX_BUNDLE_BYTES).decode("utf-8"))["object"]
+    except TooLarge:
+        out.add("input-too-large")
+        return
     artifacts = {a["subjectIndex"]: load_source(a["source"]) for a in meta.get("artifacts", [])}
     inner = set()
-    ctx = check_bundle(bundle, artifacts, inner)
+    try:
+        ctx = check_bundle(bundle, artifacts, inner, policy=res["policy"])
+    except VerificationShape:
+        out.add("evidence-shape")  # design 10 step 1: a file an evidence needs is missing, unreadable or oversized
+        return
     if ctx is None or inner - {"subject-mismatch", "possession-mismatch", "signature-invalid"}:
         out.add("result-mismatch")
         return
-    exp = expected_result(ctx, artifacts, res["policy"], res.get("simulated"), sha(bundle_path.read_bytes()),
-                          meta.get("keyEvents", []), out)
+    try:
+        exp = expected_result(ctx, artifacts, res["policy"], res.get("simulated"), sha(bundle_path.read_bytes()),
+                              meta.get("keyEvents", []), out)
+    except VerificationShape:  # a notAfter past 9999 (6.2 step 11); files were read in check_bundle
+        out.add("evidence-shape")
+        return
     got_o, exp_o = res.get("outcomes", {}), exp["outcomes"]
     got_t, exp_t = got_o.get("time", []), exp_o["time"]
     claimed = exp_o["claimedCreatedAt"]["value"]
@@ -1489,7 +1882,8 @@ def check_key_event_statement(st, out):
           and HEX64.match(str(digest)) and pred.get("keyid") == str(digest)[:16]
           and (pred.get("event") == "rotated") == ("successorPublicKeyHex" in pred)
           and (pred.get("event") == "compromised") == ("compromisedNotBefore" in pred)
-          and set(pred) <= {"eventVersion", "keyid", "event", "successorPublicKeyHex", "compromisedNotBefore"})
+          and set(pred) <= {"eventVersion", "keyid", "event", "successorPublicKeyHex", "compromisedNotBefore"}
+          and ("compromisedNotBefore" not in pred or is_time(pred["compromisedNotBefore"])))
     if not ok:
         out.add("key-event-shape")
 
@@ -1545,7 +1939,7 @@ def check_wire_parts(parts, out):
             continue
         if "raw" in part or "url" in part:
             out.add("content-on-wire")
-        for key, _ in walk_keys(part.get("data")):
+        for key in walk_keys(part.get("data")):
             if key in FORBIDDEN_KEYS:
                 out.add("forbidden-field")
 
@@ -1591,7 +1985,7 @@ def check_request(req, meta, out):
             out.add("evidence-wrong-target")
 
 
-def check_witness_bundle(wb, presented, out):
+def check_witness_bundle(wb, presented, out, policy=None):
     """Returns {"keyDigest", "inner": [evidence summaries over the witness signature]} or None."""
     if not isinstance(wb, dict) or set(wb) != {"bundleVersion", "envelope", "verificationMaterial", "timeEvidence"}:
         out.add("witness-shape")
@@ -1605,7 +1999,7 @@ def check_witness_bundle(wb, presented, out):
     if st.get("predicateType") != WITNESS_TYPE or not isinstance(pred, dict):
         out.add("witness-shape")
         return None
-    for key, _ in walk_keys(pred):
+    for key in walk_keys(pred):
         if key.lower() in AUTHORSHIP_KEYS:
             out.add("authorship-claim")
     allowed = {"witnessVersion", "presentedKind", "receivedAt", "caller", "requestMessageId", "notShown"}
@@ -1618,7 +2012,7 @@ def check_witness_bundle(wb, presented, out):
     if st["subject"][0]["digest"]["sha256"] != presented:
         out.add("evidence-wrong-target")
     tokens = [token_bytes(ev) for ev in wb["timeEvidence"]]
-    inner = [check_evidence(ev, sigs, out, tokens) for ev in wb["timeEvidence"]]
+    inner = check_evidences(wb["timeEvidence"], sigs, out, tokens, policy)
     inner = [e for e in inner if e is not None and e["type"] == "rfc3161" and e["target"][0] == "sig"]
     return {"keyDigest": digests[0], "inner": inner}
 
@@ -1657,7 +2051,7 @@ def check_mcp_tool(tool, meta, out):
     if ann.get("readOnlyHint", False) or ann.get("openWorldHint", True) is not True or ann.get("idempotentHint", False) \
             or ann.get("destructiveHint", True) is not False:
         out.add("mcp-tool-shape")
-    for key, _ in walk_keys(tool.get("outputSchema", {})):
+    for key in walk_keys(tool.get("outputSchema", {})):
         if key in FORBIDDEN_KEYS - {"source"}:
             out.add("forbidden-field")
 
@@ -1692,9 +2086,11 @@ CHECKS.update({"verification-result": check_result, "report-link": check_link, "
 
 def check_file(path):
     try:
-        doc = strict_loads(path.read_text(encoding="utf-8"))
+        doc = strict_loads(read_capped(path, MAX_BUNDLE_BYTES).decode("utf-8"))
     except Dup:
         return {"duplicate-key"}, None
+    except TooLarge:
+        return {"input-too-large"}, None
     meta, obj = doc.get("fixture", {}), doc.get("object")
     out = check_object(meta.get("kind"), obj, meta)
     if set(doc) != {"fixture", "object"} or meta.get("notice") != FIXTURE_NOTICE:
@@ -1721,6 +2117,119 @@ def self_test():
     subs, subs_missed, trans, trans_missed = reference_error_detection()
     assert subs_missed == 0, subs_missed
     assert text_reference("ab" * 32) == "tw1-NENTQAXBNENTQAXBNENTQAXBNE4"
+    # DER is read in time linear in its size, however deep it nests: about 3 MB of 600,000 nested SEQUENCEs is read
+    # in well under a second, and a request carrying them in an extension does not read them at all.
+    headers, length = [], 2
+    for _ in range(600000):
+        header = b"\x30" + RF._len(length)
+        headers.append(header)
+        length += len(header)
+    deep = b"".join(reversed(headers)) + b"\x05\x00"
+    assert len(deep) > 2_900_000
+    started = time.perf_counter()
+    RF.parse(deep)
+    assert time.perf_counter() - started < 1.0
+    imprint = b"\x30\x31\x30\x0d\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x01\x05\x00\x04\x20" + bytes(32)
+    content = b"\x02\x01\x01" + imprint + b"\xa0" + RF._len(len(deep)) + deep
+    started = time.perf_counter()
+    RF.parse_request(b"\x30" + RF._len(len(content)) + content)
+    assert time.perf_counter() - started < 0.1
+    # Decimal numbers of any length (genTime fractions, OID arcs) never meet Python's int/str conversion limit.
+    for n in (4300, 4301, 12345):
+        digits = "1" * (n - 1) + "7"
+        assert RF.int_to_decimal(RF.decimal_to_int(digits)) == digits
+        exact = Fraction(RF.decimal_to_int(digits), 10 ** n)
+        for acc in (Fraction(0), Fraction(888888, 10 ** 6), Fraction(888889, 10 ** 6), Fraction(3, 5)):
+            assert math.ceil(RF.fraction_of(digits) + acc) == math.ceil(exact + acc)
+        # An OID with an arc this long is named by its DER bytes, not converted to decimal.
+        der = RF.encode_oid_any_length("2.999." + "9" * n)
+        assert RF.oid(RF.Node(0x06, der)) == "der:" + der.hex()
+    # Input whose cost grows faster than its size if read naively is read in linear time: a token whose TSTInfo.policy
+    # is one 400 KB arc (matched by its DER bytes, never written in decimal); an OID with such an arc, named by its
+    # bytes; a JSON integer of 5,000 digits, read as an out-of-range stand-in; and JSON nested 1,000,000 deep, which
+    # is read or refused as not strict JSON (ValueError), never a RecursionError.
+    real_doc = strict_loads((HERE / "fixtures/bundle-real.json").read_text(encoding="utf-8"))["object"]
+    tree = RF.parse(b64d(real_doc["timeEvidence"][0]["token"]))
+    octets = tree[1][1][0][2][1][0]
+    tst = RF.parse(octets.value)
+    tst.children[1] = RF.Node(0x06, b"\x88\x37" + b"\x81" * 400_000 + b"\x01")
+    octets.value = RF.encode(tst)
+    started = time.perf_counter()
+    assert RF.parse_response(RF.encode(tree))["policyOid"] is None
+    assert RF.oid(tst[1]).startswith("der:883781")
+    assert strict_loads('{"n": ' + "9" * 5000 + "}")["n"] == JSON_INT_HUGE
+    try:
+        strict_loads("[" * 1_000_000 + "]" * 1_000_000)
+    except ValueError:
+        pass
+    assert time.perf_counter() - started < 1.0
+    # Path building (design 6.2 step 6): 30 decoys that all sign one another, none leading to the root, beside a
+    # signer whose own path fails. The search does not enter the decoys, so it ends at once. Signatures are
+    # simulated by name, so no private key is needed.
+    root_cert = RF.Cert((HERE / "real-format/test-root-ca.der").read_bytes())
+    leaf = RF.parse_response(b64d(real_doc["timeEvidence"][0]["token"]))
+    leaf_cert = RF.read_certs(leaf)[0]
+    decoys = []
+    for k in range(30):
+        d = copy.copy(leaf_cert)
+        d.subject_der = d.issuer_der = b"decoy cluster"
+        decoys.append(d)
+    entry = copy.copy(leaf_cert)
+    entry.subject_der, entry.issuer_der = leaf_cert.issuer_der, b"decoy cluster"
+    real_signed_by, calls = RF.cert_signed_by, [0]
+
+    def by_name(child, issuer):
+        calls[0] += 1
+        return real_signed_by(child, issuer) if issuer is root_cert else child.issuer_der == issuer.subject_der
+
+    RF.cert_signed_by = by_name
+    try:
+        started = time.perf_counter()
+        try:
+            RF.validate_path(leaf_cert, [leaf_cert, entry] + decoys, root_cert, RF.Instant(4102444800))  # 2100: no path is valid
+        except RF.Bad:
+            pass
+        assert time.perf_counter() - started < 1.0 and calls[0] < 2000
+    finally:
+        RF.cert_signed_by = real_signed_by
+    # Path building, timed: 31 same-named CA certificates with the costliest keys the RSA bounds allow (8,192 bits,
+    # exponent 2^32 - 1), none leading to the root. The search must not check their signatures against one another.
+    dense = []
+    for k in range(31):
+        d = copy.copy(root_cert)
+        d.subject_der = d.issuer_der = b"dense"
+        d.n = (1 << 8191) | int.from_bytes(hashlib.sha256(b"dense %d" % k).digest() * 32, "big") >> 1 | 1
+        d.e = 2 ** 32 - 1
+        d.signature = bytes([1]) * 1024
+        dense.append(d)
+    dense_leaf = copy.copy(leaf_cert)
+    dense_leaf.issuer_der = b"dense"
+    dense_leaf.signature = bytes([1]) * 1024
+
+    def dense_signed_by(child, issuer):  # the full 8,192-bit RSA computation, and every same-named link holds
+        if issuer is root_cert:
+            return real_signed_by(child, issuer)
+        pow(int.from_bytes(child.signature, "big"), issuer.e, issuer.n)
+        return child.issuer_der == issuer.subject_der
+
+    RF.cert_signed_by = dense_signed_by
+    try:
+        started = time.perf_counter()
+        try:
+            RF.validate_path(dense_leaf, [dense_leaf] + dense, root_cert, leaf["genTime"])
+            dense_result = "path"
+        except RF.Bad as bad:
+            dense_result = bad.code
+        elapsed = time.perf_counter() - started
+    finally:
+        RF.cert_signed_by = real_signed_by
+    assert dense_result == "path-invalid" and elapsed < 1.0, (dense_result, elapsed)
+    # Design 6.2 step 7: a listed policy OID has at most 1,024 characters, checked before anything is converted, so
+    # even a 1,000,000-digit entry is set aside at once.
+    assert RF.encode_oid("2.999." + "1" * 1018) is not None and RF.encode_oid("2.999." + "1" * 1019) is None
+    started = time.perf_counter()
+    assert RF.encode_oid("2.999." + "9" * 1_000_000) is None
+    assert time.perf_counter() - started < 0.1
 
 
 def reference_error_detection():
@@ -1874,7 +2383,9 @@ def wrong_implementation_self_test(verbose):
     root_cert = RF.Cert((HERE / "real-format/test-root-ca.der").read_bytes())
     for vec in ("issued-by-end-entity", "expired-intermediate"):
         f = RF.parse_response((HERE / f"real-format/rfc3161-response-{vec}.der").read_bytes())
-        signer = next(c for c in f["certs"] if (c.issuer_der, c.serial) == f["sid"])
+        RF.read_certs(f)
+        RF.read_signer_info(f)
+        signer = next(c for c in f["certs"] if c.issuer_der == f["sid"][0] and c.serial_der == f["sidSerialDer"] and RF.ess_binds(f, c))
         try:
             RF.validate_path(signer, f["certs"], root_cert, f["genTime"])
             rejects = False
@@ -1935,6 +2446,65 @@ def wrong_implementation_self_test(verbose):
     naive_open_accepts = catalogue_commitment(bytes.fromhex(reused_obj["catalogueOpening"]["nonceHex"]), reused_cat) == reused_st["predicate"]["catalogue"]["sha256"]
     cases.append(("catalogueOpening reusing predicate.nonce passes commitment check alone (CD-B2)", naive_open_accepts,
                   check_file(HERE / "negative/neg-opening-nonce-reused-predicate.json")[0] == {"nonce-reused"}))
+    # Design 10 step 1: a bundle file one byte over 16 MiB parses without the cap, and is refused with it.
+    body = b'{"fixture": {}, "object": {}}'
+    over = body + b" " * (MAX_BUNDLE_BYTES + 1 - len(body))
+    try:
+        capped(over, MAX_BUNDLE_BYTES)
+        refused = False
+    except TooLarge:
+        refused = True
+    cases.append(("bundle file of 16 MiB + 1 byte parsed without the input cap (input-too-large)",
+                  isinstance(strict_loads(over.decode()), dict), refused and capped(over[:-1], MAX_BUNDLE_BYTES) is not None))
+    # The same cap on the check_result path: the bundle a result names is read under it. Lowering the cap below
+    # that bundle file's size (and above the result file's) must turn a passing result into input-too-large.
+    res_path, bundle_size = HERE / "fixtures/verification-result-64-witnesses.json", (HERE / "fixtures/bundle-64-witnesses.json").stat().st_size
+    saved = MAX_BUNDLE_BYTES
+    try:
+        globals()["MAX_BUNDLE_BYTES"] = bundle_size - 1
+        assert res_path.stat().st_size < bundle_size - 1
+        capped_got = check_file(res_path)[0]
+    finally:
+        globals()["MAX_BUNDLE_BYTES"] = saved
+    cases.append(("bundle named by a result read without the input cap (check_result path, input-too-large)",
+                  check_file(res_path)[0] == set(), capped_got == {"input-too-large"}))
+    # Design 10 step 1: evidences are taken in order, each one's file read just before its own checks. Reading
+    # every evidence's file before any token check reports evidence-shape for a bundle whose first evidence is
+    # already refused for its imprint.
+    t1 = HERE / "negative/neg-real-two-faults-imprint-then-header.json"
+    t1_doc = strict_loads(t1.read_text(encoding="utf-8"))
+    try:
+        read_needed_files(load_fixture(t1_doc["fixture"]["bundle"])["timeEvidence"], t1_doc["object"]["policy"])
+        all_files_first = set()
+    except PolicyFileError:
+        all_files_first = {"evidence-shape"}
+    cases.append(("every evidence's file read before any token check (two faults in two evidences, 10 step 1)",
+                  all_files_first == {"evidence-shape"}, check_file(t1)[0] == {"result-mismatch"}))
+    # Design 6.2 step 6: a malformed entry in the token's certificates field refuses the token. A reader that skips
+    # entries it cannot parse accepts it.
+    d6 = strict_loads((HERE / "negative/neg-real-decoy-unparseable-refuses.json").read_text(encoding="utf-8"))
+    f = RF.parse_response(b64d(d6["object"]["token"]))
+    f["certs"] = [n for n in f["certs"] if RF.cert_profile_ok(n)]
+    try:
+        RF.check_token(f, d6["object"]["target"]["sha256"], b64d(d6["object"]["request"]))
+        skipping_accepts = True
+    except RF.Bad:
+        skipping_accepts = False
+    cases.append(("malformed certificates entry skipped instead of refusing the token (6.2 step 6)", skipping_accepts,
+                  check_file(HERE / "negative/neg-real-decoy-unparseable-refuses.json")[0] == {"evidence-shape"}))
+    # Design 6.2: a proof of exactly 1 MiB is read; one byte more is evidence-shape.
+    def pending_proof(size):
+        head = RF.OTS_MAGIC + b"\x01\x08" + bytes(32) + b"\x00" + RF.OTS_PENDING
+        n = size - len(head) - 3
+        return head + bytes([0x80 | (n & 0x7F), 0x80 | ((n >> 7) & 0x7F), n >> 14]) + b"u" * n
+    at_limit, over_limit = pending_proof(RF.OTS_MAX_PROOF_BYTES), pending_proof(RF.OTS_MAX_PROOF_BYTES + 1)
+    try:
+        RF.ots_parse(over_limit)
+        refused = False
+    except RF.Bad as bad:
+        refused = bad.code == "evidence-shape"
+    cases.append(("OpenTimestamps proof of 1 MiB + 1 byte read without the proof cap (6.2)",
+                  len(at_limit) == RF.OTS_MAX_PROOF_BYTES and len(RF.ots_parse(at_limit)[1]) == 1, refused))
     failures = 0
     for name, wrong_misbehaves, caught in cases:
         ok = wrong_misbehaves and caught
@@ -1977,12 +2547,13 @@ def main(argv):
             exercised.add(strict_loads(path.read_text(encoding="utf-8"))["fixture"]["expect"]["code"])
         except Dup:
             exercised.add(path.stem.removeprefix("neg-"))
-    unexercised = sorted(set(CODES) - exercised)
+    unexercised = sorted(set(CODES) - exercised - SELF_TESTED_CODES)
     if unexercised:
         failures += 1
         print("FAIL codes without a negative fixture:", ", ".join(unexercised))
     print(f"{counts['fixtures']} positive fixtures, {counts['negative']} negative fixtures, {wrong_count} wrong-implementation "
-          f"cases, {len(CODES)} codes ({len(CODES) - len(unexercised)} exercised by a negative); "
+          f"cases, {len(CODES)} codes ({len(set(CODES) & exercised)} exercised by a negative, "
+          f"{len(SELF_TESTED_CODES - exercised)} by a wrong-implementation case); "
           f"{'all as expected' if not failures else f'{failures} failure(s)'}")
     return 1 if failures else 0
 

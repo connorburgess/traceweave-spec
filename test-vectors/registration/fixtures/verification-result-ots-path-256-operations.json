@@ -1,0 +1,150 @@
+{
+  "fixture": {
+    "kind": "verification-result",
+    "description": "Limit: a path of exactly 256 operations (append, then 255 SHA-256) to an attestation at height 1. OpenTimestamps outcome `valid`, notAfter 2026-11-23T12:42:00Z.",
+    "notice": "Illustrative fixture for spec/registration-record.md. Synthetic data and a public test-only key; it registers nothing and proves nothing.",
+    "bundle": "aux/bundle-ots-path-256-operations.json",
+    "artifacts": [
+      {
+        "subjectIndex": 0,
+        "source": "test-vectors/matching/extraction-go.json#mv-go-sum"
+      }
+    ]
+  },
+  "object": {
+    "resultVersion": "traceweave-registration-verification-draft-5",
+    "simulated": false,
+    "inputs": {
+      "bundleSha256": "3fb10129d8466755196aed915998b7bd85d8f9310a7e595069ad29b9dd71a2ad",
+      "artifacts": [
+        {
+          "subjectIndex": 0,
+          "sha256": "974c8d0ad144c3c39e9f1ce410740f449f623bffd29c750e8ed3bd68640b697c"
+        }
+      ],
+      "keyEvents": []
+    },
+    "policy": {
+      "quorum": 2,
+      "timeRoots": [
+        {
+          "anchorSha256": "ba5c2850a36caee83cb5133747a48c310c9c5ff62ad20c5518d8ba817472820e",
+          "kind": "tsa-certificate-chain",
+          "independenceGroup": "test-tsa",
+          "policyOids": [
+            "2.999.1"
+          ],
+          "rootCertificate": "real-format/test-root-ca.der"
+        },
+        {
+          "anchorSha256": "a2bf64e247f724601cdd965e9bcd40706380a8c0efa6d07f0495a179f0f355e6",
+          "kind": "bitcoin-proof-of-work",
+          "independenceGroup": "synthetic-chain",
+          "headerFile": "aux/headers-multi.bin",
+          "minConfirmations": 6,
+          "checkpoint": {
+            "height": 12,
+            "headerSha256": "500b9d889dfddcceaaeff2996ae946df7fd80f1eb0f564c9877832b55b2175dd"
+          }
+        }
+      ],
+      "trustedKeys": [
+        "18c3eead08646614bc860bf74369ac1f13fb18f914b443401c5542debd006318"
+      ],
+      "recoveryKeys": [],
+      "revocationData": [
+        {
+          "anchorSha256": "ba5c2850a36caee83cb5133747a48c310c9c5ff62ad20c5518d8ba817472820e",
+          "source": "real-format test CA: no CRL issued",
+          "asOf": "2026-11-24T12:00:00Z",
+          "revocations": []
+        }
+      ],
+      "compromiseLookbackSeconds": 2592000,
+      "verificationTime": "2026-11-24T12:00:00Z"
+    },
+    "outcomes": {
+      "envelope": "ok",
+      "statement": "ok",
+      "signatures": [
+        {
+          "index": 0,
+          "keyid": "18c3eead08646614",
+          "keySha256": "18c3eead08646614bc860bf74369ac1f13fb18f914b443401c5542debd006318",
+          "outcome": "valid"
+        }
+      ],
+      "keyEvents": [],
+      "signerTrust": [
+        {
+          "index": 0,
+          "outcome": "trusted"
+        }
+      ],
+      "subjects": [
+        {
+          "index": 0,
+          "outcome": "match"
+        }
+      ],
+      "possession": [
+        {
+          "index": 0,
+          "outcome": "match"
+        }
+      ],
+      "catalogue": "not-supplied",
+      "timeEvidence": [
+        {
+          "index": 0,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "rfc3161",
+          "anchorSha256": "ba5c2850a36caee83cb5133747a48c310c9c5ff62ad20c5518d8ba817472820e",
+          "outcome": "valid",
+          "notAfter": "2026-11-24T03:20:08Z",
+          "revocationDataAsOf": "2026-11-24T12:00:00Z"
+        },
+        {
+          "index": 1,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "opentimestamps",
+          "anchorSha256": "a2bf64e247f724601cdd965e9bcd40706380a8c0efa6d07f0495a179f0f355e6",
+          "outcome": "valid",
+          "notAfter": "2026-11-23T12:42:00Z",
+          "revocationDataAsOf": null
+        }
+      ],
+      "time": [
+        {
+          "signatureIndex": 0,
+          "keyid": "18c3eead08646614",
+          "keySha256": "18c3eead08646614bc860bf74369ac1f13fb18f914b443401c5542debd006318",
+          "outcome": "quorum-met",
+          "quorum": 2,
+          "distinctRoots": 2,
+          "notAfterAnyRoot": "2026-11-23T12:42:00Z",
+          "notAfterQuorum": "2026-11-24T03:20:08Z"
+        }
+      ],
+      "claimedCreatedAt": {
+        "value": "2026-11-20T09:00:00Z",
+        "status": "claimed-only",
+        "comparedWith": "2026-11-23T12:42:00Z"
+      },
+      "declaredAiUse": {
+        "status": "not-declared"
+      }
+    },
+    "notShown": [
+      "authorship",
+      "originality",
+      "first-creation",
+      "ownership",
+      "permission"
+    ]
+  }
+}

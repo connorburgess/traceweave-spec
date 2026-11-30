@@ -25,6 +25,7 @@ import copy
 import hashlib
 import importlib.util
 import json
+from datetime import timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -385,6 +386,992 @@ def build_real():
                                         "quorum-miscount", bundle=BR, artifacts=ART))
 
 
+# ------------------------------------------------------------------ OpenTimestamps confirmation rule and safety limits
+# Design 6.2 (one sufficiently deep attestation is enough; OpenTimestamps limits) and 10 step 1 (counts).
+# Deterministic: header chains are mined here at regtest difficulty into aux/*.bin, and header h of each chain
+# commits to the result of a fixed branch path(h) applied to the fixture signature's digest.
+
+T0 = 1795429920  # 2026-11-23T10:32:00Z, as in make_real_vectors.py
+REGTEST_BITS = 0x207FFFFF
+OTS_NONCE = {h: label(f"traceweave OpenTimestamps attestation fixture, height {h}; test only")[:16] for h in range(64)}
+UNKNOWN_ATTESTATION = label("traceweave unknown OpenTimestamps attestation tag; test only")[:8]
+PAD_4064 = (label("traceweave OpenTimestamps 4,096-byte message fixture; test only") * 127)[:4096 - 32]
+
+
+def varuint(n):
+    out = b""
+    while True:
+        b, n = n & 0x7F, n >> 7
+        out += bytes([b | (0x80 if n else 0)])
+        if not n:
+            return out
+
+
+def varbytes(b):
+    return varuint(len(b)) + b
+
+
+def dsha(b):
+    return hashlib.sha256(hashlib.sha256(b).digest()).digest()
+
+
+def mine(prev, merkle, t, bits=REGTEST_BITS, accept=None):
+    """A Bitcoin-format header over `prev` and `merkle`, with the first nonce whose hash `accept`s (by default:
+    meets the target that `bits` encodes under the verifiers' decoding)."""
+    target = C.RF.compact_target(bits)
+    for nonce in range(1 << 32):
+        hdr = (4).to_bytes(4, "little") + prev + merkle + t.to_bytes(4, "little") + bits.to_bytes(4, "little") + nonce.to_bytes(4, "little")
+        h = dsha(hdr)
+        v = int.from_bytes(h, "little")
+        if (accept(v) if accept else v <= target):
+            return hdr, h
+    raise RuntimeError("no nonce")
+
+
+def path(h):
+    """The operations of branch h: append a per-height nonce and hash, except two at the limits: height 1 has
+    256 operations (append, then 255 SHA-256), and height 2 appends to a 4,096-byte message."""
+    if h == 1:
+        return [(0xF0, OTS_NONCE[1])] + [(0x08, None)] * 255
+    if h == 2:
+        return [(0xF0, PAD_4064), (0x08, None)]
+    return [(0xF0, OTS_NONCE[h]), (0x08, None)]
+
+
+def encode_ops(ops):
+    return b"".join(bytes([op]) + (varbytes(arg) if arg is not None else b"") for op, arg in ops)
+
+
+def apply_ops(msg, ops):
+    for op, arg in ops:
+        msg = {0xF0: lambda m: m + arg, 0xF1: lambda m: arg + m, 0x08: lambda m: hashlib.sha256(m).digest()}[op](msg)
+    return msg
+
+
+def bitcoin_attestation(height, payload=None):
+    return b"\x00" + C.RF.OTS_BITCOIN + varbytes(varuint(height) if payload is None else payload)
+
+
+def branch(h, attested=None, ops=None):
+    return encode_ops(path(h) if ops is None else ops) + bitcoin_attestation(h if attested is None else attested)
+
+
+def ots_proof(digest, *branches, tail=b""):
+    """A proof whose branches all start at the file digest: a fork before every branch but the last."""
+    return C.RF.OTS_MAGIC + b"\x01\x08" + digest + b"".join(b"\xff" + b for b in branches[:-1]) + branches[-1] + tail
+
+
+def mine_chain(digest, length, times=None, special=None):
+    """Header h commits to path(h) over `digest`; `special` maps a height to (nBits, accept) for that header."""
+    headers, prev = [], b"\x00" * 32
+    for h in range(length):
+        bits, accept = (special or {}).get(h, (REGTEST_BITS, None))
+        hdr, prev = mine(prev, apply_ops(digest, path(h)), (times or {}).get(h, T0 + 600 * h), bits, accept)
+        headers.append(hdr)
+    return b"".join(headers)
+
+
+def chain_policy(rel, chain, **root_changes):
+    p = real_policy()
+    p["timeRoots"][1] = {"anchorSha256": C.sha(chain[:80]), "kind": "bitcoin-proof-of-work", "independenceGroup": "synthetic-chain",
+                         "headerFile": rel, "minConfirmations": 6,
+                         "checkpoint": {"height": 12, "headerSha256": hashlib.sha256(chain[12 * 80:13 * 80]).hexdigest()}}
+    p["timeRoots"][1].update(root_changes)
+    return p
+
+
+def build_ots_and_limits():
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    digest = hashlib.sha256(sig).digest()
+    tsa_good = real_evidence("rfc3161", sig, real_bytes("rfc3161-response.der"), real_bytes("rfc3161-request.der"))
+    neg = lambda name, doc: write("negative", f"neg-{name}", doc)
+    BR = "fixtures/bundle-real.json"
+
+    def ots_evidence(token, anchor):
+        ev = real_evidence("opentimestamps", sig, token)
+        ev["root"]["anchorSha256"] = anchor
+        return ev
+
+    def case(name, desc, token, policy, evidences=None):
+        anchor = policy["timeRoots"][1]["anchorSha256"]
+        b = bundle_of(env, evidences if evidences is not None else [tsa_good, ots_evidence(token, anchor)])
+        write("aux", f"bundle-{name}", fixture("bundle", desc, b))
+        rel = f"aux/bundle-{name}.json"
+        res = result_for(rel, policy, simulated=False)
+        outcome = next(e for e in res["outcomes"]["timeEvidence"] if e["type"] == "opentimestamps")
+        bound = f", notAfter {outcome['notAfter']}" if outcome["notAfter"] else ""
+        write("fixtures", f"verification-result-{name}", fixture("verification-result", f"{desc} OpenTimestamps outcome `{outcome['outcome']}`{bound}.",
+                                                                   res, bundle=rel, artifacts=ART))
+        return rel, res
+
+    # Change 1: a 16-header chain, checkpoint at height 12, minConfirmations 6, so heights 0-6 qualify, 7-12 are
+    # too recent and 13-15 lie above the checkpoint. Header 5 is timed before header 3.
+    times = {5: T0 + 600 * 2 + 300}
+    multi = mine_chain(digest, 16, times)
+    (HERE / "aux" / "headers-multi.bin").write_bytes(multi)
+    mp = chain_policy("aux/headers-multi.bin", multi)
+    proof = lambda *bs, **kw: ots_proof(digest, *bs, **kw)
+    results = {}
+    for name, desc, branches in [
+            ("ots-shallow-then-deep", "Two Bitcoin attestations: height 10 (too recent) first, then height 4 (deep enough).", [branch(10), branch(4)]),
+            ("ots-deep-then-shallow", "Two Bitcoin attestations: height 4 (deep enough) first, then height 10 (too recent).", [branch(4), branch(10)]),
+            ("ots-all-shallow", "Two Bitcoin attestations, heights 10 and 9, both too recent.", [branch(10), branch(9)]),
+            ("ots-at-minimum-depth", "One attestation at height 6, exactly checkpoint.height - minConfirmations.", [branch(6)]),
+            ("ots-one-short", "One attestation at height 7, one block short of minConfirmations.", [branch(7)]),
+            ("ots-wrong-merkle-then-valid", "An attestation naming height 3 for the commitment of height 4 (wrong Merkle root), then a valid one at height 4.",
+             [branch(4, attested=3), branch(4)]),
+            ("ots-valid-then-wrong-merkle", "A valid attestation at height 4, then one naming height 3 for the commitment of height 4 (wrong Merkle root).",
+             [branch(4), branch(4, attested=3)]),
+            ("ots-shallow-wrong-merkle", "One attestation at height 10 (too recent) whose commitment is that of height 9: the Merkle root is checked first.",
+             [branch(9, attested=10)]),
+            ("ots-wrong-merkle-beside-shallow", "A wrong-Merkle attestation at height 3 beside a correct one at height 10 (too recent).",
+             [branch(4, attested=3), branch(10)]),
+            ("ots-earliest-time", "Two qualifying attestations, heights 3 and 5; header 5 is timed earlier, so it sets the bound.", [branch(3), branch(5)]),
+            ("ots-earliest-time-reversed", "The same two qualifying attestations in the other order, 5 then 3.", [branch(5), branch(3)]),
+            ("ots-duplicate-height", "The same attestation at height 4 twice.", [branch(4), branch(4)]),
+            ("ots-duplicate-height-one-wrong", "Two attestations at height 4, one with another branch's commitment (wrong Merkle root).",
+             [branch(5, attested=4), branch(4)]),
+            ("ots-above-checkpoint", "One attestation at height 14, in the header file but above the checkpoint.", [branch(14)]),
+            ("ots-above-header-file", "One attestation at height 40, beyond the header file.", [branch(40)]),
+            ("ots-above-checkpoint-beside-valid", "An attestation at height 14 (above the checkpoint) beside a valid one at height 4.", [branch(14), branch(4)]),
+            ("ots-path-256-operations", "Limit: a path of exactly 256 operations (append, then 255 SHA-256) to an attestation at height 1.", [branch(1)]),
+            ("ots-message-4096-bytes", "Limit: an append that makes the message exactly 4,096 bytes, attested at height 2.", [branch(2)]),
+            ("ots-4096-steps", "Limit: 4,093 forked unknown attestations, then append, SHA-256 and a Bitcoin attestation at height 6: 4,096 operations plus attestations.",
+             [b"\x00" + UNKNOWN_ATTESTATION + b"\x00"] * 4093 + [branch(6)]),
+    ]:
+        results[name] = case(name, desc, proof(*branches), mp)
+    # Wrong implementations of the rule, as results claimed for the bundles above.
+    for name, base, change, code, desc in [
+            ("ots-shallow-blocks-deep", "ots-deep-then-shallow", "insufficient-confirmations", "quorum-miscount",
+             "Draft-5 rule before this change: a too-recent attestation beside a deep one is reported insufficient-confirmations."),
+            ("ots-first-attestation-only", "ots-shallow-then-deep", "insufficient-confirmations", "quorum-miscount",
+             "Only the first attestation is evaluated, so the deep one after it is ignored."),
+            ("ots-above-checkpoint-invalid", "ots-above-checkpoint", "invalid", "result-mismatch",
+             "A lone attestation above the checkpoint is reported invalid instead of insufficient-confirmations."),
+            ("ots-shallow-wrong-merkle-insufficient", "ots-shallow-wrong-merkle", "insufficient-confirmations", "result-mismatch",
+             "The depth is checked before the Merkle root, so a too-recent attestation with a wrong Merkle root is reported insufficient-confirmations."),
+    ]:
+        rel, res = results[base]
+        r = copy.deepcopy(res)
+        for e in r["outcomes"]["timeEvidence"]:
+            if e["type"] == "opentimestamps":
+                e["outcome"], e["notAfter"] = change, None
+        if change != "valid" and res["outcomes"]["time"][0]["distinctRoots"] == 2:
+            tsa_bound = next(e["notAfter"] for e in res["outcomes"]["timeEvidence"] if e["type"] == "rfc3161")
+            r["outcomes"]["time"][0].update(distinctRoots=1, outcome="below-quorum", notAfterAnyRoot=tsa_bound, notAfterQuorum=None)
+            r["outcomes"]["claimedCreatedAt"]["comparedWith"] = tsa_bound
+        neg(name, fixture("verification-result", desc, r, code, bundle=rel, artifacts=ART))
+    rel, res = results["ots-earliest-time"]
+    r = copy.deepcopy(res)
+    later = C.fmt_time(C.RF.header_time(multi[3 * 80:4 * 80]) + C.OTS_MARGIN)
+    for e in r["outcomes"]["timeEvidence"]:
+        if e["type"] == "opentimestamps":
+            e["notAfter"] = later
+    r["outcomes"]["time"][0]["notAfterAnyRoot"] = later
+    r["outcomes"]["claimedCreatedAt"]["comparedWith"] = later
+    neg("ots-bound-from-lowest-height", fixture("verification-result", "The bound is taken from the lowest qualifying height (3), not the earliest block time (header 5).",
+                                                r, "result-mismatch", bundle=rel, artifacts=ART))
+
+    # Change 2, OpenTimestamps limits: one past each limit is evidence-shape.
+    anchor = mp["timeRoots"][1]["anchorSha256"]
+    for name, token, desc in [
+            ("ots-path-257-operations", proof(branch(1, ops=path(1) + [(0x08, None)])), "A path of 257 operations."),
+            ("ots-message-4097-bytes-append", proof(branch(2, ops=[(0xF0, PAD_4064 + b"x"), (0x08, None)])), "An append that makes the message 4,097 bytes."),
+            ("ots-message-4097-bytes-prepend", proof(branch(2, ops=[(0xF1, PAD_4064 + b"x"), (0x08, None)])), "A prepend that makes the message 4,097 bytes."),
+            ("ots-4097-steps", proof(*[b"\x00" + UNKNOWN_ATTESTATION + b"\x00"] * 4094, branch(6)), "4,097 operations plus attestations."),
+            ("ots-fork-in-fork", proof(b"\xff" + branch(4), branch(4)), "A fork branch that begins with another fork."),
+            ("ots-unsupported-op", proof(encode_ops([(0xF0, OTS_NONCE[4])]) + b"\xf3" + b"\x08" + bitcoin_attestation(4)), "A hexlify operation (0xf3), which is not supported."),
+            ("ots-trailing-bytes", proof(branch(4), tail=b"\x00"), "A byte after the end of the proof."),
+            ("ots-attestation-payload-trailing", proof(encode_ops(path(4)) + bitcoin_attestation(4, varuint(4) + b"\x00")),
+             "A Bitcoin attestation payload with a byte after its height."),
+            ("ots-height-varuint-too-long", proof(encode_ops(path(4)) + bitcoin_attestation(4, b"\x80" * 9 + b"\x00")),
+             "A Bitcoin attestation height written in ten bytes (varuints are read up to nine)."),
+    ]:
+        neg(name, fixture("evidence", f"Design 6.2 OpenTimestamps limits: {desc}", ots_evidence(token, anchor), "evidence-shape", bundle=BR))
+
+    # Change 2, compact difficulty targets: header 2 of a 13-header chain carries the nBits under test.
+    for name, bits, accept, desc in [
+            ("ots-nbits-sign-bit", 0x20800000, lambda v: v <= 0x800000 << 232,
+             "Header 2 has nBits 0x20800000 (sign bit set) and a hash an unchecked decoder accepts; proof of work fails, so the attestation at height 4 is invalid."),
+            ("ots-nbits-exponent-2", 0x02008000, lambda v: True,
+             "Header 2 has nBits 0x02008000 (exponent 2: the mantissa is shifted right, target 0x80); proof of work fails."),
+            ("ots-nbits-exponent-33", 0x2100FFFF, lambda v: v <= 0xFFFF << 240,
+             "Header 2 has nBits 0x2100ffff (exponent 33, above 32); the target is invalid and proof of work fails."),
+            ("ots-nbits-exponent-32", 0x2000FFFF, lambda v: v <= 0xFFFF << 232,
+             "Header 2 has nBits 0x2000ffff (exponent 32) and meets that target; the attestation at height 4 is valid."),
+    ]:
+        chain = mine_chain(digest, 13, special={2: (bits, accept)})
+        (HERE / "aux" / f"headers-{name.removeprefix('ots-')}.bin").write_bytes(chain)
+        results[name] = case(name, desc, proof(branch(4)), chain_policy(f"aux/headers-{name.removeprefix('ots-')}.bin", chain))
+    rel, res = results["ots-nbits-sign-bit"]
+    r = copy.deepcopy(res)
+    good = results["ots-duplicate-height"][1]  # same proof shape, valid at height 4 of the same timing
+    r["outcomes"]["timeEvidence"] = copy.deepcopy(good["outcomes"]["timeEvidence"])
+    r["outcomes"]["timeEvidence"][1]["anchorSha256"] = res["outcomes"]["timeEvidence"][1]["anchorSha256"]
+    r["outcomes"]["time"] = copy.deepcopy(good["outcomes"]["time"])
+    r["outcomes"]["claimedCreatedAt"] = copy.deepcopy(good["outcomes"]["claimedCreatedAt"])
+    neg("ots-nbits-sign-bit-accepted", fixture("verification-result", "The sign bit of nBits is ignored, so header 2 passes proof of work and the attestation is reported valid.",
+                                               r, "quorum-miscount", bundle=rel, artifacts=ART))
+
+    # Change 2, policy bounds: minConfirmations 1 to 2^53 - 1, checkpoint height 0 to 2^53 - 1.
+    rp = real_policy()
+    for name, key, value, desc in [
+            ("min-confirmations-max", "minConfirmations", C.MAX_SAFE_INTEGER, "minConfirmations 2^53 - 1, the largest accepted; no height qualifies."),
+            ("checkpoint-height-max", "checkpoint", {"height": C.MAX_SAFE_INTEGER, "headerSha256": rp["timeRoots"][1]["checkpoint"]["headerSha256"]},
+             "Checkpoint height 2^53 - 1, the largest accepted; it is not in the header file."),
+    ]:
+        p = copy.deepcopy(rp)
+        p["timeRoots"][1][key] = value
+        res = result_for(BR, p, simulated=False)
+        outcome = res["outcomes"]["timeEvidence"][1]["outcome"]
+        write("fixtures", f"verification-result-real-{name}", fixture("verification-result", f"Policy bound: {desc} OpenTimestamps outcome `{outcome}`.",
+                                                                       res, bundle=BR, artifacts=ART))
+        over = copy.deepcopy(res)
+        if key == "minConfirmations":
+            over["policy"]["timeRoots"][1][key] = C.MAX_SAFE_INTEGER + 1
+        else:
+            over["policy"]["timeRoots"][1][key]["height"] = C.MAX_SAFE_INTEGER + 1
+        neg(f"policy-{name.removesuffix('-max')}-over-max", fixture("verification-result", f"Policy bound: {key} 2^53, one past the largest accepted; the policy is refused.",
+                                                                   over, "result-mismatch", bundle=BR, artifacts=ART))
+
+    # Policy bound: quorum 1 to 2^53 - 1, like the other policy integers.
+    p = copy.deepcopy(rp)
+    p["quorum"] = C.MAX_SAFE_INTEGER
+    res = result_for(BR, p, simulated=False)
+    write("fixtures", "verification-result-real-quorum-max", fixture(
+        "verification-result", "Policy bound: quorum 2^53 - 1, the largest accepted; two independent roots do not meet it.", res, bundle=BR, artifacts=ART))
+    over = copy.deepcopy(res)
+    over["policy"]["quorum"] = C.MAX_SAFE_INTEGER + 1
+    neg("policy-quorum-over-max", fixture("verification-result", "Policy bound: quorum 2^53, one past the largest accepted; the policy is refused.",
+                                          over, "result-mismatch", bundle=BR, artifacts=ART))
+
+    # Change 2, RFC 3161 requests: crafted TimeStampReq variants beside the good token (the request is unsigned).
+    req = C.RF.parse(real_bytes("rfc3161-request.der"))
+    version, imprint, rest = req[0], req[1], req.children[2:]
+    nonce = next(c for c in rest if c.tag == 0x02)
+    cert_req = next(c for c in rest if c.tag == 0x01)
+    alg_oid, digest_os = imprint[0][0], imprint[1]
+
+    def request(*fields, alg_params=None):
+        alg = C.RF.Node(0x30, children=[alg_oid] + ([] if alg_params is None else [alg_params]))
+        return C.RF.encode(C.RF.Node(0x30, children=[version, C.RF.Node(0x30, children=[alg, digest_os]), *fields]))
+
+    null = C.RF.Node(0x05, b"")
+    uuid_policy = C.RF.Node(0x06, C.RF.encode_oid("2.25.329800735698586629295641978511506172918"))
+    for name, der, code, desc in [
+            ("tsa-request-no-nonce", request(cert_req, alg_params=null), "tsa-nonce-mismatch", "A request without a nonce."),
+            ("tsa-request-certreq-false", request(nonce, C.RF.Node(0x01, b"\x00"), alg_params=null), "evidence-shape",
+             "A request with certReq explicitly FALSE, which DER forbids for a DEFAULT value."),
+            ("tsa-request-hash-params", request(nonce, cert_req, alg_params=C.RF.Node(0x04, b"")), "evidence-shape",
+             "A request whose hash AlgorithmIdentifier has parameters other than NULL."),
+            ("tsa-request-misordered", request(cert_req, nonce, alg_params=null), "evidence-shape", "A request with certReq before the nonce."),
+            ("tsa-request-policy-non-minimal", request(C.RF.Node(0x06, b"\x80\x01"), nonce, cert_req, alg_params=null), "evidence-shape",
+             "A request whose reqPolicy OID has a non-minimal sub-identifier."),
+    ]:
+        neg(name, fixture("evidence", f"Design 6.2 RFC 3161 requests: {desc}", real_evidence("rfc3161", sig, real_bytes("rfc3161-response.der"), der), code, bundle=BR))
+    ok_request = request(uuid_policy, nonce, cert_req)
+    ots_good = real_evidence("opentimestamps", sig, real_bytes("opentimestamps-proof.ots"))
+    b = bundle_of(env, [real_evidence("rfc3161", sig, real_bytes("rfc3161-response.der"), ok_request), ots_good])
+    write("aux", "bundle-real-request-fields", fixture("bundle", "A request with a 128-bit reqPolicy arc and absent hash parameters.", b))
+    write("fixtures", "verification-result-real-request-fields", fixture(
+        "verification-result", "Design 6.2 RFC 3161 requests: reqPolicy 2.25.<128-bit arc> is checked for structure only, and absent hash AlgorithmIdentifier "
+        "parameters are accepted; the token is valid.", result_for("aux/bundle-real-request-fields.json", rp, simulated=False),
+        bundle="aux/bundle-real-request-fields.json", artifacts=ART))
+    # Request extensions are read only as a list of SEQUENCEs; nothing inside one is read, however deep it nests or
+    # whatever it holds. The bytes are written directly (a Node without children is encoded with its value as is).
+    deep = b"\x05\x00"
+    for _ in range(100000):
+        deep = b"\x30" + C.RF._len(len(deep)) + deep
+    for name, ext, desc in [
+            ("request-extension-deep", deep, "an extension of 100,000 nested SEQUENCEs around a NULL (about 0.5 MB)"),
+            ("request-extension-contents-unread", b"\x30\x02\xff\xff",
+             "an extension SEQUENCE whose contents, FF FF, are not a DER element"),
+    ]:
+        der = request(nonce, cert_req, C.RF.Node(0xA0, ext), alg_params=null)
+        b = bundle_of(env, [real_evidence("rfc3161", sig, real_bytes("rfc3161-response.der"), der), ots_good])
+        write("aux", f"bundle-real-{name}", fixture("bundle", f"A request with {desc}.", b))
+        write("fixtures", f"verification-result-real-{name}", fixture(
+            "verification-result", f"Design 6.2 RFC 3161 requests: the request has {desc}. Extensions are read only as a list of "
+            "SEQUENCEs, so the token is valid.", result_for(f"aux/bundle-real-{name}.json", rp, simulated=False),
+            bundle=f"aux/bundle-real-{name}.json", artifacts=ART))
+    p = copy.deepcopy(rp)
+    p["timeRoots"][0]["policyOids"] = ["2.999.01", "2.999.1.0.", "02.999.1"]
+    write("fixtures", "verification-result-real-policy-oid-not-canonical", fixture(
+        "verification-result", "Design 6.2 step 7: policy OIDs are matched by DER bytes, and configured strings that are not canonical OIDs "
+        "(2.999.01, 2.999.1.0., 02.999.1) never match the token's 2.999.1; outcome `wrong-policy`.", result_for(BR, p, simulated=False), bundle=BR, artifacts=ART))
+
+    # Design 6.2 step 11 (N1): notAfter = genTime + accuracy rounded up once, on the exact sum. Tokens from the
+    # separate fractional-time test CA (make_real_vectors.py --fractional), accuracy 600 ms.
+    froot = C.RF.Cert(real_bytes("test-root-ca-fractional.der"))
+    fp = copy.deepcopy(rp)
+    fp["timeRoots"][0] = {"anchorSha256": froot.sha256(), "kind": "tsa-certificate-chain", "independenceGroup": "test-tsa-fractional",
+                          "policyOids": ["2.999.1"], "rootCertificate": "real-format/test-root-ca-fractional.der"}
+    fp["revocationData"] = [{"anchorSha256": froot.sha256(), "source": "real-format fractional-time test CA: no CRL issued",
+                             "asOf": "2026-12-01T00:00:00Z", "revocations": []}]
+    fp["verificationTime"] = "2026-12-01T00:00:00Z"
+    for k, desc in [("low", "genTime fraction at most 0.4 s, so genTime + 600 ms stays within the next second: rounding each part up "
+                            "separately would give one second more."),
+                    ("high", "genTime fraction above 0.4 s, so genTime + 600 ms crosses the next second: adding whole seconds and "
+                             "rounding up once for any fraction would give one second less."),
+                    ("long", "a ten-digit genTime fraction, 0.4000000001 s, so genTime + 600 ms passes the next second by 10^-10 s: "
+                             "cutting the fraction to nine digits before rounding would give one second less.")]:
+        ev = real_evidence("rfc3161", sig, real_bytes(f"rfc3161-response-fractional-{k}.der"), real_bytes("rfc3161-request-fractional.der"))
+        ev["root"]["anchorSha256"] = froot.sha256()
+        b = bundle_of(env, [ev, ots_good])
+        write("aux", f"bundle-real-fractional-{k}", fixture("bundle", f"A token with a fractional genTime and 600 ms accuracy; {desc}", b))
+        rel = f"aux/bundle-real-fractional-{k}.json"
+        res = result_for(rel, fp, simulated=False)
+        f = C.RF.parse_response(real_bytes(f"rfc3161-response-fractional-{k}.der"))
+        raw = next(c for c in C.RF.parse(C.RF.parse(real_bytes(f"rfc3161-response-fractional-{k}.der"))[1][1][0][2][1][0].value).children
+                   if c.tag == 0x18).value.decode()
+        gen = f["genTimeWhole"].strftime("%Y-%m-%dT%H:%M:%S") + "." + raw.split(".")[1]
+        bound = res["outcomes"]["timeEvidence"][0]["notAfter"]
+        write("fixtures", f"verification-result-real-fractional-{k}", fixture(
+            "verification-result", f"Design 6.2 step 11: genTime {gen} plus accuracy 0.6 s, rounded up once: notAfter {bound}; {desc}",
+            res, bundle=rel, artifacts=ART))
+        wrong = copy.deepcopy(res)
+        moved = C.fmt_time(C.parse_time(bound) + timedelta(seconds=1 if k == "low" else -1))
+        wrong["outcomes"]["timeEvidence"][0]["notAfter"] = moved
+        t = wrong["outcomes"]["time"][0]
+        for key in ("notAfterAnyRoot", "notAfterQuorum"):
+            if t[key] == bound:
+                t[key] = moved
+        if wrong["outcomes"]["claimedCreatedAt"]["comparedWith"] == bound:
+            wrong["outcomes"]["claimedCreatedAt"]["comparedWith"] = moved
+        neg(f"real-fractional-{k}-" + {"low": "rounded-per-part", "high": "rounded-early", "long": "fraction-truncated"}[k], fixture(
+            "verification-result", "Design 6.2 step 11: " + {
+                "low": "genTime and accuracy rounded up separately, one second late.",
+                "high": "whole seconds added and one second added for any fraction, one second early.",
+                "long": "the genTime fraction cut to nine digits before rounding, one second early."}[k],
+            wrong, "result-mismatch", bundle=rel, artifacts=ART))
+    lp = copy.deepcopy(fp)
+    lp["timeRoots"][0]["policyOids"] = ["2.25.329800735698586629295641978511506172918"]
+    ev = real_evidence("rfc3161", sig, real_bytes("rfc3161-response-policy-large-arc.der"), real_bytes("rfc3161-request-fractional.der"))
+    ev["root"]["anchorSha256"] = froot.sha256()
+    write("aux", "bundle-real-policy-large-arc", fixture("bundle", "A token whose TSTInfo.policy is 2.25.<128-bit arc>.", bundle_of(env, [ev, ots_good])))
+    write("fixtures", "verification-result-real-policy-large-arc", fixture(
+        "verification-result", "Design 6.2: TSTInfo.policy 2.25.329800735698586629295641978511506172918 has a 128-bit arc; it is "
+        "well-formed and matches the policy's entry by DER bytes, so the token is valid.",
+        result_for("aux/bundle-real-policy-large-arc.json", lp, simulated=False), bundle="aux/bundle-real-policy-large-arc.json", artifacts=ART))
+    # Design 6.2 step 7: a listed policy OID has at most 1,024 characters. Tokens whose TSTInfo.policy is 2.999.<ones>
+    # of 1,024 and 1,025 characters, each listed as the policy's only entry: the first matches, the second never does.
+    for n in (1024, 1025):
+        listed = "2.999." + "1" * (n - 6)
+        ev = real_evidence("rfc3161", sig, real_bytes(f"rfc3161-response-policy-oid-{n}.der"), real_bytes("rfc3161-request-fractional.der"))
+        ev["root"]["anchorSha256"] = froot.sha256()
+        rel = f"aux/bundle-real-policy-oid-{n}-chars.json"
+        write("aux", f"bundle-real-policy-oid-{n}-chars", fixture("bundle", f"A token whose TSTInfo.policy is 2.999.<ones>, {n:,} characters "
+                                                                  "in dotted form.", bundle_of(env, [ev, ots_good])))
+        op = copy.deepcopy(fp)
+        op["timeRoots"][0]["policyOids"] = [listed]
+        write("fixtures", f"verification-result-real-policy-oid-{n}-chars", fixture(
+            "verification-result", f"Design 6.2 step 7: the token's policy is 2.999.<ones> of {n:,} characters, and the policy lists exactly "
+            + ("that OID, the longest accepted; the token is valid." if n == 1024 else
+               "that OID, one character past the limit, so the entry is not canonical and never matches; outcome `wrong-policy`."),
+            result_for(rel, op, simulated=False), bundle=rel, artifacts=ART))
+    # Design 6.2 step 11: a bound past 9999-12-31T23:59:59Z is evidence-shape; one exactly at it is valid.
+    for name in ("at-9999", "past-9999"):
+        ev = real_evidence("rfc3161", sig, real_bytes(f"rfc3161-response-accuracy-{name}.der"), real_bytes("rfc3161-request-fractional.der"))
+        ev["root"]["anchorSha256"] = froot.sha256()
+        write("aux", f"bundle-real-accuracy-{name}", fixture("bundle", f"A token re-signed with accuracy seconds that put notAfter "
+                                                         f"{'exactly at' if name == 'at-9999' else 'one second past'} 9999-12-31T23:59:59Z.",
+                                                         bundle_of(env, [ev, ots_good])))
+    rel = "aux/bundle-real-accuracy-at-9999.json"
+    at_res = result_for(rel, fp, simulated=False)
+    write("fixtures", "verification-result-real-accuracy-at-9999", fixture(
+        "verification-result", "Design 6.2 step 11: the token's accuracy puts notAfter exactly at 9999-12-31T23:59:59Z, the latest "
+        "accepted; the token is valid.", at_res, bundle=rel, artifacts=ART))
+    past = copy.deepcopy(at_res)
+    past["inputs"]["bundleSha256"] = C.sha((HERE / "aux/bundle-real-accuracy-past-9999.json").read_bytes())
+    neg("tsa-accuracy-past-9999", fixture(
+        "verification-result", "Design 6.2 step 11: the token's accuracy puts notAfter one second past 9999-12-31T23:59:59Z, so the "
+        "verification is evidence-shape; a valid result is claimed anyway.", past, "evidence-shape",
+        bundle="aux/bundle-real-accuracy-past-9999.json", artifacts=ART))
+    ev = real_evidence("rfc3161", sig, real_bytes("rfc3161-response-signer-wide-arc.der"), real_bytes("rfc3161-request-fractional.der"))
+    ev["root"]["anchorSha256"] = froot.sha256()
+    neg("tsa-signer-wide-arc-extension", fixture(
+        "evidence", "A valid token (openssl ts -verify OK) whose TSA certificate carries a non-critical extension with OID "
+        "2.25.<128-bit arc>. An extnID is decoded and an arc of 2^64 or more is refused, so the entry is not a well-formed "
+        "certificate and the token is refused.", ev, "evidence-shape", bundle=BR))
+    ev = real_evidence("rfc3161", sig, real_bytes("rfc3161-response-signer-wide-arc-eku.der"), real_bytes("rfc3161-request-fractional.der"))
+    ev["root"]["anchorSha256"] = froot.sha256()
+    neg("tsa-signer-wide-arc-eku", fixture(
+        "evidence", "A valid token (openssl ts -verify OK) whose TSA certificate's extended key usage lists timeStamping and "
+        "2.25.<128-bit arc>. EKU purposes are decoded, so the entry is not a well-formed certificate and the token is refused.",
+        ev, "evidence-shape", bundle=BR))
+    for name, desc in [("ess-hash-params", "its first ESSCertIDv2 names SHA-384 with INTEGER parameters (the hash itself is right; openssl ts -verify "
+                                           "accepts it)"),
+                       ("ess-trailing-element", "its first ESSCertIDv2 has an extra NULL after the hash (the hash itself is right)")]:
+        ev = real_evidence("rfc3161", sig, real_bytes(f"rfc3161-response-{name}.der"), real_bytes("rfc3161-request-fractional.der"))
+        ev["root"]["anchorSha256"] = froot.sha256()
+        neg(f"tsa-{name}", fixture("evidence", f"Design 6.2 step 3: a token re-signed so that {desc}. A malformed ESSCertIDv2 binds no "
+                                   "certificate, so no signer is found.", ev, "tsa-signing-cert-mismatch", bundle=BR))
+    ev = real_evidence("rfc3161", sig, real_bytes("rfc3161-response-signer-wide-arc-dn.der"), real_bytes("rfc3161-request-fractional.der"))
+    ev["root"]["anchorSha256"] = froot.sha256()
+    write("aux", "bundle-real-signer-wide-arc-dn", fixture("bundle", "A token whose TSA certificate's subject has an attribute of type "
+                                                       "2.25.<128-bit arc>.", bundle_of(env, [ev, ots_good])))
+    write("fixtures", "verification-result-real-signer-wide-arc-dn", fixture(
+        "verification-result", "Design 6.2 step 6: the TSA certificate's subject DN has an attribute of type 2.25.<128-bit arc>. DN "
+        "attribute types are compared as bytes and never decoded, so the certificate is read and the token is valid.",
+        result_for("aux/bundle-real-signer-wide-arc-dn.json", fp, simulated=False), bundle="aux/bundle-real-signer-wide-arc-dn.json", artifacts=ART))
+
+    # Change 2, counts: 64 signatures per envelope; 64 witness evidences per bundle, nested ones included.
+    signers = [CREATOR] + [(s, C.keyid(C.ed25519_public(s)), C.ed25519_public(s))
+                           for s in (label(f"traceweave registration fixture signer {i} test key; public; never use") for i in range(1, 65))]
+    for n, folder, name, code in [(64, "fixtures", "bundle-64-signatures", None), (65, "negative", "neg-envelope-65-signatures", "envelope-shape")]:
+        e65, _ = envelope(statement(), signers=signers[:n])
+        doc = fixture("bundle", f"Design 10 step 1: an envelope with {n} signatures by {n} keys{'' if code else ', the most accepted'}.",
+                      bundle_of(e65, [], keys=signers[:n]), code)
+        write(folder, name, doc)
+    write("fixtures", "verification-result-64-signatures", fixture(
+        "verification-result", "Not simulated: 64 valid signatures, the creator's trusted; no time evidence, so nothing is a placeholder.",
+        result_for("fixtures/bundle-64-signatures.json", policy_with(timeRoots=[r for r in POLICY["timeRoots"] if r["kind"] != "bitcoin-proof-of-work"]),
+                   artifacts=ART, simulated=False), bundle="fixtures/bundle-64-signatures.json", artifacts=ART))
+
+    def nested_witness(sig_bytes):
+        ev = witness_evidence(sig_bytes)
+        wb = ev["witness"]["bundle"]
+        wsig = base64.b64decode(wb["envelope"]["signatures"][0]["sig"])
+        inner = witness_evidence(wsig)
+        inner["target"]["sha256"] = C.sha(wsig)
+        wb["timeEvidence"].append(inner)
+        return ev
+
+    for top, folder, name, code in [(63, "fixtures", "bundle-64-witnesses", None), (64, "negative", "neg-witness-65-nested", "witness-shape")]:
+        evs = [nested_witness(sig)] + [witness_evidence(sig) for _ in range(top - 1)]
+        write(folder, name, fixture("bundle", f"Design 10 step 1: {top} witness evidences, the first holding one more in its witness bundle: {top + 1} in all"
+                                    f"{', the most accepted' if not code else ''}.", bundle_of(env, evs), code))
+    write("fixtures", "verification-result-64-witnesses", fixture(
+        "verification-result", "Simulated: 64 witness evidences (one nested); each counts through witness key and TSA A.",
+        result_for("fixtures/bundle-64-witnesses.json", artifacts=ART), bundle="fixtures/bundle-64-witnesses.json", artifacts=ART))
+
+    # Review follow-up vectors.
+    good_token = real_bytes("rfc3161-response.der")
+    good_request = real_bytes("rfc3161-request.der")
+
+    def token_with(edit):
+        tree = C.RF.parse(good_token)
+        edit(tree[1][1][0])
+        return C.RF.encode(tree)
+
+    def certs_of(sd):
+        return next(c for c in sd.children if c.tag == 0xA0)
+
+    def decoy_malformed_oid(sd):
+        cert = C.RF.parse(real_bytes("test-root-ca.der"))
+        cert[1][0].value = b"\x80" + cert[1][0].value  # non-minimal OID in the outer signatureAlgorithm
+        certs_of(sd).children.insert(0, cert)
+
+    def decoy_garbage(sd):
+        certs_of(sd).children.insert(0, C.RF.Node(0x30, children=[C.RF.Node(0x02, b"\x00")]))
+
+    for name, edit, desc in [
+            ("decoy-malformed-oid-refuses", decoy_malformed_oid, "The test root certificate with a non-minimal OID in its outer "
+             "signatureAlgorithm, inserted first in the unsigned certificates field."),
+            ("decoy-unparseable-refuses", decoy_garbage, "An entry that is not a certificate, SEQUENCE { INTEGER 0 }, inserted first in "
+             "the unsigned certificates field.")]:
+        neg(f"real-{name}", fixture("evidence", f"Design 6.2 step 6: {desc} Every entry must be a well-formed certificate, so anyone "
+                                    "who can edit the token refuses it this way.", real_evidence("rfc3161", sig, token_with(edit), good_request),
+                                    "evidence-shape", bundle=BR))
+
+    def padded_certs(total):
+        def edit(sd):
+            field = certs_of(sd)
+            filler = C.RF.parse(real_bytes("test-root-ca.der"))  # well-formed, not on the path; repeats count as entries
+            field.children.extend([filler] * (total - len(field.children)))
+        return edit
+
+    b = bundle_of(env, [real_evidence("rfc3161", sig, token_with(padded_certs(32)), good_request), ots_good])
+    write("aux", "bundle-real-32-certificates", fixture("bundle", "A token whose certificates field holds 32 entries: the TSA "
+                                                    "certificate and 31 copies of the test root certificate.", b))
+    write("fixtures", "verification-result-real-32-certificates", fixture(
+        "verification-result", "Design 6.2 step 6: 32 entries in the certificates field, the most accepted, all well-formed; repeats "
+        "count as entries. The token is valid.", result_for("aux/bundle-real-32-certificates.json", rp, simulated=False),
+        bundle="aux/bundle-real-32-certificates.json", artifacts=ART))
+    neg("real-33-certificates", fixture("evidence", "Design 6.2 step 6: 33 entries in the certificates field (the TSA certificate and 32 "
+                                        "copies of the test root certificate), one past the limit.",
+                                        real_evidence("rfc3161", sig, token_with(padded_certs(33)), good_request), "evidence-shape", bundle=BR))
+
+    # Design 6.2: the whole response, and the TSTInfo inside it, is strict DER. Each case changes unsigned bytes.
+    def whole_token(edit):
+        tree = C.RF.parse(good_token)
+        edit(tree)
+        return C.RF.encode(tree)
+
+    def root_copy(edit):
+        cert = C.RF.parse(real_bytes("test-root-ca.der"))
+        edit(cert[0])
+        return cert
+
+    def first_decoy(cert):
+        return lambda sd: certs_of(sd).children.insert(0, cert)
+
+    def unsigned_attribute(value):
+        attr = C.RF.Node(0x30, children=[C.RF.Node(0x06, C.RF.encode_oid("1.2.3.4")), C.RF.Node(0x31, children=[value])])
+        return lambda sd: sd.children[-1][0].children.append(C.RF.Node(0xA1, children=[attr]))
+
+    tbs_i = lambda tbs: 1 if tbs[0].tag == 0xA0 else 0
+    serial_non_minimal = root_copy(lambda tbs: tbs.children.__setitem__(tbs_i(tbs), C.RF.Node(0x02, b"\x00" + tbs[tbs_i(tbs)].value)))
+
+    def bad_dn_type(tbs):
+        atv = tbs[tbs_i(tbs) + 4][0][0]  # first attribute of the subject
+        atv.children[0] = C.RF.Node(0x06, b"\x55\x80\x03")
+
+    for name, token, desc in [
+            ("strict-der-status", whole_token(lambda t: t[0].children.__setitem__(0, C.RF.Node(0x02, b"\x00\x00"))),
+             "the PKIStatusInfo status INTEGER is written 02 02 00 00, not minimal."),
+            ("strict-der-decoy-serial", token_with(first_decoy(serial_non_minimal)),
+             "a decoy certificate placed first has a serial number with a superfluous leading zero byte."),
+            ("strict-der-decoy-dn-type", token_with(first_decoy(root_copy(bad_dn_type))),
+             "a decoy certificate placed first has a subject attribute type OID 55 80 03 (a sub-identifier starting with 0x80)."),
+            ("strict-der-unsigned-boolean", token_with(unsigned_attribute(C.RF.Node(0x01, b"\x01"))),
+             "an unsigned attribute holds the BOOLEAN 01, which DER writes only as 00 or FF."),
+    ]:
+        neg(f"tsa-{name}", fixture("evidence", f"Design 6.2 strict DER: {desc} The token is refused.",
+                                   real_evidence("rfc3161", sig, token, good_request), "evidence-shape", bundle=BR))
+    def nested(n):
+        node = C.RF.Node(0x05, b"")
+        for _ in range(n):
+            node = C.RF.Node(0x30, children=[node])
+        return node
+
+    # Strict DER nests at most 64 levels below the outermost element; the attribute value sits at level 9.
+    for n, desc in [(56, "56 nested SEQUENCEs, so the innermost NULL is 65 levels below the outermost element, one past the limit"),
+                    (1000, "1,000 nested SEQUENCEs")]:
+        neg(f"tsa-strict-der-nesting-{n}", fixture(
+            "evidence", f"Design 6.2 strict DER: an unsigned attribute holds {desc}. The token is refused.",
+            real_evidence("rfc3161", sig, token_with(unsigned_attribute(nested(n))), good_request), "evidence-shape", bundle=BR))
+    for name, edit, desc in [
+            ("unsigned-attribute", unsigned_attribute(C.RF.Node(0x01, b"\xff")),
+             "Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid."),
+            ("nesting-at-limit", unsigned_attribute(nested(55)),
+             "Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the "
+             "outermost element; the token is valid."),
+            ("decoy-year-0000", first_decoy(root_copy(lambda tbs: tbs[tbs_i(tbs) + 3].children.__setitem__(0, C.RF.Node(0x18, b"00000101000000Z")))),
+             "Design 6.2 step 6: a decoy certificate placed first has notBefore 0000-01-01T00:00:00Z as a GeneralizedTime. Year 0 is a "
+             "valid date in the proleptic Gregorian calendar, so the decoy is well-formed and the token is valid."),
+            ("signer-lookalike-first", None,
+             "Design 6.2 step 3: a copy of the TSA certificate with its last signature byte flipped, placed first. It has the SignerInfo's "
+             "issuer and serial but not the hash the ESSCertID binds, so the real certificate is the signer and the token is valid."),
+    ]:
+        if edit is None:
+            def edit(sd):
+                field = certs_of(sd)
+                fake = C.RF.parse(C.RF.encode(field.children[0]))
+                sig_bits = fake.children[2]
+                sig_bits.value = sig_bits.value[:-1] + bytes([sig_bits.value[-1] ^ 1])
+                field.children.insert(0, fake)
+        b = bundle_of(env, [real_evidence("rfc3161", sig, token_with(edit), good_request), ots_good])
+        write("aux", f"bundle-real-{name}", fixture("bundle", desc, b))
+        write("fixtures", f"verification-result-real-{name}", fixture("verification-result", desc,
+                                                                    result_for(f"aux/bundle-real-{name}.json", rp, simulated=False),
+                                                                    bundle=f"aux/bundle-real-{name}.json", artifacts=ART))
+
+    # Design 6.2 token structure: each case changes unsigned bytes and keeps strict DER.
+    def sd_of(t):
+        return t[1][1][0]
+
+    def si_of(t):
+        return sd_of(t).children[-1][0]
+
+    def attr_of(t, oid_text):
+        return next(a for a in si_of(t)[3].children if a[0].value == C.RF.encode_oid(oid_text))
+
+    def tst_edit(edit):
+        def apply(t):
+            octets = sd_of(t)[2][1][0]
+            tst = C.RF.parse(octets.value)
+            edit(tst)
+            octets.value = C.RF.encode(tst)
+        return apply
+
+    def set_field(get, **kw):
+        def apply(t):
+            node = get(t)
+            for k, v in kw.items():
+                setattr(node, k, v)
+        return apply
+
+    def gen_time_non_ascii(tst):
+        v = bytearray(tst[4].value)
+        v[10] = 0xE3
+        tst[4].value = bytes(v)
+
+    def renamed_attr(oid_text):
+        def apply(t):
+            a = attr_of(t, oid_text)
+            a.children[0] = C.RF.Node(0x06, a[0].value[:-1] + b"\x5c")
+        return apply
+
+    for name, edit, code, desc in [
+            ("structure-status-2", set_field(lambda t: t[0][0], value=b"\x02"), "evidence-shape",
+             "PKIStatusInfo status 2 (rejection); only 0 and 1 are granted."),
+            ("structure-wrapper-tag", set_field(lambda t: t[1][1], tag=0xA2), "evidence-shape",
+             "the ContentInfo content wrapper tagged [2] instead of [0]."),
+            ("structure-signeddata-version-4", set_field(lambda t: sd_of(t)[0], value=b"\x04"), "evidence-shape",
+             "SignedData version 4; it must be 3."),
+            ("structure-digest-algorithm-set", set_field(lambda t: sd_of(t)[1][0], tag=0x31), "evidence-shape",
+             "the first digestAlgorithms entry is a SET, not an AlgorithmIdentifier SEQUENCE."),
+            ("structure-econtent-tag", set_field(lambda t: sd_of(t)[2][1][0], tag=0x0C), "evidence-shape",
+             "the eContent is a UTF8String instead of an OCTET STRING."),
+            ("structure-tstinfo-serial-tag", tst_edit(lambda tst: setattr(tst[3], "tag", 0x0A)), "evidence-shape",
+             "the TSTInfo serialNumber is an ENUMERATED instead of an INTEGER."),
+            ("structure-signerinfo-version-3", set_field(lambda t: si_of(t)[0], value=b"\x03"), "evidence-shape",
+             "SignerInfo version 3; with issuerAndSerialNumber it must be 1."),
+            ("structure-signed-attribute-tag", set_field(lambda t: si_of(t)[3][0], tag=0x31), "evidence-shape",
+             "the first signed attribute is a SET instead of a SEQUENCE."),
+            ("structure-attribute-values-tag", set_field(lambda t: si_of(t)[3][0][1], tag=0x14), "evidence-shape",
+             "the first signed attribute's values are a TeletexString instead of a SET."),
+            ("structure-signerinfo-tag", set_field(lambda t: si_of(t), tag=0x9B), "tsa-signature-invalid",
+             "the only signerInfos entry is a context-tagged primitive instead of a SignerInfo SEQUENCE, so there is no SignerInfo."),
+            ("structure-content-type-missing", renamed_attr("1.2.840.113549.1.9.3"), "tsa-signature-invalid",
+             "the contentType signed attribute's OID is changed, so the contentType attribute is missing."),
+            ("structure-message-digest-missing", renamed_attr("1.2.840.113549.1.9.4"), "tsa-signature-invalid",
+             "the messageDigest signed attribute's OID is changed, so the messageDigest attribute is missing."),
+            ("structure-gentime-non-ascii", tst_edit(gen_time_non_ascii), "evidence-shape",
+             "a genTime byte is 0xE3, not an ASCII digit."),
+            ("structure-ess-cert-id-tag", set_field(lambda t: attr_of(t, "1.2.840.113549.1.9.16.2.47")[1][0][0][0], tag=0xD3),
+             "tsa-signing-cert-mismatch", "the first ESSCertIDv2 is a private-class primitive instead of a SEQUENCE, so it binds no certificate."),
+    ]:
+        neg(f"tsa-{name}", fixture("evidence", f"Design 6.2 token structure: {desc}",
+                                   real_evidence("rfc3161", sig, whole_token(edit), good_request), code, bundle=BR))
+
+    # Long decimal numbers: a genTime fraction and a TSTInfo.policy arc of 4,300 and 4,301 digits (Python's default
+    # int/str conversion limit is 4,300 digits) are read like short ones. The TSTInfo is changed after signing, so
+    # each token is refused for its signature, not for its shape.
+    def gen_fraction(n):
+        def apply(tst):
+            tst[4].value = tst[4].value[:14] + b"." + b"1" * (n - 1) + b"7Z"
+        return tst_edit(apply)
+
+    def policy_arc(n):
+        v, groups = 10 ** n - 1, []
+        while True:
+            groups.append(v & 0x7F)
+            v >>= 7
+            if not v:
+                break
+        der = bytes([0x88, 0x37]) + bytes(g | (0x80 if i else 0) for i, g in reversed(list(enumerate(groups))))
+
+        def apply(tst):
+            tst[1].value = der
+        return tst_edit(apply)
+
+    for n in (4300, 4301):
+        neg(f"tsa-gentime-fraction-{n}-digits", fixture("evidence", f"Design 6.2: genTime has a fraction of {n:,} digits, read like a short "
+                                                     "one; the TSTInfo was changed after signing, so the token is refused for its signature.",
+                                                     real_evidence("rfc3161", sig, whole_token(gen_fraction(n)), good_request),
+                                                     "tsa-signature-invalid", bundle=BR))
+        neg(f"tsa-policy-arc-{n}-digits", fixture("evidence", f"Design 6.2: TSTInfo.policy is 2.999.<{n:,} nines>, read like a short OID; "
+                                               "the TSTInfo was changed after signing, so the token is refused for its signature.",
+                                               real_evidence("rfc3161", sig, whole_token(policy_arc(n)), good_request),
+                                               "tsa-signature-invalid", bundle=BR))
+
+    # Design 6.2 (D7): an RSA key is used only with a 2,048- to 8,192-bit modulus and an odd exponent from 3 to
+    # 2^32 - 1; any other is unsupported. The signer certificate's key is replaced (its ESSCertIDv2 hash follows, and
+    # the signature has the modulus's length), so no key is needed: inside the bounds the signature is checked and
+    # fails, outside them the token is unsupported.
+    def signer_key(nbits=None, e=None):
+        def apply(t):
+            sid_serial = si_of(t)[1][1].value
+            cs = certs_of(sd_of(t))
+            cert = next(c for c in cs.children if C.RF.Cert(C.RF.encode(c)).serial_der == sid_serial)
+            tbs = cert[0]
+            spki = tbs[(1 if tbs[0].tag == 0xA0 else 0) + 5]
+            rsa = C.RF.parse(spki[1].value[1:])
+            n = rsa[0].value if nbits is None else ((1 << nbits) - 1).to_bytes(nbits // 8 + 1, "big")
+            ev = rsa[1].value if e is None else e.to_bytes(e.bit_length() // 8 + 1, "big")
+            spki.children[1] = C.RF.Node(0x03, b"\x00" + C.RF.encode(C.RF.Node(0x30, children=[C.RF.Node(0x02, n), C.RF.Node(0x02, ev)])))
+            der = C.RF.encode(cert)
+            ess = attr_of(t, "1.2.840.113549.1.9.16.2.47")[1][0][0][0]
+            next(c for c in ess.children if c.tag == 0x04).value = hashlib.sha256(der).digest()
+            si_of(t).children[5] = C.RF.Node(0x04, b"\x01" * len(n.lstrip(b"\x00")))
+        return apply
+
+    for name, kw, desc in [
+            ("2047-bits", dict(nbits=2047), "a 2,047-bit modulus, one bit short of the range"),
+            ("8193-bits", dict(nbits=8193), "an 8,193-bit modulus, one bit past the range"),
+            ("exponent-even", dict(e=65536), "the even exponent 65,536"),
+            ("exponent-2-32-plus-1", dict(e=2 ** 32 + 1), "the exponent 2^32 + 1, past the range"),
+    ]:
+        ev = real_evidence("rfc3161", sig, whole_token(signer_key(**kw)), good_request)
+        write("aux", f"bundle-real-signer-key-{name}", fixture("bundle", f"The signer certificate's RSA key has {desc}.", bundle_of(env, [ev, ots_good])))
+        rel = f"aux/bundle-real-signer-key-{name}.json"
+        write("fixtures", f"verification-result-real-signer-key-{name}", fixture(
+            "verification-result", f"Design 6.2 (D7): the signer certificate's RSA key has {desc}, so the token's signature is not checked "
+            "and the outcome is `unsupported`.", result_for(rel, rp, simulated=False), bundle=rel, artifacts=ART))
+    for name, kw, desc in [
+            ("2048-bits", dict(nbits=2048), "a 2,048-bit modulus, the smallest used"),
+            ("8192-bits", dict(nbits=8192), "an 8,192-bit modulus, the largest used"),
+            ("exponent-3", dict(e=3), "the exponent 3, the smallest used"),
+            ("exponent-2-32-minus-1", dict(e=2 ** 32 - 1), "the exponent 2^32 - 1, the largest used"),
+    ]:
+        neg(f"tsa-signer-key-{name}", fixture("evidence", f"Design 6.2 (D7): the signer certificate's RSA key has {desc}, so the token's "
+                                             "signature is checked, and it is not valid.",
+                                             real_evidence("rfc3161", sig, whole_token(signer_key(**kw)), good_request), "tsa-signature-invalid", bundle=BR))
+
+    # Design 6.2 step 6, the order of outcomes when several paths are possible (make_real_vectors.py --paths): a valid
+    # path with no revoked certificate; else one with a revoked certificate (step 9 decides); else unsupported, when an
+    # unsupported link was reached; else path-invalid. Only the token's unsigned certificates field and the policy's
+    # revocations change.
+    proot = C.RF.Cert(real_bytes("test-root-ca-paths.der"))
+    pcert = {n: C.RF.parse(real_bytes(f"paths-{n}.der")) for n in ("tsa", "int-one", "int-one-reissued", "int-two", "int-one-1024", "int-one-exponent")}
+
+    def paths_token(names):
+        tree = C.RF.parse(real_bytes("rfc3161-response-paths.der"))
+        certs_of(sd_of(tree)).children = [pcert[n] for n in names]
+        return C.RF.encode(tree)
+
+    def paths_policy(revoked=()):
+        p = copy.deepcopy(rp)
+        p["timeRoots"][0].update(anchorSha256=proot.sha256(), rootCertificate="real-format/test-root-ca-paths.der")
+        p["revocationData"] = [{"anchorSha256": proot.sha256(), "source": "path-order test CA: test only", "asOf": "2026-11-24T12:00:00Z",
+                                "revocations": [{"certificateSha256": C.sha(real_bytes("test-root-ca-paths.der" if n == "root" else f"paths-{n}.der")),
+                                                 "revokedAt": "2026-01-01T00:00:00Z", "reasonCode": None} for n in revoked]}]
+        return p
+
+    for name, names, revoked, desc in [
+            ("lookalike-1024-first", ["tsa", "int-one-1024", "int-two", "int-one"], (),
+             "a look-alike of Int One with a 1,024-bit key, placed before the real Int One; the valid path through Int One is found"),
+            ("lookalike-1024-last", ["tsa", "int-two", "int-one", "int-one-1024"], (),
+             "a look-alike of Int One with a 1,024-bit key, placed after the real Int One; the token is valid"),
+            ("lookalike-exponent-first", ["tsa", "int-one-exponent", "int-two", "int-one"], (),
+             "a look-alike of Int One with exponent 2^32 + 1, placed before the real Int One; the valid path through Int One is found"),
+            ("lookalike-exponent-last", ["tsa", "int-two", "int-one", "int-one-exponent"], (),
+             "a look-alike of Int One with exponent 2^32 + 1, placed after the real Int One; the token is valid"),
+            ("revoked-reissued-after", ["tsa", "int-two", "int-one", "int-one-reissued"], ("int-one",),
+             "Int One is revoked without a reasonCode, and a re-issued copy (same name and key) follows it; the path through the copy "
+             "is valid with no revoked certificate, so the token is valid"),
+            ("revoked-reissued-before", ["tsa", "int-two", "int-one-reissued", "int-one"], ("int-one",),
+             "Int One is revoked without a reasonCode, and a re-issued copy (same name and key) comes before it; the token is valid"),
+            ("unsupported-only", ["tsa", "int-two", "int-one-1024"], (),
+             "the only certificate named Int One has a 1,024-bit key, so no valid path exists and an unsupported link was reached; "
+             "outcome `unsupported`"),
+            ("revoked-beside-unsupported", ["tsa", "int-two", "int-one", "int-one-1024"], ("int-one",),
+             "Int One is revoked without a reasonCode and its only other copy has a 1,024-bit key; the valid path through the revoked "
+             "Int One comes before `unsupported`, and step 9 makes the outcome `revoked`"),
+            ("root-revoked", ["tsa", "int-two", "int-one"], ("root",),
+             "the policy revokes the pinned root certificate itself, without a reasonCode; it is on every path, so the outcome is `revoked`"),
+            ("orphan-sha384", None, (),
+             "the TSA certificate is signed with sha384WithRSAEncryption by a CA that is neither in the certificates field nor the pinned "
+             "root; no certificate is named as its issuer, so no link is reached and the outcome is `path-invalid`, not `unsupported`"),
+    ]:
+        token = real_bytes("rfc3161-response-paths-orphan.der") if names is None else paths_token(names)
+        request_der = real_bytes("rfc3161-request-paths-orphan.der" if names is None else "rfc3161-request-paths.der")
+        ev = real_evidence("rfc3161", sig, token, request_der)
+        ev["root"]["anchorSha256"] = proot.sha256()
+        write("aux", f"bundle-real-path-{name}", fixture("bundle", f"Design 6.2 step 6: {desc}.", bundle_of(env, [ev, ots_good])))
+        rel = f"aux/bundle-real-path-{name}.json"
+        res = result_for(rel, paths_policy(revoked), simulated=False)
+        write("fixtures", f"verification-result-real-path-{name}", fixture(
+            "verification-result", f"Design 6.2 step 6: {desc}. Outcome `{res['outcomes']['timeEvidence'][0]['outcome']}`.", res,
+            bundle=rel, artifacts=ART))
+
+    def lookalike_only(sd):
+        field = certs_of(sd)
+        sig_bits = field.children[0].children[2]
+        sig_bits.value = sig_bits.value[:-1] + bytes([sig_bits.value[-1] ^ 1])
+
+    neg("tsa-signer-lookalike-only", fixture(
+        "evidence", "Design 6.2 step 3: the TSA certificate is replaced by a copy with its last signature byte flipped. No certificate with "
+        "the SignerInfo's issuer and serial has the hash the ESSCertID binds.", real_evidence("rfc3161", sig, token_with(lookalike_only), good_request),
+        "tsa-signing-cert-mismatch", bundle=BR))
+
+
+    def signer_digest_params(sd):
+        si = sd.children[-1][0]
+        si.children[2] = C.RF.Node(0x30, children=[si[2][0], C.RF.Node(0x04, b"")])  # unsigned, so no key is needed
+
+    sha384 = C.RF.Node(0x06, C.RF.encode_oid("2.16.840.1.101.3.4.2.2"))
+    for name, ev, code, desc in [
+            ("tsa-request-nonce-non-minimal", real_evidence("rfc3161", sig, good_token, request(C.RF.Node(0x02, b"\x00" + nonce.value), cert_req, alg_params=null)),
+             "evidence-shape", "A request whose nonce INTEGER has a superfluous leading zero byte."),
+            ("tsa-request-extensions-empty", real_evidence("rfc3161", sig, good_token, request(nonce, cert_req, C.RF.Node(0xA0, children=[]), alg_params=null)),
+             "evidence-shape", "A request with an empty extensions field."),
+            ("tsa-request-version-2", real_evidence("rfc3161", sig, good_token, C.RF.encode(C.RF.Node(0x30, children=[
+                C.RF.Node(0x02, b"\x02"), *C.RF.parse(good_request).children[1:]]))), "evidence-shape", "A request with version 2."),
+            ("tsa-request-imprint-algorithm", real_evidence("rfc3161", sig, good_token, C.RF.encode(C.RF.Node(0x30, children=[
+                version, C.RF.Node(0x30, children=[C.RF.Node(0x30, children=[sha384, null]), digest_os]), nonce, cert_req]))),
+             "tsa-nonce-mismatch", "A request naming SHA-384 for the same digest bytes, so its imprint algorithm differs from the token's."),
+            ("tsa-request-empty-string", dict(real_evidence("rfc3161", sig, good_token), request=""), "evidence-shape",
+             "An empty request string, which is a request that cannot be read, not an absent one."),
+            ("tsa-token-hash-params", real_evidence("rfc3161", sig, token_with(signer_digest_params), good_request), "evidence-shape",
+             "A token whose SignerInfo digestAlgorithm (unsigned) has parameters other than NULL."),
+    ]:
+        neg(name, fixture("evidence", f"Design 6.2 RFC 3161 requests and hash parameters: {desc}", ev, code, bundle=BR))
+
+    # Design 6.2: a complete proof with no Bitcoin attestation is evidence-shape; the file digest comes first.
+    btc_proof = real_bytes("opentimestamps-proof.ots")
+    unknown_only = btc_proof.replace(C.RF.OTS_BITCOIN, UNKNOWN_ATTESTATION)
+    neg("ots-no-bitcoin-attestation", fixture("evidence", "Design 6.2: a proof whose only attestation is of an unknown kind (neither Bitcoin nor "
+                                              "pending).", real_evidence("opentimestamps", sig, unknown_only), "evidence-shape", bundle=BR))
+    other = hashlib.sha256(b"not the fixture signature").digest()
+    neg("ots-wrong-target-before-operations", fixture(
+        "evidence", "Design 6.2: a proof for another digest whose operations are also malformed (a hexlify operation); the file digest is "
+        "checked first.", real_evidence("opentimestamps", sig, C.RF.OTS_MAGIC + b"\x01\x08" + other + b"\xf3" + bitcoin_attestation(4)),
+        "evidence-wrong-target", bundle=BR))
+
+    # Design 10 step 1: a file is read only when an evidence needs it.
+    p = copy.deepcopy(rp)
+    extra = copy.deepcopy(p["timeRoots"][0])
+    extra.update(anchorSha256=label("traceweave unused TSA root; test only").hex(), independenceGroup="unused-tsa",
+                 rootCertificate="real-format/no-such-root-certificate.der")
+    p["timeRoots"].append(extra)
+    write("fixtures", "verification-result-real-unused-root-missing-file", fixture(
+        "verification-result", "Design 10 step 1: the policy lists a further TSA root whose rootCertificate file does not exist; no evidence "
+        "uses it, so it is never read and both evidences are valid.", result_for(BR, p, simulated=False), bundle=BR, artifacts=ART))
+    r = copy.deepcopy(result_for(BR, rp, simulated=False))
+    r["policy"]["timeRoots"][0]["rootCertificate"] = "real-format/no-such-root-certificate.der"
+    neg("real-root-certificate-missing", fixture(
+        "verification-result", "Design 10 step 1: the root certificate file the TSA evidence needs does not exist; the verification is "
+        "refused, and the result is claimed anyway.", r, "evidence-shape", bundle=BR, artifacts=ART))
+    # The needed file is read once the evidence's root is found, before the token's or proof's own checks.
+    def flip(data, offset):
+        b = bytearray(data)
+        b[offset] ^= 0x01
+        return bytes(b)
+
+    target = hashlib.sha256(sig).digest()
+    good_ots = real_bytes("opentimestamps-proof.ots")
+    imprint_at = good_token.index(target)
+    for name, evs, key, desc in [
+            ("real-header-file-missing-pending", [tsa_good, real_evidence("opentimestamps", sig, real_bytes("opentimestamps-pending.ots"))],
+             "headerFile", "the proof is pending, and the header file it would need does not exist"),
+            ("real-root-certificate-missing-imprint", [real_evidence("rfc3161", sig, flip(good_token, imprint_at), good_request), ots_good],
+             "rootCertificate", "the token's imprint has one byte flipped, and the root certificate file does not exist"),
+            ("real-header-file-missing-wrong-target", [tsa_good, real_evidence("opentimestamps", sig, flip(good_ots, good_ots.index(target)))],
+             "headerFile", "the proof's file digest has one byte flipped, and the header file does not exist"),
+    ]:
+        write("aux", f"bundle-{name}", fixture("bundle", f"Design 10 step 1: {desc}.", bundle_of(env, evs)))
+        rel = f"aux/bundle-{name}.json"
+        r = copy.deepcopy(result_for(BR, rp, simulated=False))
+        r["inputs"]["bundleSha256"] = C.sha((HERE / rel).read_bytes())
+        r["policy"]["timeRoots"][0 if key == "rootCertificate" else 1][key] = f"real-format/no-such-{key}.bin"
+        neg(name, fixture("verification-result", f"Design 10 step 1: {desc}; the file is read before the evidence's own checks, so the "
+                          "verification is evidence-shape. A valid result is claimed anyway.", r, "evidence-shape", bundle=rel, artifacts=ART))
+    # Design 10 step 1: evidences are taken in order and the first one refused is reported. Two faults in two
+    # evidences: a wrong imprint in the TSA token and a missing header file for the proof.
+    bad_imprint = real_evidence("rfc3161", sig, flip(good_token, imprint_at), good_request)
+    for name, evs, code, desc in [
+            ("real-two-faults-imprint-then-header", [bad_imprint, ots_good], "result-mismatch",
+             "evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first "
+             "(tsa-imprint-mismatch), so evidence 1's file is never read"),
+            ("real-two-faults-header-then-imprint", [ots_good, bad_imprint], "evidence-shape",
+             "evidence 0's header file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as "
+             "evidence-shape"),
+    ]:
+        write("aux", f"bundle-{name}", fixture("bundle", f"Design 10 step 1: {desc}.", bundle_of(env, evs)))
+        rel = f"aux/bundle-{name}.json"
+        r = copy.deepcopy(result_for(BR, rp, simulated=False))
+        r["inputs"]["bundleSha256"] = C.sha((HERE / rel).read_bytes())
+        r["policy"]["timeRoots"][1]["headerFile"] = "real-format/no-such-headerFile.bin"
+        neg(name, fixture("verification-result", f"Design 10 step 1: {desc}. A valid result is claimed anyway; the checker reports "
+                          f"`{code}`.", r, code, bundle=rel, artifacts=ART))
+    # Design 10 step 1, inside a witness bundle: its evidences are taken in order too, each one's file read just
+    # before its own checks. Evidence 0 is a real token for another signature (wrong imprint); evidence 1 is under a
+    # second TSA root whose rootCertificate file does not exist. Simulated, since the witness evidence is a placeholder.
+    froot_w = C.RF.Cert(real_bytes("test-root-ca-fractional.der"))
+    wp = copy.deepcopy(rp)
+    wp["timeRoots"].append({"anchorSha256": froot_w.sha256(), "kind": "tsa-certificate-chain", "independenceGroup": "test-tsa-second",
+                            "policyOids": ["2.999.1"], "rootCertificate": "real-format/no-such-rootCertificate.bin"})
+    wp["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+    wp["revocationData"].append({"anchorSha256": froot_w.sha256(), "source": "real-format fractional-time test CA: no CRL issued",
+                                 "asOf": "2026-11-24T12:00:00Z", "revocations": []})
+
+    def witness_of(kinds):
+        wb = witness_bundle(C.sha(sig))
+        wsig = base64.b64decode(wb["envelope"]["signatures"][0]["sig"])
+        inner = []
+        for k in kinds:
+            if k == "imprint":
+                ev = real_evidence("rfc3161", sig, good_token, good_request)
+            else:
+                ev = real_evidence("rfc3161", sig, real_bytes("rfc3161-response-fractional-low.der"), real_bytes("rfc3161-request-fractional.der"))
+                ev["root"]["anchorSha256"] = froot_w.sha256()
+            ev["target"]["sha256"] = C.sha(wsig)
+            inner.append(ev)
+        wb["timeEvidence"] = inner
+        return evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+
+    for name, kinds, code, desc in [
+            ("real-witness-two-faults-imprint-then-root", ["imprint", "root"], "result-mismatch",
+             "in a witness bundle, evidence 0 has a wrong imprint and evidence 1's root certificate file does not exist; evidence 0 "
+             "is refused first (tsa-imprint-mismatch), so evidence 1's file is never read"),
+            ("real-witness-two-faults-root-then-imprint", ["root", "imprint"], "evidence-shape",
+             "in a witness bundle, evidence 0's root certificate file does not exist and evidence 1 has a wrong imprint; evidence 0 "
+             "is refused first, as evidence-shape"),
+    ]:
+        write("aux", f"bundle-{name}", fixture("bundle", f"Design 10 step 1: {desc}.", bundle_of(env, [witness_of(kinds)])))
+        rel = f"aux/bundle-{name}.json"
+        r = copy.deepcopy(result_for(BR, wp, simulated=True))
+        r["inputs"]["bundleSha256"] = C.sha((HERE / rel).read_bytes())
+        neg(name, fixture("verification-result", f"Design 10 step 1: {desc}. Simulated; a valid result is claimed anyway, and the "
+                          f"checker reports `{code}`.", r, code, bundle=rel, artifacts=ART))
+    # Design 10 step 1: the first evidence refused is reported, for token and proof faults too.
+    wrong_digest_ots = real_evidence("opentimestamps", sig, flip(good_ots, good_ots.index(target)))
+    neg("real-two-faults-imprint-then-wrong-digest", fixture(
+        "bundle", "Design 10 step 1: evidence 0 has a wrong imprint and evidence 1 a proof for another digest; evidence 0 is refused first, "
+        "so only its code is reported.", bundle_of(env, [bad_imprint, wrong_digest_ots]), "tsa-imprint-mismatch"))
+
+    # Design 10 step 1: the envelope is checked before witness evidences are counted.
+    bad_env = dict(env, payloadType="application/json")
+    stubs = [{"type": "traceweave-witness"} for _ in range(65)]
+    neg("envelope-before-witness-count", fixture("bundle", "Design 10 step 1: a malformed envelope (wrong payloadType) and 65 witness "
+                                                 "evidences; the envelope is checked first.", bundle_of(bad_env, stubs), "envelope-shape"))
+
+    # Year 0000 is a date like any other: times in it are distinct and ordered, and bounds are computed exactly.
+    env0, sigs0 = envelope(statement())
+    for name, evs, desc in [
+            ("year-0000-ots-margin", [tsa(sigs0[0]), ots(sigs0[0], "0000-12-31T23:00:00Z")],
+             "a placeholder proof with blockTime 0000-12-31T23:00:00Z; its bound, two hours later, is 0001-01-01T01:00:00Z"),
+            ("year-0000-before-certificate", [tsa(sigs0[0], gen="0000-03-01T00:00:00Z", cert=("0000-06-01T00:00:00Z", "2031-01-01T00:00:00Z")),
+                                              ots(sigs0[0])],
+             "a placeholder token with genTime 0000-03-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; "
+             "genTime is before notBefore, so the token is invalid"),
+            ("year-0000-within-certificate", [tsa(sigs0[0], gen="0000-07-01T00:00:00Z", cert=("0000-06-01T00:00:00Z", "2031-01-01T00:00:00Z")),
+                                              ots(sigs0[0])],
+             "a placeholder token with genTime 0000-07-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; "
+             "the certificate is valid at genTime and the bound is 0000-07-01T00:00:01Z"),
+    ]:
+        write("aux", f"bundle-{name}", fixture("bundle", f"Simulated: {desc}.", bundle_of(env0, evs)))
+        rel = f"aux/bundle-{name}.json"
+        write("fixtures", f"verification-result-{name}", fixture("verification-result", f"Simulated: {desc}.", result_for(rel), bundle=rel,
+                                                                artifacts=ART))
+
+    # Design 10 step 1: a document nested more than 64 levels deep (objects and arrays, the top level counting as 1)
+    # is not strict JSON. Witness bundles nested inside one another add four levels each: 14 give depth 61, 15 give 65.
+    def nested_witnesses(presented_sig, levels):
+        wb = witness_bundle(C.sha(presented_sig))
+        if levels > 1:
+            wb["timeEvidence"].append(nested_witnesses(base64.b64decode(wb["envelope"]["signatures"][0]["sig"]), levels - 1))
+        return evidence("traceweave-witness", presented_sig, "witness", {"bundle": wb})
+
+    envn, sigsn = envelope(statement())
+    wpol = copy.deepcopy(POLICY)
+    wpol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+    write("aux", "bundle-witness-nested-depth-61", fixture("bundle", "14 witness bundles nested inside one another: JSON depth 61.",
+                                                           bundle_of(envn, [tsa(sigsn[0]), nested_witnesses(sigsn[0], 14)])))
+    write("fixtures", "verification-result-witness-nested-depth-61", fixture(
+        "verification-result", "Simulated, design 10 step 1: 14 witness bundles nested inside one another, JSON depth 61, within the 64 "
+        "levels a document may nest; the evidences are read.", result_for("aux/bundle-witness-nested-depth-61.json", wpol),
+        bundle="aux/bundle-witness-nested-depth-61.json", artifacts=ART))
+    neg("json-nested-depth-65", fixture("bundle", "Design 10 step 1: 15 witness bundles nested inside one another, JSON depth 65; a document "
+                                        "nested more than 64 levels deep is not strict JSON.",
+                                        bundle_of(envn, [tsa(sigsn[0]), nested_witnesses(sigsn[0], 15)]), "envelope-shape"))
+
+    # Placeholder policy OIDs are compared as strings, unchanged (the DER rule is for real tokens).
+    env1, sigs1 = envelope(statement())
+    b = bundle_of(env1, [tsa(sigs1[0], "a", policyOid="1.40.5"), tsa(sigs1[0], "b", "2026-11-23T10:00:05Z")])
+    write("aux", "bundle-placeholder-policy-oid-string", fixture("bundle", "Placeholder TSA A evidence with policyOid 1.40.5.", b))
+    pp = copy.deepcopy(POLICY)
+    pp["timeRoots"][0]["policyOids"] = ["1.40.5"]
+    write("fixtures", "verification-result-placeholder-policy-oid-string", fixture(
+        "verification-result", "Simulated: a placeholder policyOid 1.40.5 (not a canonical OID) listed verbatim in the policy still matches, "
+        "because placeholder policy OIDs are compared as strings.", result_for("aux/bundle-placeholder-policy-oid-string.json", pp),
+        bundle="aux/bundle-placeholder-policy-oid-string.json", artifacts=ART))
+
+
 def build():
     for folder in ("fixtures", "negative", "aux"):
         for old in (HERE / folder).glob("*.json"):
@@ -658,6 +1645,7 @@ def build():
     build_ai_use(ren_doc)
     build_negatives(st, sig, three, result, rmeta, link, ren_doc, res_co, recent, res_claim)
     build_real()
+    build_ots_and_limits()
     build_agent(sig, result)
 
 

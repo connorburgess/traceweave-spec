@@ -1,0 +1,839 @@
+{
+  "fixture": {
+    "kind": "verification-result",
+    "description": "Simulated: 64 witness evidences (one nested); each counts through witness key and TSA A.",
+    "notice": "Illustrative fixture for spec/registration-record.md. Synthetic data and a public test-only key; it registers nothing and proves nothing.",
+    "bundle": "fixtures/bundle-64-witnesses.json",
+    "artifacts": [
+      {
+        "subjectIndex": 0,
+        "source": "test-vectors/matching/extraction-go.json#mv-go-sum"
+      }
+    ]
+  },
+  "object": {
+    "resultVersion": "traceweave-registration-verification-draft-5",
+    "simulated": true,
+    "inputs": {
+      "bundleSha256": "9d95d2cba7c319c7346b217c5b3a3f364c4edf2b869a1939875f3655c67e0abe",
+      "artifacts": [
+        {
+          "subjectIndex": 0,
+          "sha256": "974c8d0ad144c3c39e9f1ce410740f449f623bffd29c750e8ed3bd68640b697c"
+        }
+      ],
+      "keyEvents": []
+    },
+    "policy": {
+      "quorum": 2,
+      "timeRoots": [
+        {
+          "anchorSha256": "263ac66fe1570680b0d5323d03cb328cee40565a6b20600463895ccffb6fccde",
+          "kind": "tsa-certificate-chain",
+          "independenceGroup": "tsa-operator-a",
+          "policyOids": [
+            "2.999.1"
+          ]
+        },
+        {
+          "anchorSha256": "b17252a48ba9c0e7d0f9ae5315caa20e2f28fd7ed6a83582b75353de217547f5",
+          "kind": "tsa-certificate-chain",
+          "independenceGroup": "tsa-operator-b",
+          "policyOids": [
+            "2.999.2"
+          ],
+          "accuracySeconds": 1
+        },
+        {
+          "anchorSha256": "732b968caad12f1299febcc258f2c5d5a61a82fb2d6b27f67e3f8a3c57847ac6",
+          "kind": "bitcoin-proof-of-work",
+          "independenceGroup": "bitcoin"
+        },
+        {
+          "anchorSha256": "a119903304b41261ee88a9892057782ac7f9011894981a60348d75ef35b622c4",
+          "kind": "log-key",
+          "independenceGroup": "log-a"
+        },
+        {
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "kind": "witness-service-key",
+          "independenceGroup": "witness-a"
+        }
+      ],
+      "trustedKeys": [
+        "18c3eead08646614bc860bf74369ac1f13fb18f914b443401c5542debd006318"
+      ],
+      "recoveryKeys": [],
+      "revocationData": [
+        {
+          "anchorSha256": "263ac66fe1570680b0d5323d03cb328cee40565a6b20600463895ccffb6fccde",
+          "source": "PLACEHOLDER CRL of TSA operator A; not fetched",
+          "asOf": "2026-11-24T00:00:00Z",
+          "revocations": []
+        },
+        {
+          "anchorSha256": "b17252a48ba9c0e7d0f9ae5315caa20e2f28fd7ed6a83582b75353de217547f5",
+          "source": "PLACEHOLDER CRL of TSA operator B; not fetched",
+          "asOf": "2026-11-24T00:00:00Z",
+          "revocations": []
+        }
+      ],
+      "compromiseLookbackSeconds": 2592000,
+      "verificationTime": "2026-11-24T00:00:00Z"
+    },
+    "outcomes": {
+      "envelope": "ok",
+      "statement": "ok",
+      "signatures": [
+        {
+          "index": 0,
+          "keyid": "18c3eead08646614",
+          "keySha256": "18c3eead08646614bc860bf74369ac1f13fb18f914b443401c5542debd006318",
+          "outcome": "valid"
+        }
+      ],
+      "keyEvents": [],
+      "signerTrust": [
+        {
+          "index": 0,
+          "outcome": "trusted"
+        }
+      ],
+      "subjects": [
+        {
+          "index": 0,
+          "outcome": "match"
+        }
+      ],
+      "possession": [
+        {
+          "index": 0,
+          "outcome": "match"
+        }
+      ],
+      "catalogue": "not-supplied",
+      "timeEvidence": [
+        {
+          "index": 0,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 1,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 2,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 3,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 4,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 5,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 6,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 7,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 8,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 9,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 10,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 11,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 12,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 13,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 14,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 15,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 16,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 17,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 18,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 19,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 20,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 21,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 22,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 23,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 24,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 25,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 26,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 27,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 28,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 29,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 30,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 31,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 32,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 33,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 34,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 35,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 36,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 37,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 38,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 39,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 40,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 41,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 42,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 43,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 44,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 45,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 46,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 47,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 48,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 49,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 50,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 51,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 52,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 53,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 54,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 55,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 56,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 57,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 58,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 59,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 60,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 61,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        },
+        {
+          "index": 62,
+          "target": {
+            "signatureIndex": 0
+          },
+          "type": "traceweave-witness",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "outcome": "placeholder-assumed-valid",
+          "notAfter": "2026-11-23T10:00:04Z",
+          "revocationDataAsOf": null
+        }
+      ],
+      "time": [
+        {
+          "signatureIndex": 0,
+          "keyid": "18c3eead08646614",
+          "keySha256": "18c3eead08646614bc860bf74369ac1f13fb18f914b443401c5542debd006318",
+          "outcome": "below-quorum",
+          "quorum": 2,
+          "distinctRoots": 1,
+          "notAfterAnyRoot": "2026-11-23T10:00:04Z",
+          "notAfterQuorum": null
+        }
+      ],
+      "claimedCreatedAt": {
+        "value": "2026-11-20T09:00:00Z",
+        "status": "claimed-only",
+        "comparedWith": "2026-11-23T10:00:04Z"
+      },
+      "declaredAiUse": {
+        "status": "not-declared"
+      }
+    },
+    "notShown": [
+      "authorship",
+      "originality",
+      "first-creation",
+      "ownership",
+      "permission"
+    ]
+  }
+}

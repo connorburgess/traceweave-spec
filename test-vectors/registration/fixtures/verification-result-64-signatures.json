@@ -1,0 +1,1400 @@
+{
+  "fixture": {
+    "kind": "verification-result",
+    "description": "Not simulated: 64 valid signatures, the creator's trusted; no time evidence, so nothing is a placeholder.",
+    "notice": "Illustrative fixture for spec/registration-record.md. Synthetic data and a public test-only key; it registers nothing and proves nothing.",
+    "bundle": "fixtures/bundle-64-signatures.json",
+    "artifacts": [
+      {
+        "subjectIndex": 0,
+        "source": "test-vectors/matching/extraction-go.json#mv-go-sum"
+      }
+    ]
+  },
+  "object": {
+    "resultVersion": "traceweave-registration-verification-draft-5",
+    "simulated": false,
+    "inputs": {
+      "bundleSha256": "73beafad7f10c9936eefa0e6d37b109d1ef9d1244f2373541c1fd72f9574074f",
+      "artifacts": [
+        {
+          "subjectIndex": 0,
+          "sha256": "974c8d0ad144c3c39e9f1ce410740f449f623bffd29c750e8ed3bd68640b697c"
+        }
+      ],
+      "keyEvents": []
+    },
+    "policy": {
+      "quorum": 2,
+      "timeRoots": [
+        {
+          "anchorSha256": "263ac66fe1570680b0d5323d03cb328cee40565a6b20600463895ccffb6fccde",
+          "kind": "tsa-certificate-chain",
+          "independenceGroup": "tsa-operator-a",
+          "policyOids": [
+            "2.999.1"
+          ]
+        },
+        {
+          "anchorSha256": "b17252a48ba9c0e7d0f9ae5315caa20e2f28fd7ed6a83582b75353de217547f5",
+          "kind": "tsa-certificate-chain",
+          "independenceGroup": "tsa-operator-b",
+          "policyOids": [
+            "2.999.2"
+          ],
+          "accuracySeconds": 1
+        },
+        {
+          "anchorSha256": "a119903304b41261ee88a9892057782ac7f9011894981a60348d75ef35b622c4",
+          "kind": "log-key",
+          "independenceGroup": "log-a"
+        },
+        {
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+          "kind": "witness-service-key",
+          "independenceGroup": "witness-a"
+        }
+      ],
+      "trustedKeys": [
+        "18c3eead08646614bc860bf74369ac1f13fb18f914b443401c5542debd006318"
+      ],
+      "recoveryKeys": [],
+      "revocationData": [
+        {
+          "anchorSha256": "263ac66fe1570680b0d5323d03cb328cee40565a6b20600463895ccffb6fccde",
+          "source": "PLACEHOLDER CRL of TSA operator A; not fetched",
+          "asOf": "2026-11-24T00:00:00Z",
+          "revocations": []
+        },
+        {
+          "anchorSha256": "b17252a48ba9c0e7d0f9ae5315caa20e2f28fd7ed6a83582b75353de217547f5",
+          "source": "PLACEHOLDER CRL of TSA operator B; not fetched",
+          "asOf": "2026-11-24T00:00:00Z",
+          "revocations": []
+        }
+      ],
+      "compromiseLookbackSeconds": 2592000,
+      "verificationTime": "2026-11-24T00:00:00Z"
+    },
+    "outcomes": {
+      "envelope": "ok",
+      "statement": "ok",
+      "signatures": [
+        {
+          "index": 0,
+          "keyid": "18c3eead08646614",
+          "keySha256": "18c3eead08646614bc860bf74369ac1f13fb18f914b443401c5542debd006318",
+          "outcome": "valid"
+        },
+        {
+          "index": 1,
+          "keyid": "e37612fa9902ca31",
+          "keySha256": "e37612fa9902ca31673505a5a75e50b25ec1ba2e4648ca9792c78ddefed69381",
+          "outcome": "valid"
+        },
+        {
+          "index": 2,
+          "keyid": "7ed7bfcba3a01c99",
+          "keySha256": "7ed7bfcba3a01c99256f4c7457fdd193b414e3e77606e7407f3c2ea85dbe9bda",
+          "outcome": "valid"
+        },
+        {
+          "index": 3,
+          "keyid": "8b63ab3f82918ddd",
+          "keySha256": "8b63ab3f82918ddd1e694878d2c57a138c993254b3ceb0e138951b0e6c2dc746",
+          "outcome": "valid"
+        },
+        {
+          "index": 4,
+          "keyid": "ab30a705cc12556d",
+          "keySha256": "ab30a705cc12556d92a292bfe415d6898766100ba4b0008ca5b1c3109211f67b",
+          "outcome": "valid"
+        },
+        {
+          "index": 5,
+          "keyid": "5a35b8a53ded7b4b",
+          "keySha256": "5a35b8a53ded7b4bc60e1040a3b2377c10ecf863a5391900ea65de48338f9a9b",
+          "outcome": "valid"
+        },
+        {
+          "index": 6,
+          "keyid": "2e897a87b765b976",
+          "keySha256": "2e897a87b765b976bf7d2075c109d4ff94d162f98b7a26b5f0fb297a32491c54",
+          "outcome": "valid"
+        },
+        {
+          "index": 7,
+          "keyid": "49c77b7e4e1562e1",
+          "keySha256": "49c77b7e4e1562e1b8552ba105c25a8dc51db1c19857fb7ec97ee77eee80913d",
+          "outcome": "valid"
+        },
+        {
+          "index": 8,
+          "keyid": "372f37583d58c604",
+          "keySha256": "372f37583d58c6040aec40a357fb1f53cac2ad5ace422deee71259c57e137892",
+          "outcome": "valid"
+        },
+        {
+          "index": 9,
+          "keyid": "a8d64349974c000f",
+          "keySha256": "a8d64349974c000fac7bd1e443b95783915f6df607efb90cb21d0ded5a4d5d91",
+          "outcome": "valid"
+        },
+        {
+          "index": 10,
+          "keyid": "caafb471ca7c2662",
+          "keySha256": "caafb471ca7c2662b16c332135ee747d49d511294d71341d4d4183d81609a5e2",
+          "outcome": "valid"
+        },
+        {
+          "index": 11,
+          "keyid": "39af9e9ea5ce69ad",
+          "keySha256": "39af9e9ea5ce69ad73361cb1283b471726bf63ba8cbd47e98bc395e65fb9ee08",
+          "outcome": "valid"
+        },
+        {
+          "index": 12,
+          "keyid": "be540dedaac9e6e8",
+          "keySha256": "be540dedaac9e6e81f595c6bb73bdc3566815c5caeb11f93992902664d4d529c",
+          "outcome": "valid"
+        },
+        {
+          "index": 13,
+          "keyid": "b7f25ba5789ad8b5",
+          "keySha256": "b7f25ba5789ad8b5f51356d138778dd0da6974aa1769c64beb1c3f330530daf7",
+          "outcome": "valid"
+        },
+        {
+          "index": 14,
+          "keyid": "3c0247d86324acf0",
+          "keySha256": "3c0247d86324acf08591d40f528caa97542694dcdc6eb87b5d0fff46319908ce",
+          "outcome": "valid"
+        },
+        {
+          "index": 15,
+          "keyid": "a8d2f1d8fae15495",
+          "keySha256": "a8d2f1d8fae15495b45532deb8f3599d89fc248f6ee135dd7932ee7943eef58d",
+          "outcome": "valid"
+        },
+        {
+          "index": 16,
+          "keyid": "40fa6896695e4b40",
+          "keySha256": "40fa6896695e4b4029306a2bc1f66480450c49a8c69509519a43df23e9cf46cc",
+          "outcome": "valid"
+        },
+        {
+          "index": 17,
+          "keyid": "f36ea4e714b78430",
+          "keySha256": "f36ea4e714b78430b5d25d9bae4e88ce43d3899656f5f8de370b86b2cf52abeb",
+          "outcome": "valid"
+        },
+        {
+          "index": 18,
+          "keyid": "a35ff559fe287b8e",
+          "keySha256": "a35ff559fe287b8e1add0c6b18d7cc35245b42ce91bf21461093aa56ea62c7fd",
+          "outcome": "valid"
+        },
+        {
+          "index": 19,
+          "keyid": "08fd7d2db5965f0e",
+          "keySha256": "08fd7d2db5965f0e75e51bd1df191b64e5cd124085cae435ab6cbed8cf192bdd",
+          "outcome": "valid"
+        },
+        {
+          "index": 20,
+          "keyid": "a98201138a334136",
+          "keySha256": "a98201138a334136375b1c0a426ba4f2846b3ef9215ce14991fd559ca35032cf",
+          "outcome": "valid"
+        },
+        {
+          "index": 21,
+          "keyid": "4914682f511454bf",
+          "keySha256": "4914682f511454bf26e1d8485ff932cbf32d777bf0a389beeec52ca73f64991c",
+          "outcome": "valid"
+        },
+        {
+          "index": 22,
+          "keyid": "1db2825fde8af058",
+          "keySha256": "1db2825fde8af0585d3e138d4dc97d1a021c779d319bfd4d8ccfb9c8a6c2a7c0",
+          "outcome": "valid"
+        },
+        {
+          "index": 23,
+          "keyid": "add2167504a900be",
+          "keySha256": "add2167504a900bede8d1ffde6e7a2b382fdf5a07b410ff1ad3b56c06934b133",
+          "outcome": "valid"
+        },
+        {
+          "index": 24,
+          "keyid": "26944b221bf901d5",
+          "keySha256": "26944b221bf901d5b31303ecd7be8e3213e081afac9ad9b0e079b742de1e9f8a",
+          "outcome": "valid"
+        },
+        {
+          "index": 25,
+          "keyid": "49edb5b82b4f530d",
+          "keySha256": "49edb5b82b4f530dd8fc3064ab4d60f36b1aadb0eb395e8d69ebc473c3533bfe",
+          "outcome": "valid"
+        },
+        {
+          "index": 26,
+          "keyid": "ef99f60d2f61d07a",
+          "keySha256": "ef99f60d2f61d07a2945bc4702519ba204b158599a80e2a82d358e330da6e7fc",
+          "outcome": "valid"
+        },
+        {
+          "index": 27,
+          "keyid": "23cce181bde25b7d",
+          "keySha256": "23cce181bde25b7ded996484f5b6cbe1d1c43042c068e353a7f15e7e5d79f343",
+          "outcome": "valid"
+        },
+        {
+          "index": 28,
+          "keyid": "fa9621b1f41f16ac",
+          "keySha256": "fa9621b1f41f16acbb9cc61a428ae7ce4dc43dffec801852298496740a73ed1a",
+          "outcome": "valid"
+        },
+        {
+          "index": 29,
+          "keyid": "17c8badbe3d24e3c",
+          "keySha256": "17c8badbe3d24e3c2699507f4703134af747e07000bfcd525b6bbe0ca7b21cc3",
+          "outcome": "valid"
+        },
+        {
+          "index": 30,
+          "keyid": "b5737747ef99b653",
+          "keySha256": "b5737747ef99b6539e53b6017c0cf158d8f0865b29897c4b2acf6865589af29d",
+          "outcome": "valid"
+        },
+        {
+          "index": 31,
+          "keyid": "d669a3285c644a35",
+          "keySha256": "d669a3285c644a35c53c1c23a0cd72d414b45a79e51ea8c66f8aae123acc02d2",
+          "outcome": "valid"
+        },
+        {
+          "index": 32,
+          "keyid": "d01b6bee0e1d6b8d",
+          "keySha256": "d01b6bee0e1d6b8d310ea73471130f86cd51d10fc3bdf906b69ba0efdb59b311",
+          "outcome": "valid"
+        },
+        {
+          "index": 33,
+          "keyid": "2e97d8bea3afb29a",
+          "keySha256": "2e97d8bea3afb29a036b8dc561595a2b575175279474d5cd3768b0930337b6c3",
+          "outcome": "valid"
+        },
+        {
+          "index": 34,
+          "keyid": "58e5108d0704d132",
+          "keySha256": "58e5108d0704d1323dfeb5f0b6577afb17fcc9314e7c99c18442c3dee063e0f8",
+          "outcome": "valid"
+        },
+        {
+          "index": 35,
+          "keyid": "c3de66f0f14cf935",
+          "keySha256": "c3de66f0f14cf9355139771cd6e9e7f72dac9fe2b7f60899345e2effdea20880",
+          "outcome": "valid"
+        },
+        {
+          "index": 36,
+          "keyid": "e70ceb8fe94760fc",
+          "keySha256": "e70ceb8fe94760fc087846ed16ae560a6f15a7a7c531eae1d7674a658d1db84a",
+          "outcome": "valid"
+        },
+        {
+          "index": 37,
+          "keyid": "6ccc4156f2b7c636",
+          "keySha256": "6ccc4156f2b7c636fd9704c95d7debd00c9578ce0d3e165009f40610a7abf5b3",
+          "outcome": "valid"
+        },
+        {
+          "index": 38,
+          "keyid": "f04fe62b3560e8c4",
+          "keySha256": "f04fe62b3560e8c4367c3416ba4ef63665dfa0bceba0ec6431352488b02706d3",
+          "outcome": "valid"
+        },
+        {
+          "index": 39,
+          "keyid": "0dec0e5d2010f120",
+          "keySha256": "0dec0e5d2010f12058c82eaeb2f42d1dd5f2c3c369ebabffef4b83bbcd3f6f13",
+          "outcome": "valid"
+        },
+        {
+          "index": 40,
+          "keyid": "fc4552daa730b0fa",
+          "keySha256": "fc4552daa730b0fa13447e818e544f732d23e065e103132875a377f031d3a4df",
+          "outcome": "valid"
+        },
+        {
+          "index": 41,
+          "keyid": "8ca72ac801bfa335",
+          "keySha256": "8ca72ac801bfa33591bd5564b53ec2dc75de0598e915c39fb48eb5e775a29ea8",
+          "outcome": "valid"
+        },
+        {
+          "index": 42,
+          "keyid": "b62f1c93bf3bfed4",
+          "keySha256": "b62f1c93bf3bfed47880716bdb07eea9235b66ee08f813fd28e499af01b3a010",
+          "outcome": "valid"
+        },
+        {
+          "index": 43,
+          "keyid": "1686ff5ecb8c769f",
+          "keySha256": "1686ff5ecb8c769fcb9477510d9086916cda23b1ba525b2afeb3b1e626a74348",
+          "outcome": "valid"
+        },
+        {
+          "index": 44,
+          "keyid": "132019b83607e70d",
+          "keySha256": "132019b83607e70dffa762c076c07bb2d8d348daa55de5321baece1f27ebef93",
+          "outcome": "valid"
+        },
+        {
+          "index": 45,
+          "keyid": "6f22b2efe5c20982",
+          "keySha256": "6f22b2efe5c20982106cfe7113f82abae8371f0c745960f54180e2f8581edbce",
+          "outcome": "valid"
+        },
+        {
+          "index": 46,
+          "keyid": "c7768a60e2e36570",
+          "keySha256": "c7768a60e2e365702fcd3f0e35e60deb0459b57e8ea72a1c8b3bfe0ae3c63a6e",
+          "outcome": "valid"
+        },
+        {
+          "index": 47,
+          "keyid": "5d3ebfdf82f4536c",
+          "keySha256": "5d3ebfdf82f4536ce93f3b1805d9278ac9092b8bb4228ffdedf7b7410177d71f",
+          "outcome": "valid"
+        },
+        {
+          "index": 48,
+          "keyid": "f3342bc3a9979416",
+          "keySha256": "f3342bc3a9979416bd3a1a7f052f3994ae54d2fecf31178e513b263aff1bf852",
+          "outcome": "valid"
+        },
+        {
+          "index": 49,
+          "keyid": "1bcd4e65ac496309",
+          "keySha256": "1bcd4e65ac496309eb2902f9a10eb8865800103dff2aeefaa2fd993afe54dd87",
+          "outcome": "valid"
+        },
+        {
+          "index": 50,
+          "keyid": "98e5bf300e24a8dd",
+          "keySha256": "98e5bf300e24a8dd864031545530da1622919793515138625d0c2ba49e477eb9",
+          "outcome": "valid"
+        },
+        {
+          "index": 51,
+          "keyid": "49c269921e33c588",
+          "keySha256": "49c269921e33c58861aaaf6e462238c8f069cf8e5602450923a0fb25bcb7d723",
+          "outcome": "valid"
+        },
+        {
+          "index": 52,
+          "keyid": "3a9fb00690f12ad9",
+          "keySha256": "3a9fb00690f12ad96815ef7f07e0dfaed2a4113487e80dc49e65b9abef6404da",
+          "outcome": "valid"
+        },
+        {
+          "index": 53,
+          "keyid": "3b1a017212b8ecc6",
+          "keySha256": "3b1a017212b8ecc654ea3458c56fb8a0e39977603aaae27302bd5aefe30e24a9",
+          "outcome": "valid"
+        },
+        {
+          "index": 54,
+          "keyid": "d32a25df0a50a0c8",
+          "keySha256": "d32a25df0a50a0c8987bdb124269b19cd0a18a5f41036ec05f163f44fd06b4d7",
+          "outcome": "valid"
+        },
+        {
+          "index": 55,
+          "keyid": "ded3d4f4a308946f",
+          "keySha256": "ded3d4f4a308946f185477a70da64ade90377fb44b656c3ce29cb3df66e3e720",
+          "outcome": "valid"
+        },
+        {
+          "index": 56,
+          "keyid": "9553f5c92eee3c67",
+          "keySha256": "9553f5c92eee3c67c35d49c526eb150851f179e5a2d04898394f85a157997049",
+          "outcome": "valid"
+        },
+        {
+          "index": 57,
+          "keyid": "3056f496dca5f00d",
+          "keySha256": "3056f496dca5f00d334dcb6870484df2ada66931cea27fe8f0372be452a7bb9b",
+          "outcome": "valid"
+        },
+        {
+          "index": 58,
+          "keyid": "77b95c6a496c1fce",
+          "keySha256": "77b95c6a496c1fcee275c16dc7fee6d92e8fdc0c23ac8217089cd7783fc96a36",
+          "outcome": "valid"
+        },
+        {
+          "index": 59,
+          "keyid": "7ed01f5069c76e43",
+          "keySha256": "7ed01f5069c76e43ee2d3db02d4b5a9ef0896710a4296a39c6958d34e251b4c3",
+          "outcome": "valid"
+        },
+        {
+          "index": 60,
+          "keyid": "f216fc10ff0e9f10",
+          "keySha256": "f216fc10ff0e9f106a617ed999180b357fd8cc4f06ca32499bf9c0cb7ffe90c6",
+          "outcome": "valid"
+        },
+        {
+          "index": 61,
+          "keyid": "8a437692d395ed35",
+          "keySha256": "8a437692d395ed351ce7772df4244fe6c48f43e9777c82f79c83e7eacb273e12",
+          "outcome": "valid"
+        },
+        {
+          "index": 62,
+          "keyid": "776a152127e43a1d",
+          "keySha256": "776a152127e43a1dadf43d984d209dde34e9037dabcf9697ecf70af0efb2f42c",
+          "outcome": "valid"
+        },
+        {
+          "index": 63,
+          "keyid": "8d55719a167fe8c0",
+          "keySha256": "8d55719a167fe8c098dd74c942e412777ab5b487c99445c688ea034940915b58",
+          "outcome": "valid"
+        }
+      ],
+      "keyEvents": [],
+      "signerTrust": [
+        {
+          "index": 0,
+          "outcome": "trusted"
+        },
+        {
+          "index": 1,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 2,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 3,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 4,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 5,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 6,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 7,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 8,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 9,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 10,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 11,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 12,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 13,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 14,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 15,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 16,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 17,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 18,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 19,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 20,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 21,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 22,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 23,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 24,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 25,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 26,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 27,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 28,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 29,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 30,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 31,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 32,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 33,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 34,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 35,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 36,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 37,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 38,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 39,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 40,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 41,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 42,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 43,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 44,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 45,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 46,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 47,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 48,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 49,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 50,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 51,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 52,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 53,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 54,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 55,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 56,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 57,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 58,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 59,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 60,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 61,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 62,
+          "outcome": "untrusted"
+        },
+        {
+          "index": 63,
+          "outcome": "untrusted"
+        }
+      ],
+      "subjects": [
+        {
+          "index": 0,
+          "outcome": "match"
+        }
+      ],
+      "possession": [
+        {
+          "index": 0,
+          "outcome": "match"
+        }
+      ],
+      "catalogue": "not-supplied",
+      "timeEvidence": [],
+      "time": [
+        {
+          "signatureIndex": 0,
+          "keyid": "18c3eead08646614",
+          "keySha256": "18c3eead08646614bc860bf74369ac1f13fb18f914b443401c5542debd006318",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 1,
+          "keyid": "e37612fa9902ca31",
+          "keySha256": "e37612fa9902ca31673505a5a75e50b25ec1ba2e4648ca9792c78ddefed69381",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 2,
+          "keyid": "7ed7bfcba3a01c99",
+          "keySha256": "7ed7bfcba3a01c99256f4c7457fdd193b414e3e77606e7407f3c2ea85dbe9bda",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 3,
+          "keyid": "8b63ab3f82918ddd",
+          "keySha256": "8b63ab3f82918ddd1e694878d2c57a138c993254b3ceb0e138951b0e6c2dc746",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 4,
+          "keyid": "ab30a705cc12556d",
+          "keySha256": "ab30a705cc12556d92a292bfe415d6898766100ba4b0008ca5b1c3109211f67b",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 5,
+          "keyid": "5a35b8a53ded7b4b",
+          "keySha256": "5a35b8a53ded7b4bc60e1040a3b2377c10ecf863a5391900ea65de48338f9a9b",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 6,
+          "keyid": "2e897a87b765b976",
+          "keySha256": "2e897a87b765b976bf7d2075c109d4ff94d162f98b7a26b5f0fb297a32491c54",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 7,
+          "keyid": "49c77b7e4e1562e1",
+          "keySha256": "49c77b7e4e1562e1b8552ba105c25a8dc51db1c19857fb7ec97ee77eee80913d",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 8,
+          "keyid": "372f37583d58c604",
+          "keySha256": "372f37583d58c6040aec40a357fb1f53cac2ad5ace422deee71259c57e137892",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 9,
+          "keyid": "a8d64349974c000f",
+          "keySha256": "a8d64349974c000fac7bd1e443b95783915f6df607efb90cb21d0ded5a4d5d91",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 10,
+          "keyid": "caafb471ca7c2662",
+          "keySha256": "caafb471ca7c2662b16c332135ee747d49d511294d71341d4d4183d81609a5e2",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 11,
+          "keyid": "39af9e9ea5ce69ad",
+          "keySha256": "39af9e9ea5ce69ad73361cb1283b471726bf63ba8cbd47e98bc395e65fb9ee08",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 12,
+          "keyid": "be540dedaac9e6e8",
+          "keySha256": "be540dedaac9e6e81f595c6bb73bdc3566815c5caeb11f93992902664d4d529c",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 13,
+          "keyid": "b7f25ba5789ad8b5",
+          "keySha256": "b7f25ba5789ad8b5f51356d138778dd0da6974aa1769c64beb1c3f330530daf7",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 14,
+          "keyid": "3c0247d86324acf0",
+          "keySha256": "3c0247d86324acf08591d40f528caa97542694dcdc6eb87b5d0fff46319908ce",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 15,
+          "keyid": "a8d2f1d8fae15495",
+          "keySha256": "a8d2f1d8fae15495b45532deb8f3599d89fc248f6ee135dd7932ee7943eef58d",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 16,
+          "keyid": "40fa6896695e4b40",
+          "keySha256": "40fa6896695e4b4029306a2bc1f66480450c49a8c69509519a43df23e9cf46cc",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 17,
+          "keyid": "f36ea4e714b78430",
+          "keySha256": "f36ea4e714b78430b5d25d9bae4e88ce43d3899656f5f8de370b86b2cf52abeb",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 18,
+          "keyid": "a35ff559fe287b8e",
+          "keySha256": "a35ff559fe287b8e1add0c6b18d7cc35245b42ce91bf21461093aa56ea62c7fd",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 19,
+          "keyid": "08fd7d2db5965f0e",
+          "keySha256": "08fd7d2db5965f0e75e51bd1df191b64e5cd124085cae435ab6cbed8cf192bdd",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 20,
+          "keyid": "a98201138a334136",
+          "keySha256": "a98201138a334136375b1c0a426ba4f2846b3ef9215ce14991fd559ca35032cf",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 21,
+          "keyid": "4914682f511454bf",
+          "keySha256": "4914682f511454bf26e1d8485ff932cbf32d777bf0a389beeec52ca73f64991c",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 22,
+          "keyid": "1db2825fde8af058",
+          "keySha256": "1db2825fde8af0585d3e138d4dc97d1a021c779d319bfd4d8ccfb9c8a6c2a7c0",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 23,
+          "keyid": "add2167504a900be",
+          "keySha256": "add2167504a900bede8d1ffde6e7a2b382fdf5a07b410ff1ad3b56c06934b133",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 24,
+          "keyid": "26944b221bf901d5",
+          "keySha256": "26944b221bf901d5b31303ecd7be8e3213e081afac9ad9b0e079b742de1e9f8a",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 25,
+          "keyid": "49edb5b82b4f530d",
+          "keySha256": "49edb5b82b4f530dd8fc3064ab4d60f36b1aadb0eb395e8d69ebc473c3533bfe",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 26,
+          "keyid": "ef99f60d2f61d07a",
+          "keySha256": "ef99f60d2f61d07a2945bc4702519ba204b158599a80e2a82d358e330da6e7fc",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 27,
+          "keyid": "23cce181bde25b7d",
+          "keySha256": "23cce181bde25b7ded996484f5b6cbe1d1c43042c068e353a7f15e7e5d79f343",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 28,
+          "keyid": "fa9621b1f41f16ac",
+          "keySha256": "fa9621b1f41f16acbb9cc61a428ae7ce4dc43dffec801852298496740a73ed1a",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 29,
+          "keyid": "17c8badbe3d24e3c",
+          "keySha256": "17c8badbe3d24e3c2699507f4703134af747e07000bfcd525b6bbe0ca7b21cc3",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 30,
+          "keyid": "b5737747ef99b653",
+          "keySha256": "b5737747ef99b6539e53b6017c0cf158d8f0865b29897c4b2acf6865589af29d",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 31,
+          "keyid": "d669a3285c644a35",
+          "keySha256": "d669a3285c644a35c53c1c23a0cd72d414b45a79e51ea8c66f8aae123acc02d2",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 32,
+          "keyid": "d01b6bee0e1d6b8d",
+          "keySha256": "d01b6bee0e1d6b8d310ea73471130f86cd51d10fc3bdf906b69ba0efdb59b311",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 33,
+          "keyid": "2e97d8bea3afb29a",
+          "keySha256": "2e97d8bea3afb29a036b8dc561595a2b575175279474d5cd3768b0930337b6c3",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 34,
+          "keyid": "58e5108d0704d132",
+          "keySha256": "58e5108d0704d1323dfeb5f0b6577afb17fcc9314e7c99c18442c3dee063e0f8",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 35,
+          "keyid": "c3de66f0f14cf935",
+          "keySha256": "c3de66f0f14cf9355139771cd6e9e7f72dac9fe2b7f60899345e2effdea20880",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 36,
+          "keyid": "e70ceb8fe94760fc",
+          "keySha256": "e70ceb8fe94760fc087846ed16ae560a6f15a7a7c531eae1d7674a658d1db84a",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 37,
+          "keyid": "6ccc4156f2b7c636",
+          "keySha256": "6ccc4156f2b7c636fd9704c95d7debd00c9578ce0d3e165009f40610a7abf5b3",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 38,
+          "keyid": "f04fe62b3560e8c4",
+          "keySha256": "f04fe62b3560e8c4367c3416ba4ef63665dfa0bceba0ec6431352488b02706d3",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 39,
+          "keyid": "0dec0e5d2010f120",
+          "keySha256": "0dec0e5d2010f12058c82eaeb2f42d1dd5f2c3c369ebabffef4b83bbcd3f6f13",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 40,
+          "keyid": "fc4552daa730b0fa",
+          "keySha256": "fc4552daa730b0fa13447e818e544f732d23e065e103132875a377f031d3a4df",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 41,
+          "keyid": "8ca72ac801bfa335",
+          "keySha256": "8ca72ac801bfa33591bd5564b53ec2dc75de0598e915c39fb48eb5e775a29ea8",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 42,
+          "keyid": "b62f1c93bf3bfed4",
+          "keySha256": "b62f1c93bf3bfed47880716bdb07eea9235b66ee08f813fd28e499af01b3a010",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 43,
+          "keyid": "1686ff5ecb8c769f",
+          "keySha256": "1686ff5ecb8c769fcb9477510d9086916cda23b1ba525b2afeb3b1e626a74348",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 44,
+          "keyid": "132019b83607e70d",
+          "keySha256": "132019b83607e70dffa762c076c07bb2d8d348daa55de5321baece1f27ebef93",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 45,
+          "keyid": "6f22b2efe5c20982",
+          "keySha256": "6f22b2efe5c20982106cfe7113f82abae8371f0c745960f54180e2f8581edbce",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 46,
+          "keyid": "c7768a60e2e36570",
+          "keySha256": "c7768a60e2e365702fcd3f0e35e60deb0459b57e8ea72a1c8b3bfe0ae3c63a6e",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 47,
+          "keyid": "5d3ebfdf82f4536c",
+          "keySha256": "5d3ebfdf82f4536ce93f3b1805d9278ac9092b8bb4228ffdedf7b7410177d71f",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 48,
+          "keyid": "f3342bc3a9979416",
+          "keySha256": "f3342bc3a9979416bd3a1a7f052f3994ae54d2fecf31178e513b263aff1bf852",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 49,
+          "keyid": "1bcd4e65ac496309",
+          "keySha256": "1bcd4e65ac496309eb2902f9a10eb8865800103dff2aeefaa2fd993afe54dd87",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 50,
+          "keyid": "98e5bf300e24a8dd",
+          "keySha256": "98e5bf300e24a8dd864031545530da1622919793515138625d0c2ba49e477eb9",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 51,
+          "keyid": "49c269921e33c588",
+          "keySha256": "49c269921e33c58861aaaf6e462238c8f069cf8e5602450923a0fb25bcb7d723",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 52,
+          "keyid": "3a9fb00690f12ad9",
+          "keySha256": "3a9fb00690f12ad96815ef7f07e0dfaed2a4113487e80dc49e65b9abef6404da",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 53,
+          "keyid": "3b1a017212b8ecc6",
+          "keySha256": "3b1a017212b8ecc654ea3458c56fb8a0e39977603aaae27302bd5aefe30e24a9",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 54,
+          "keyid": "d32a25df0a50a0c8",
+          "keySha256": "d32a25df0a50a0c8987bdb124269b19cd0a18a5f41036ec05f163f44fd06b4d7",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 55,
+          "keyid": "ded3d4f4a308946f",
+          "keySha256": "ded3d4f4a308946f185477a70da64ade90377fb44b656c3ce29cb3df66e3e720",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 56,
+          "keyid": "9553f5c92eee3c67",
+          "keySha256": "9553f5c92eee3c67c35d49c526eb150851f179e5a2d04898394f85a157997049",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 57,
+          "keyid": "3056f496dca5f00d",
+          "keySha256": "3056f496dca5f00d334dcb6870484df2ada66931cea27fe8f0372be452a7bb9b",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 58,
+          "keyid": "77b95c6a496c1fce",
+          "keySha256": "77b95c6a496c1fcee275c16dc7fee6d92e8fdc0c23ac8217089cd7783fc96a36",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 59,
+          "keyid": "7ed01f5069c76e43",
+          "keySha256": "7ed01f5069c76e43ee2d3db02d4b5a9ef0896710a4296a39c6958d34e251b4c3",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 60,
+          "keyid": "f216fc10ff0e9f10",
+          "keySha256": "f216fc10ff0e9f106a617ed999180b357fd8cc4f06ca32499bf9c0cb7ffe90c6",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 61,
+          "keyid": "8a437692d395ed35",
+          "keySha256": "8a437692d395ed351ce7772df4244fe6c48f43e9777c82f79c83e7eacb273e12",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 62,
+          "keyid": "776a152127e43a1d",
+          "keySha256": "776a152127e43a1dadf43d984d209dde34e9037dabcf9697ecf70af0efb2f42c",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        },
+        {
+          "signatureIndex": 63,
+          "keyid": "8d55719a167fe8c0",
+          "keySha256": "8d55719a167fe8c098dd74c942e412777ab5b487c99445c688ea034940915b58",
+          "outcome": "none-valid",
+          "quorum": 2,
+          "distinctRoots": 0,
+          "notAfterAnyRoot": null,
+          "notAfterQuorum": null
+        }
+      ],
+      "claimedCreatedAt": {
+        "value": "2026-11-20T09:00:00Z",
+        "status": "not-compared",
+        "comparedWith": null
+      },
+      "declaredAiUse": {
+        "status": "not-declared"
+      }
+    },
+    "notShown": [
+      "authorship",
+      "originality",
+      "first-creation",
+      "ownership",
+      "permission"
+    ]
+  }
+}

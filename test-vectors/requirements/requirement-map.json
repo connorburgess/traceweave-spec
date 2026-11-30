@@ -1553,8 +1553,8 @@
     {
       "id": "M5-076",
       "document": "spec/registration-record.md",
-      "section": "line 539 (locator only; exact passage is authoritative)",
-      "sentence": "1. **Parse** strictly: no duplicate keys (`duplicate-key`); size limits as in the signing harness. Base64 fields may be standard or URL-safe, because DSSE says verifiers \"MUST accept either\" (S7; `bundle-url-safe`). Outcome `envelope`: `ok` | `malformed` (`envelope-shape`, which also covers one key signing twice: `neg-duplicate-signer`).",
+      "section": "line 627 (locator only; exact passage is authoritative)",
+      "sentence": "1. **Parse** strictly: no duplicate keys (`duplicate-key`). Base64 fields may be standard or URL-safe, because DSSE says verifiers \"MUST accept either\" (S7; `bundle-url-safe`). Outcome `envelope`: `ok` | `malformed` (`envelope-shape`, which also covers one key signing twice: `neg-duplicate-signer`). These limits bound the work one input can cause:",
       "clauses": [
         {
           "kind": "definitional",
@@ -1903,7 +1903,7 @@
       "id": "M5-096",
       "document": "spec/trust-policy.md",
       "section": "line 135 (locator only; exact passage is authoritative)",
-      "sentence": "3. **Unpinned OpenTimestamps chains:** An `opentimestamps` proof without a local header source and pinned `checkpoint` (`minConfirmations >= 1`) MUST receive `unsupported`; a proof whose attested height fails `height <= checkpoint.height - minConfirmations` or does not link back from `checkpoint` through `prevBlockHash` MUST receive `insufficient-confirmations`. Pending proofs MUST receive `pending` and never count (`pending-counted`).",
+      "sentence": "3. **Unpinned OpenTimestamps chains:** An `opentimestamps` proof without a local header source and pinned `checkpoint` (`minConfirmations >= 1`) MUST receive `unsupported`. Otherwise each Bitcoin attestation is evaluated on its own, as [registration-record.md \u00a76.2](registration-record.md#62-evidence-types-fields-checks-and-bounds) defines. An attestation above the checkpoint is too recent, and no header is read for it. An attestation at or below the checkpoint whose header's Merkle root differs from its commitment, or whose headers up to it fail proof of work, MUST be skipped. One that passes those checks qualifies when `height <= checkpoint.height - minConfirmations` and is too recent otherwise; its header links back from `checkpoint` through `prevBlockHash` (the header-source rule of \u00a76.2). One qualifying attestation MUST be enough for the outcome `valid`, whatever other attestations the proof carries. A proof with Bitcoin attestations of which none qualifies MUST receive `insufficient-confirmations` when at least one of them is too recent, and MUST receive `invalid` otherwise. A proof with no Bitcoin attestation MUST receive `evidence-shape` unless it has a pending attestation. Pending proofs MUST receive `pending` and never count (`pending-counted`).",
       "clauses": [
         {
           "kind": "testable",
@@ -1919,6 +1919,30 @@
         {
           "kind": "testable",
           "failsOn": [
+            "negative:test-vectors/registration/negative/neg-ots-shallow-wrong-merkle-insufficient.json"
+          ],
+          "negativeFixtures": [
+            "negative:test-vectors/registration/negative/neg-ots-shallow-wrong-merkle-insufficient.json"
+          ],
+          "violation": "treating a wrong-Merkle attestation at or below the checkpoint as too recent instead of skipping it",
+          "failsBecause": "The negative fixture violates this constraint and check_registration.py requires its exact fixture.expect rejection code."
+        },
+        {
+          "kind": "testable",
+          "failsOn": [
+            "negative:test-vectors/registration/negative/neg-ots-shallow-blocks-deep.json",
+            "negative:test-vectors/registration/negative/neg-ots-first-attestation-only.json"
+          ],
+          "negativeFixtures": [
+            "negative:test-vectors/registration/negative/neg-ots-shallow-blocks-deep.json",
+            "negative:test-vectors/registration/negative/neg-ots-first-attestation-only.json"
+          ],
+          "violation": "letting a too-recent attestation block a qualifying one",
+          "failsBecause": "Each negative fixture violates this constraint and check_registration.py requires its exact fixture.expect rejection code."
+        },
+        {
+          "kind": "testable",
+          "failsOn": [
             "registered:CHK-031"
           ],
           "negativeFixtures": [
@@ -1926,6 +1950,28 @@
           ],
           "violation": "accepting evidence at the checkpoint with insufficient confirmations",
           "failsBecause": "The cited self-test introduces accepting evidence at the checkpoint with insufficient confirmations; the promoted checker rejects the changed output."
+        },
+        {
+          "kind": "testable",
+          "failsOn": [
+            "negative:test-vectors/registration/negative/neg-real-ots-other-chain.json"
+          ],
+          "negativeFixtures": [
+            "negative:test-vectors/registration/negative/neg-real-ots-other-chain.json"
+          ],
+          "violation": "counting a proof whose Bitcoin attestations are all skipped (the header file lacks the attested block)",
+          "failsBecause": "The negative fixture violates this constraint and check_registration.py requires its exact fixture.expect rejection code."
+        },
+        {
+          "kind": "testable",
+          "failsOn": [
+            "negative:test-vectors/registration/negative/neg-ots-no-bitcoin-attestation.json"
+          ],
+          "negativeFixtures": [
+            "negative:test-vectors/registration/negative/neg-ots-no-bitcoin-attestation.json"
+          ],
+          "violation": "accepting or invalidating, rather than refusing as evidence-shape, a proof with no Bitcoin or pending attestation",
+          "failsBecause": "The negative fixture violates this constraint and check_registration.py requires its exact fixture.expect rejection code."
         },
         {
           "kind": "testable",

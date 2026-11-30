@@ -2,7 +2,7 @@
 
 [requirement-map.json](requirement-map.json) extends the reviewed [M1.5 extraction map](../extraction/requirement-map.json); it does not replace it. [tools/check_requirement_map.py](../../tools/check_requirement_map.py) scans every UTF-8 file recursively in `spec/` and `profiles/`, including newly added files, and accounts for every uppercase whole-word `MUST` occurrence (including `MUST NOT`, definitions and external quotations). Lowercase ordinary-language “must” and requirements expressed solely with other keywords are outside this gate's inventory.
 
-There are **157 mapped occurrences**, **0 unmapped**: 100 testable, 13 implementation-test, 27 requiring non-executable inspection, 17 definitional/quoted. These numbers include the original extraction map's 28 occurrences. The map stores exact source passages, one clause per occurrence, stable entry IDs and reasons. Line numbers in `section` are convenience locators; verbatim passage matching is authoritative. A changed passage, unknown evidence ID, missing negative, missing spot-check designation, duplicate entry or unmapped occurrence fails validation.
+There are **161 mapped occurrences**, **0 unmapped**: 104 testable, 13 implementation-test, 27 requiring non-executable inspection, 17 definitional/quoted. These numbers include the original extraction map's 28 occurrences. The map stores exact source passages, one clause per occurrence, stable entry IDs and reasons. Line numbers in `section` are convenience locators; verbatim passage matching is authoritative. A changed passage, unknown evidence ID, missing negative, missing spot-check designation, duplicate entry or unmapped occurrence fails validation.
 
 ## Evidence forms and failure meaning
 

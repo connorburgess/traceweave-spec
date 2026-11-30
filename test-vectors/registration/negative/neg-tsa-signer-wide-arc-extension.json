@@ -1,0 +1,28 @@
+{
+  "fixture": {
+    "kind": "evidence",
+    "description": "A valid token (openssl ts -verify OK) whose TSA certificate carries a non-critical extension with OID 2.25.<128-bit arc>. An extnID is decoded and an arc of 2^64 or more is refused, so the entry is not a well-formed certificate and the token is refused.",
+    "notice": "Illustrative fixture for spec/registration-record.md. Synthetic data and a public test-only key; it registers nothing and proves nothing.",
+    "bundle": "fixtures/bundle-real.json",
+    "expect": {
+      "code": "evidence-shape"
+    }
+  },
+  "object": {
+    "evidenceVersion": "traceweave-time-evidence-draft-5",
+    "type": "rfc3161",
+    "placeholder": false,
+    "notice": "TEST VECTOR. Real format, issued by a local test-only TSA or built against a locally mined header file. No external service issued it, and its trust anchor must never be trusted.",
+    "target": {
+      "kind": "dsse-signature",
+      "signatureIndex": 0,
+      "sha256": "817289222896a1b8ff43396a8e2d955f14a9cfc903d9379684fb20c64a3a14c4"
+    },
+    "root": {
+      "kind": "tsa-certificate-chain",
+      "anchorSha256": "2db71619c700d99c0e84594d8746c30b1ccde149dc8e772361ce8c6462414cc2"
+    },
+    "token": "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",
+    "request": "MEQCAQEwMTANBglghkgBZQMEAgEFAAQggXKJIiiWobj/Qzlqji2VXxSpz8kD2TeWhPsgxko6FMQCCQDbkOGPgKq3nQEB/w=="
+  }
+}

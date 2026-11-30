@@ -1,0 +1,27 @@
+{
+  "fixture": {
+    "kind": "evidence",
+    "description": "Design 6.2 OpenTimestamps limits: A byte after the end of the proof.",
+    "notice": "Illustrative fixture for spec/registration-record.md. Synthetic data and a public test-only key; it registers nothing and proves nothing.",
+    "bundle": "fixtures/bundle-real.json",
+    "expect": {
+      "code": "evidence-shape"
+    }
+  },
+  "object": {
+    "evidenceVersion": "traceweave-time-evidence-draft-5",
+    "type": "opentimestamps",
+    "placeholder": false,
+    "notice": "TEST VECTOR. Real format, issued by a local test-only TSA or built against a locally mined header file. No external service issued it, and its trust anchor must never be trusted.",
+    "target": {
+      "kind": "dsse-signature",
+      "signatureIndex": 0,
+      "sha256": "817289222896a1b8ff43396a8e2d955f14a9cfc903d9379684fb20c64a3a14c4"
+    },
+    "root": {
+      "kind": "bitcoin-proof-of-work",
+      "anchorSha256": "a2bf64e247f724601cdd965e9bcd40706380a8c0efa6d07f0495a179f0f355e6"
+    },
+    "token": "AE9wZW5UaW1lc3RhbXBzAABQcm9vZgC/ieLohOiSlAEIgXKJIiiWobj/Qzlqji2VXxSpz8kD2TeWhPsgxko6FMTwEOZZ1AiKG7dFfPOBD8bPP9wIAAWIlg1z1xkBAQQA"
+  }
+}

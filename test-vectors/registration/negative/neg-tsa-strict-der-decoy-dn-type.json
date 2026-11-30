@@ -1,0 +1,28 @@
+{
+  "fixture": {
+    "kind": "evidence",
+    "description": "Design 6.2 strict DER: a decoy certificate placed first has a subject attribute type OID 55 80 03 (a sub-identifier starting with 0x80). The token is refused.",
+    "notice": "Illustrative fixture for spec/registration-record.md. Synthetic data and a public test-only key; it registers nothing and proves nothing.",
+    "bundle": "fixtures/bundle-real.json",
+    "expect": {
+      "code": "evidence-shape"
+    }
+  },
+  "object": {
+    "evidenceVersion": "traceweave-time-evidence-draft-5",
+    "type": "rfc3161",
+    "placeholder": false,
+    "notice": "TEST VECTOR. Real format, issued by a local test-only TSA or built against a locally mined header file. No external service issued it, and its trust anchor must never be trusted.",
+    "target": {
+      "kind": "dsse-signature",
+      "signatureIndex": 0,
+      "sha256": "817289222896a1b8ff43396a8e2d955f14a9cfc903d9379684fb20c64a3a14c4"
+    },
+    "root": {
+      "kind": "tsa-certificate-chain",
+      "anchorSha256": "ba5c2850a36caee83cb5133747a48c310c9c5ff62ad20c5518d8ba817472820e"
+    },
+    "token": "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",
+    "request": "MEQCAQEwMTANBglghkgBZQMEAgEFAAQggXKJIiiWobj/Qzlqji2VXxSpz8kD2TeWhPsgxko6FMQCCQCP4n7akSYE3AEB/w=="
+  }
+}

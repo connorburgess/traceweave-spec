@@ -1,0 +1,64 @@
+{
+  "fixture": {
+    "kind": "bundle",
+    "description": "A token whose TSA certificate's subject has an attribute of type 2.25.<128-bit arc>.",
+    "notice": "Illustrative fixture for spec/registration-record.md. Synthetic data and a public test-only key; it registers nothing and proves nothing."
+  },
+  "object": {
+    "bundleVersion": "traceweave-registration-bundle-draft-5",
+    "envelope": {
+      "payloadType": "application/vnd.in-toto+json",
+      "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY2F0YWxvZ3VlIjp7InByb2ZpbGUiOnsiY29uZmlnU2hhMjU2IjoiZGZiYzVmZTM1MTdlOWRhNjUxODljZjJlZjMyYzQ2NTViNWVjNjYyNDQxZjJlNzFmNTA4NTQzYTBhNWM4ZjdiMiIsImlkIjoiZ28tdG9rZW5zIiwidmVyc2lvbiI6ImRyYWZ0LTEifSwic2NoZW1lIjoic2hhMjU2LXNhbHRlZC1jYXRhbG9ndWUtdjEiLCJzaGEyNTYiOiJjMTRmY2Y2NGFmMDAwZjg4N2YzNzIzNGJiMGQzOTQzN2NjZjgwYmE5YmQ2ZDA3MjE2YmE1ZmVhODJiNjMzYjE1In0sImNsYWltcyI6eyJjcmVhdGVkQXQiOiIyMDI2LTExLTIwVDA5OjAwOjAwWiJ9LCJjb250ZW50S2luZCI6InNvdXJjZS1jb2RlIiwiaW1wbGVtZW50YXRpb24iOnsiY29tbWl0IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsIm5hbWUiOiJidWlsZF9maXh0dXJlcy5weSIsInZlcnNpb24iOiJkcmFmdC01In0sIm5vbmNlIjoiYzU3NTE0Y2QwMDkxMGFmNGFmYjg0NDNkMzIzMWM5N2U4OTYzM2QwNTAzNTU0MWFhYTFlZjRhNDA0MzUwYTdhYyIsInBvc3Nlc3Npb24iOlt7InNjaGVtZSI6InNoYTI1Ni1zYWx0ZWQtcG9zc2Vzc2lvbi12MSIsInNoYTI1NiI6ImY0MWI4ZGZjOTEzZWU1YWI1NDM3MTUxMWQ3ZGEwZTE4MDcwZmEyODhiY2U1MWNjNTA5ZTYwY2I2NzlhNTRhOTkiLCJzdWJqZWN0SW5kZXgiOjB9XSwicmVnaXN0cmF0aW9uVmVyc2lvbiI6InRyYWNld2VhdmUtcmVnaXN0cmF0aW9uLWRyYWZ0LTUiLCJzcGVjQ29tbWl0IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9LCJwcmVkaWNhdGVUeXBlIjoiaHR0cHM6Ly90cmFjZXdlYXZlLm9yZy9wcmVkaWNhdGUvcmVnaXN0cmF0aW9uL2RyYWZ0LTUiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiOTc0YzhkMGFkMTQ0YzNjMzllOWYxY2U0MTA3NDBmNDQ5ZjYyM2JmZmQyOWM3NTBlOGVkM2JkNjg2NDBiNjk3YyJ9LCJuYW1lIjoic3VtLmdvIn1dfQ==",
+      "signatures": [
+        {
+          "keyid": "18c3eead08646614",
+          "sig": "y/FWl7Fqr4fS4VYGOnNsb3u229HkJIk0IbMFI0zLwltyCLCG92TZujgHcgF0Z+N1Myk+8gONVi7Hn21MNZGNDw=="
+        }
+      ]
+    },
+    "verificationMaterial": {
+      "publicKeys": [
+        {
+          "keyid": "18c3eead08646614",
+          "alg": "ed25519",
+          "publicKeyHex": "d0fb7f8f8f5c8fa2cf9ce29ca36d85058df67eef34d57df07791870339056704"
+        }
+      ]
+    },
+    "timeEvidence": [
+      {
+        "evidenceVersion": "traceweave-time-evidence-draft-5",
+        "type": "rfc3161",
+        "placeholder": false,
+        "notice": "TEST VECTOR. Real format, issued by a local test-only TSA or built against a locally mined header file. No external service issued it, and its trust anchor must never be trusted.",
+        "target": {
+          "kind": "dsse-signature",
+          "signatureIndex": 0,
+          "sha256": "817289222896a1b8ff43396a8e2d955f14a9cfc903d9379684fb20c64a3a14c4"
+        },
+        "root": {
+          "kind": "tsa-certificate-chain",
+          "anchorSha256": "2db71619c700d99c0e84594d8746c30b1ccde149dc8e772361ce8c6462414cc2"
+        },
+        "token": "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",
+        "request": "MEQCAQEwMTANBglghkgBZQMEAgEFAAQggXKJIiiWobj/Qzlqji2VXxSpz8kD2TeWhPsgxko6FMQCCQDbkOGPgKq3nQEB/w=="
+      },
+      {
+        "evidenceVersion": "traceweave-time-evidence-draft-5",
+        "type": "opentimestamps",
+        "placeholder": false,
+        "notice": "TEST VECTOR. Real format, issued by a local test-only TSA or built against a locally mined header file. No external service issued it, and its trust anchor must never be trusted.",
+        "target": {
+          "kind": "dsse-signature",
+          "signatureIndex": 0,
+          "sha256": "817289222896a1b8ff43396a8e2d955f14a9cfc903d9379684fb20c64a3a14c4"
+        },
+        "root": {
+          "kind": "bitcoin-proof-of-work",
+          "anchorSha256": "2c051ef338e3925c5bbd4cbaa5a21f245d0a4bfa9c46df373d13bdf51c8734ee"
+        },
+        "token": "AE9wZW5UaW1lc3RhbXBzAABQcm9vZgC/ieLohOiSlAEIgXKJIiiWobj/Qzlqji2VXxSpz8kD2TeWhPsgxko6FMTwEONlq/cPXAveb6aJaHxS7E8I8SCXYB6uRffam0JeawuJq3GltujASjCDhbUvm+iQGoDkBAgABYiWDXPXGQEBBA=="
+      }
+    ]
+  }
+}
