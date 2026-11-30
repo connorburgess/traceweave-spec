@@ -145,6 +145,9 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-witness-independent.json` | verification-result | S4: witness on TSA B plus direct TSA A: two classes, `quorum-met`. |
 | `fixtures/verification-result-witness-shared-tsa.json` | verification-result | S4: the witness rests on TSA A, so it and the direct token form one class: `below-quorum`. |
 | `fixtures/verification-result-wrong-policy.json` | verification-result | TSA A's token policy OID is not one the verifier accepts: `wrong-policy`. |
+| `fixtures/verification-result-year-0000-before-certificate.json` | verification-result | Simulated: a placeholder token with genTime 0000-03-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; genTime is before notBefore, so the token is invalid. |
+| `fixtures/verification-result-year-0000-ots-margin.json` | verification-result | Simulated: a placeholder proof with blockTime 0000-12-31T23:00:00Z; its bound, two hours later, is 0001-01-01T01:00:00Z. |
+| `fixtures/verification-result-year-0000-within-certificate.json` | verification-result | Simulated: a placeholder token with genTime 0000-07-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; the certificate is valid at genTime and the bound is 0000-07-01T00:00:01Z. |
 | `fixtures/verification-result.json` | verification-result | Expected outcomes for bundle-three-roots and sum.go; placeholders assumed valid (simulated). |
 | `aux/bundle-cert-expired.json` | bundle | TSA A's signing certificate expired before genTime. |
 | `aux/bundle-claim.json` | bundle | Claimed 10:00:03; the trusted signature's earliest bound is 10:00:06, the untrusted co-signer's 10:00:01. |
@@ -171,6 +174,9 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-two-tsa-units.json` | bundle | Tokens from two signing certificates under TSA A's root, plus Bitcoin. |
 | `aux/bundle-witness-independent.json` | bundle | Direct TSA A token plus a witness whose token comes from TSA B. |
 | `aux/bundle-witness-shared-tsa.json` | bundle | Direct TSA A token plus a witness whose own token also comes from TSA A. |
+| `aux/bundle-year-0000-before-certificate.json` | bundle | Simulated: a placeholder token with genTime 0000-03-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; genTime is before notBefore, so the token is invalid. |
+| `aux/bundle-year-0000-ots-margin.json` | bundle | Simulated: a placeholder proof with blockTime 0000-12-31T23:00:00Z; its bound, two hours later, is 0001-01-01T01:00:00Z. |
+| `aux/bundle-year-0000-within-certificate.json` | bundle | Simulated: a placeholder token with genTime 0000-07-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; the certificate is valid at genTime and the bound is 0000-07-01T00:00:01Z. |
 | `aux/key-event-by-other-key.json` | key-event | A compromise event for the creator key, signed by an unrelated key. |
 | `aux/key-event-compromise-2028.json` | key-event | And claims the old key was compromised since 2026-01-01. |
 | `aux/key-event-compromise-after-theft.json` | key-event | The owner reports the theft afterwards, from 2026-11-25T12:00. |

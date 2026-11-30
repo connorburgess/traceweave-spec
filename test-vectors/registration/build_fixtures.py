@@ -1145,6 +1145,25 @@ def build_ots_and_limits():
     neg("envelope-before-witness-count", fixture("bundle", "Design 10 step 1: a malformed envelope (wrong payloadType) and 65 witness "
                                                  "evidences; the envelope is checked first.", bundle_of(bad_env, stubs), "envelope-shape"))
 
+    # Year 0000 is a date like any other: times in it are distinct and ordered, and bounds are computed exactly.
+    env0, sigs0 = envelope(statement())
+    for name, evs, desc in [
+            ("year-0000-ots-margin", [tsa(sigs0[0]), ots(sigs0[0], "0000-12-31T23:00:00Z")],
+             "a placeholder proof with blockTime 0000-12-31T23:00:00Z; its bound, two hours later, is 0001-01-01T01:00:00Z"),
+            ("year-0000-before-certificate", [tsa(sigs0[0], gen="0000-03-01T00:00:00Z", cert=("0000-06-01T00:00:00Z", "2031-01-01T00:00:00Z")),
+                                              ots(sigs0[0])],
+             "a placeholder token with genTime 0000-03-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; "
+             "genTime is before notBefore, so the token is invalid"),
+            ("year-0000-within-certificate", [tsa(sigs0[0], gen="0000-07-01T00:00:00Z", cert=("0000-06-01T00:00:00Z", "2031-01-01T00:00:00Z")),
+                                              ots(sigs0[0])],
+             "a placeholder token with genTime 0000-07-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; "
+             "the certificate is valid at genTime and the bound is 0000-07-01T00:00:01Z"),
+    ]:
+        write("aux", f"bundle-{name}", fixture("bundle", f"Simulated: {desc}.", bundle_of(env0, evs)))
+        rel = f"aux/bundle-{name}.json"
+        write("fixtures", f"verification-result-{name}", fixture("verification-result", f"Simulated: {desc}.", result_for(rel), bundle=rel,
+                                                                artifacts=ART))
+
     # Placeholder policy OIDs are compared as strings, unchanged (the DER rule is for real tokens).
     env1, sigs1 = envelope(statement())
     b = bundle_of(env1, [tsa(sigs1[0], "a", policyOid="1.40.5"), tsa(sigs1[0], "b", "2026-11-23T10:00:05Z")])

@@ -32,7 +32,7 @@ import json
 import math
 import re
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -487,9 +487,9 @@ def catalogue_commitment(nonce, catalogue):
 
 
 def parse_time(text):
-    """`YYYY-MM-DDTHH:MM:SSZ` naming a valid date of the proleptic Gregorian calendar (year 0000 included, held as
-    0001-01-01T00:00:00Z, earlier than any other time), hour below 24, minute and second below 60, as the
-    verifiers read it. Raises ValueError otherwise."""
+    """`YYYY-MM-DDTHH:MM:SSZ` naming a valid date of the proleptic Gregorian calendar (year 0000 included), hour
+    below 24, minute and second below 60, as the verifiers read it, as an exact RF.Instant. Raises ValueError
+    otherwise."""
     if not isinstance(text, str) or not TIME.fullmatch(text):
         raise ValueError(f"not a time: {text!r}")
     return RF.civil_time(text[0:4] + text[5:7] + text[8:10] + text[11:13] + text[14:16] + text[17:19])
@@ -504,14 +504,10 @@ def is_time(value):
         return False
 
 
-EARLIEST = datetime(1, 1, 1, tzinfo=timezone.utc)
-
-
 def minus_seconds(value, seconds):
-    """`value` less `seconds`, no earlier than EARLIEST, without overflow for any look-back up to 2^53 - 1."""
-    if seconds >= (value - EARLIEST).total_seconds():
-        return EARLIEST
-    return value - timedelta(seconds=seconds)
+    """`value` less `seconds`, exactly, for any look-back up to 2^53 - 1 (the result may precede year 0000; it is
+    only compared, never written)."""
+    return RF.Instant(value.timestamp() - seconds)
 
 
 def fmt_time(value):
@@ -776,11 +772,11 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None):
         except ValueError:
             out.add("evidence-shape")  # not a valid date
             return None
-        seconds = int((block - EPOCH).total_seconds()) + int(OTS_MARGIN.total_seconds())
+        seconds = block.timestamp() + int(OTS_MARGIN.total_seconds())
         if seconds > MAX_NOT_AFTER:
             out.add("evidence-shape")  # design 6.2 step 11: a bound past 9999-12-31T23:59:59Z
             return None
-        s["time"] = EPOCH + timedelta(seconds=seconds)
+        s["time"] = RF.Instant(seconds)
         return s
     req = {"genTime", "policyOid", "nonce", "requestNonce", "signerCertificate"}
     if not req <= set(body) or set(body) - req - {"accuracySeconds"} or not TIME.match(str(body["genTime"])) \
@@ -909,13 +905,10 @@ MAX_NOT_AFTER = 253402300799  # 9999-12-31T23:59:59Z, the latest RFC 3339 time w
 
 def bound_time(epoch_seconds):
     """A notAfter from integer seconds since the epoch; a bound past 9999-12-31T23:59:59Z is evidence-shape
-    (design 6.2 step 11). The integer is checked before any datetime is built."""
+    (design 6.2 step 11)."""
     if epoch_seconds > MAX_NOT_AFTER:
         raise VerificationShape("notAfter past 9999-12-31T23:59:59Z")
-    return EPOCH + timedelta(seconds=epoch_seconds)
-
-
-EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+    return RF.Instant(epoch_seconds)
 
 
 class PolicyFileError(VerificationShape):
@@ -1093,9 +1086,9 @@ def _outcome(i, e, summaries, policy, simulated, memo):
     if e["real"]:
         whole, frac, acc = e["exact"]
         total = frac + (acc if acc is not None else accuracy)
-        not_after = bound_time(int((whole - EPOCH).total_seconds()) + math.ceil(total))
+        not_after = bound_time(whole.timestamp() + math.ceil(total))
     else:
-        not_after = bound_time(int((e["time"] - EPOCH).total_seconds()) + accuracy)
+        not_after = bound_time(e["time"].timestamp() + accuracy)
     if parse_time(policy["verificationTime"]) > e["cert"][1]:
         # Renewal (design 6.6, RFC 4998 timestamp renewal): a valid token over this token's bytes,
         # bounded no later than the expiry of this token's TSA certificate.
@@ -1152,7 +1145,7 @@ def outcomes_for(ctx, policy, simulated):
     return [evidence_outcome(i, ctx["evidence"], policy, simulated, memo) for i in range(len(ctx["evidence"]))]
 
 
-FAR = datetime.max.replace(tzinfo=timezone.utc)
+FAR = RF.Instant(MAX_NOT_AFTER + 1)  # later than any time a fixture or a bound can name
 
 
 def load_events(event_paths, policy, simulated, out):

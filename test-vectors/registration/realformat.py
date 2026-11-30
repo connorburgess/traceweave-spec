@@ -13,8 +13,9 @@ The checker loads this file by path; it is never imported from the current direc
 
 from __future__ import annotations
 
+import functools
 import hashlib
-from datetime import datetime, timezone, timedelta
+from datetime import timedelta
 from fractions import Fraction
 
 SHA256_OID = "2.16.840.1.101.3.4.2.1"
@@ -256,10 +257,97 @@ def gtime(node):
     return whole + timedelta(seconds=1) if frac else whole
 
 
+def days_from_civil(y, m, d):
+    """Days from 1970-01-01 to a date of the proleptic Gregorian calendar (any year, 0 included)."""
+    y -= m <= 2
+    era = y // 400
+    yoe = y - era * 400
+    doy = (153 * (m + (-3 if m > 2 else 9)) + 2) // 5 + d - 1
+    doe = yoe * 365 + yoe // 4 - yoe // 100 + doy
+    return era * 146097 + doe - 719468
+
+
+def civil_from_days(z):
+    """(year, month, day) of the date `z` days from 1970-01-01."""
+    z += 719468
+    era = z // 146097
+    doe = z - era * 146097
+    yoe = (doe - doe // 1460 + doe // 36524 - doe // 146096) // 365
+    doy = doe - (365 * yoe + yoe // 4 - yoe // 100)
+    mp = (5 * doy + 2) // 153
+    d = doy - (153 * mp + 2) // 5 + 1
+    m = mp + (3 if mp < 10 else -9)
+    return yoe + era * 400 + (m <= 2), m, d
+
+
+@functools.total_ordering
+class Instant:
+    """A UTC time as whole seconds from 1970-01-01T00:00:00Z, held exactly as an integer, so every date of the
+    proleptic Gregorian calendar, year 0000 included, is distinct and ordered. Adding or subtracting a whole
+    number of seconds (a timedelta) gives an Instant; subtracting two gives a timedelta."""
+    __slots__ = ("seconds",)
+
+    def __init__(self, seconds):
+        self.seconds = int(seconds)
+
+    def timestamp(self):
+        return self.seconds
+
+    def __eq__(self, other):
+        return isinstance(other, Instant) and self.seconds == other.seconds
+
+    def __lt__(self, other):
+        if not isinstance(other, Instant):
+            return NotImplemented
+        return self.seconds < other.seconds
+
+    def __hash__(self):
+        return hash(("Instant", self.seconds))
+
+    @staticmethod
+    def _whole(delta):
+        if delta.microseconds:
+            raise ValueError("not a whole number of seconds")
+        return delta.days * 86400 + delta.seconds
+
+    def __add__(self, delta):
+        if not isinstance(delta, timedelta):
+            return NotImplemented
+        return Instant(self.seconds + self._whole(delta))
+
+    __radd__ = __add__
+
+    def __sub__(self, other):
+        if isinstance(other, Instant):
+            return timedelta(seconds=self.seconds - other.seconds)
+        if isinstance(other, timedelta):
+            return Instant(self.seconds - self._whole(other))
+        return NotImplemented
+
+    def strftime(self, fmt):
+        """%Y (four digits), %m, %d, %H, %M and %S only."""
+        days, rest = divmod(self.seconds, 86400)
+        y, m, d = civil_from_days(days)
+        fields = {"Y": f"{y:04d}", "m": f"{m:02d}", "d": f"{d:02d}", "H": f"{rest // 3600:02d}",
+                  "M": f"{rest // 60 % 60:02d}", "S": f"{rest % 60:02d}"}
+        out, i = [], 0
+        while i < len(fmt):
+            if fmt[i] == "%":
+                out.append(fields[fmt[i + 1]])
+                i += 2
+            else:
+                out.append(fmt[i])
+                i += 1
+        return "".join(out)
+
+    def __repr__(self):
+        return f"Instant({self.strftime('%Y-%m-%dT%H:%M:%SZ')})"
+
+
 def civil_time(base):
-    """`YYYYMMDDHHMMSS` as an aware datetime in the proleptic Gregorian calendar, as the verifiers read it:
-    month 1-12, a day the month has (year 0 is a leap year), hour below 24, minute and second below 60.
-    Year 0, which datetime cannot hold, becomes 0001-01-01T00:00:00Z, earlier than any real time. Raises Bad."""
+    """`YYYYMMDDHHMMSS` as an Instant in the proleptic Gregorian calendar, as the verifiers read it: month
+    1-12, a day the month has (year 0 is a leap year), hour below 24, minute and second below 60. Every year
+    from 0000 is held exactly. Raises Bad."""
     if len(base) != 14 or not base.isascii() or not base.isdigit():
         raise Bad("evidence-shape", "malformed time")
     y, mo, d, h, mi, sec = int(base[:4]), int(base[4:6]), int(base[6:8]), int(base[8:10]), int(base[10:12]), int(base[12:14])
@@ -267,9 +355,7 @@ def civil_time(base):
     days = [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
     if not 1 <= mo <= 12 or not 1 <= d <= days[mo - 1] or h >= 24 or mi >= 60 or sec >= 60:
         raise Bad("evidence-shape", "time names no valid date")
-    if y == 0:
-        return datetime(1, 1, 1, tzinfo=timezone.utc)
-    return datetime(y, mo, d, h, mi, sec, tzinfo=timezone.utc)
+    return Instant(days_from_civil(y, mo, d) * 86400 + h * 3600 + mi * 60 + sec)
 
 
 def gtime_parts(node):
@@ -614,7 +700,7 @@ def _explicit0(node):
 
 def parse_gen_time(node):
     """TSTInfo.genTime: GeneralizedTime YYYYMMDDHHMMSS[.f*]Z, a valid date, a fraction (if any) of ASCII digits
-    with no trailing zero. Returns (whole seconds as a datetime, the fraction as a Fraction)."""
+    with no trailing zero. Returns (whole seconds as an Instant, the fraction as a Fraction)."""
     _shape(node.tag == 0x18, "genTime must be a GeneralizedTime")
     try:
         text = node.value.decode("ascii")
@@ -898,7 +984,7 @@ def validate_path(signer, certs, root, at):
     basicConstraints cA=TRUE and, if keyUsage is present, keyCertSign; pathLenConstraint; no unknown
     critical extension; the leaf's keyUsage, if present, asserts digitalSignature or nonRepudiation."""
     errors = []
-    # `at` is genTime: a datetime, or (whole second, rounded up) for a fractional genTime. A certificate is valid
+    # `at` is genTime: an Instant, or (whole second, rounded up) for a fractional genTime. A certificate is valid
     # at genTime when notBefore <= the whole second and the rounded-up second <= notAfter (bounds inclusive).
     floor, ceil = at if isinstance(at, tuple) else (at, at)
 
@@ -1106,4 +1192,4 @@ def linked_to_checkpoint(chain, height, checkpoint_height, checkpoint_sha256):
 
 
 def header_time(hdr):
-    return datetime.fromtimestamp(int.from_bytes(hdr[68:72], "little"), tz=timezone.utc)
+    return Instant(int.from_bytes(hdr[68:72], "little"))
