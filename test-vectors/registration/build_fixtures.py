@@ -3154,6 +3154,17 @@ def build_open_verification_material():
         bundle_of(env, [tsa(sigs[0]), evidence("traceweave-witness", sigs[0], "witness", {"bundle": wb})]), "witness-shape", artifacts=ART))
 
 
+def build_open_certificate_digest():
+    """Design 6.2: a placeholder token's signerCertificate.sha256 is a required string."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, change, desc in [("missing", lambda c: c.pop("sha256"), "no sha256"), ("not-string", lambda c: c.__setitem__("sha256", 1),
+                                                                                    "a sha256 that is a number")]:
+        b = copy.deepcopy(three)
+        change(b["timeEvidence"][0]["rfc3161"]["signerCertificate"])
+        write("negative", f"neg-placeholder-certificate-sha256-{name}", fixture(
+            "bundle", f"Design 6.2: a placeholder RFC 3161 evidence whose signerCertificate has {desc}.", b, "evidence-shape", artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3186,5 +3197,6 @@ if __name__ == "__main__":
     build_open_policy_types()
     build_open_time_evidence_list()
     build_open_verification_material()
+    build_open_certificate_digest()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

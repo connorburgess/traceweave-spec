@@ -350,7 +350,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 377 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 379 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -581,6 +581,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-placeholder-accuracy-late` | `result-mismatch` | Design 6.2: a placeholder's accuracySeconds is -1 and the next evidence's nonce differs from its request's; the nonce fault is reported, because an accuracy that is not a count is refused only after every other fault of the evidence list. A valid result is claimed anyway. |
 | `neg-placeholder-accuracy-minus-zero` | `evidence-shape` | Design 6.2: a placeholder's accuracySeconds is -0, so the verification is evidence-shape. A valid result is claimed anyway. |
 | `neg-placeholder-bound-past-9999-simulated` | `evidence-shape` | Design 6.2 step 11: with a simulated result the placeholder's bound is computed, and one past 9999-12-31T23:59:59Z makes the verification evidence-shape. A result is claimed anyway. |
+| `neg-placeholder-certificate-sha256-missing` | `evidence-shape` | Design 6.2: a placeholder RFC 3161 evidence whose signerCertificate has no sha256. |
+| `neg-placeholder-certificate-sha256-not-string` | `evidence-shape` | Design 6.2: a placeholder RFC 3161 evidence whose signerCertificate has a sha256 that is a number. |
 | `neg-placeholder-labelled-real` | `placeholder-unlabelled` | Design 6.2: placeholder data (a token and notice starting PLACEHOLDER) labelled `placeholder: false`; the labels are read before any file the root names, so the missing root certificate is never reported. |
 | `neg-placeholder-not-boolean` | `evidence-shape` | Design 6.2: an evidence's placeholder is 1, not a boolean. |
 | `neg-placeholder-notice-missing` | `evidence-shape` | Design 6.2: a placeholder evidence with no notice. A field that is absent or of the wrong type is malformed (evidence-shape), not mislabelled. |
