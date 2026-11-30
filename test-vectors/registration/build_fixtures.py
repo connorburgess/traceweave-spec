@@ -1127,8 +1127,8 @@ def build_ots_and_limits():
         p = copy.deepcopy(rp)
         p["timeRoots"][0].update(anchorSha256=proot.sha256(), rootCertificate="real-format/test-root-ca-paths.der")
         p["revocationData"] = [{"anchorSha256": proot.sha256(), "source": "path-order test CA: test only", "asOf": "2026-11-24T12:00:00Z",
-                                "revocations": [{"certificateSha256": C.sha(real_bytes(f"paths-{n}.der")), "revokedAt": "2026-01-01T00:00:00Z",
-                                                 "reasonCode": None} for n in revoked]}]
+                                "revocations": [{"certificateSha256": C.sha(real_bytes("test-root-ca-paths.der" if n == "root" else f"paths-{n}.der")),
+                                                 "revokedAt": "2026-01-01T00:00:00Z", "reasonCode": None} for n in revoked]}]
         return p
 
     for name, names, revoked, desc in [
@@ -1151,8 +1151,15 @@ def build_ots_and_limits():
             ("revoked-beside-unsupported", ["tsa", "int-two", "int-one", "int-one-1024"], ("int-one",),
              "Int One is revoked without a reasonCode and its only other copy has a 1,024-bit key; the valid path through the revoked "
              "Int One comes before `unsupported`, and step 9 makes the outcome `revoked`"),
+            ("root-revoked", ["tsa", "int-two", "int-one"], ("root",),
+             "the policy revokes the pinned root certificate itself, without a reasonCode; it is on every path, so the outcome is `revoked`"),
+            ("orphan-sha384", None, (),
+             "the TSA certificate is signed with sha384WithRSAEncryption by a CA that is neither in the certificates field nor the pinned "
+             "root; no certificate is named as its issuer, so no link is reached and the outcome is `path-invalid`, not `unsupported`"),
     ]:
-        ev = real_evidence("rfc3161", sig, paths_token(names), real_bytes("rfc3161-request-paths.der"))
+        token = real_bytes("rfc3161-response-paths-orphan.der") if names is None else paths_token(names)
+        request_der = real_bytes("rfc3161-request-paths-orphan.der" if names is None else "rfc3161-request-paths.der")
+        ev = real_evidence("rfc3161", sig, token, request_der)
         ev["root"]["anchorSha256"] = proot.sha256()
         write("aux", f"bundle-real-path-{name}", fixture("bundle", f"Design 6.2 step 6: {desc}.", bundle_of(env, [ev, ots_good])))
         rel = f"aux/bundle-real-path-{name}.json"

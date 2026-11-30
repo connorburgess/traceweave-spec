@@ -2192,6 +2192,38 @@ def self_test():
         assert time.perf_counter() - started < 1.0 and calls[0] < 2000
     finally:
         RF.cert_signed_by = real_signed_by
+    # Path building, timed: 31 same-named CA certificates with the costliest keys the RSA bounds allow (8,192 bits,
+    # exponent 2^32 - 1), none leading to the root. The search must not check their signatures against one another.
+    dense = []
+    for k in range(31):
+        d = copy.copy(root_cert)
+        d.subject_der = d.issuer_der = b"dense"
+        d.n = (1 << 8191) | int.from_bytes(hashlib.sha256(b"dense %d" % k).digest() * 32, "big") >> 1 | 1
+        d.e = 2 ** 32 - 1
+        d.signature = bytes([1]) * 1024
+        dense.append(d)
+    dense_leaf = copy.copy(leaf_cert)
+    dense_leaf.issuer_der = b"dense"
+    dense_leaf.signature = bytes([1]) * 1024
+
+    def dense_signed_by(child, issuer):  # the full 8,192-bit RSA computation, and every same-named link holds
+        if issuer is root_cert:
+            return real_signed_by(child, issuer)
+        pow(int.from_bytes(child.signature, "big"), issuer.e, issuer.n)
+        return child.issuer_der == issuer.subject_der
+
+    RF.cert_signed_by = dense_signed_by
+    try:
+        started = time.perf_counter()
+        try:
+            RF.validate_path(dense_leaf, [dense_leaf] + dense, root_cert, leaf["genTime"])
+            dense_result = "path"
+        except RF.Bad as bad:
+            dense_result = bad.code
+        elapsed = time.perf_counter() - started
+    finally:
+        RF.cert_signed_by = real_signed_by
+    assert dense_result == "path-invalid" and elapsed < 1.0, (dense_result, elapsed)
     # Design 6.2 step 7: a listed policy OID has at most 1,024 characters, checked before anything is converted, so
     # even a 1,000,000-digit entry is set aside at once.
     assert RF.encode_oid("2.999." + "1" * 1018) is not None and RF.encode_oid("2.999." + "1" * 1019) is None

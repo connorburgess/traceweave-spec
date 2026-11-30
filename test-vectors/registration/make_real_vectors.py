@@ -16,6 +16,7 @@ registration statement, because the tokens are bound to the statement's signatur
 Usage: python3 -I make_real_vectors.py               (everything; not reproducible)
        python3 -I make_real_vectors.py --fractional  (only the fractional-time tokens of section 6.2 step 11)
        python3 -I make_real_vectors.py --paths       (only the path-order certificates and token of section 6.2 step 6)
+       python3 -I make_real_vectors.py --paths-orphan (only the token whose SHA-384 TSA certificate has no issuer present)
 """
 
 from __future__ import annotations
@@ -541,10 +542,52 @@ def paths():
     print("  openssl ts -verify rfc3161-response-paths.der:", manifest["opensslVerify"]["rfc3161-response-paths.der"])
 
 
+def paths_orphan():
+    """Design 6.2 step 6: a TSA certificate signed with sha384WithRSAEncryption by a test-only CA that is neither in
+    the token's certificates field nor the pinned root, and a token from that TSA. No certificate names that CA as
+    its subject, so no link is reached and the outcome is path-invalid, not unsupported. Writes only these files and
+    their MANIFEST.json entries; every private key is deleted before it returns."""
+    sig = B.envelope(B.statement())[1][0]
+    digest = hashlib.sha256(sig).hexdigest()
+    manifest = json.loads((OUT / "MANIFEST.json").read_text())
+    files = {}
+    with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmpname:
+        tmp = Path(tmpname)
+        (tmp / "ca.cnf").write_text(PATHS_CNF.replace("path-order root CA", "path-order orphan CA"))
+        (tmp / "ts.cnf").write_text(TSCNF)
+        (tmp / "serial").write_text("01\n")
+        run("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "ca.key", "-out", "ca.pem", "-days", "3650",
+            "-config", "ca.cnf", "-extensions", "v3_ca", "-set_serial", "1", cwd=tmp)
+        run("genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", "tsa.key", cwd=tmp)
+        run("req", "-new", "-key", "tsa.key", "-subj", "/CN=Traceweave TEST-ONLY path-order orphan tsa (never trust)", "-out", "tsa.csr", cwd=tmp)
+        run("x509", "-req", "-sha384", "-in", "tsa.csr", "-CA", "ca.pem", "-CAkey", "ca.key", "-out", "tsa.pem", "-days", "1825",
+            "-extfile", "ca.cnf", "-extensions", "v3_tsa", "-set_serial", "2", cwd=tmp)
+        files["paths-tsa-orphan-sha384.der"] = der("tsa.pem", tmp)
+        run("ts", "-query", "-digest", digest, "-sha256", "-cert", "-out", "q.tsq", cwd=tmp)
+        files["rfc3161-request-paths-orphan.der"] = (tmp / "q.tsq").read_bytes()
+        run("ts", "-reply", "-config", "ts.cnf", "-queryfile", "q.tsq", "-signer", "tsa.pem", "-inkey", "tsa.key", "-out", "r.tsr", cwd=tmp)
+        files["rfc3161-response-paths-orphan.der"] = (tmp / "r.tsr").read_bytes()
+        res = subprocess.run([OPENSSL, "ts", "-verify", "-queryfile", "q.tsq", "-in", "r.tsr", "-CAfile", "ca.pem"],
+                             cwd=tmp, capture_output=True, text=True)
+        lines = [l for l in (res.stdout + res.stderr).splitlines() if "Verification" in l or "error" in l.lower()]
+        manifest["opensslVerify"]["rfc3161-response-paths-orphan.der"] = " | ".join(l.strip() for l in lines[:3]) + " (against its own CA)"
+        for name in ("ca.key", "tsa.key"):
+            os.remove(tmp / name)
+    for name, data in sorted(files.items()):
+        (OUT / name).write_bytes(data)
+        manifest["files"][name] = hashlib.sha256(data).hexdigest()
+    manifest["files"] = dict(sorted(manifest["files"].items()))
+    manifest["opensslVerify"] = dict(sorted(manifest["opensslVerify"].items()))
+    (OUT / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print("wrote", len(files), "orphan path files;", manifest["opensslVerify"]["rfc3161-response-paths-orphan.der"])
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--fractional"]:
         fractional()
     elif sys.argv[1:] == ["--paths"]:
         paths()
+    elif sys.argv[1:] == ["--paths-orphan"]:
+        paths_orphan()
     else:
         main()

@@ -1167,35 +1167,72 @@ def validate_path(signer, certs, root, at, revoked=None):
     signer_ok = leaf_ok(signer)
     is_revoked = {id(c): revoked(c) for c in pool + [root]}
 
-    def search(allow_revoked):
+    # Pruning, which changes no outcome: a certificate is entered only if, ignoring every check but names and
+    # signatures, it can lead to the root or to a link that cannot be checked. A branch that can do neither can
+    # complete no path and see no unsupported link. Both are computed backwards, checking signatures only with
+    # keys of certificates already shown to lead there, so certificates that sign one another without leading
+    # anywhere cost no signature check.
+    def can_check(child, issuer):
+        return supported(child, issuer) and verify(child, issuer)
+
+    to_root = {id(c) for c in pool if c.issuer_der == root.subject_der and can_check(c, root)}
+    frontier = [c for c in pool if id(c) in to_root]
+    while frontier:
+        nxt = []
+        for y in frontier:
+            for x in pool:
+                if id(x) not in to_root and x is not y and x.issuer_der == y.subject_der and can_check(x, y):
+                    to_root.add(id(x))
+                    nxt.append(x)
+        frontier = nxt
+    # Reaching a link that cannot be checked: backwards from the certificates that have one, over links whose
+    # signature verifies, at most MAX_PATH_CERTS links back (no state further out could see one).
+    to_unsupported = {id(x) for x in pool if (x.issuer_der == root.subject_der and not supported(x, root))
+                      or any(y is not x and y.subject_der == x.issuer_der and not supported(x, y) for y in pool)}
+    frontier = [c for c in pool if id(c) in to_unsupported]
+    for _ in range(MAX_PATH_CERTS):
+        nxt = []
+        for y in frontier:
+            for x in pool:
+                if id(x) not in to_unsupported and x is not y and x.issuer_der == y.subject_der and can_check(x, y):
+                    to_unsupported.add(id(x))
+                    nxt.append(x)
+        frontier = nxt
+
+    def unsupported_from(c, length):
+        """Whether processing a state of `c` at this path length reaches a link that cannot be checked."""
+        if c.issuer_der == root.subject_der and not supported(c, root):
+            return True
+        return length <= MAX_PATH_CERTS and any(y is not c and y.subject_der == c.issuer_der and not supported(c, y) for y in pool)
+
+    def search(allow_revoked, enter, find_unsupported):
+        """The verifiers' breadth-first search for one pass, entering only certificates in `enter`. Looking for a
+        path, it returns the first path found or None. Looking for an unsupported link (once no path exists), it
+        returns True as soon as a state is reached whose processing would see one, else False."""
         allowed = lambda c: allow_revoked or not is_revoked[id(c)]
-        unsupported_seen = False
         states, reached = [], {}
         if allowed(signer):
             states.append((signer, 0, 1, None))
             reached[id(signer)] = [(0, 1)]
+            if find_unsupported and unsupported_from(signer, 1):
+                return True
         q = 0
         while q < len(states):
             x, below, length, _ = states[q]
-            if x.issuer_der == root.subject_der:
-                if not supported(x, root):
-                    unsupported_seen = True
-                elif signer_ok and allowed(root) and ca_ok(root, below) and verify(x, root):
-                    path, s = [root], q
-                    while s is not None:
-                        path.append(states[s][0])
-                        s = states[s][3]
-                    return path[::-1], unsupported_seen
+            if not find_unsupported and x.issuer_der == root.subject_der and supported(x, root) \
+                    and signer_ok and allowed(root) and ca_ok(root, below) and verify(x, root):
+                path, s = [root], q
+                while s is not None:
+                    path.append(states[s][0])
+                    s = states[s][3]
+                return path[::-1]
             if length > MAX_PATH_CERTS:
                 q += 1
                 continue
             for y in pool:
-                if y is x or y.subject_der != x.issuer_der:
+                if y is x or y.subject_der != x.issuer_der or not supported(x, y):
                     continue
-                if not supported(x, y):
-                    unsupported_seen = True
-                    continue
-                if not allowed(y) or not ca_ok(y, below) or not verify(x, y):
+                if id(y) not in enter or not allowed(y) or not ca_ok(y, below) or not verify(x, y):
                     continue
                 nxt = (below + (y.issuer_der != y.subject_der), length + 1)
                 seen = reached.setdefault(id(y), [])
@@ -1203,15 +1240,21 @@ def validate_path(signer, certs, root, at, revoked=None):
                     continue
                 seen.append(nxt)
                 states.append((y, nxt[0], nxt[1], q))
+                if find_unsupported and unsupported_from(y, nxt[1]):
+                    return True
             q += 1
-        return None, unsupported_seen
+        return False if find_unsupported else None
 
-    found, unsupported_seen = search(False)
-    if found is None and any(is_revoked.values()):
-        found, unsupported_seen = search(True)
+    # Every certificate on a valid path can lead to the root, so a path is looked for among those alone: the states
+    # of those certificates, and their order, are those of the full search, so the same path is found first.
+    any_revoked = any(is_revoked.values())
+    found = search(False, to_root, False)
+    if found is None and any_revoked:
+        found = search(True, to_root, False)
     if found is not None:
         return found
-    if unsupported_seen:
+    # No valid path: the outcome is `unsupported` if the last pass would have reached an unsupported link.
+    if search(any_revoked, to_root | to_unsupported, True):
         raise Bad("unsupported-algorithm", "a certificate on every way to the root has an unsupported key or signature algorithm")
     raise Bad("path-invalid", "no valid path to the pinned root")
 
