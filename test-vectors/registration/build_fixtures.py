@@ -3024,6 +3024,71 @@ def build_open_evidence_cap():
                                                         bundle_of(env, tokens(255) + [witness]), "envelope-shape", artifacts=ART))
 
 
+def build_open_refusal_order():
+    """Design 10 step 1: which refusal is reported when an input has several faults: the policy, then the bundle (its
+    evidences in order, and within one evidence its target before its token), then the key events in order, then the late
+    refusals of design 6.2."""
+    three = json.loads((HERE / B3).read_text())["object"]
+
+    def shape_fault(b, i):
+        b["timeEvidence"][i]["target"]["signatureIndex"] = 5  # out of range: evidence-shape
+
+    def target_fault(b, i):
+        b["timeEvidence"][i]["target"]["sha256"] = "00" * 32  # evidence-wrong-target
+
+    for name, faults, code, desc in [
+            ("order-shape-then-wrong-target", [shape_fault, target_fault], "evidence-shape",
+             "evidence 0's signature index is out of range and evidence 1 names another signature digest; evidence 0 is reported"),
+            ("order-wrong-target-then-shape", [target_fault, shape_fault], "evidence-wrong-target",
+             "evidence 0 names another signature digest and evidence 1's signature index is out of range; evidence 0 is reported"),
+    ]:
+        b = copy.deepcopy(three)
+        for i, f in enumerate(faults):
+            f(b, i)
+        write("negative", f"neg-{name}", fixture("bundle", f"Design 10 step 1: {desc}.", b, code, artifacts=ART))
+    b = copy.deepcopy(three)
+    target_fault(b, 1)
+    b["timeEvidence"][1]["rfc3161"]["nonce"] = "00"
+    b = copy.deepcopy(three)
+    target_fault(b, 1)
+    b["timeEvidence"][1]["root"]["kind"] = "x"
+    write("negative", "neg-order-target-before-root", fixture(
+        "bundle", "Design 10 step 1: evidence 1 names another signature digest and its root names another kind; the target is "
+        "checked before the root, so only evidence-wrong-target is reported.", b, "evidence-wrong-target", artifacts=ART))
+    write("negative", "neg-order-target-before-token", fixture(
+        "bundle", "Design 10 step 1: evidence 1 names another signature digest and its nonce does not match its request; within one "
+        "evidence the target is checked first, so only evidence-wrong-target is reported.", b, "evidence-wrong-target", artifacts=ART))
+
+    kb, st = key_event("retired")
+    k_env = copy.deepcopy(kb)
+    k_env["envelope"]["payload"] = "!!!"
+    write("aux", "key-event-payload-not-base64", fixture("key-event", "A retirement whose payload is not base64 (envelope-shape).", k_env))
+    k_tgt = copy.deepcopy(kb)
+    k_tgt["timeEvidence"][0]["target"]["sha256"] = "00" * 32
+    write("aux", "key-event-evidence-wrong-target", fixture("key-event", "A retirement whose first evidence names another signature "
+                                                            "digest (evidence-wrong-target).", k_tgt))
+    vr = json.loads((HERE / "fixtures/verification-result.json").read_text())
+    b = copy.deepcopy(three)
+    shape_fault(b, 1)
+    write("aux", "bundle-evidence-index-fault", fixture("bundle", "bundle-three-roots whose evidence 1 has an out-of-range signature "
+                                                        "index (evidence-shape).", b))
+    late = json.loads((HERE / "negative/neg-placeholder-bound-past-9999-simulated.json").read_text())
+    for name, bundle, events, res, code, desc in [
+            ("order-bundle-then-key-event", "aux/bundle-evidence-index-fault.json", ["aux/key-event-payload-not-base64.json"],
+             vr["object"], "result-mismatch", "the bundle's evidence 1 has an out-of-range signature index and the key event's payload "
+             "is not base64; the bundle is read first, so a verifier reports evidence-shape, and the checker, given a claimed result, "
+             "`result-mismatch`"),
+            ("order-key-event-then-late", late["fixture"]["bundle"], ["aux/key-event-evidence-wrong-target.json"], late["object"],
+             "evidence-wrong-target", "the bundle's only fault is a placeholder bound past 9999 (a late refusal) and the key event's "
+             "evidence names another signature digest; the late refusal comes after every key-event fault"),
+            ("order-key-event-envelope-then-late", late["fixture"]["bundle"], ["aux/key-event-payload-not-base64.json"], late["object"],
+             "envelope-shape", "the bundle's only fault is a placeholder bound past 9999 and the key event's payload is not base64; the "
+             "key event is reported"),
+    ]:
+        write("negative", f"neg-{name}", fixture("verification-result", f"Design 10 step 1: {desc}. A result is claimed anyway.", res, code,
+                                                 bundle=bundle, artifacts=ART, keyEvents=events))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3051,5 +3116,6 @@ if __name__ == "__main__":
     build_open_root_not_object()
     build_open_empty_type()
     build_open_evidence_cap()
+    build_open_refusal_order()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

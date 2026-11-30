@@ -816,6 +816,7 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None, own=None):
     elif not isinstance(ev["notice"], str) or not ev["notice"].startswith("PLACEHOLDER"):
         out.add("placeholder-unlabelled")
     tgt, root = ev["target"], ev.get("root")
+    wrong_target = False
     if isinstance(tgt, dict) and tgt.get("kind") == "evidence-token" and ev["type"] == "rfc3161" and tokens is not None:
         if set(tgt) != {"kind", "evidenceIndex", "sha256"} or not count(tgt["evidenceIndex"], 0, len(tokens) - 1) \
                 or tgt["evidenceIndex"] == own or not isinstance(tgt["sha256"], str) or not HEX64.fullmatch(tgt["sha256"]):
@@ -824,6 +825,7 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None, own=None):
         target = ("evidence", tgt["evidenceIndex"])
         if tokens[tgt["evidenceIndex"]] is None or sha(tokens[tgt["evidenceIndex"]]) != tgt["sha256"]:
             out.add("evidence-wrong-target")
+            wrong_target = True
     elif not isinstance(tgt, dict) or set(tgt) != {"kind", "signatureIndex", "sha256"} or tgt["kind"] != "dsse-signature" \
             or not count(tgt["signatureIndex"], 0, len(sig_bytes) - 1) \
             or not isinstance(tgt["sha256"], str) or not HEX64.fullmatch(tgt["sha256"]):
@@ -833,6 +835,9 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None, own=None):
         target = ("sig", tgt["signatureIndex"])
         if sha(sig_bytes[tgt["signatureIndex"]]) != tgt["sha256"]:
             out.add("evidence-wrong-target")
+            wrong_target = True
+    if wrong_target:
+        return None  # design 10 step 1: within one evidence, the target is checked before its root, body, token or proof
     if not isinstance(root, dict) or set(root) != {"kind", "anchorSha256"} or not HEX64.match(str(root.get("anchorSha256"))):
         out.add("root-not-anchored")
         return None

@@ -211,6 +211,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-claim.json` | bundle | Claimed 10:00:03; the trusted signature's earliest bound is 10:00:06, the untrusted co-signer's 10:00:01. |
 | `aux/bundle-claims-empty.json` | bundle | bundle-three-roots with an empty claims object, so no claimed creation time. |
 | `aux/bundle-content-kind-other.json` | bundle | bundle-three-roots with a contentKind outside the four examples; contentKind is a string the registrant chooses, and its value is not checked. |
+| `aux/bundle-evidence-index-fault.json` | bundle | bundle-three-roots whose evidence 1 has an out-of-range signature index (evidence-shape). |
 | `aux/bundle-no-claimed-time.json` | bundle | bundle-three-roots with a statement that carries no claims, so no claimed creation time. |
 | `aux/bundle-no-public-keys.json` | bundle | bundle-three-roots where the bundle lists no public keys. |
 | `aux/bundle-nonce-reused.json` | bundle | Another work registered with the same nonce. |
@@ -285,9 +286,11 @@ A fixture registers nothing and proves nothing.
 | `aux/key-event-compromise-after-theft.json` | key-event | The owner reports the theft afterwards, from 2026-11-25T12:00. |
 | `aux/key-event-compromise-by-second-successor.json` | key-event | The second successor reports the first successor compromised from before its rotation. |
 | `aux/key-event-compromise-by-successor.json` | key-event | The successor reports the old key compromised 10 days after the rotation, from 5 days before it. |
+| `aux/key-event-evidence-wrong-target.json` | key-event | A retirement whose first evidence names another signature digest (evidence-wrong-target). |
 | `aux/key-event-foreign-signature-prepended.json` | key-event | The F1 copy, used as an input to a result. |
 | `aux/key-event-onward-rotation-same-time.json` | key-event | The successor rotates onward with the same proved time as its own rotation. |
 | `aux/key-event-onward-rotation.json` | key-event | The successor rotates onward, proved 2026-12-01T03:00. |
+| `aux/key-event-payload-not-base64.json` | key-event | A retirement whose payload is not base64 (envelope-shape). |
 | `aux/key-event-rejected-1.json` | key-event | An unauthorized event: the attacker's key signs a retirement of the old key. |
 | `aux/key-event-rejected-2.json` | key-event | An unauthorized event: the attacker's key signs a retirement of the old key. |
 | `aux/key-event-retired-by-successor.json` | key-event | The successor retires the old key after the rotation. |
@@ -347,7 +350,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 355 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 362 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -549,6 +552,13 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-opening-nonce-short` | `nonce-invalid` | 31-byte catalogue opening nonce (CD-B2). |
 | `neg-opening-nonce-trailing-newline` | `nonce-invalid` | Trailing newline in catalogue opening nonce (CD-B2). |
 | `neg-opening-nonce-uppercase` | `nonce-invalid` | Uppercase hex in catalogue opening nonce (CD-B2). |
+| `neg-order-bundle-then-key-event` | `result-mismatch` | Design 10 step 1: the bundle's evidence 1 has an out-of-range signature index and the key event's payload is not base64; the bundle is read first, so a verifier reports evidence-shape, and the checker, given a claimed result, `result-mismatch`. A result is claimed anyway. |
+| `neg-order-key-event-envelope-then-late` | `envelope-shape` | Design 10 step 1: the bundle's only fault is a placeholder bound past 9999 and the key event's payload is not base64; the key event is reported. A result is claimed anyway. |
+| `neg-order-key-event-then-late` | `evidence-wrong-target` | Design 10 step 1: the bundle's only fault is a placeholder bound past 9999 (a late refusal) and the key event's evidence names another signature digest; the late refusal comes after every key-event fault. A result is claimed anyway. |
+| `neg-order-shape-then-wrong-target` | `evidence-shape` | Design 10 step 1: evidence 0's signature index is out of range and evidence 1 names another signature digest; evidence 0 is reported. |
+| `neg-order-target-before-root` | `evidence-wrong-target` | Design 10 step 1: evidence 1 names another signature digest and its root names another kind; the target is checked before the root, so only evidence-wrong-target is reported. |
+| `neg-order-target-before-token` | `evidence-wrong-target` | Design 10 step 1: evidence 1 names another signature digest and its nonce does not match its request; within one evidence the target is checked first, so only evidence-wrong-target is reported. |
+| `neg-order-wrong-target-then-shape` | `evidence-wrong-target` | Design 10 step 1: evidence 0 names another signature digest and evidence 1's signature index is out of range; evidence 0 is reported. |
 | `neg-ordering-claim` | `ordering-claim` + `rendering-unlisted-line` | Two registrations' times presented as an order (S8). |
 | `neg-ots-4097-steps` | `evidence-shape` | Design 6.2 OpenTimestamps limits: 4,097 operations plus attestations. |
 | `neg-ots-above-checkpoint-invalid` | `result-mismatch` | A lone attestation above the checkpoint is reported invalid instead of insufficient-confirmations. |
