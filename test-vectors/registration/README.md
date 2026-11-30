@@ -60,6 +60,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/text-reference-cosigned.json` | text-reference | The reference of fixtures/bundle-cosigned.json: tw1- + 130 bits of statementSha256 + a Luhn mod 32 check character. |
 | `fixtures/text-reference-second-work.json` | text-reference | The reference of fixtures/bundle-second-work.json: tw1- + 130 bits of statementSha256 + a Luhn mod 32 check character. |
 | `fixtures/text-reference-three-roots.json` | text-reference | The reference of fixtures/bundle-three-roots.json: tw1- + 130 bits of statementSha256 + a Luhn mod 32 check character. |
+| `fixtures/verification-result-256-time-evidences.json` | verification-result | Design 10 step 1: 256 time evidences, counting the one in the witness bundle, the most accepted. |
 | `fixtures/verification-result-64-signatures.json` | verification-result | Not simulated: 64 valid signatures, the creator's trusted; no time evidence, so nothing is a placeholder. |
 | `fixtures/verification-result-64-witnesses.json` | verification-result | Simulated: 64 witness evidences (one nested); each counts through witness key and TSA A. |
 | `fixtures/verification-result-ai-use-generated.json` | verification-result | The declaration is echoed as declared and not checked; trust and time are unchanged. |
@@ -205,6 +206,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-year-0000-ots-margin.json` | verification-result | Simulated: a placeholder proof with blockTime 0000-12-31T23:00:00Z; its bound, two hours later, is 0001-01-01T01:00:00Z. |
 | `fixtures/verification-result-year-0000-within-certificate.json` | verification-result | Simulated: a placeholder token with genTime 0000-07-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; the certificate is valid at genTime and the bound is 0000-07-01T00:00:01Z. |
 | `fixtures/verification-result.json` | verification-result | Expected outcomes for bundle-three-roots and sum.go; placeholders assumed valid (simulated). |
+| `aux/bundle-256-time-evidences.json` | bundle | 254 TSA A placeholders and a witness whose bundle holds one more: 256 time evidences in all. |
 | `aux/bundle-cert-expired.json` | bundle | TSA A's signing certificate expired before genTime. |
 | `aux/bundle-claim.json` | bundle | Claimed 10:00:03; the trusted signature's earliest bound is 10:00:06, the untrusted co-signer's 10:00:01. |
 | `aux/bundle-claims-empty.json` | bundle | bundle-three-roots with an empty claims object, so no claimed creation time. |
@@ -345,7 +347,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 354 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 355 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -436,6 +438,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 
 | File | Must produce | What is wrong |
 | --- | --- | --- |
+| `neg-257-time-evidences` | `envelope-shape` | Design 10 step 1: 255 TSA A placeholders and a witness whose bundle holds one more: 257 time evidences in all. |
 | `neg-a2a-shape` | `a2a-shape` | Patch version in protocolVersion (A2A 3.6: Major.Minor only). |
 | `neg-accuracy-assumed` | `result-mismatch` | A token without accuracy, and none in policy, counted anyway (A3). |
 | `neg-agent-authorship` | `authorship-claim` + `rendering-unlisted-line` | Rendering says the agent created the content. |

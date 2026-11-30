@@ -663,8 +663,9 @@ Every step reports its own outcome, and a failure in one step does not change an
    - **Counts:**
      - A DSSE envelope carries 1 to 64 signatures; more is `envelope-shape` (`bundle-64-signatures`; `neg-envelope-65-signatures`). A key event carries exactly one (§8).
      - A bundle carries at most 64 `traceweave-witness` evidences, counting those nested in witness bundles; more is `witness-shape` (`bundle-64-witnesses`; `neg-witness-65-nested`). They are counted after the envelope and statement are parsed and before any evidence is evaluated, so a malformed envelope is reported as `envelope-shape` first (`neg-envelope-before-witness-count`).
+     - A bundle carries at most 256 time evidences, counting those in witness bundles at any depth; more is `envelope-shape` (`verification-result-256-time-evidences`; `neg-257-time-evidences`). They are counted just after the witness evidences, so a bundle over both limits is `witness-shape`.
 
-     With the 1 to 64 subjects of §4.1, these counts bound the Ed25519 checks of the envelope and its witnesses. The number of time evidences is not limited here, so neither is the number of RFC 3161 signature checks.
+     With the 1 to 64 subjects of §4.1, these counts bound the Ed25519 checks of the envelope and its witnesses, and the number of RFC 3161 signature checks and OpenTimestamps proofs one bundle can cause.
    - **OpenTimestamps proofs** are read within the limits of §6.2.
 
    Envelope and payload sizes in bytes are not limited. The 64 subjects §4.1 allows, with their possession entries, need about 17 KiB of payload. The signing harness's 16 KiB envelope and 8 KiB payload limits are its own experiment policy and do not apply to verification.

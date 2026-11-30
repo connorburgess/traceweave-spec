@@ -92,6 +92,7 @@ UNEXPECTED = []  # exceptions check_real_evidence turned into evidence-shape; em
 # Safety limits (design 10 step 1 and 6.3), as the Rust and Go verifiers enforce them.
 MAX_SAFE_INTEGER = 2 ** 53 - 1          # minConfirmations (from 1) and a checkpoint height (from 0)
 MAX_SIGNATURES_PER_ENVELOPE = 64        # more is envelope-shape
+MAX_TIME_EVIDENCES = 256                # per bundle, counting those in witness bundles; more is envelope-shape
 MAX_WITNESS_EVIDENCES = 64              # per bundle, counting those nested in witness bundles; more is witness-shape
 MAX_BUNDLE_BYTES = 16 << 20             # a bundle or key-event bundle file; more is input-too-large
 MAX_POLICY_BYTES = 1 << 20              # a policy file; more is input-too-large
@@ -966,6 +967,17 @@ def check_witness_evidence(body, target_sha, s, out, policy=None):
     return s
 
 
+def evidence_count(evidences):
+    """Time evidences in a list, counting those in witness bundles at any depth."""
+    n = 0
+    for ev in evidences if isinstance(evidences, list) else []:
+        n += 1
+        if isinstance(ev, dict) and ev.get("type") == "traceweave-witness":
+            inner = ev.get("witness", {}).get("bundle", {}) if isinstance(ev.get("witness"), dict) else {}
+            n += evidence_count(inner.get("timeEvidence") if isinstance(inner, dict) else None)
+    return n
+
+
 def witness_count(evidences):
     """traceweave-witness evidences in a list, counting those nested in their witness bundles."""
     n = 0
@@ -995,6 +1007,9 @@ def check_bundle(bundle, artifacts, out, statement_check=None, policy=None):
     # statement, before any evidence is evaluated, as both verifiers do.
     if witness_count(bundle["timeEvidence"]) > MAX_WITNESS_EVIDENCES:
         out.add("witness-shape")
+        return None
+    if evidence_count(bundle["timeEvidence"]) > MAX_TIME_EVIDENCES:
+        out.add("envelope-shape")  # design 10 step 1: at most 256 time evidences, nested ones included, after the witness count
         return None
     tokens = [token_bytes(ev) for ev in bundle["timeEvidence"]]
     evidence = check_evidences(bundle["timeEvidence"], sig_bytes, out, tokens, None if policy is None else PolicyView.of(policy))

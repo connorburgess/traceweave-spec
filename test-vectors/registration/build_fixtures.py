@@ -2995,6 +2995,35 @@ def build_open_empty_type():
                                                          "evidence-shape", artifacts=ART))
 
 
+def build_open_evidence_cap():
+    """Design 10 step 1: a bundle carries at most 256 time evidences, counting those in witness bundles."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    pol = copy.deepcopy(POLICY)
+    pol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+
+    def tokens(n):
+        out = []
+        for i in range(n):
+            e = tsa(sig, "a", "2026-11-23T10:00:00Z")
+            e["token"] += f"-copy-{i}"
+            out.append(e)
+        return out
+
+    wb = witness_bundle(C.sha(sig))
+    witness = evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+    b = bundle_of(env, tokens(254) + [witness])
+    write("aux", "bundle-256-time-evidences", fixture("bundle", "254 TSA A placeholders and a witness whose bundle holds one more: 256 "
+                                                      "time evidences in all.", b))
+    rel = "aux/bundle-256-time-evidences.json"
+    write("fixtures", "verification-result-256-time-evidences", fixture(
+        "verification-result", "Design 10 step 1: 256 time evidences, counting the one in the witness bundle, the most accepted.",
+        result_for(rel, pol), bundle=rel, artifacts=ART))
+    write("negative", "neg-257-time-evidences", fixture("bundle", "Design 10 step 1: 255 TSA A placeholders and a witness whose bundle "
+                                                        "holds one more: 257 time evidences in all.",
+                                                        bundle_of(env, tokens(255) + [witness]), "envelope-shape", artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3021,5 +3050,6 @@ if __name__ == "__main__":
     build_open_witness_predicate()
     build_open_root_not_object()
     build_open_empty_type()
+    build_open_evidence_cap()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")
