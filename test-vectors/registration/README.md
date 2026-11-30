@@ -322,7 +322,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 299 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 300 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -646,6 +646,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-time-non-ascii-digits` | `evidence-shape` | A placeholder genTime written with Arabic-Indic digits; a time is exactly YYYY-MM-DDTHH:MM:SSZ with ASCII digits, so the evidence is malformed. |
 | `neg-trust-by-hint` | `key-identity-by-hint` | B3: the policy lists trusted keys by their 64-bit keyid. |
 | `neg-trust-without-quorum` | `trust-without-quorum` | S1: trust after a key event decided on one source. |
+| `neg-tsa-accuracy-past-9999-expired` | `evidence-shape` | Design 6.2 step 11: the token's bound is one second past 9999-12-31T23:59:59Z and its TSA certificate has expired at the verification time, with no renewal. The cap is checked first, so the verification is evidence-shape, not expired-unrenewed; a valid result is claimed anyway. |
 | `neg-tsa-accuracy-past-9999` | `evidence-shape` | Design 6.2 step 11: the token's accuracy puts notAfter one second past 9999-12-31T23:59:59Z, so the verification is evidence-shape; a valid result is claimed anyway. |
 | `neg-tsa-eku-invalid` | `tsa-eku-invalid` | Re-signed by a TSA certificate whose timeStamping EKU is not critical. |
 | `neg-tsa-ess-hash-params` | `tsa-signing-cert-mismatch` | Design 6.2 step 3: a token re-signed so that its first ESSCertIDv2 names SHA-384 with INTEGER parameters (the hash itself is right; openssl ts -verify accepts it). A malformed ESSCertIDv2 binds no certificate, so no signer is found. |

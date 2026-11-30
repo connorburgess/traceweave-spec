@@ -2553,6 +2553,23 @@ def build_key_event_fields():
                                                              "strictly, it is duplicate-key.", b, "duplicate-key", artifacts=ART))
 
 
+def build_open_cap_before_expiry():
+    """Design 6.2 step 11: the 9999 cap is checked before the expiry check of step 10."""
+    rel = "aux/bundle-real-accuracy-past-9999.json"
+    obj = json.loads((HERE / rel).read_text())["object"]
+    ctx = C.check_bundle(obj, {0: ARTIFACT}, set())
+    expires = ctx["evidence"][0]["cert"][1]
+    later = C.fmt_time(C.RF.Instant(expires.timestamp() + 86400))
+    res = json.loads((HERE / "negative/neg-tsa-accuracy-past-9999.json").read_text())["object"]
+    res["policy"]["verificationTime"] = later
+    for rd in res["policy"]["revocationData"]:
+        rd["asOf"] = later
+    write("negative", "neg-tsa-accuracy-past-9999-expired", fixture(
+        "verification-result", "Design 6.2 step 11: the token's bound is one second past 9999-12-31T23:59:59Z and its TSA certificate has "
+        "expired at the verification time, with no renewal. The cap is checked first, so the verification is evidence-shape, not "
+        "expired-unrenewed; a valid result is claimed anyway.", res, "evidence-shape", bundle=rel, artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2563,5 +2580,6 @@ if __name__ == "__main__":
     build_inputs_shared()
     build_witness_bounds()
     build_key_event_fields()
+    build_open_cap_before_expiry()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")
