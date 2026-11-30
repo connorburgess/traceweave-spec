@@ -388,7 +388,10 @@ A root identified by anything other than an anchor digest is rejected (`root-not
 
 **`traceweave-witness`**, root kind `witness-service-key`. Fields: `witness: {bundle}`. The bundle holds the witness's signed statement over the presented signature digest (§19), with the witness's own RFC 3161 evidence over the witness signature.
 - The anchor is the SHA-256 of the witness public key, computed from the bundle.
-- The bound is the witness's TSA bound, not the witness's clock.
+- Its **candidates** are the witness bundle's `rfc3161` evidences whose target is the witness signature. A renewal is never a candidate (§6.6; `verification-result-witness-renewal-not-candidate`).
+- The bound is the witness's TSA bound, not the witness's clock: the earliest bound among the candidates that count (§6.4 N3; `verification-result-witness-earliest-candidate`).
+- A witness evidence is always a placeholder (`placeholder: true`). Without a simulated result it gives no bound, and a witness that would count is `placeholder` (`verification-result-witness-not-simulated`); with one, a counted witness is `placeholder-assumed-valid` (§10 step 9).
+- When no candidate counts, the witness has the first candidate's own outcome, such as `untrusted-root` or `expired-unrenewed`, and no bound (`verification-result-witness-unlisted-candidate`).
 - It rests on **two** anchors, the witness key and that TSA, and counts in both groups (§6.3, S4).
 
 **`cosigned-checkpoint` is removed in draft-3** (S5). A cosignature bounds a checkpoint, not our digest. Without an inclusion proof of the signature digest at that checkpoint, it shows nothing about the registration. If needed later, it returns with an inclusion proof and the checkpoint body. The old type is `evidence-shape` (`neg-checkpoint-type-removed`).

@@ -169,9 +169,13 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-same-statement-two-signers.json` | verification-result | Enumeration finding: one statement signed by two keys is two events (identity = SHA-256 of payload and signature). |
 | `fixtures/verification-result-single-source-event.json` | verification-result | S1: a key event affects the key and the signature has no quorum bound: `disputed`, never `trusted`. |
 | `fixtures/verification-result-stripped.json` | verification-result | Removing an evidence can only make the bounds later (N3). |
+| `fixtures/verification-result-witness-earliest-candidate.json` | verification-result | Design 6.2, traceweave-witness: two RFC 3161 evidences over the witness signature, the later listed first; the earliest counted bound is the witness's. |
 | `fixtures/verification-result-witness-independent.json` | verification-result | S4: witness on TSA B plus direct TSA A: two classes, `quorum-met`. |
 | `fixtures/verification-result-witness-nested-depth-61.json` | verification-result | Simulated, design 10 step 1: 14 witness bundles nested inside one another, JSON depth 61, within the 64 levels a document may nest; the evidences are read. |
+| `fixtures/verification-result-witness-not-simulated.json` | verification-result | Design 6.2, traceweave-witness: without a simulated result a witness that would count is `placeholder`, and gives no bound. |
+| `fixtures/verification-result-witness-renewal-not-candidate.json` | verification-result | Design 6.2, traceweave-witness: a renewal listed first in the witness bundle, earlier than the token it renews; a renewal is never a candidate, so the bound is the token's. |
 | `fixtures/verification-result-witness-shared-tsa.json` | verification-result | S4: the witness rests on TSA A, so it and the direct token form one class: `below-quorum`. |
+| `fixtures/verification-result-witness-unlisted-candidate.json` | verification-result | Design 6.2, traceweave-witness: the witness bundle's only RFC 3161 evidence names a root the policy does not list; no candidate counts, and the witness has that candidate's own outcome, `untrusted-root`. |
 | `fixtures/verification-result-wrong-policy.json` | verification-result | TSA A's token policy OID is not one the verifier accepts: `wrong-policy`. |
 | `fixtures/verification-result-year-0000-before-certificate.json` | verification-result | Simulated: a placeholder token with genTime 0000-03-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; genTime is before notBefore, so the token is invalid. |
 | `fixtures/verification-result-year-0000-ots-margin.json` | verification-result | Simulated: a placeholder proof with blockTime 0000-12-31T23:00:00Z; its bound, two hours later, is 0001-01-01T01:00:00Z. |
@@ -226,9 +230,13 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-thief-2027.json` | bundle | A registration signed by the thief's key in 2027. |
 | `aux/bundle-thief.json` | bundle | A registration signed by the thief's key after the hijacking rotation. |
 | `aux/bundle-two-tsa-units.json` | bundle | Tokens from two signing certificates under TSA A's root, plus Bitcoin. |
+| `aux/bundle-witness-earliest-candidate.json` | bundle | Design 6.2: two RFC 3161 evidences over the witness signature, the later listed first; the earliest counted bound is the witness's. |
 | `aux/bundle-witness-independent.json` | bundle | Direct TSA A token plus a witness whose token comes from TSA B. |
 | `aux/bundle-witness-nested-depth-61.json` | bundle | 14 witness bundles nested inside one another: JSON depth 61. |
+| `aux/bundle-witness-not-simulated.json` | bundle | Design 6.2: without a simulated result a witness that would count is `placeholder`, and gives no bound. |
+| `aux/bundle-witness-renewal-not-candidate.json` | bundle | Design 6.2: a renewal listed first in the witness bundle, earlier than the token it renews; a renewal is never a candidate, so the bound is the token's. |
 | `aux/bundle-witness-shared-tsa.json` | bundle | Direct TSA A token plus a witness whose own token also comes from TSA A. |
+| `aux/bundle-witness-unlisted-candidate.json` | bundle | Design 6.2: the witness bundle's only RFC 3161 evidence names a root the policy does not list; no candidate counts, and the witness has that candidate's own outcome, `untrusted-root`. |
 | `aux/bundle-year-0000-before-certificate.json` | bundle | Simulated: a placeholder token with genTime 0000-03-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; genTime is before notBefore, so the token is invalid. |
 | `aux/bundle-year-0000-ots-margin.json` | bundle | Simulated: a placeholder proof with blockTime 0000-12-31T23:00:00Z; its bound, two hours later, is 0001-01-01T01:00:00Z. |
 | `aux/bundle-year-0000-within-certificate.json` | bundle | Simulated: a placeholder token with genTime 0000-07-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; the certificate is valid at genTime and the bound is 0000-07-01T00:00:01Z. |

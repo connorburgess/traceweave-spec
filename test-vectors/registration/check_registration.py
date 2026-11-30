@@ -1210,16 +1210,18 @@ def _outcome(i, e, summaries, policy, simulated, memo):
     if e["type"] == "traceweave-witness":
         inner = e["inner"]
         sub = list(inner)
-        best = None
+        best = first = None
         for j, ie in enumerate(sub):
             inner_memo = {"_view": view}
             o, t = _outcome(None, ie, sub, policy, simulated, inner_memo)
             if inner_memo.get("_late"):
                 memo["_late"] = True
+            first = first or o
             if o in COUNTED and t is not None and (best is None or t < best[1]):
                 best = (o, t)
         if best is None:
-            return "invalid", None
+            # No candidate counts: the witness has the first candidate's own outcome, as both verifiers give it.
+            return (first or "invalid"), None
         return _final(e, simulated, best[1], memo)
     if e["type"] == "opentimestamps":
         if not e["real"]:

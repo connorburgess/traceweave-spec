@@ -2333,6 +2333,50 @@ def result_for_policy(bundle_rel, policy, simulated=False):
     return C.expected_result(ctx, arts, copy.deepcopy(policy), simulated, C.sha((HERE / bundle_rel).read_bytes()), [], set())
 
 
+def build_witness_bounds():
+    """A witness's bound: from its own RFC 3161 evidence over the witness signature, never a renewal; the earliest
+    counted candidate; `placeholder` without a simulated result; otherwise the first candidate's own outcome."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    pol = copy.deepcopy(POLICY)
+    pol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+
+    def witness_with(evs_of):
+        wb = witness_bundle(C.sha(sig))
+        ws = base64.b64decode(wb["envelope"]["signatures"][0]["sig"])
+        wb["timeEvidence"] = evs_of(ws)
+        return evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+
+    def renewal_first(ws):
+        t = tsa(ws, "a", "2026-11-23T10:00:05Z")
+        r = tsa(ws, "b", "2026-11-23T10:00:01Z")
+        r["target"] = {"kind": "evidence-token", "evidenceIndex": 1, "sha256": C.sha(C.token_bytes(t))}
+        return [r, t]
+
+    def unlisted(ws):
+        e = tsa(ws, "a", "2026-11-23T10:00:03Z")
+        e["root"]["anchorSha256"] = "ab" * 32
+        return [e]
+
+    for name, evs_of, policy, simulated, desc in [
+            ("witness-not-simulated", lambda ws: [tsa(ws, "a", "2026-11-23T10:00:03Z")], pol, False,
+             "without a simulated result a witness that would count is `placeholder`, and gives no bound"),
+            ("witness-earliest-candidate", lambda ws: [tsa(ws, "a", "2026-11-23T10:00:07Z"), tsa(ws, "a", "2026-11-23T10:00:03Z")], pol, True,
+             "two RFC 3161 evidences over the witness signature, the later listed first; the earliest counted bound is the witness's"),
+            ("witness-renewal-not-candidate", renewal_first, pol, True,
+             "a renewal listed first in the witness bundle, earlier than the token it renews; a renewal is never a candidate, so the bound is "
+             "the token's"),
+            ("witness-unlisted-candidate", unlisted, pol, True,
+             "the witness bundle's only RFC 3161 evidence names a root the policy does not list; no candidate counts, and the witness has "
+             "that candidate's own outcome, `untrusted-root`"),
+    ]:
+        b = bundle_of(env, [tsa(sig), witness_with(evs_of)])
+        write("aux", f"bundle-{name}", fixture("bundle", f"Design 6.2: {desc}.", b))
+        rel = f"aux/bundle-{name}.json"
+        write("fixtures", f"verification-result-{name}", fixture("verification-result", f"Design 6.2, traceweave-witness: {desc}.",
+                                                                 result_for(rel, policy, simulated=simulated), bundle=rel, artifacts=ART))
+
+
 def build_key_event_fields():
     """A key-event bundle's version is the fixed string; a repeated key in a registration statement is duplicate-key."""
     kb, _ = key_event("retired")
@@ -2363,6 +2407,7 @@ if __name__ == "__main__":
     build_times()
     build_fields()
     build_label_fields()
+    build_witness_bounds()
     build_key_event_fields()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")
