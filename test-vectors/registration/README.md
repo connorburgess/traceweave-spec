@@ -350,7 +350,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 371 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 373 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -720,6 +720,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-target-extra-key` | `evidence-shape` | Design 10 step 1: an evidence's target has a key its shape does not list; every object is closed. |
 | `neg-target-sha256-not-hex` | `evidence-shape` | Design 6.2: an evidence's target sha256 is not 64 hexadecimal digits. |
 | `neg-target-sha256-number` | `evidence-shape` | Design 6.2: an evidence's target sha256 is a number. |
+| `neg-time-evidence-missing` | `envelope-shape` | Design 10 step 1: a bundle with no timeEvidence; the bundle's own structure is envelope-shape. |
+| `neg-time-evidence-not-list` | `envelope-shape` | Design 10 step 1: a bundle with a timeEvidence that is an object; the bundle's own structure is envelope-shape. |
 | `neg-time-fraction` | `evidence-shape` | A placeholder genTime with a fraction of a second; a time is exactly YYYY-MM-DDTHH:MM:SSZ with ASCII digits, so the evidence is malformed. |
 | `neg-time-in-statement` | `time-in-statement` | A 'provedAt' written by the registrant. |
 | `neg-time-lowercase-t` | `evidence-shape` | A placeholder genTime with a lowercase t; a time is exactly YYYY-MM-DDTHH:MM:SSZ with ASCII digits, so the evidence is malformed. |

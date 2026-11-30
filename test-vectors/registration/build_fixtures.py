@@ -3119,6 +3119,17 @@ def build_open_policy_types():
                                                        res, "result-mismatch", bundle=base["fixture"]["bundle"], artifacts=base["fixture"]["artifacts"]))
 
 
+def build_open_time_evidence_list():
+    """Design 10 step 1: a bundle's timeEvidence that is missing or not a list is envelope-shape."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, change, desc in [("missing", lambda b: b.pop("timeEvidence"), "no timeEvidence"),
+                               ("not-list", lambda b: b.__setitem__("timeEvidence", {}), "a timeEvidence that is an object")]:
+        b = copy.deepcopy(three)
+        change(b)
+        write("negative", f"neg-time-evidence-{name}", fixture("bundle", f"Design 10 step 1: a bundle with {desc}; the bundle's own "
+                                                               "structure is envelope-shape.", b, "envelope-shape", artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3149,5 +3160,6 @@ if __name__ == "__main__":
     build_open_refusal_order()
     build_open_placeholder_notice()
     build_open_policy_types()
+    build_open_time_evidence_list()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")
