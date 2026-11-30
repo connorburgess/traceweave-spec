@@ -345,7 +345,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 337 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 350 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -765,9 +765,22 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-witness-no-evidence` | `witness-shape` | Design 6.2: the witness bundle holds no time evidence at all. |
 | `neg-witness-payload-not-base64` | `witness-shape` | Design 6.2: a witness payload that is not base64; a fault inside a witness bundle is witness-shape. |
 | `neg-witness-payload-type` | `witness-shape` | Design 6.2: another witness payloadType; a fault inside a witness bundle is witness-shape. |
+| `neg-witness-predicate-caller-empty-subject` | `witness-shape` | Design 19: the witness statement has a caller with an empty subject. |
+| `neg-witness-predicate-caller-extra-key` | `witness-shape` | Design 19: the witness statement has a caller with an extra key. |
+| `neg-witness-predicate-extra-key` | `witness-shape` | Design 19: the witness statement has a predicate key the shape does not list. |
+| `neg-witness-predicate-not-shown` | `notice-missing` | Design 19: the witness statement has a notShown list without the five limits. |
+| `neg-witness-predicate-presented-kind` | `witness-shape` | Design 19: the witness statement has a presentedKind other than the signature digest. |
+| `neg-witness-predicate-received-at-missing` | `witness-shape` | Design 19: the witness statement has no receivedAt. |
+| `neg-witness-predicate-received-at` | `witness-shape` | Design 19: the witness statement has a receivedAt that is not a time. |
+| `neg-witness-predicate-request-id-missing` | `witness-shape` | Design 19: the witness statement has no requestMessageId. |
+| `neg-witness-predicate-request-id-number` | `witness-shape` | Design 19: the witness statement has a requestMessageId that is a number. |
+| `neg-witness-predicate-type` | `witness-shape` | Design 19: the witness statement has another predicateType. |
+| `neg-witness-predicate-version` | `witness-shape` | Design 19: the witness statement has another witnessVersion. |
 | `neg-witness-shape` | `witness-shape` | Witness statement without the caller it authenticated. |
 | `neg-witness-shared-tsa` | `quorum-miscount` | S4: a witness and the TSA its time comes from counted as two sources. |
 | `neg-witness-signature-invalid` | `witness-shape` | Design 6.2: the witness statement's signature does not verify under the witness key; the bundle is refused as witness-shape, not given the per-signature outcome signature-invalid. |
+| `neg-witness-subject-digest-not-hex` | `witness-shape` | Design 19: the witness statement has a subject sha256 that is not 64 hexadecimal digits. |
+| `neg-witness-subject-digest-not-object` | `witness-shape` | Design 19: the witness statement has a subject digest that is a number; a malformed subject is witness-shape, not evidence-wrong-target. |
 | `neg-witness-subject-empty` | `witness-shape` | Design 6.2: a witness statement with no subject; a fault inside a witness bundle is witness-shape. |
 | `neg-witness-text-only` | `content-on-wire` | Hosted request part restriction: witness-text-only. |
 | `neg-witness-time-evidence-not-list` | `witness-shape` | Design 6.2: a witness bundle whose timeEvidence is 1; a fault inside a witness bundle is witness-shape. |

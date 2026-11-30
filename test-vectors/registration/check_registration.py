@@ -2227,8 +2227,10 @@ def check_witness_bundle(wb, presented, out, policy=None):
     allowed = {"witnessVersion", "presentedKind", "receivedAt", "caller", "requestMessageId", "notShown"}
     if set(pred) - allowed - {k for k in pred if k.lower() in AUTHORSHIP_KEYS} or pred.get("witnessVersion") != WITNESS_VERSION \
             or pred.get("presentedKind") != "dsse-signature-sha256" or not TIME.match(str(pred.get("receivedAt"))) \
-            or not isinstance(pred.get("caller"), dict) or set(pred["caller"]) != {"scheme", "issuer", "subject"}:
-        out.add("witness-shape")
+            or not isinstance(pred.get("caller"), dict) or set(pred["caller"]) != {"scheme", "issuer", "subject"} \
+            or not all(isinstance(v, str) and v for v in pred["caller"].values()) \
+            or not isinstance(pred.get("requestMessageId"), str) or not pred["requestMessageId"]:
+        out.add("witness-shape")  # design 19: every field is required; caller values and the request id are non-empty strings
     if pred.get("notShown") != NOT_SHOWN and "witness-shape" not in out:
         out.add("notice-missing")
     subj = st.get("subject")
@@ -2236,9 +2238,10 @@ def check_witness_bundle(wb, presented, out, policy=None):
     if not (isinstance(subj, list) and len(subj) == 1 and isinstance(subj[0], dict)):
         out.add("witness-shape")  # design 19: one subject, the presented digest
         return None
-    if not isinstance(digest, dict) or not isinstance(digest.get("sha256"), str):
-        out.add("evidence-wrong-target")  # as 57298ec read a digest that names no signature; item 16 makes a malformed digest witness-shape
-    elif digest["sha256"] != presented:
+    if not isinstance(digest, dict) or not isinstance(digest.get("sha256"), str) or not HEX64.fullmatch(digest["sha256"]):
+        out.add("witness-shape")  # design 19: one subject, the presented digest (64 hex digits)
+        return None
+    if digest["sha256"] != presented:
         out.add("evidence-wrong-target")
     if not isinstance(wb["timeEvidence"], list) or not wb["timeEvidence"]:
         out.add("witness-shape")  # design 6.2: the witness bundle carries the witness's own time evidence

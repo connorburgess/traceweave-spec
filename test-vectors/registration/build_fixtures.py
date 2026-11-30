@@ -2923,6 +2923,57 @@ def build_open_real_notice():
                                                             "evidence-shape", artifacts=meta["artifacts"]))
 
 
+def build_open_witness_predicate():
+    """Design 19: every field of the witness predicate is checked by a verifier, as it is in an A2A task."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+
+    def with_pred(change):
+        wb = witness_bundle(C.sha(sig))
+        st = json.loads(base64.b64decode(wb["envelope"]["payload"]))
+        change(st["predicate"])
+        payload = C.jcs(st)
+        wb["envelope"]["payload"] = base64.b64encode(payload).decode()
+        ws = C.ed25519_sign(SEED_WITNESS, C.pae(C.PAYLOAD_TYPE, payload))
+        wb["envelope"]["signatures"][0]["sig"] = base64.b64encode(ws).decode()
+        wb["timeEvidence"] = [tsa(ws, "a", "2026-11-23T10:00:03Z")]
+        return evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+
+    def setter(k, v):
+        return lambda p: p.__setitem__(k, v)
+
+    for name, change, code, desc in [
+            ("version", setter("witnessVersion", "traceweave-witness-draft-0"), "witness-shape", "another witnessVersion"),
+            ("presented-kind", setter("presentedKind", "artifact-sha256"), "witness-shape", "a presentedKind other than the signature digest"),
+            ("received-at", setter("receivedAt", "2026-11-23 10:00:02"), "witness-shape", "a receivedAt that is not a time"),
+            ("received-at-missing", lambda p: p.pop("receivedAt"), "witness-shape", "no receivedAt"),
+            ("request-id-missing", lambda p: p.pop("requestMessageId"), "witness-shape", "no requestMessageId"),
+            ("request-id-number", setter("requestMessageId", 1), "witness-shape", "a requestMessageId that is a number"),
+            ("caller-extra-key", lambda p: p["caller"].__setitem__("email", "x"), "witness-shape", "a caller with an extra key"),
+            ("caller-empty-subject", lambda p: p["caller"].__setitem__("subject", ""), "witness-shape", "a caller with an empty subject"),
+            ("extra-key", setter("note", "x"), "witness-shape", "a predicate key the shape does not list"),
+            ("not-shown", setter("notShown", ["authorship"]), "notice-missing", "a notShown list without the five limits"),
+    ]:
+        write("negative", f"neg-witness-predicate-{name}", fixture("bundle", f"Design 19: the witness statement has {desc}.",
+                                                                   bundle_of(env, [tsa(sig), with_pred(change)]), code, artifacts=ART))
+
+    def with_statement(change):
+        wb = witness_bundle(C.sha(sig))
+        st = json.loads(base64.b64decode(wb["envelope"]["payload"]))
+        change(st)
+        wenv, wsigs = envelope(st, signers=((SEED_WITNESS, KEYID_W, WITNESS_PUB),))
+        wb = bundle_of(wenv, [tsa(wsigs[0], "a", "2026-11-23T10:00:03Z")], keys=((SEED_WITNESS, KEYID_W, WITNESS_PUB),))
+        return evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+
+    for name, change, desc in [("predicate-type", lambda st: st.__setitem__("predicateType", "x"), "another predicateType"),
+                               ("subject-digest-not-object", lambda st: st["subject"][0].__setitem__("digest", 1),
+                                "a subject digest that is a number; a malformed subject is witness-shape, not evidence-wrong-target"),
+                               ("subject-digest-not-hex", lambda st: st["subject"][0]["digest"].__setitem__("sha256", "x"),
+                                "a subject sha256 that is not 64 hexadecimal digits")]:
+        write("negative", f"neg-witness-{name}", fixture("bundle", f"Design 19: the witness statement has {desc}.",
+                                                         bundle_of(env, [tsa(sig), with_statement(change)]), "witness-shape", artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2946,5 +2997,6 @@ if __name__ == "__main__":
     build_open_simulated()
     build_open_extra_keys()
     build_open_real_notice()
+    build_open_witness_predicate()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")
