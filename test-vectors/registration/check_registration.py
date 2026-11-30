@@ -802,8 +802,8 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None, own=None):
     real = ev.get("placeholder") is False
     extra = set(ev) - base
     allowed_extra = ({"request"} if ev["type"] == "rfc3161" else set()) if real else {body_key, "statedTime"}
-    if not base <= set(ev) or extra - allowed_extra:
-        out.add("evidence-shape")
+    if not base - {"root"} <= set(ev) or extra - allowed_extra:
+        out.add("evidence-shape")  # a missing root is read with the root, after the target (root-not-anchored)
         return None
     if real:
         # Design 6.2: a real evidence's notice is any string and is not interpreted (the vectors carry REAL_NOTICE).
@@ -814,7 +814,7 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None, own=None):
             out.add("placeholder-unlabelled")
     elif not isinstance(ev["notice"], str) or not ev["notice"].startswith("PLACEHOLDER"):
         out.add("placeholder-unlabelled")
-    tgt, root = ev["target"], ev["root"]
+    tgt, root = ev["target"], ev.get("root")
     if isinstance(tgt, dict) and tgt.get("kind") == "evidence-token" and ev["type"] == "rfc3161" and tokens is not None:
         if set(tgt) != {"kind", "evidenceIndex", "sha256"} or not count(tgt["evidenceIndex"], 0, len(tokens) - 1) \
                 or tgt["evidenceIndex"] == own or not isinstance(tgt["sha256"], str) or not HEX64.fullmatch(tgt["sha256"]):

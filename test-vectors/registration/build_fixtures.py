@@ -2974,6 +2974,19 @@ def build_open_witness_predicate():
                                                          bundle_of(env, [tsa(sig), with_statement(change)]), "witness-shape", artifacts=ART))
 
 
+def build_open_root_not_object():
+    """Design 6.2: a root that is not an object identifies no anchor: root-not-anchored."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, value in [("string", "tsa-operator-a"), ("array", []), ("missing", None)]:
+        b = copy.deepcopy(three)
+        if value is None:
+            del b["timeEvidence"][0]["root"]
+        else:
+            b["timeEvidence"][0]["root"] = value
+        write("negative", f"neg-root-{name}", fixture("bundle", f"Design 6.2: an evidence's root is {dict(string='a string', array='an array', missing='missing')[name]}, "
+                                                      "not an object naming an anchor.", b, "root-not-anchored", artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2998,5 +3011,6 @@ if __name__ == "__main__":
     build_open_extra_keys()
     build_open_real_notice()
     build_open_witness_predicate()
+    build_open_root_not_object()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

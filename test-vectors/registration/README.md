@@ -345,7 +345,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 350 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 353 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -664,9 +664,12 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-retired-key-rotates-same-time` | `key-event-ignored` | D1 (review case): equal proved times; the thief's key reported trusted. |
 | `neg-revocation-by-root` | `result-mismatch` | D5 (review case): one revoked TSA certificate invalidates every TSA under the same root. |
 | `neg-revocation-ignored` | `result-mismatch` | A key-compromise revocation ignored. |
+| `neg-root-array` | `root-not-anchored` | Design 6.2: an evidence's root is an array, not an object naming an anchor. |
 | `neg-root-extra-key` | `root-not-anchored` | Design 10 step 1: an evidence's root (a producer-written label) has a key its shape does not list; every object is closed. |
 | `neg-root-kind-not-string` | `root-not-anchored` | Design 6.2: an evidence's root kind is a number. |
+| `neg-root-missing` | `root-not-anchored` | Design 6.2: an evidence's root is missing, not an object naming an anchor. |
 | `neg-root-not-anchored` | `root-not-anchored` | Root named by a producer-written label instead of a trust anchor (W3). |
+| `neg-root-string` | `root-not-anchored` | Design 6.2: an evidence's root is a string, not an object naming an anchor. |
 | `neg-rotation-hijack` | `key-event-ignored` | B1: the thief's successor key reported `trusted`. |
 | `neg-signature-empty-wrong-target` | `evidence-wrong-target` | Design 10: the signature is empty, so it does not verify and every evidence names another signature digest. A signature that does not verify is reported only when nothing else is wrong. |
 | `neg-signature-extra-key` | `envelope-shape` | Design 10 step 1: a DSSE signature has a key its shape does not list; every object is closed. |
