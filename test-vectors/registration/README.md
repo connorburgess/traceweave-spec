@@ -59,7 +59,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/text-reference-cosigned.json` | text-reference | The reference of fixtures/bundle-cosigned.json: tw1- + 130 bits of statementSha256 + a Luhn mod 32 check character. |
 | `fixtures/text-reference-second-work.json` | text-reference | The reference of fixtures/bundle-second-work.json: tw1- + 130 bits of statementSha256 + a Luhn mod 32 check character. |
 | `fixtures/text-reference-three-roots.json` | text-reference | The reference of fixtures/bundle-three-roots.json: tw1- + 130 bits of statementSha256 + a Luhn mod 32 check character. |
-| `fixtures/verification-result-64-signatures.json` | verification-result | Simulated: 64 valid signatures, the creator's trusted; no time evidence. |
+| `fixtures/verification-result-64-signatures.json` | verification-result | Not simulated: 64 valid signatures, the creator's trusted; no time evidence, so nothing is a placeholder. |
 | `fixtures/verification-result-64-witnesses.json` | verification-result | Simulated: 64 witness evidences (one nested); each counts through witness key and TSA A. |
 | `fixtures/verification-result-ai-use-generated.json` | verification-result | The declaration is echoed as declared and not checked; trust and time are unchanged. |
 | `fixtures/verification-result-ai-use-modified.json` | verification-result | The declaration is echoed as declared and not checked; trust and time are unchanged. |

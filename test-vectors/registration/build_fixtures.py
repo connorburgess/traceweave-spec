@@ -781,8 +781,9 @@ def build_ots_and_limits():
                       bundle_of(e65, [], keys=signers[:n]), code)
         write(folder, name, doc)
     write("fixtures", "verification-result-64-signatures", fixture(
-        "verification-result", "Simulated: 64 valid signatures, the creator's trusted; no time evidence.",
-        result_for("fixtures/bundle-64-signatures.json", artifacts=ART), bundle="fixtures/bundle-64-signatures.json", artifacts=ART))
+        "verification-result", "Not simulated: 64 valid signatures, the creator's trusted; no time evidence, so nothing is a placeholder.",
+        result_for("fixtures/bundle-64-signatures.json", policy_with(timeRoots=[r for r in POLICY["timeRoots"] if r["kind"] != "bitcoin-proof-of-work"]),
+                   artifacts=ART, simulated=False), bundle="fixtures/bundle-64-signatures.json", artifacts=ART))
 
     def nested_witness(sig_bytes):
         ev = witness_evidence(sig_bytes)
