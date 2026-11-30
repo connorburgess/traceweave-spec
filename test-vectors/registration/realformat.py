@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 from datetime import datetime, timezone, timedelta
+from fractions import Fraction
 
 SHA256_OID = "2.16.840.1.101.3.4.2.1"
 SHA1_OID = "1.3.14.3.2.26"
@@ -92,6 +93,49 @@ def _read(data, pos):
     return node, end
 
 
+STRICT_DER_MAX_DEPTH = 64
+
+
+def strict_der_ok(data):
+    """X.690 strict DER, checked through every nested constructed element, as the verifiers check the whole
+    RFC 3161 response and the TSTInfo inside it (design 6.2): one element filling `data`; low tag numbers and
+    definite, minimal lengths (_read); a universal tag never number 0, SEQUENCE, SET, EXTERNAL and EMBEDDED PDV
+    constructed and every other universal type primitive; BOOLEAN one octet 00 or FF; INTEGER and ENUMERATED
+    minimal; NULL empty; OBJECT IDENTIFIER well formed, arcs of any size; BIT STRING with at most 7 unused bits,
+    none when empty, all of them zero. Non-universal tags are only parsed. OCTET STRING and BIT STRING contents
+    are not descended into. Nesting deeper than 64 levels is refused."""
+    try:
+        node = parse(data)
+    except Bad:
+        return False
+
+    def ok(n, depth):
+        if depth > STRICT_DER_MAX_DEPTH:
+            return False
+        constructed = bool(n.tag & 0x20)
+        if not n.tag & 0xC0:
+            num = n.tag & 0x1F
+            if num == 0 or constructed != (num in (0x08, 0x0B, 0x10, 0x11)):
+                return False
+            if not constructed:
+                v = n.value
+                if num == 0x01:
+                    return v in (b"\x00", b"\xff")
+                if num in (0x02, 0x0A):
+                    return der_int_ok(v)
+                if num == 0x05:
+                    return not v
+                if num == 0x06:
+                    return oid_value_ok(v)
+                if num == 0x03:
+                    return bool(v) and v[0] <= 7 and (len(v) > 1 or v[0] == 0) and not (len(v) > 1 and v[-1] & ((1 << v[0]) - 1))
+        if not constructed:
+            return True
+        return all(ok(c, depth + 1) for c in n.children)
+
+    return ok(node, 0)
+
+
 def parse(data):
     node, end = _read(data, 0)
     if end != len(data):
@@ -109,6 +153,42 @@ def _len(n):
 def encode(node):
     content = b"".join(encode(c) for c in node.children) if node.children is not None else node.value
     return bytes([node.tag]) + _len(len(content)) + content
+
+
+def oid_value_ok(value):
+    """Structure of a DER OBJECT IDENTIFIER value, with no limit on arc size: non-empty, no sub-identifier
+    starting with 0x80 (non-minimal), and the last sub-identifier terminated (design 6.2, policy OIDs)."""
+    if not value:
+        return False
+    at_start = True
+    for byte in value:
+        if at_start and byte == 0x80:
+            return False
+        at_start = not byte & 0x80
+    return at_start
+
+
+def encode_oid(text):
+    """DER value bytes of a dotted OID with arcs of any size, or None unless the string is canonical: at least
+    two arcs of ASCII digits without leading zeros, a first arc of 0, 1 or 2, and a second arc below 40 when
+    the first is 0 or 1. Policy OIDs are matched by these bytes (design 6.2 step 7)."""
+    if not isinstance(text, str):
+        return None
+    arcs = text.split(".")
+    if len(arcs) < 2 or any(not a or not a.isascii() or not a.isdigit() or (len(a) > 1 and a[0] == "0") for a in arcs):
+        return None
+    first, second = int(arcs[0]), int(arcs[1])
+    if first > 2 or (first < 2 and second >= 40):
+        return None
+    out = b""
+    for v in [40 * first + second] + [int(a) for a in arcs[2:]]:
+        groups = [v & 0x7F]
+        v >>= 7
+        while v:
+            groups.append(0x80 | (v & 0x7F))
+            v >>= 7
+        out += bytes(reversed(groups))
+    return out
 
 
 def oid(node):
@@ -133,6 +213,28 @@ def integer(node):
 
 def gtime(node):
     """GeneralizedTime or UTCTime, rounded UP to the whole second (design N1)."""
+    whole, frac = gtime_parts(node)
+    return whole + timedelta(seconds=1) if frac else whole
+
+
+def civil_time(base):
+    """`YYYYMMDDHHMMSS` as an aware datetime in the proleptic Gregorian calendar, as the verifiers read it:
+    month 1-12, a day the month has (year 0 is a leap year), hour below 24, minute and second below 60.
+    Year 0, which datetime cannot hold, becomes 0001-01-01T00:00:00Z, earlier than any real time. Raises Bad."""
+    if len(base) != 14 or not base.isascii() or not base.isdigit():
+        raise Bad("evidence-shape", "malformed time")
+    y, mo, d, h, mi, sec = int(base[:4]), int(base[4:6]), int(base[6:8]), int(base[8:10]), int(base[10:12]), int(base[12:14])
+    leap = y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)
+    days = [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    if not 1 <= mo <= 12 or not 1 <= d <= days[mo - 1] or h >= 24 or mi >= 60 or sec >= 60:
+        raise Bad("evidence-shape", "time names no valid date")
+    if y == 0:
+        return datetime(1, 1, 1, tzinfo=timezone.utc)
+    return datetime(y, mo, d, h, mi, sec, tzinfo=timezone.utc)
+
+
+def gtime_parts(node):
+    """(the time truncated to the whole second, its fractional part as an exact Fraction of a second)."""
     text = node.value.decode("ascii")
     if node.tag == 0x17:
         year = int(text[:2])
@@ -142,24 +244,57 @@ def gtime(node):
     if not text.endswith("Z"):
         raise Bad("evidence-shape", "time must be UTC")
     base, frac = text[:14], text[14:-1]
-    t = datetime.strptime(base, "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
+    t = civil_time(base)
     if frac:
-        if not frac.startswith(".") or not frac[1:].isdigit() or frac.endswith("0"):
+        if not frac.startswith(".") or not frac[1:].isascii() or not frac[1:].isdigit() or frac.endswith("0"):
             raise Bad("evidence-shape", "bad fractional seconds")
-        t += timedelta(seconds=1)
-    return t
+        return t, Fraction(int(frac[1:]), 10 ** (len(frac) - 1))
+    return t, Fraction(0)
 
 
 # ------------------------------------------------------------------ X.509 and RSA
+
+def _oid_decodable(value):
+    """A DER OID value the verifiers decode: well-formed (oid_value_ok) and every sub-identifier below 2^64."""
+    if not oid_value_ok(value):
+        return False
+    v = 0
+    for byte in value:
+        v = (v << 7) | (byte & 0x7F)
+        if v >= 1 << 64:
+            return False
+        if not byte & 0x80:
+            v = 0
+    return True
+
+
+def _cert_oids_decodable(root):
+    """The OIDs the verifiers decode when they read a certificate (design 6.2 step 6): the outer and TBS
+    signature algorithms, the subject public key algorithm, every extension's extnID, and the purposes inside
+    an extended key usage extension. DN attribute types and other extension contents are not decoded."""
+    tbs = root[0]
+    i = 1 if tbs[0].tag == 0xA0 else 0
+    oids = [root[1][0], tbs[i + 1][0], tbs[i + 5][0][0]]
+    for child in tbs.children[i + 6:]:
+        if child.tag == 0xA3:
+            for ext in child[0].children:
+                oids.append(ext[0])
+                if ext[0].tag == 0x06 and ext[0].value == bytes.fromhex("551d25"):  # 2.5.29.37, extended key usage
+                    oids.extend(parse(ext[-1].value).children)
+    return all(n.tag == 0x06 and _oid_decodable(n.value) for n in oids)
+
 
 class Cert:
     def __init__(self, der):
         self.der = der
         root = parse(der)
+        if not _cert_oids_decodable(root):
+            raise Bad("evidence-shape", "a certificate OID the verifiers decode is malformed or has a sub-identifier of 2^64 or more")
         self.tbs_der = encode(root[0])
         tbs = root[0]
         i = 1 if tbs[0].tag == 0xA0 else 0
         self.serial = integer(tbs[i])
+        self.serial_der = tbs[i].value
         self.issuer_der = encode(tbs[i + 2])
         self.subject_der = encode(tbs[i + 4])
         validity = tbs[i + 3]
@@ -211,11 +346,132 @@ class Cert:
         return [o for o, (crit, _) in self.extensions.items() if crit and o not in UNDERSTOOD_EXTENSIONS]
 
 
+MAX_TOKEN_CERTS = 32  # entries in a token's certificates field; more is evidence-shape (design 6.2 step 6)
+OID_RSA = bytes.fromhex("2a864886f70d010101")
+OID_BC, OID_KU, OID_EKU_DER = bytes.fromhex("551d13"), bytes.fromhex("551d0f"), bytes.fromhex("551d25")
+
+
+def _uint_ok(value):
+    """A minimal, non-negative DER INTEGER value."""
+    return der_int_ok(value) and not value[0] & 0x80
+
+
+def _alg_id_ok(node):
+    return node.tag == 0x30 and 1 <= len(node.children) <= 2 and node[0].tag == 0x06 and _oid_decodable(node[0].value)
+
+
+def _bit_string_ok(value):
+    return bool(value) and value[0] <= 7 and not (len(value) == 1 and value[0])
+
+
+def _cert_time_ok(node):
+    """A validity time: UTCTime `YYMMDDHHMMSSZ` (years 1950-2049) or GeneralizedTime `YYYYMMDDHHMMSSZ` naming a
+    valid date of the proleptic Gregorian calendar, year 0000 included (civil_time)."""
+    try:
+        text = node.value.decode("ascii")
+    except UnicodeDecodeError:
+        return False
+    if node.tag == 0x17 and len(text) == 13 and text.endswith("Z"):
+        base = ("19" if text[:2].isdigit() and int(text[:2]) >= 50 else "20") + text[:12]
+    elif node.tag == 0x18 and len(text) == 15 and text.endswith("Z"):
+        base = text[:14]
+    else:
+        return False
+    try:
+        civil_time(base)
+        return True
+    except Bad:
+        return False
+
+
+def cert_profile_ok(node):
+    """Whether an entry of a token's certificates field is a well-formed X.509 certificate under the profile
+    the verifiers read it with (design 6.2 step 6). See the specification for the list; DN attribute types,
+    serial number contents and the contents of extensions other than basicConstraints, keyUsage and extended
+    key usage are not decoded."""
+    try:
+        if node.tag != 0x30 or len(node.children) != 3:
+            return False
+        tbs, alg, sig = node.children
+        if tbs.tag != 0x30 or not _alg_id_ok(alg) or sig.tag != 0x03 or not sig.value or sig.value[0] != 0:
+            return False
+        f = tbs.children
+        version, i = 0, 0
+        if f and f[0].tag == 0xA0:
+            if len(f[0].children) != 1 or f[0][0].tag != 0x02 or not _uint_ok(f[0][0].value) or int.from_bytes(f[0][0].value, "big") > 2:
+                return False
+            version, i = int.from_bytes(f[0][0].value, "big"), 1
+        if len(f) < i + 6 or f[i].tag != 0x02 or encode(f[i + 1]) != encode(alg):
+            return False
+        issuer, validity, subject, spki = f[i + 2], f[i + 3], f[i + 4], f[i + 5]
+        if issuer.tag != 0x30 or subject.tag != 0x30 or validity.tag != 0x30 or len(validity.children) != 2 \
+                or not all(_cert_time_ok(t) for t in validity.children):
+            return False
+        if spki.tag != 0x30 or len(spki.children) != 2 or spki[1].tag != 0x03 or not _alg_id_ok(spki[0]) or not _bit_string_ok(spki[1].value):
+            return False
+        if spki[0][0].value == OID_RSA:
+            if len(spki[0].children) != 2 or encode(spki[0][1]) != b"\x05\x00" or spki[1].value[0] != 0:
+                return False
+            key = parse(spki[1].value[1:])
+            if key.tag != 0x30 or len(key.children) != 2 or any(k.tag != 0x02 or not _uint_ok(k.value) or not any(k.value) for k in key.children):
+                return False
+        rest = f[i + 6:]
+        for tag in (0x81, 0x82):
+            if rest and rest[0].tag == tag:
+                if version < 1:
+                    return False
+                rest = rest[1:]
+        if rest:
+            if len(rest) != 1 or rest[0].tag != 0xA3 or version != 2 or len(rest[0].children) != 1:
+                return False
+            exts = rest[0][0]
+            if exts.tag != 0x30 or not exts.children:
+                return False
+            seen = set()
+            for ext in exts.children:
+                if ext.tag != 0x30 or not 2 <= len(ext.children) <= 3 or ext[0].tag != 0x06 or not _oid_decodable(ext[0].value):
+                    return False
+                if ext[0].value in seen:
+                    return False
+                seen.add(ext[0].value)
+                if len(ext.children) == 3 and (ext[1].tag != 0x01 or ext[1].value != b"\xff"):
+                    return False
+                value = ext[-1]
+                if value.tag != 0x04:
+                    return False
+                if ext[0].value == OID_BC:
+                    bc = parse(value.value)
+                    if bc.tag != 0x30:
+                        return False
+                    k = 0
+                    if k < len(bc.children) and bc[k].tag == 0x01:
+                        if bc[k].value != b"\xff":
+                            return False
+                        k += 1
+                    if k < len(bc.children) and bc[k].tag == 0x02:
+                        if not _uint_ok(bc[k].value) or len(bc[k].value.lstrip(b"\x00")) > 8:
+                            return False
+                        k += 1
+                    if k != len(bc.children):
+                        return False
+                elif ext[0].value == OID_KU:
+                    ku = parse(value.value)
+                    if ku.tag != 0x03 or not _bit_string_ok(ku.value):
+                        return False
+                elif ext[0].value == OID_EKU_DER:
+                    eku = parse(value.value)
+                    if eku.tag != 0x30 or not eku.children or any(o.tag != 0x06 or not _oid_decodable(o.value) for o in eku.children):
+                        return False
+        return True
+    except (Bad, IndexError, TypeError, ValueError):
+        return False
+
+
 def rsa_verify(n, e, message, signature):
     if n is None:
         raise Bad("unsupported-algorithm", "only RSA keys are supported by this checker (design 6.2, D7)")
     k = (n.bit_length() + 7) // 8
-    if len(signature) != k:
+    if len(signature) != k or int.from_bytes(signature, "big") >= n:
         return False
     m = pow(int.from_bytes(signature, "big"), e, n).to_bytes(k, "big")
     t = DIGESTINFO_SHA256 + hashlib.sha256(message).digest()
@@ -240,114 +496,355 @@ def eku_is_timestamping_only_and_critical(cert):
 
 # ------------------------------------------------------------------ RFC 3161
 
+def der_int_ok(value):
+    """A minimal two's-complement DER INTEGER value (X.690 8.3)."""
+    return bool(value) and not (len(value) > 1 and ((value[0] == 0 and not value[1] & 0x80) or (value[0] == 0xFF and value[1] & 0x80)))
+
+
+def decode_u64(value):
+    """A minimal, non-negative DER INTEGER value below 2^64, as an int, or None (the verifiers' decode_u64)."""
+    if not _uint_ok(value):
+        return None
+    v = int.from_bytes(value, "big")
+    return v if v < 1 << 64 else None
+
+
+def alg_id(node):
+    """An AlgorithmIdentifier: a SEQUENCE of a decodable OID and at most one parameter. Returns the OID or raises
+    evidence-shape."""
+    if node.tag != 0x30 or not 1 <= len(node.children) <= 2 or node[0].tag != 0x06 or not _oid_decodable(node[0].value):
+        raise Bad("evidence-shape", "malformed AlgorithmIdentifier")
+    return oid(node[0])
+
+
+def hash_alg(node):
+    """A hash AlgorithmIdentifier (message imprint, SignerInfo digest algorithm, ESSCertIDv2 hash algorithm):
+    an AlgorithmIdentifier whose parameters are absent or exactly NULL (05 00); otherwise evidence-shape."""
+    if node.tag != 0x30 or not 1 <= len(node.children) <= 2 or (len(node.children) == 2 and encode(node[1]) != b"\x05\x00"):
+        raise Bad("evidence-shape", "hash AlgorithmIdentifier parameters must be absent or NULL")
+    return alg_id(node)
+
+
 def parse_request(der):
+    """TimeStampReq (RFC 3161 2.4.1), strictly: version 1, a messageImprint whose hash AlgorithmIdentifier has
+    absent or NULL parameters, then the optional fields in their ASN.1 order, each at most once: reqPolicy (an
+    OID, structure only, arcs of any size), nonce (a minimal INTEGER), certReq (DEFAULT FALSE, so only an
+    explicit TRUE is DER) and non-empty extensions. Anything else is evidence-shape. The nonce is kept as its
+    DER content bytes; a request without one is tsa-nonce-mismatch in check_token."""
     req = parse(der)
+    if req.tag != 0x30 or len(req.children) < 2 or req[0].tag != 0x02 or req[0].value != b"\x01":
+        raise Bad("evidence-shape", "TimeStampReq version must be 1")
     imprint = req[1]
-    fields = {"hashAlg": oid(imprint[0][0]), "hash": imprint[1].value.hex(), "nonce": None}
+    if imprint.tag != 0x30 or len(imprint.children) != 2 or imprint[1].tag != 0x04:
+        raise Bad("evidence-shape", "malformed messageImprint in the request")
+    hash_alg(imprint[0])
+    fields = {"hashAlgDer": imprint[0][0].value, "hash": imprint[1].value.hex(), "nonce": None}
+    stage = 0
     for child in req.children[2:]:
-        if child.tag == 0x02:
-            fields["nonce"] = integer(child)
+        if child.tag == 0x06 and stage < 1:
+            if not oid_value_ok(child.value):
+                raise Bad("evidence-shape", "malformed reqPolicy")
+            stage = 1
+        elif child.tag == 0x02 and stage < 2:
+            if not der_int_ok(child.value):
+                raise Bad("evidence-shape", "non-minimal request nonce")
+            fields["nonce"], stage = child.value, 2
+        elif child.tag == 0x01 and stage < 3:
+            if child.value != b"\xff":
+                raise Bad("evidence-shape", "certReq FALSE must be omitted (DER DEFAULT)")
+            stage = 3
+        elif child.tag == 0xA0 and stage < 4:
+            if not child.children or any(c.tag != 0x30 for c in child.children):
+                raise Bad("evidence-shape", "malformed request extensions")
+            stage = 4
+        else:
+            raise Bad("evidence-shape", "unexpected or misordered TimeStampReq field")
+    return fields
+
+
+def _shape(ok, what):
+    if not ok:
+        raise Bad("evidence-shape", what)
+
+
+def _explicit0(node):
+    """A [0] EXPLICIT wrapper holding exactly one element."""
+    _shape(node.tag == 0xA0 and node.children is not None and len(node.children) == 1, "expected [0] holding one element")
+    return node[0]
+
+
+def parse_gen_time(node):
+    """TSTInfo.genTime: GeneralizedTime YYYYMMDDHHMMSS[.f*]Z, a valid date, a fraction (if any) of ASCII digits
+    with no trailing zero. Returns (whole seconds as a datetime, the fraction as a Fraction)."""
+    _shape(node.tag == 0x18, "genTime must be a GeneralizedTime")
+    try:
+        text = node.value.decode("ascii")
+    except UnicodeDecodeError:
+        raise Bad("evidence-shape", "genTime is not ASCII") from None
+    _shape(text.endswith("Z"), "genTime must end in Z")
+    base, _, frac = text[:-1].partition(".")
+    _shape(len(base) == 14, "genTime must have 14 digits before any fraction")
+    whole = civil_time(base)
+    if "." in text:
+        _shape(frac != "" and frac.isascii() and frac.isdigit() and not frac.endswith("0"), "bad genTime fraction")
+        return whole, Fraction(int(frac), 10 ** len(frac))
+    return whole, Fraction(0)
+
+
+def _status_ok(node):
+    """PKIStatusInfo: status 0 or 1, then an optional non-empty SEQUENCE of UTF8String, then an optional BIT
+    STRING, and nothing else."""
+    if node.tag != 0x30 or not node.children or node[0].tag != 0x02 or decode_u64(node[0].value) not in (0, 1):
+        return False
+    rest = node.children[1:]
+    if rest and rest[0].tag == 0x30:
+        if not rest[0].children or any(t.tag != 0x0C for t in rest[0].children):
+            return False
+        rest = rest[1:]
+    if rest and rest[0].tag == 0x03:
+        rest = rest[1:]
+    return not rest
+
+
+def _parse_tst_info(tst_der):
+    _shape(strict_der_ok(tst_der), "the TSTInfo is not strict DER")
+    tst = parse(tst_der)
+    ch = tst.children
+    _shape(tst.tag == 0x30 and len(ch) >= 5, "TSTInfo must be a SEQUENCE of at least five fields")
+    _shape(ch[0].tag == 0x02 and decode_u64(ch[0].value) == 1, "TSTInfo version must be 1")
+    _shape(ch[1].tag == 0x06, "TSTInfo.policy must be an OID")
+    mi = ch[2]
+    _shape(mi.tag == 0x30 and len(mi.children) == 2 and mi[1].tag == 0x04, "malformed messageImprint")
+    imprint_alg = hash_alg(mi[0])
+    _shape(ch[3].tag == 0x02 and ch[4].tag == 0x18, "TSTInfo serialNumber and genTime")
+    whole, frac = parse_gen_time(ch[4])
+    fields = {"version": 1, "policyOid": oid(ch[1]), "policyDer": ch[1].value, "hashAlg": imprint_alg,
+              "hashAlgDer": mi[0][0].value, "hash": mi[1].value.hex(), "serial": integer(ch[3]),
+              "genTimeWhole": whole, "genTimeFraction": frac,
+              "genTime": whole + timedelta(seconds=1) if frac else whole,  # rounded up (N1)
+              "accuracy": None, "accuracyExact": None, "nonce": None, "tstDer": tst_der}
+    i = 5
+    if i < len(ch) and ch[i].tag == 0x30:  # Accuracy
+        acc, k = ch[i].children, 0
+        secs = millis = micros = 0
+        if k < len(acc) and acc[k].tag == 0x02:
+            secs = decode_u64(acc[k].value)
+            _shape(secs is not None, "accuracy seconds")
+            k += 1
+        for tag in (0x80, 0x81):
+            if k < len(acc) and acc[k].tag == tag:
+                v = decode_u64(acc[k].value)
+                _shape(v is not None and 1 <= v <= 999, "accuracy millis or micros must be 1 to 999")
+                millis, micros = (v, micros) if tag == 0x80 else (millis, v)
+                k += 1
+        _shape(k == len(acc), "unexpected element in accuracy")
+        fields["accuracy"] = secs + (1 if millis or micros else 0)
+        fields["accuracyExact"] = secs + Fraction(millis, 1000) + Fraction(micros, 1000000)
+        i += 1
+    if i < len(ch) and ch[i].tag == 0x01:  # ordering, DEFAULT FALSE: only an explicit TRUE is DER
+        _shape(ch[i].value == b"\xff", "ordering FALSE must be omitted")
+        i += 1
+    if i < len(ch) and ch[i].tag == 0x02:
+        fields["nonce"] = ch[i].value
+        i += 1
+    if i < len(ch) and ch[i].tag == 0xA0:  # tsa [0] EXPLICIT GeneralName
+        _shape(_explicit0(ch[i]).tag & 0xC0 == 0x80, "tsa must hold a GeneralName")
+        i += 1
+    if i < len(ch) and ch[i].tag == 0xA1:  # extensions [1]
+        _shape(bool(ch[i].children) and all(e.tag == 0x30 for e in ch[i].children), "malformed TSTInfo extensions")
+        i += 1
+    _shape(i == len(ch), "unexpected element in TSTInfo")
     return fields
 
 
 def parse_response(der):
-    """Returns a dict of TSTInfo fields and the material needed for checks. Raises Bad on structure."""
+    """Design 6.2, before step 1: the response is strict DER, and the TimeStampResp, ContentInfo, SignedData and
+    TSTInfo have the token structure; otherwise evidence-shape. Returns the TSTInfo fields, the raw entries of
+    the certificates field and the SignerInfos SET (read later, in the order of the checks)."""
+    _shape(strict_der_ok(der), "the response is not strict DER")
     resp = parse(der)
-    if integer(resp[0][0]) not in (0, 1):
-        raise Bad("evidence-shape", "TimeStampResp status is not granted")
-    if len(resp) < 2:
-        raise Bad("evidence-shape", "no timeStampToken")
-    token = resp[1]
-    if oid(token[0]) != OID_SIGNED_DATA:
-        raise Bad("evidence-shape", "token is not SignedData")
-    sd = token[1][0]
-    encap = sd[2]
-    if oid(encap[0]) != OID_TSTINFO:
-        raise Bad("evidence-shape", "eContentType is not id-ct-TSTInfo")
-    tst_der = encap[1][0].value
-    tst = parse(tst_der)
-    certs = []
-    signer_infos = None
-    for child in sd.children[3:]:
-        if child.tag == 0xA0:
-            certs = [Cert(encode(c)) for c in child.children]
-        elif child.tag == 0x31:
-            signer_infos = child
-    if signer_infos is None or len(signer_infos) != 1:
-        raise Bad("tsa-signature-invalid", "exactly one SignerInfo is required (S2)")
-    si = signer_infos[0]
-    if integer(tst[0]) != 1:
-        raise Bad("evidence-shape", "TSTInfo version must be 1")
-    fields = {"version": integer(tst[0]), "policyOid": oid(tst[1]), "hashAlg": oid(tst[2][0][0]),
-              "hash": tst[2][1].value.hex(), "serial": integer(tst[3]), "genTime": gtime(tst[4]),
-              "accuracy": None, "nonce": None, "tstDer": tst_der, "certs": certs}
-    for child in tst.children[5:]:
-        if child.tag == 0x30:  # Accuracy
-            secs = millis = micros = 0
-            for a in child.children:
-                if a.tag == 0x02:
-                    secs = integer(a)
-                elif a.tag == 0x80:
-                    millis = int.from_bytes(a.value, "big")
-                elif a.tag == 0x81:
-                    micros = int.from_bytes(a.value, "big")
-            fields["accuracy"] = secs + (1 if millis or micros else 0)  # rounded up (N1)
-        elif child.tag == 0x02:
-            fields["nonce"] = integer(child)
-    sid = si[1]
-    if sid.tag != 0x30:
-        raise Bad("tsa-signing-cert-mismatch", "only issuerAndSerialNumber identifiers are supported here")
-    fields["sid"] = (encode(sid[0]), integer(sid[1]))
-    attrs_node = si[3]
-    if attrs_node.tag != 0xA0:
-        raise Bad("tsa-signature-invalid", "signed attributes are required")
-    oids = [oid(a[0]) for a in attrs_node.children]
-    if len(oids) != len(set(oids)):
-        raise Bad("tsa-signature-invalid", "duplicate signed attribute")
-    attrs = {oid(a[0]): a[1] for a in attrs_node.children}
-    fields["signedAttrsDer"] = encode(Node(0x31, children=attrs_node.children))
-    fields["sigAlg"] = oid(si[4][0])
-    fields["signature"] = si[5].value
-    fields["digestAlg"] = oid(si[2][0])
-    if oid(attrs[OID_CONTENT_TYPE][0]) != OID_TSTINFO:
-        raise Bad("tsa-signature-invalid", "contentType attribute is not id-ct-TSTInfo")
-    fields["messageDigest"] = attrs[OID_MESSAGE_DIGEST][0].value
-    ess = []
-    if OID_SIGNING_CERT_V2 in attrs:
-        for cid in attrs[OID_SIGNING_CERT_V2][0][0].children:
-            alg = SHA256_OID if cid[0].tag != 0x30 else oid(cid[0][0])
-            h = cid[0].value if cid[0].tag == 0x04 else cid[1].value
-            ess.append((alg, h.hex()))
-    elif OID_SIGNING_CERT in attrs:
-        for cid in attrs[OID_SIGNING_CERT][0][0].children:
-            ess.append((SHA1_OID, cid[0].value.hex()))
-    fields["essCertIds"] = ess
+    _shape(resp.tag == 0x30 and len(resp.children) == 2, "TimeStampResp must hold status and token")
+    _shape(_status_ok(resp[0]), "PKIStatusInfo must be granted (0 or 1) and well-formed")
+    ci = resp[1]
+    _shape(ci.tag == 0x30 and len(ci.children) == 2 and ci[0].tag == 0x06 and _oid_decodable(ci[0].value)
+           and oid(ci[0]) == OID_SIGNED_DATA, "token is not a SignedData ContentInfo")
+    sd = _explicit0(ci[1])
+    sdc = sd.children or []
+    _shape(sd.tag == 0x30 and len(sdc) >= 3, "malformed SignedData")
+    _shape(sdc[0].tag == 0x02 and decode_u64(sdc[0].value) == 3, "SignedData version must be 3")
+    _shape(sdc[1].tag == 0x31, "digestAlgorithms must be a SET")
+    for a in sdc[1].children:
+        alg_id(a)
+    eci = sdc[2]
+    _shape(eci.tag == 0x30 and len(eci.children) == 2 and eci[0].tag == 0x06 and _oid_decodable(eci[0].value)
+           and oid(eci[0]) == OID_TSTINFO, "eContentType is not id-ct-TSTInfo")
+    octets = _explicit0(eci[1])
+    _shape(octets.tag == 0x04, "eContent must be an OCTET STRING")
+    rest, k = sdc[3:], 0
+    certs, signer_infos = [], None
+    if k < len(rest) and rest[k].tag == 0xA0:
+        certs = rest[k].children
+        k += 1
+    if k < len(rest) and rest[k].tag == 0xA1:
+        k += 1
+    if k < len(rest) and rest[k].tag == 0x31:
+        signer_infos = rest[k]
+        k += 1
+    _shape(k == len(rest), "unexpected element in SignedData")
+    fields = _parse_tst_info(octets.value)
+    fields.update(certs=certs, signerInfos=signer_infos)
     return fields
 
 
-def check_token(fields, target_sha256, request):
-    """Producer- and structure-level checks (design 6.5). Returns the signer certificate. Raises Bad."""
+def read_certs(fields):
+    """Design 6.2 step 6: the token's certificates field holds at most 32 entries, each a well-formed certificate
+    under the profile (cert_profile_ok), otherwise the token is evidence-shape; a repeated certificate is kept
+    once. Replaces fields["certs"] (the raw entries) with Cert objects; idempotent."""
+    nodes = fields["certs"]
+    if nodes and isinstance(nodes[0], Cert):
+        return nodes
+    if len(nodes) > MAX_TOKEN_CERTS or not all(cert_profile_ok(n) for n in nodes):
+        raise Bad("evidence-shape", "a certificates entry is not a well-formed certificate, or there are more than 32")
+    certs, seen_der = [], set()
+    for n in nodes:
+        der_bytes = encode(n)
+        if der_bytes not in seen_der:
+            seen_der.add(der_bytes)
+            certs.append(Cert(der_bytes))
+    fields["certs"] = certs
+    return certs
+
+
+def read_signer_info(fields):
+    """The single SignerInfo (RFC 5652 5.3) and its signed attributes, checked in the verifiers' order: no
+    SignerInfo, or more than one, or no signed attributes, or a duplicate signed attribute, is
+    tsa-signature-invalid; a sid that is not issuerAndSerialNumber is tsa-signing-cert-mismatch; any other
+    deviation from the structure is evidence-shape. Idempotent."""
+    if "sid" in fields:
+        return fields
+    sis = fields["signerInfos"].children if fields["signerInfos"] is not None else []
+    if len(sis) != 1 or sis[0].tag != 0x30:
+        raise Bad("tsa-signature-invalid", "exactly one SignerInfo is required (S2)")
+    si = sis[0].children
+    _shape(len(si) >= 5 and si[0].tag == 0x02, "malformed SignerInfo")
+    if si[1].tag != 0x30:
+        raise Bad("tsa-signing-cert-mismatch", "only issuerAndSerialNumber identifiers are supported here")
+    sid = si[1].children
+    _shape(len(sid) == 2 and sid[0].tag == 0x30 and sid[1].tag == 0x02, "malformed issuerAndSerialNumber")
+    _shape(decode_u64(si[0].value) == 1, "SignerInfo version must be 1")
+    digest_alg = hash_alg(si[2])
+    k, attrs_node = 3, None
+    if si[k].tag == 0xA0:
+        attrs_node, k = si[k], k + 1
+    _shape(k < len(si), "SignerInfo lacks signatureAlgorithm")
+    sig_alg = alg_id(si[k])
+    k += 1
+    _shape(k < len(si) and si[k].tag == 0x04, "SignerInfo signature must be an OCTET STRING")
+    signature = si[k].value
+    k += 1
+    if k < len(si) and si[k].tag == 0xA1:
+        k += 1
+    _shape(k == len(si), "unexpected element in SignerInfo")
+    if attrs_node is None:
+        raise Bad("tsa-signature-invalid", "signed attributes are required")
+    seen, digest, content_type, ess_v1, ess_v2 = set(), None, None, None, None
+    for a in attrs_node.children:
+        _shape(a.tag == 0x30 and len(a.children) == 2 and a[0].tag == 0x06 and a[1].tag == 0x31
+               and _oid_decodable(a[0].value), "malformed signed attribute")
+        name = oid(a[0])
+        if name in seen:
+            raise Bad("tsa-signature-invalid", "duplicate signed attribute")
+        seen.add(name)
+        _shape(len(a[1].children) == 1, "a signed attribute must hold one value")
+        value = a[1][0]
+        if name == OID_MESSAGE_DIGEST:
+            _shape(value.tag == 0x04, "messageDigest must be an OCTET STRING")
+            digest = value.value
+        elif name == OID_CONTENT_TYPE:
+            _shape(value.tag == 0x06 and _oid_decodable(value.value), "contentType must be an OID")
+            content_type = oid(value)
+        elif name == OID_SIGNING_CERT:
+            ess_v1 = value
+        elif name == OID_SIGNING_CERT_V2:
+            ess_v2 = value
+    fields.update(sid=(encode(sid[0]), integer(sid[1])), sidSerialDer=sid[1].value, digestAlg=digest_alg, sigAlg=sig_alg,
+                  signature=signature, signedAttrsDer=encode(Node(0x31, children=attrs_node.children)),
+                  messageDigest=digest, contentType=content_type, essV1=ess_v1, essV2=ess_v2)
+    return fields
+
+
+def _first_ess_cert_id(node):
+    """The fields of the first ESSCertID(v2) of a SigningCertificate(V2) value, or None: the value is a SEQUENCE
+    of `certs` and at most one more SEQUENCE; `certs` is a non-empty SEQUENCE of SEQUENCEs."""
+    if node.tag != 0x30 or not 1 <= len(node.children) <= 2 or any(c.tag != 0x30 for c in node.children):
+        return None
+    ids = node[0].children
+    if not ids or any(c.tag != 0x30 for c in ids):
+        return None
+    return ids[0].children
+
+
+def ess_binds(fields, cert):
+    """Whether the signed SigningCertificate attribute binds `cert` (design 6.2 step 3): the first ESSCertIDv2
+    if a SigningCertificateV2 attribute is present, else the first ESSCertID. ESSCertIDv2 is an optional hash
+    AlgorithmIdentifier (SHA-256 when absent; SHA-256, SHA-384 or SHA-512), the hash, an optional IssuerSerial
+    (ignored) and nothing else; ESSCertID is the SHA-1 hash and an optional IssuerSerial. Anything else binds
+    nothing."""
+    if fields["essV2"] is not None:
+        f = _first_ess_cert_id(fields["essV2"])
+        if f is None or not f:
+            return False
+        i, alg = 0, SHA256_OID
+        if f[0].tag == 0x30:
+            try:
+                alg = hash_alg(f[0])
+            except Bad:
+                return False
+            i = 1
+        if i >= len(f) or f[i].tag != 0x04:
+            return False
+        h = f[i].value
+        i += 1
+        if i < len(f) and f[i].tag == 0x30:
+            i += 1
+        if i != len(f) or alg not in (SHA256_OID, "2.16.840.1.101.3.4.2.2", "2.16.840.1.101.3.4.2.3"):
+            return False
+        return HASHES[alg](cert.der).digest() == h
+    if fields["essV1"] is not None:
+        f = _first_ess_cert_id(fields["essV1"])
+        if not f or f[0].tag != 0x04 or len(f) > 2 or (len(f) == 2 and f[1].tag != 0x30):
+            return False
+        return hashlib.sha1(cert.der).digest() == f[0].value
+    return False
+
+
+def check_token(fields, target_sha256, request_der):
+    """Design 6.2 steps 1-5 on a parsed token, in the verifiers' order. Returns the signer certificate. Raises Bad.
+    The request, when the evidence carries one, is parsed after the imprint check (steps 1-2)."""
     if fields["hashAlg"] != SHA256_OID or fields["hash"] != target_sha256:
         raise Bad("tsa-imprint-mismatch", "messageImprint does not equal the target digest")
-    if request is not None and (request["hash"] != fields["hash"] or request["nonce"] != fields["nonce"]):
-        raise Bad("tsa-nonce-mismatch", "token nonce or imprint differs from the request")
-    signer = next((c for c in fields["certs"] if (c.issuer_der, c.serial) == fields["sid"]), None)
+    if request_der is not None:
+        request = parse_request(request_der)
+        if request["nonce"] is None:
+            raise Bad("tsa-nonce-mismatch", "the request carries no nonce")
+        if request["nonce"] != fields["nonce"] or request["hashAlgDer"] != fields["hashAlgDer"] or request["hash"] != fields["hash"]:
+            raise Bad("tsa-nonce-mismatch", "token nonce or imprint differs from the request")
+    read_certs(fields)  # design 6.2 step 6, after steps 1-2 as in the verifiers
+    read_signer_info(fields)
+    # Step 3: the signer is the first certificate (repeats kept once) whose issuer and serial number are those
+    # the SignerInfo names and whose hash the signed SigningCertificate attribute binds.
+    issuer, serial = fields["sid"][0], fields["sidSerialDer"]
+    signer = next((c for c in fields["certs"] if c.issuer_der == issuer and c.serial_der == serial and ess_binds(fields, c)), None)
     if signer is None:
-        raise Bad("tsa-signing-cert-mismatch", "signer certificate not in the token")
-    if not fields["essCertIds"]:
-        raise Bad("tsa-signing-cert-mismatch", "no SigningCertificate attribute (RFC 5816 section 2)")
-    alg, h = fields["essCertIds"][0]
-    if alg not in HASHES:
-        raise Bad("tsa-signing-cert-mismatch", "unsupported ESSCertIDv2 hash algorithm")
-    expected = HASHES[alg](signer.der).hexdigest()
-    if h != expected:
-        raise Bad("tsa-signing-cert-mismatch", "ESSCertID does not identify the signer certificate")
+        raise Bad("tsa-signing-cert-mismatch", "no certificate with the SignerInfo's issuer and serial is bound by the ESSCertID")
     if not eku_is_timestamping_only_and_critical(signer):
         raise Bad("tsa-eku-invalid", "signer certificate EKU is not exactly id-kp-timeStamping, critical")
-    if fields["digestAlg"] != SHA256_OID or fields["sigAlg"] not in RSA_OIDS or signer.n is None:
+    if signer.n is None or fields["digestAlg"] != SHA256_OID or fields["sigAlg"] not in RSA_OIDS:
         raise Bad("unsupported-algorithm", "unsupported digest or signature algorithm (design 6.2, D7)")
+    if fields["contentType"] != OID_TSTINFO:
+        raise Bad("tsa-signature-invalid", "contentType attribute is missing or not id-ct-TSTInfo")
     if fields["messageDigest"] != hashlib.sha256(fields["tstDer"]).digest():
-        raise Bad("tsa-signature-invalid", "messageDigest does not match TSTInfo")
+        raise Bad("tsa-signature-invalid", "messageDigest is missing or does not match TSTInfo")
     if not rsa_verify(signer.n, signer.e, fields["signedAttrsDer"], fields["signature"]):
         raise Bad("tsa-signature-invalid", "CMS signature does not verify")
     return signer
@@ -362,10 +859,13 @@ def validate_path(signer, certs, root, at):
     basicConstraints cA=TRUE and, if keyUsage is present, keyCertSign; pathLenConstraint; no unknown
     critical extension; the leaf's keyUsage, if present, asserts digitalSignature or nonRepudiation."""
     errors = []
+    # `at` is genTime: a datetime, or (whole second, rounded up) for a fractional genTime. A certificate is valid
+    # at genTime when notBefore <= the whole second and the rounded-up second <= notAfter (bounds inclusive).
+    floor, ceil = at if isinstance(at, tuple) else (at, at)
 
     def check(path):
         for k, cert in enumerate(path):
-            if not cert.not_before <= at <= cert.not_after:
+            if not (cert.not_before <= floor and ceil <= cert.not_after):
                 return "a certificate in the path is not valid at genTime"
             if cert.unknown_critical():
                 return "unknown critical extension"
@@ -439,6 +939,7 @@ class _Reader:
         return b
 
     def varuint(self):
+        """An unsigned LEB128 integer of at most nine bytes (below 2^63), as the verifiers read it."""
         value, shift = 0, 0
         while True:
             b = self.take(1)[0]
@@ -446,23 +947,40 @@ class _Reader:
             if not b & 0x80:
                 return value
             shift += 7
+            if shift >= 63:
+                raise Bad("evidence-shape", "varuint longer than nine bytes")
 
     def varbytes(self):
         return self.take(self.varuint())
 
 
-def ots_parse(data):
-    """Returns (file digest, list of (attestation kind, payload, commitment)). Linear and forked proofs."""
+# Safety limits on a proof (design 6.2, OpenTimestamps limits), as the Rust and Go verifiers enforce them.
+OTS_MAX_PROOF_BYTES = 1 << 20   # the whole proof, magic included
+OTS_MAX_PATH_OPS = 256          # operations on any path from the file digest to an attestation; forks do not count
+OTS_MAX_MSG_BYTES = 4096        # the longest message an operation may produce
+OTS_MAX_STEPS = 4096            # operations plus attestations in the whole proof; forks do not count
+
+
+def ots_parse(data, expected_digest=None):
+    """Returns (file digest, list of (attestation kind, payload, commitment)). Linear and forked proofs.
+    With `expected_digest`, a file digest that differs is evidence-wrong-target before the operations are read.
+    Supported operations are exactly append (0xf0), prepend (0xf1) and SHA-256 (0x08); a fork branch may not
+    begin with another fork; a Bitcoin attestation's payload is exactly one varuint; nothing may follow."""
+    if len(data) > OTS_MAX_PROOF_BYTES:
+        raise Bad("evidence-shape", "proof larger than 1 MiB")
     r = _Reader(data)
     if r.take(len(OTS_MAGIC)) != OTS_MAGIC or r.take(1) != b"\x01":
         raise Bad("evidence-shape", "not an OpenTimestamps proof, version 1")
     if r.take(1) != b"\x08":
         raise Bad("evidence-shape", "file hash op must be sha256")
     digest = r.take(32)
+    if expected_digest is not None and digest != expected_digest:
+        raise Bad("evidence-wrong-target", "the proof's file digest is not the target")
     out = []
+    steps = [0]
 
     def walk(msg, depth):
-        if depth > 256:
+        if depth > OTS_MAX_PATH_OPS:
             raise Bad("evidence-shape", "proof too deep")
         while True:
             tag = r.take(1)
@@ -473,15 +991,24 @@ def ots_parse(data):
             return
 
     def walk_one(msg, tag, depth):
+        steps[0] += 1
+        if tag != b"\xff" and steps[0] > OTS_MAX_STEPS:
+            raise Bad("evidence-shape", "more than 4,096 operations and attestations")
         if tag == b"\x00":
             kind = r.take(8)
             payload = r.varbytes()
+            if kind == OTS_BITCOIN:
+                p = _Reader(payload)
+                p.varuint()
+                if p.pos != len(payload):
+                    raise Bad("evidence-shape", "trailing bytes in a Bitcoin attestation payload")
             out.append((kind, payload, msg))
             return
-        if tag == b"\xf0":
-            msg = msg + r.varbytes()
-        elif tag == b"\xf1":
-            msg = r.varbytes() + msg
+        if tag in (b"\xf0", b"\xf1"):
+            arg = r.varbytes()
+            if len(msg) + len(arg) > OTS_MAX_MSG_BYTES:
+                raise Bad("evidence-shape", "operation result longer than 4,096 bytes")
+            msg = msg + arg if tag == b"\xf0" else arg + msg
         elif tag == b"\x08":
             msg = hashlib.sha256(msg).digest()
         else:
@@ -500,13 +1027,22 @@ def headers_from_file(data):
     return [data[i:i + 80] for i in range(0, len(data), 80)]
 
 
+def compact_target(bits):
+    """The target encoded by a header's compact nBits, or None when it is invalid: the sign bit (0x00800000) is
+    set, or the exponent is above 32 so the target would not fit in 256 bits. Exponents below 3 shift the
+    mantissa right. This is how the Rust and Go verifiers decode it."""
+    exponent, mantissa = bits >> 24, bits & 0xFFFFFF
+    if mantissa & 0x800000 or exponent > 32:
+        return None
+    return mantissa >> (8 * (3 - exponent)) if exponent <= 3 else mantissa << (8 * (exponent - 3))
+
+
 def header_ok(chain, height):
     """Proof of work and linkage from the pinned first header to `height`."""
     for h in range(height + 1):
         hdr = chain[h]
-        bits = int.from_bytes(hdr[72:76], "little")
-        target = (bits & 0xFFFFFF) * (1 << (8 * ((bits >> 24) - 3)))
-        if int.from_bytes(hashlib.sha256(hashlib.sha256(hdr).digest()).digest(), "little") > target:
+        target = compact_target(int.from_bytes(hdr[72:76], "little"))
+        if target is None or int.from_bytes(hashlib.sha256(hashlib.sha256(hdr).digest()).digest(), "little") > target:
             return False
         if h and hdr[4:36] != hashlib.sha256(hashlib.sha256(chain[h - 1]).digest()).digest():
             return False

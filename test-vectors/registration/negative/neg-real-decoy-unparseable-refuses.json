@@ -1,0 +1,28 @@
+{
+  "fixture": {
+    "kind": "evidence",
+    "description": "Design 6.2 step 6: An entry that is not a certificate, SEQUENCE { INTEGER 0 }, inserted first in the unsigned certificates field. Every entry must be a well-formed certificate, so anyone who can edit the token refuses it this way.",
+    "notice": "Illustrative fixture for spec/registration-record.md. Synthetic data and a public test-only key; it registers nothing and proves nothing.",
+    "bundle": "fixtures/bundle-real.json",
+    "expect": {
+      "code": "evidence-shape"
+    }
+  },
+  "object": {
+    "evidenceVersion": "traceweave-time-evidence-draft-5",
+    "type": "rfc3161",
+    "placeholder": false,
+    "notice": "TEST VECTOR. Real format, issued by a local test-only TSA or built against a locally mined header file. No external service issued it, and its trust anchor must never be trusted.",
+    "target": {
+      "kind": "dsse-signature",
+      "signatureIndex": 0,
+      "sha256": "817289222896a1b8ff43396a8e2d955f14a9cfc903d9379684fb20c64a3a14c4"
+    },
+    "root": {
+      "kind": "tsa-certificate-chain",
+      "anchorSha256": "ba5c2850a36caee83cb5133747a48c310c9c5ff62ad20c5518d8ba817472820e"
+    },
+    "token": "MIIGGjADAgEAMIIGEQYJKoZIhvcNAQcCoIIGAjCCBf4CAQMxDzANBglghkgBZQMEAgEFADByBgsqhkiG9w0BCRABBKBjBGEwXwIBAQYDiDcBMDEwDQYJYIZIAWUDBAIBBQAEIIFyiSIolqG4/0M5ao4tlV8Uqc/JA9k3loT7IMZKOhTEAgECGA8yMDI2MTEyNDAzMjAwN1owAwIBAQIJAI/iftqRJgTcoIIDYjADAgEAMIIDWTCCAkGgAwIBAgIBAjANBgkqhkiG9w0BAQsFADA1MTMwMQYDVQQDDCpUcmFjZXdlYXZlIFRFU1QtT05MWSByb290IENBIChuZXZlciB0cnVzdCkwHhcNMjYxMTI0MDMyMDA3WhcNMzExMTIzMDMyMDA3WjAxMS8wLQYDVQQDDCZUcmFjZXdlYXZlIFRFU1QtT05MWSB0c2EgKG5ldmVyIHRydXN0KTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBANBmN6qeCPsnc+h51XFawOv65QKbWcw8XArp3cZ2pLdwhuGx3rDZbw3kEIqRgvhH8Rz3Wqz+j6T3t3ch9FPLv46SxGmYEkPpPosKMrvHImyQGMDZ34NMqcbnFEoihWBAnlFySoMhT3CRz/UBUAlWkgCrG157Q6S2oUOVLtC/G6Ow6FayU5JGuqGZvUp4xXnYVXPiT3kDKZOtmrGCoLSRElICylzJhutIbX2N6ZYEA6CRC7UPvule/iFQMCgH5cnQAS1rthXfEFkiT42MheXg++Psptu/UcfwqHI6AB4+ne+tuDCQSvhgrAfmtMr5jScatxlRGWarBPIEtvy1/nPcmAUCAwEAAaN4MHYwDAYDVR0TAQH/BAIwADAOBgNVHQ8BAf8EBAMCBsAwFgYDVR0lAQH/BAwwCgYIKwYBBQUHAwgwHQYDVR0OBBYEFK17bgSg3FkVHHFYHe922Wl3GWSwMB8GA1UdIwQYMBaAFEmbGs7QZZsy95nVKF448MbrSEGQMA0GCSqGSIb3DQEBCwUAA4IBAQAZGie6V3LtsWADyW21aFy5VwZKy9QVZpzZuvzfGSRqWnS0XEF51ZsovUiAeozdMJ0cSTnQPjwFImuD+yA9kMgqlSDmN1FI6kWp2cj8pHbZVXjn4YdzotsysmoFy6frdKG2Tcn/nJjENsK2k3TGUGqnKnitZ9WzR1nPN9qLL+gmIm5jNRcyfoXXMAFDWkEzOPb6xA7zAMC35HJcpk7IY7Pgcfz0ZmcEmunhcRajP7Mt45Yqm2sj8x/gedQ451O8M6mIjiqjqk6ONSTf8IirdoubIl/MHY6amHNrZSugAol80vAQSqGWhH3cyxtEM26TEKB9c5VQJ5nl27DN5gOD9LtVMYICDDCCAggCAQEwOjA1MTMwMQYDVQQDDCpUcmFjZXdlYXZlIFRFU1QtT05MWSByb290IENBIChuZXZlciB0cnVzdCkCAQIwDQYJYIZIAWUDBAIBBQCggaQwGgYJKoZIhvcNAQkDMQ0GCyqGSIb3DQEJEAEEMBwGCSqGSIb3DQEJBTEPFw0yNjExMjQwMzIwMDdaMC8GCSqGSIb3DQEJBDEiBCClODJmltbA3XSPUJrORUdST41VzE89tv2TzwTlTXYhZzA3BgsqhkiG9w0BCRACLzEoMCYwJDAiBCBHHUalbMoXeb8sKmqoKSuKZVwynxyQZ/8p5YlP02p0ajANBgkqhkiG9w0BAQEFAASCAQAX1UDezopa8I4Ci8kLVGpAOE91J5vIdX4iuMSKz4EFW5mnnWOUCCOKQI/z2zkcmNP7dFmXYMxXwYt7FFp4flHyVNoCmE6TjglGlOpDisjsAb/rA+on4FJYMQVEtWlJF0CWJdqMRon7HeGB1ub6z+Z22MYD/nuJOI52RQDpA37NMq5eL1/OR9Rv7tzUt85LiPJ3iAFh0G/ap1LUDEAzBCNAAg3AE6IzntbxPlh0b4GZ6nODSyRGs4d0D6Zom01EQMUFPukO7tjzuSmM/jMRwDSMpqjxD0Pn9ppH4VUJlhzHwvuaOnAgFURn6O4w4g3+F9cBoh3O1chSVvswSptk4xGf",
+    "request": "MEQCAQEwMTANBglghkgBZQMEAgEFAAQggXKJIiiWobj/Qzlqji2VXxSpz8kD2TeWhPsgxko6FMQCCQCP4n7akSYE3AEB/w=="
+  }
+}

@@ -1,0 +1,609 @@
+{
+  "fixture": {
+    "kind": "bundle",
+    "description": "Design 10 step 1: an envelope with 65 signatures by 65 keys.",
+    "notice": "Illustrative fixture for spec/registration-record.md. Synthetic data and a public test-only key; it registers nothing and proves nothing.",
+    "expect": {
+      "code": "envelope-shape"
+    }
+  },
+  "object": {
+    "bundleVersion": "traceweave-registration-bundle-draft-5",
+    "envelope": {
+      "payloadType": "application/vnd.in-toto+json",
+      "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY2F0YWxvZ3VlIjp7InByb2ZpbGUiOnsiY29uZmlnU2hhMjU2IjoiZGZiYzVmZTM1MTdlOWRhNjUxODljZjJlZjMyYzQ2NTViNWVjNjYyNDQxZjJlNzFmNTA4NTQzYTBhNWM4ZjdiMiIsImlkIjoiZ28tdG9rZW5zIiwidmVyc2lvbiI6ImRyYWZ0LTEifSwic2NoZW1lIjoic2hhMjU2LXNhbHRlZC1jYXRhbG9ndWUtdjEiLCJzaGEyNTYiOiJjMTRmY2Y2NGFmMDAwZjg4N2YzNzIzNGJiMGQzOTQzN2NjZjgwYmE5YmQ2ZDA3MjE2YmE1ZmVhODJiNjMzYjE1In0sImNsYWltcyI6eyJjcmVhdGVkQXQiOiIyMDI2LTExLTIwVDA5OjAwOjAwWiJ9LCJjb250ZW50S2luZCI6InNvdXJjZS1jb2RlIiwiaW1wbGVtZW50YXRpb24iOnsiY29tbWl0IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsIm5hbWUiOiJidWlsZF9maXh0dXJlcy5weSIsInZlcnNpb24iOiJkcmFmdC01In0sIm5vbmNlIjoiYzU3NTE0Y2QwMDkxMGFmNGFmYjg0NDNkMzIzMWM5N2U4OTYzM2QwNTAzNTU0MWFhYTFlZjRhNDA0MzUwYTdhYyIsInBvc3Nlc3Npb24iOlt7InNjaGVtZSI6InNoYTI1Ni1zYWx0ZWQtcG9zc2Vzc2lvbi12MSIsInNoYTI1NiI6ImY0MWI4ZGZjOTEzZWU1YWI1NDM3MTUxMWQ3ZGEwZTE4MDcwZmEyODhiY2U1MWNjNTA5ZTYwY2I2NzlhNTRhOTkiLCJzdWJqZWN0SW5kZXgiOjB9XSwicmVnaXN0cmF0aW9uVmVyc2lvbiI6InRyYWNld2VhdmUtcmVnaXN0cmF0aW9uLWRyYWZ0LTUiLCJzcGVjQ29tbWl0IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9LCJwcmVkaWNhdGVUeXBlIjoiaHR0cHM6Ly90cmFjZXdlYXZlLm9yZy9wcmVkaWNhdGUvcmVnaXN0cmF0aW9uL2RyYWZ0LTUiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiOTc0YzhkMGFkMTQ0YzNjMzllOWYxY2U0MTA3NDBmNDQ5ZjYyM2JmZmQyOWM3NTBlOGVkM2JkNjg2NDBiNjk3YyJ9LCJuYW1lIjoic3VtLmdvIn1dfQ==",
+      "signatures": [
+        {
+          "keyid": "18c3eead08646614",
+          "sig": "y/FWl7Fqr4fS4VYGOnNsb3u229HkJIk0IbMFI0zLwltyCLCG92TZujgHcgF0Z+N1Myk+8gONVi7Hn21MNZGNDw=="
+        },
+        {
+          "keyid": "e37612fa9902ca31",
+          "sig": "4O4K6iWOHljBC1Rf2jg+s/x01p6nHm8H5F4XiUKcIWpMIYYe31lWJioLncXDZf8xfNSAqinDlO2ACYkzc1SCBQ=="
+        },
+        {
+          "keyid": "7ed7bfcba3a01c99",
+          "sig": "OrLC9ttFHfnjKKQv/VAZQjyDkiNmCZvKGsMcxq2IbTL0UdxliYI+QfhsuN5NknF/FaXCBar8QLBR+yxK0Cv5Ag=="
+        },
+        {
+          "keyid": "8b63ab3f82918ddd",
+          "sig": "aseI39A0vwKtghChGmOGPQ4Cwj0ZkyCLLS9uVff/y36Ox67CzhcYgqQZs3RM5wTaw+bra4j61kskrJm8vNvpDA=="
+        },
+        {
+          "keyid": "ab30a705cc12556d",
+          "sig": "Cuxk4qySbRm6V0vVGV4ec8jYUCiF93rnuhpvWzTj6cJ879uJ4YPNpqhuKjVivpyvjwwnhozKns4iwm4T0/XDBw=="
+        },
+        {
+          "keyid": "5a35b8a53ded7b4b",
+          "sig": "Jvbx2E8eM9k09+eurG1WF1GPo9pA1Dv2pLAA52lAhgLJSlD3A2Nc8qlRBON5JN1SgUqTOz/HOyd0p2h3S8gjDg=="
+        },
+        {
+          "keyid": "2e897a87b765b976",
+          "sig": "fMsIWe64NfhPZBqV/69X4bBHJqd/QJgdTNqFDXf/54uAEd9LRfV8GmUtIu8m00jJD3WWpsKjRRXEnubfdLCKDg=="
+        },
+        {
+          "keyid": "49c77b7e4e1562e1",
+          "sig": "lIeZzJJf2+pHkdMyiPWif0ekSu5Q6OV4ZSkfUjlajTdoWX3iPCDaNDlYvOtd8Nr4sOB/MCzFycFCVa4prnoUBA=="
+        },
+        {
+          "keyid": "372f37583d58c604",
+          "sig": "TLqRnrftZzrV6c92/SWmI3GItTIYM/jAtpK/Fd8JddGZUNoh4BBtUYor6jon0R6hXRV7Wo37oQpSyWaLPCpxAg=="
+        },
+        {
+          "keyid": "a8d64349974c000f",
+          "sig": "/e13+5N8NTfLUBgE6xzKTpEzPILbHPQvrfc4ZmsUp58aKwNTRaVyGiNcoWOAQ7Oak6zIopq8WzOVkoj8V+2hBA=="
+        },
+        {
+          "keyid": "caafb471ca7c2662",
+          "sig": "Ex/Kw9kvL6Vca4CPqNwNQajuD44dPWpJSSoeP5jWXVf+GbSe3gtGoph+jT6eUkOi5+MyycKdaiUm09Y9b4UPDA=="
+        },
+        {
+          "keyid": "39af9e9ea5ce69ad",
+          "sig": "CL78kwVAYnMZgAzAqblAMw/Df9Q77ewy3HOj4ufKeWiCmYj3eU2bFELInsPMu2+MuDupKvDOCikpaaUaCoBcBQ=="
+        },
+        {
+          "keyid": "be540dedaac9e6e8",
+          "sig": "tXQY5mm5lV8x6tm+/VwJz6bZXmDMWoV4MhfjOK0+5bfHrsWIBYpIlPku8IF4cjzvBSfvtcjHqO7wEssdfK/2Dw=="
+        },
+        {
+          "keyid": "b7f25ba5789ad8b5",
+          "sig": "CGmSF6JtHluv1aqpgXOf6J3IrdiUT7dd8gIAnpZAHkeT6yLU1wtF23QRLQst5zFQ7kVezUike4PMltvfHGoHDg=="
+        },
+        {
+          "keyid": "3c0247d86324acf0",
+          "sig": "ZmMNCZlSJ/xljZ0zfhBOUF6Sb72rqPe4eYJw+W7zkCaNS/4g37Zma/cSfZQyE/uDFtW522I4mc0qg1M64xNQDQ=="
+        },
+        {
+          "keyid": "a8d2f1d8fae15495",
+          "sig": "b+caAte6IWANo/WjG1nZn01U6VO5ABwLKk5dfofwqg8SE9Y7HWFZpPw9rLB7+Dfny3X0CTj8iU1RRynDkyOgBw=="
+        },
+        {
+          "keyid": "40fa6896695e4b40",
+          "sig": "gZbwcHlIV/EjO6oDFb7UDs4ykxBVvYooKWoTj4UoDvLmFQWnDDGlCDfWwpJDUXPTWPnqW/l/ICqHf1MCmZnICA=="
+        },
+        {
+          "keyid": "f36ea4e714b78430",
+          "sig": "ANTui6V4fcek9335Mq3mXHk9tTwI00/ZGgV1g1DuQ3JVuaMlYjqIN+bfaQN0wS1H6IWA/W12AIfTMG0nmc1iDQ=="
+        },
+        {
+          "keyid": "a35ff559fe287b8e",
+          "sig": "PJSofLpGKXyPkbYaNJUDWxKyCfeixVvgybbkDLoS8lkEQ7mQl9drPhD9ufUzYQBVYsmoHpj+4L1IyPMaH91mAA=="
+        },
+        {
+          "keyid": "08fd7d2db5965f0e",
+          "sig": "RhW6/if1pU9x2jGfLpv9GaHu4qWvzks0HPe+/7wK2h1agZQ7IMhlvlidFQBXpnbd9bpiVc2BVKezwYAkbNpgAw=="
+        },
+        {
+          "keyid": "a98201138a334136",
+          "sig": "0CBPNulZjt+Ifdoc9ewn2yuNk/Y0FVMTg7mZ1djMmLAUKtkQqCovZJWaNarwWk8GZFqfD3g48SFEWv8B+MJEAQ=="
+        },
+        {
+          "keyid": "4914682f511454bf",
+          "sig": "x2mkDcL//t9IaXnq1qebCFt37Q3Fo9fg4nxitrpE/xU04q0cKvhf3poMPF7v5zXkJOZ0mUrGZPPVbr2fdAK0Dg=="
+        },
+        {
+          "keyid": "1db2825fde8af058",
+          "sig": "AXNfpT6USilQ6jrp0RR6TVlqwt/ehgzLn6UN92AQu0xs290I+Y7TEpO7ywAHXnVd1Kgo7lrlsu3TaBSTyCEbBA=="
+        },
+        {
+          "keyid": "add2167504a900be",
+          "sig": "1VMZzhxVg82g+jPEmKxBewigZok0215/RpsBvUMHxr2XNQxggZIbzeeDFi8VQxXJmAmtKCehM8uK2gaInCOCDw=="
+        },
+        {
+          "keyid": "26944b221bf901d5",
+          "sig": "ruGxqRwe9wJ05kVspwydKd94hRcHjGfF0k5Z2aU+9m3Kyzs6xIRViIW6QHBT2XIjQLUwP14MH+GgfFFLW6+uCg=="
+        },
+        {
+          "keyid": "49edb5b82b4f530d",
+          "sig": "o0to/VUXD49xGxFeLSuWvtHrt+gWJx5uejI2n896ygURYawbMXlIE10inWRhnfpvnEkdUNS6VlVCPREuukbVCg=="
+        },
+        {
+          "keyid": "ef99f60d2f61d07a",
+          "sig": "Cho9FNIyfULB2QIHC5RKptzfq4lCMEXTEz8smQZkNDz0ddZjxnN1Hiz4Bn/2C8qwC5Pg0rildbCGwfQE/CKcBg=="
+        },
+        {
+          "keyid": "23cce181bde25b7d",
+          "sig": "VJdd+mLWhT5MrZPr+lZFJSRg/gyS8A/SysNsqDU1KTKiZxYUn85zuyP7a6hZEfCQuXj74iAszBdC/c9FyOlFAw=="
+        },
+        {
+          "keyid": "fa9621b1f41f16ac",
+          "sig": "GTIv4VueouwgmJqAOf3rgl7sr162dxHguPB7AYBDMPFbWhz9UBRkP/j6lONh1S6dMLOj023xwWDIKFclGB7yAg=="
+        },
+        {
+          "keyid": "17c8badbe3d24e3c",
+          "sig": "bueJhfvsnxQyHhtj6qIVlG5+J0RabPfmfpEYvZ6mFTPE+iPpeddT8o+01TDAk1Wl2tvMCYtK1fKxxDbt0lnCAA=="
+        },
+        {
+          "keyid": "b5737747ef99b653",
+          "sig": "MAqzkshGQAEwcBv9/Um2H5hdlzX7BawDtBRWUmW97d7XsW8pYKh7fjj7Yw3Xdql63h/kx2+gnw6GBU+deAtMDA=="
+        },
+        {
+          "keyid": "d669a3285c644a35",
+          "sig": "jUeFBG49dGvHThKj61IzNM9s4YHTQJpFQ/N7Bu/w7FYJs8+EEQ7cjCfhGeh4j6wJX/NfZJfLk3cP+Ns0rER8DQ=="
+        },
+        {
+          "keyid": "d01b6bee0e1d6b8d",
+          "sig": "XTH3icu8r6UroWxC3C8vdOcMHCq+F0H8mky5bhqJv7LJqKgmgkO7xdP6AxNCtE4NBhMj32UdjqAZpICaQCj7Dg=="
+        },
+        {
+          "keyid": "2e97d8bea3afb29a",
+          "sig": "fqSCD5ozlYdTTgtjrK+Zs+ndxAYb0wunLgfXKww1n1kwjgSA45DINSPuq7PwxS2sQDj96YcuFTz9CpDbUt4DCQ=="
+        },
+        {
+          "keyid": "58e5108d0704d132",
+          "sig": "hSL1U8ht3cTMGcdPT7Ylaiq/JxUbMW/vdqex5g5Rpux009oIg2FOM8RVRjfL08YdnfeS+QPHJEicaasVgVfeBw=="
+        },
+        {
+          "keyid": "c3de66f0f14cf935",
+          "sig": "NMdUGuxl+3ybl7FXDfw/l9xoe7imwTb5SC//M6TlMOu5mW+YWNoIulbW1Fp8DdOmLQhS7swvbyKVpQ/F8AmuAA=="
+        },
+        {
+          "keyid": "e70ceb8fe94760fc",
+          "sig": "/9+FmIIJwuodDCNm4NevCcQkJ1ydwq7CMGR269JghRNgJHSdFnndxsW+yawpMU0LdZrBuIO6SdYwLWddAymNDw=="
+        },
+        {
+          "keyid": "6ccc4156f2b7c636",
+          "sig": "icgNA//gaDLoXGXddAMucJG5vfNKHLmqkzo0F18qytgdndmCAR6raK8mk8wOGM3WVlKjOqYI1aTgeUwefPoxAQ=="
+        },
+        {
+          "keyid": "f04fe62b3560e8c4",
+          "sig": "VueUMUmGDQ1Vv1VhTgPqNFwsp+iJcIDh/HfQ17W1x44+bsG3nxuCia3w25t5QU4k8oWVBwejxFGZxkSAfXRaCw=="
+        },
+        {
+          "keyid": "0dec0e5d2010f120",
+          "sig": "uiT5DGX8k4R1MP5sC7/NV9GujJEMlMpoH0z2Josfh+0KDOk2SoZPiqSq3mD+tO6qh5+Im4+j11kGFyNx8Y87Cg=="
+        },
+        {
+          "keyid": "fc4552daa730b0fa",
+          "sig": "hkDi4u6mmp6X3jw/qKHZOlKydfM08v1c3YHRhJiUiuQ5WY7Iuldd6vG0I6HOhMNSk8ZFaSj7XAu7Bh/F87j9DA=="
+        },
+        {
+          "keyid": "8ca72ac801bfa335",
+          "sig": "nlNt2rucwQ6+ddVN0Sk5XQeYBjVk7xlI1r+YtsOXY+3D41LUXb7PD3bDqQqthxdgRi1QWRes3qeQvO97t3uRCg=="
+        },
+        {
+          "keyid": "b62f1c93bf3bfed4",
+          "sig": "fqLcGpRsBG8bOw6lGrLbwaToE0pZHl/nE0/V22XNunLrpzDbcOxNSBTz54HJwCHoLUhn2RutzXlSWDGq7Rp7Bw=="
+        },
+        {
+          "keyid": "1686ff5ecb8c769f",
+          "sig": "ZM5iIA3j1Fjk5L6mnmUM79w2OA42SPv4EfQsKFv31eXvuy+W6h58D4rxkgMTGODYsNVpyZ2Wmh9o+gTA7bFQDQ=="
+        },
+        {
+          "keyid": "132019b83607e70d",
+          "sig": "po/AQpC2kBgQNX96OkwRoJuxY1EPip1bV+1xbXzLxVZToAodnS4ffT0j6iMOnFBZsoQjSEPQ3WyDF2Hf8xPlDg=="
+        },
+        {
+          "keyid": "6f22b2efe5c20982",
+          "sig": "5SP33VbbxH1QfUgJw54K3PpbM3Rhz+1B46lt3ZEvWTU2edLNdtN2b2HSo7onGR0PBfKs5agxbCPmHJP4p8PBCA=="
+        },
+        {
+          "keyid": "c7768a60e2e36570",
+          "sig": "nnuJV4Dm5FyHBnFoRWjqGs90oEoWIOHgPBMYbgmpxeu2XEKYrK+7T1MbmtSDP6f2L5eFrHl4d3XkMJpBUp0GDQ=="
+        },
+        {
+          "keyid": "5d3ebfdf82f4536c",
+          "sig": "0Zqbu0VzpJtLw59B85qggpDG7Q6srmHGlAtMVZQuqXtJCbTCpgqw38+AmP+xLOUYxxQoxZwApKI04mcH6zH+Bw=="
+        },
+        {
+          "keyid": "f3342bc3a9979416",
+          "sig": "eTTbg3uhENzw4c8+EC8bXFqJo0gzoobpdbCCu+aRD5a2yAaS0xh2qunEDMven45qyEsP0qgbsjUZ33CnolUGBg=="
+        },
+        {
+          "keyid": "1bcd4e65ac496309",
+          "sig": "e1MOSuF8ZMsuH+9CTG/iqi40SLbf8fO2++s/tLiwV3cSLxAhZ012WzmX57+tBwi9x7AP6YkX3VYkbb1VzhEOAA=="
+        },
+        {
+          "keyid": "98e5bf300e24a8dd",
+          "sig": "da+5nCQuthSkvDs7We3vsIl+tydIHUigAqFnLGxlgozSXdr1JLbV07W9hDl/GjOzZMPJ/P6DTss0YnfDYs8MBg=="
+        },
+        {
+          "keyid": "49c269921e33c588",
+          "sig": "u/sV/LzejVT0me91oPQzbHbLLUJCtmKh/HOpkWYYkm6pF8NMOfieWZQvaDlFDr/t/S8tqtLGGF/h126NoUlLBg=="
+        },
+        {
+          "keyid": "3a9fb00690f12ad9",
+          "sig": "AGtx8zq/fG7FOuyrbiD33iR5/nBY9hp7Bv8CcY8xDbYLWg2MocnnIBxa+zYT5daYgcC9DlZRrpC3dyqF1ZMEBg=="
+        },
+        {
+          "keyid": "3b1a017212b8ecc6",
+          "sig": "gf8BtCpxk+cy3Y63FrujOEwSMmUwPKEldyIWGc+Ps6Hk9l1GuuTRgbW9u6ypxsqgNvGsJDlVwxmQFeDR1PB7Aw=="
+        },
+        {
+          "keyid": "d32a25df0a50a0c8",
+          "sig": "iQGZLmuqoiK73wJeSlPxzWE1jTXwQP2Vh8nD0v04A31vhaoDI7K3NvWJTVm6Vtd+YlX9U+sWqWaSqawqC08/AA=="
+        },
+        {
+          "keyid": "ded3d4f4a308946f",
+          "sig": "2O0xm+sB/j6Gu3XPYF07wwNH79OSdexLoNU1Kiy1eDfcn5yWA/x/MKPewyLSuMRMOWc5V4BwMbCv6iVtW4RSBQ=="
+        },
+        {
+          "keyid": "9553f5c92eee3c67",
+          "sig": "1B+LMrO8vnDR+NNOcHMyRbanNOkHUOe6JoHGgdiyWx5+HojiR+wogpbqOYZ1sPkF/p4PMsevYJNTnekxV4OGDQ=="
+        },
+        {
+          "keyid": "3056f496dca5f00d",
+          "sig": "s1osbmX0k7P01YK2AekHewrTvQEm8dB9dpocQU9aEOt8h6aL0fH1+zzRc5FZr8NuLb997B2gnfLyNkwwWC2GBw=="
+        },
+        {
+          "keyid": "77b95c6a496c1fce",
+          "sig": "O6Ajdar13162Ago9WjJRpSOCwCQl8/auC5WuF6fJ6H1dXfiO1+OjssKqD6KEHwUqC60VI7WHIXo1fO17M4VlAg=="
+        },
+        {
+          "keyid": "7ed01f5069c76e43",
+          "sig": "kWFu421uHdhP+0ZQ6kzqGlpjNQOKcxoSfzj2y2LB/dLCyYeTLR5Acigz+nIpT3uP9XwpktW7F646Jl8Y2H+HAg=="
+        },
+        {
+          "keyid": "f216fc10ff0e9f10",
+          "sig": "Sx5WiJaA1gjaDP1fyomca6z2CJGntgfHmkVK2vmJUg8+I7UNvxHXOsM57t556kAbJkrIFSNLnFd/3xlofOYgDg=="
+        },
+        {
+          "keyid": "8a437692d395ed35",
+          "sig": "rfo4ke/3DIPCm21Uq904hO6TAco2dIFqTF+A2U4ehQHuHtVHPRNC+7n1zszytujvc37Obw3LHNoFQr2GXHGBCg=="
+        },
+        {
+          "keyid": "776a152127e43a1d",
+          "sig": "8I9C3Ve3A9hCKIN+q8/bayQYwRsFyzsknco/a870vi5DckdT/fqDDXlFA82qQCWMOSkpmsOe4r8sf95VzflPDQ=="
+        },
+        {
+          "keyid": "8d55719a167fe8c0",
+          "sig": "ZYrpGmzHx4oZ86dAHmllXKtTg9Mg33juwTHjP3GMt61pqDeRAAYmOU9Sq5EULvVxuUrrn+/INkD1JaxQfq1qDA=="
+        },
+        {
+          "keyid": "a7c6289c53b2e684",
+          "sig": "NztYzoDm050C17dn9uQcLHiu44nRCVtA0Z2/5eeEvgcAaIAvxYuPK63KW/zjpJIqHAMjj4PVqPj2CH2Uba4wAA=="
+        }
+      ]
+    },
+    "verificationMaterial": {
+      "publicKeys": [
+        {
+          "keyid": "18c3eead08646614",
+          "alg": "ed25519",
+          "publicKeyHex": "d0fb7f8f8f5c8fa2cf9ce29ca36d85058df67eef34d57df07791870339056704"
+        },
+        {
+          "keyid": "e37612fa9902ca31",
+          "alg": "ed25519",
+          "publicKeyHex": "4711a0b519f4b8504aa3b810678e92b6071238beba7d1008aa973fc04a1068b3"
+        },
+        {
+          "keyid": "7ed7bfcba3a01c99",
+          "alg": "ed25519",
+          "publicKeyHex": "c10b3f240f47e5f1d29ce87fb1aeffaf2891c829d8c0f309d91cd16cf25ace68"
+        },
+        {
+          "keyid": "8b63ab3f82918ddd",
+          "alg": "ed25519",
+          "publicKeyHex": "28824368b50e7ab87b3d63fef420a504fa1ad226686c0018c90508e2e3b0dd59"
+        },
+        {
+          "keyid": "ab30a705cc12556d",
+          "alg": "ed25519",
+          "publicKeyHex": "f95ca4c649fe2e477ff96f1160d4c5694d4c713327c3839001e70a5228846874"
+        },
+        {
+          "keyid": "5a35b8a53ded7b4b",
+          "alg": "ed25519",
+          "publicKeyHex": "cecc22bccae26bdeae72531b296fc76ba53877a84d604806548b0e2ac189e610"
+        },
+        {
+          "keyid": "2e897a87b765b976",
+          "alg": "ed25519",
+          "publicKeyHex": "86986fa9a8fbee33a2aef916ad90c65609aeeaa742522622763946adbe8453bd"
+        },
+        {
+          "keyid": "49c77b7e4e1562e1",
+          "alg": "ed25519",
+          "publicKeyHex": "63cfaea1cf1419030c44b1b260ebda9eb7b436862451b4b9c551a72dd0a799e3"
+        },
+        {
+          "keyid": "372f37583d58c604",
+          "alg": "ed25519",
+          "publicKeyHex": "116760fa7b1f26acb3ea2c10db0c95d2c9a260ece26fb5ade79f908d4f21ea9d"
+        },
+        {
+          "keyid": "a8d64349974c000f",
+          "alg": "ed25519",
+          "publicKeyHex": "950d0618432cb13c376ec8bf0b920f45b77edb94ec48ab97b6fe3ef93c3bef43"
+        },
+        {
+          "keyid": "caafb471ca7c2662",
+          "alg": "ed25519",
+          "publicKeyHex": "7424dc0e37ccb1c11776f4150bf46777e7530dad5d2600fe44cf6cff626bf6dd"
+        },
+        {
+          "keyid": "39af9e9ea5ce69ad",
+          "alg": "ed25519",
+          "publicKeyHex": "fe7767cb10919ceb281ffa0f401f1d94e246a0fa7b7ad301b17df8e904848fb5"
+        },
+        {
+          "keyid": "be540dedaac9e6e8",
+          "alg": "ed25519",
+          "publicKeyHex": "7a0fda40d52875637b7e32b96f8856e8c476e0374ec5217e4b9785b197790201"
+        },
+        {
+          "keyid": "b7f25ba5789ad8b5",
+          "alg": "ed25519",
+          "publicKeyHex": "8d4807b23e2d8f79c4c38a97f24da72c9c3f5740fd2d56ceddb76171fb40b389"
+        },
+        {
+          "keyid": "3c0247d86324acf0",
+          "alg": "ed25519",
+          "publicKeyHex": "0ef8748aece89e1ab530602917208db02d6ffd5a0371cce7fe9311fe8d79c1b8"
+        },
+        {
+          "keyid": "a8d2f1d8fae15495",
+          "alg": "ed25519",
+          "publicKeyHex": "2c5386d095fb84886f91b50f427e086a72436a010feb3ec0f73780cba85f99ae"
+        },
+        {
+          "keyid": "40fa6896695e4b40",
+          "alg": "ed25519",
+          "publicKeyHex": "3d1d401d2e537508ab99b45edf35e0dd699a36db756423636fa13bb8a2f2f33c"
+        },
+        {
+          "keyid": "f36ea4e714b78430",
+          "alg": "ed25519",
+          "publicKeyHex": "81ac3e77772b4d7764de555213ab21ce4463cc7ff011aacbc63615c96f36d602"
+        },
+        {
+          "keyid": "a35ff559fe287b8e",
+          "alg": "ed25519",
+          "publicKeyHex": "48a0c0ad8941931b8f77144eda1dd778605b9afbf05f63c1f2eb4cc356db9d14"
+        },
+        {
+          "keyid": "08fd7d2db5965f0e",
+          "alg": "ed25519",
+          "publicKeyHex": "80da305e1bc11c2e41cb9a1dee7afff1e5441c4c6c1c4d8ebc0ebcc5b8486857"
+        },
+        {
+          "keyid": "a98201138a334136",
+          "alg": "ed25519",
+          "publicKeyHex": "293b15c1d45f1a69469ab2d51b6778a52f3ba698ef80a2989aead9f374ba58c0"
+        },
+        {
+          "keyid": "4914682f511454bf",
+          "alg": "ed25519",
+          "publicKeyHex": "3b4d703ccecc460e065025cc56e1b0c2db5daabacdde114fb43b14d65a14efbb"
+        },
+        {
+          "keyid": "1db2825fde8af058",
+          "alg": "ed25519",
+          "publicKeyHex": "24c56ac09cc421c89ce1d8401836de0349f6bf58dc0abe967541ef1bbeb39cfd"
+        },
+        {
+          "keyid": "add2167504a900be",
+          "alg": "ed25519",
+          "publicKeyHex": "a05354fd5bd1a678c8dd0a810bfccef373e0307d0655903685fd805d4cc1561b"
+        },
+        {
+          "keyid": "26944b221bf901d5",
+          "alg": "ed25519",
+          "publicKeyHex": "5cfb2163dab917a3efacc4e3b4405e12d8097937842cecf835f29bb07eb96768"
+        },
+        {
+          "keyid": "49edb5b82b4f530d",
+          "alg": "ed25519",
+          "publicKeyHex": "313b28a98b14c82dc86a9227deeeb40857197efafdef8bb4658df0194e79753b"
+        },
+        {
+          "keyid": "ef99f60d2f61d07a",
+          "alg": "ed25519",
+          "publicKeyHex": "dcfc41417cd886d77c8740dc8006d594b79ab068f2f37f02af508623ccd4c3f3"
+        },
+        {
+          "keyid": "23cce181bde25b7d",
+          "alg": "ed25519",
+          "publicKeyHex": "ed9625e4516acb6a5f1004e40372e89712374a9560420ab70c2abfde4606066c"
+        },
+        {
+          "keyid": "fa9621b1f41f16ac",
+          "alg": "ed25519",
+          "publicKeyHex": "e307beb8650cd15adf7f98c0047b16f7dc13e4fea470e5eaa45b0affab733e9c"
+        },
+        {
+          "keyid": "17c8badbe3d24e3c",
+          "alg": "ed25519",
+          "publicKeyHex": "2ca6c0a17830bdc80cad606af3ddd062fc53eb27b3609d5492038d07e74a8a79"
+        },
+        {
+          "keyid": "b5737747ef99b653",
+          "alg": "ed25519",
+          "publicKeyHex": "ab9a56cfa31826f9785532d2eeddb67c5b8032392eee97e6967ea9987ccfe177"
+        },
+        {
+          "keyid": "d669a3285c644a35",
+          "alg": "ed25519",
+          "publicKeyHex": "a94adf1020d19b749ca18936f4c88c0f50a07231363cc878415c70e64b661510"
+        },
+        {
+          "keyid": "d01b6bee0e1d6b8d",
+          "alg": "ed25519",
+          "publicKeyHex": "e60153a7ff960637eb03e4fcdc299e60317cfc4ac3f7c60225e2d978f39b3c2d"
+        },
+        {
+          "keyid": "2e97d8bea3afb29a",
+          "alg": "ed25519",
+          "publicKeyHex": "46af0f938758ef84afb27ee9880ed3364f33a2f283eda9beb38e6f02aee044f3"
+        },
+        {
+          "keyid": "58e5108d0704d132",
+          "alg": "ed25519",
+          "publicKeyHex": "85b989b709d03f1283a6698a6ca5cfd4ea2a5af2a4c323d5541538f3dd35799f"
+        },
+        {
+          "keyid": "c3de66f0f14cf935",
+          "alg": "ed25519",
+          "publicKeyHex": "9acc7b281a114cc25d86f4dbd68a5649973fff7d91b07aabb5ac44a108b67642"
+        },
+        {
+          "keyid": "e70ceb8fe94760fc",
+          "alg": "ed25519",
+          "publicKeyHex": "50633972e57d2b0f3194be52358f78532a46cba1cd9045e30a2912d77fad4df6"
+        },
+        {
+          "keyid": "6ccc4156f2b7c636",
+          "alg": "ed25519",
+          "publicKeyHex": "89fa2287863f560ec2857625b5f8f891cd431f1f8276feca95e6229daf865574"
+        },
+        {
+          "keyid": "f04fe62b3560e8c4",
+          "alg": "ed25519",
+          "publicKeyHex": "0eab93806e6bacee84ed183916e07e30ebe2106d320db003eba6df32f0f6d943"
+        },
+        {
+          "keyid": "0dec0e5d2010f120",
+          "alg": "ed25519",
+          "publicKeyHex": "16b3091d09d33638ce18741d049e0ec7bd5983f2b0480c1d449b44e81097c6f1"
+        },
+        {
+          "keyid": "fc4552daa730b0fa",
+          "alg": "ed25519",
+          "publicKeyHex": "2617d19d6f0eb545f73b7272db61e2bcc45c7ea103888cfa81a2843bbda4eb9e"
+        },
+        {
+          "keyid": "8ca72ac801bfa335",
+          "alg": "ed25519",
+          "publicKeyHex": "3148ae8d6ef5dca91f7d8cecbbdcf6757d277ba9555d5d77eb667bc1d1987837"
+        },
+        {
+          "keyid": "b62f1c93bf3bfed4",
+          "alg": "ed25519",
+          "publicKeyHex": "093a37bfa1d2093561e075099194b25a72d82812a50b22a320d34e667635ed20"
+        },
+        {
+          "keyid": "1686ff5ecb8c769f",
+          "alg": "ed25519",
+          "publicKeyHex": "8cc9770f0a02158343d6afaa62466693471b8ed0bab55c5ce037dfe8dcdd6331"
+        },
+        {
+          "keyid": "132019b83607e70d",
+          "alg": "ed25519",
+          "publicKeyHex": "97aaedb08d23e2b98b5a68f191cd42ce07f29f31476bb1ae19b2dae31382d576"
+        },
+        {
+          "keyid": "6f22b2efe5c20982",
+          "alg": "ed25519",
+          "publicKeyHex": "7ee0e11f7ccf2bcb4e2824a29175e75025886879c2570b64dbc62c07d506a2b3"
+        },
+        {
+          "keyid": "c7768a60e2e36570",
+          "alg": "ed25519",
+          "publicKeyHex": "e0d1b84b2e52e0feaa1b622f763869f1c7af58db706b78a2e295a64bce3a594b"
+        },
+        {
+          "keyid": "5d3ebfdf82f4536c",
+          "alg": "ed25519",
+          "publicKeyHex": "9079d2af5c608c953481b929ed66b93b2ad2d9513471091ec094e957bde89c8d"
+        },
+        {
+          "keyid": "f3342bc3a9979416",
+          "alg": "ed25519",
+          "publicKeyHex": "944a2907bfc7330ebea3fc0ac0ebc4491aee6d229f5949a33c3aebb12cb3f23e"
+        },
+        {
+          "keyid": "1bcd4e65ac496309",
+          "alg": "ed25519",
+          "publicKeyHex": "b16f7d49be9127d27338f6fce4339aceb692bf22a740538f866c0f29e1834479"
+        },
+        {
+          "keyid": "98e5bf300e24a8dd",
+          "alg": "ed25519",
+          "publicKeyHex": "452b0c6e89c9df8594e096284dd56c082a2ad33b82378de42ca9ff7fdc98844f"
+        },
+        {
+          "keyid": "49c269921e33c588",
+          "alg": "ed25519",
+          "publicKeyHex": "6d015d21a0c377fbe4cf638094f280e9c70bd7ddfd4ab22ce51bc9c4f849ae5a"
+        },
+        {
+          "keyid": "3a9fb00690f12ad9",
+          "alg": "ed25519",
+          "publicKeyHex": "d259ba20f3b8eb755a055357106dfcc1bd8c28f52bb641cfdf8e3bc2b9d0f69f"
+        },
+        {
+          "keyid": "3b1a017212b8ecc6",
+          "alg": "ed25519",
+          "publicKeyHex": "20c69047d3416372e250a6c5d3562ff24dd4ad76453cf055e6522547a17bcd16"
+        },
+        {
+          "keyid": "d32a25df0a50a0c8",
+          "alg": "ed25519",
+          "publicKeyHex": "6dc026a43cc1b047afff5240828223d43c4ecbf0e8d602b3f23d7e9e0f47f87b"
+        },
+        {
+          "keyid": "ded3d4f4a308946f",
+          "alg": "ed25519",
+          "publicKeyHex": "408bc89d6a2b21e2d3399b34afdd9274cab76b9cc3d57edcd1ed0574e705532e"
+        },
+        {
+          "keyid": "9553f5c92eee3c67",
+          "alg": "ed25519",
+          "publicKeyHex": "e6c5c32f91f70177dae3937d1d2f24271563ea7985cac537f6414bad44d77e9a"
+        },
+        {
+          "keyid": "3056f496dca5f00d",
+          "alg": "ed25519",
+          "publicKeyHex": "5d02c111a17418ba8d74015d9e245e5fee0e019b37568809fbd681e43c9ba3f5"
+        },
+        {
+          "keyid": "77b95c6a496c1fce",
+          "alg": "ed25519",
+          "publicKeyHex": "ac6eb731ee0d0a376eb8a9fd2d9bb8df08a101b6acc52a07d63b63824ef6ad39"
+        },
+        {
+          "keyid": "7ed01f5069c76e43",
+          "alg": "ed25519",
+          "publicKeyHex": "d6f08abef9a69f0c503f09405e39939a6cb46ad1f38c658e562561f57e1b64be"
+        },
+        {
+          "keyid": "f216fc10ff0e9f10",
+          "alg": "ed25519",
+          "publicKeyHex": "c14e8072266ba64fa8466c5ac27b8582c9c9532fef3bd47be95ee3ecb4a74fbf"
+        },
+        {
+          "keyid": "8a437692d395ed35",
+          "alg": "ed25519",
+          "publicKeyHex": "f7d14f2dd4cd3f99b3d7b3b63ce877d2b2baeee2364d44be88de9fd1b5ed9b2f"
+        },
+        {
+          "keyid": "776a152127e43a1d",
+          "alg": "ed25519",
+          "publicKeyHex": "6bf16c575f538872568a4e436a31afc27e903a8c7969fa5836bd3c0859e713df"
+        },
+        {
+          "keyid": "8d55719a167fe8c0",
+          "alg": "ed25519",
+          "publicKeyHex": "4e293e85f2b1de5f83a722ac576305775760568abd53aa768673a5023a936611"
+        },
+        {
+          "keyid": "a7c6289c53b2e684",
+          "alg": "ed25519",
+          "publicKeyHex": "e0d616b926ee23e5983ce6041cfc421e0d8d78004f3d2350381d3a36f46e35a0"
+        }
+      ]
+    },
+    "timeEvidence": []
+  }
+}

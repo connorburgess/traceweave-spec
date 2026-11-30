@@ -1,0 +1,28 @@
+{
+  "fixture": {
+    "kind": "evidence",
+    "description": "Design 6.2 step 3: a token re-signed so that its first ESSCertIDv2 has an extra NULL after the hash (the hash itself is right). A malformed ESSCertIDv2 binds no certificate, so no signer is found.",
+    "notice": "Illustrative fixture for spec/registration-record.md. Synthetic data and a public test-only key; it registers nothing and proves nothing.",
+    "bundle": "fixtures/bundle-real.json",
+    "expect": {
+      "code": "tsa-signing-cert-mismatch"
+    }
+  },
+  "object": {
+    "evidenceVersion": "traceweave-time-evidence-draft-5",
+    "type": "rfc3161",
+    "placeholder": false,
+    "notice": "TEST VECTOR. Real format, issued by a local test-only TSA or built against a locally mined header file. No external service issued it, and its trust anchor must never be trusted.",
+    "target": {
+      "kind": "dsse-signature",
+      "signatureIndex": 0,
+      "sha256": "817289222896a1b8ff43396a8e2d955f14a9cfc903d9379684fb20c64a3a14c4"
+    },
+    "root": {
+      "kind": "tsa-certificate-chain",
+      "anchorSha256": "c2a75b7f286028755ab16017f7e9540e9f0fe1ace2f72f6dd34b71512cb87bbd"
+    },
+    "token": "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",
+    "request": "MEMCAQEwMTANBglghkgBZQMEAgEFAAQggXKJIiiWobj/Qzlqji2VXxSpz8kD2TeWhPsgxko6FMQCCBmtBFpEDVqsAQH/"
+  }
+}

@@ -20,6 +20,8 @@ A fixture registers nothing and proves nothing.
 | `fixtures/a2a-card-local-registrar.json` | a2a-agent-card | Illustrative A2A 1.0 Agent Card for a local registrar on loopback (architecture a). |
 | `fixtures/a2a-request-witness.json` | a2a-request | SendMessageRequest to the witness: one data part with the signature digest. |
 | `fixtures/a2a-task-witness.json` | a2a-task | Completed task: one artifact holding the signed witness statement and the witness's RFC 3161 placeholder. |
+| `fixtures/bundle-64-signatures.json` | bundle | Design 10 step 1: an envelope with 64 signatures by 64 keys, the most accepted. |
+| `fixtures/bundle-64-witnesses.json` | bundle | Design 10 step 1: 63 witness evidences, the first holding one more in its witness bundle: 64 in all, the most accepted. |
 | `fixtures/bundle-ai-use-generated.json` | bundle | A registration carrying the registrant's own AI-use declaration: {'declared': 'generated', 'tool': 'ExampleModel-4.2'}. |
 | `fixtures/bundle-ai-use-modified.json` | bundle | A registration carrying the registrant's own AI-use declaration: {'declared': 'modified'}. |
 | `fixtures/bundle-ai-use-no-generative-ai.json` | bundle | A registration carrying the registrant's own AI-use declaration: {'declared': 'no-generative-ai'}. |
@@ -57,6 +59,8 @@ A fixture registers nothing and proves nothing.
 | `fixtures/text-reference-cosigned.json` | text-reference | The reference of fixtures/bundle-cosigned.json: tw1- + 130 bits of statementSha256 + a Luhn mod 32 check character. |
 | `fixtures/text-reference-second-work.json` | text-reference | The reference of fixtures/bundle-second-work.json: tw1- + 130 bits of statementSha256 + a Luhn mod 32 check character. |
 | `fixtures/text-reference-three-roots.json` | text-reference | The reference of fixtures/bundle-three-roots.json: tw1- + 130 bits of statementSha256 + a Luhn mod 32 check character. |
+| `fixtures/verification-result-64-signatures.json` | verification-result | Simulated: 64 valid signatures, the creator's trusted; no time evidence. |
+| `fixtures/verification-result-64-witnesses.json` | verification-result | Simulated: 64 witness evidences (one nested); each counts through witness key and TSA A. |
 | `fixtures/verification-result-ai-use-generated.json` | verification-result | The declaration is echoed as declared and not checked; trust and time are unchanged. |
 | `fixtures/verification-result-ai-use-modified.json` | verification-result | The declaration is echoed as declared and not checked; trust and time are unchanged. |
 | `fixtures/verification-result-ai-use-no-generative-ai.json` | verification-result | The declaration is echoed as declared and not checked; trust and time are unchanged. |
@@ -78,10 +82,49 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-late-second-rotation.json` | verification-result | D2: a second rotation of an already-rotated key is `ignored-superseded`; the honest successor stays trusted. |
 | `fixtures/verification-result-no-accuracy.json` | verification-result | TSA B's token has no accuracy and the policy gives none: `unsupported`. |
 | `fixtures/verification-result-no-revocation-data.json` | verification-result | No revocation data for TSA A: its token cannot be judged offline (S3). |
+| `fixtures/verification-result-ots-4096-steps.json` | verification-result | Limit: 4,093 forked unknown attestations, then append, SHA-256 and a Bitcoin attestation at height 6: 4,096 operations plus attestations. OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:32:00Z. |
+| `fixtures/verification-result-ots-above-checkpoint-beside-valid.json` | verification-result | An attestation at height 14 (above the checkpoint) beside a valid one at height 4. OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:12:00Z. |
+| `fixtures/verification-result-ots-above-checkpoint.json` | verification-result | One attestation at height 14, in the header file but above the checkpoint. OpenTimestamps outcome `insufficient-confirmations`. |
+| `fixtures/verification-result-ots-above-header-file.json` | verification-result | One attestation at height 40, beyond the header file. OpenTimestamps outcome `insufficient-confirmations`. |
+| `fixtures/verification-result-ots-all-shallow.json` | verification-result | Two Bitcoin attestations, heights 10 and 9, both too recent. OpenTimestamps outcome `insufficient-confirmations`. |
+| `fixtures/verification-result-ots-at-minimum-depth.json` | verification-result | One attestation at height 6, exactly checkpoint.height - minConfirmations. OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:32:00Z. |
+| `fixtures/verification-result-ots-deep-then-shallow.json` | verification-result | Two Bitcoin attestations: height 4 (deep enough) first, then height 10 (too recent). OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:12:00Z. |
+| `fixtures/verification-result-ots-duplicate-height-one-wrong.json` | verification-result | Two attestations at height 4, one with another branch's commitment (wrong Merkle root). OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:12:00Z. |
+| `fixtures/verification-result-ots-duplicate-height.json` | verification-result | The same attestation at height 4 twice. OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:12:00Z. |
+| `fixtures/verification-result-ots-earliest-time-reversed.json` | verification-result | The same two qualifying attestations in the other order, 5 then 3. OpenTimestamps outcome `valid`, notAfter 2026-11-23T12:57:00Z. |
+| `fixtures/verification-result-ots-earliest-time.json` | verification-result | Two qualifying attestations, heights 3 and 5; header 5 is timed earlier, so it sets the bound. OpenTimestamps outcome `valid`, notAfter 2026-11-23T12:57:00Z. |
+| `fixtures/verification-result-ots-message-4096-bytes.json` | verification-result | Limit: an append that makes the message exactly 4,096 bytes, attested at height 2. OpenTimestamps outcome `valid`, notAfter 2026-11-23T12:52:00Z. |
+| `fixtures/verification-result-ots-nbits-exponent-2.json` | verification-result | Header 2 has nBits 0x02008000 (exponent 2: the mantissa is shifted right, target 0x80); proof of work fails. OpenTimestamps outcome `invalid`. |
+| `fixtures/verification-result-ots-nbits-exponent-32.json` | verification-result | Header 2 has nBits 0x2000ffff (exponent 32) and meets that target; the attestation at height 4 is valid. OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:12:00Z. |
+| `fixtures/verification-result-ots-nbits-exponent-33.json` | verification-result | Header 2 has nBits 0x2100ffff (exponent 33, above 32); the target is invalid and proof of work fails. OpenTimestamps outcome `invalid`. |
+| `fixtures/verification-result-ots-nbits-sign-bit.json` | verification-result | Header 2 has nBits 0x20800000 (sign bit set) and a hash an unchecked decoder accepts; proof of work fails, so the attestation at height 4 is invalid. OpenTimestamps outcome `invalid`. |
+| `fixtures/verification-result-ots-one-short.json` | verification-result | One attestation at height 7, one block short of minConfirmations. OpenTimestamps outcome `insufficient-confirmations`. |
+| `fixtures/verification-result-ots-path-256-operations.json` | verification-result | Limit: a path of exactly 256 operations (append, then 255 SHA-256) to an attestation at height 1. OpenTimestamps outcome `valid`, notAfter 2026-11-23T12:42:00Z. |
+| `fixtures/verification-result-ots-shallow-then-deep.json` | verification-result | Two Bitcoin attestations: height 10 (too recent) first, then height 4 (deep enough). OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:12:00Z. |
+| `fixtures/verification-result-ots-shallow-wrong-merkle.json` | verification-result | One attestation at height 10 (too recent) whose commitment is that of height 9: the Merkle root is checked first. OpenTimestamps outcome `invalid`. |
+| `fixtures/verification-result-ots-valid-then-wrong-merkle.json` | verification-result | A valid attestation at height 4, then one naming height 3 for the commitment of height 4 (wrong Merkle root). OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:12:00Z. |
+| `fixtures/verification-result-ots-wrong-merkle-beside-shallow.json` | verification-result | A wrong-Merkle attestation at height 3 beside a correct one at height 10 (too recent). OpenTimestamps outcome `insufficient-confirmations`. |
+| `fixtures/verification-result-ots-wrong-merkle-then-valid.json` | verification-result | An attestation naming height 3 for the commitment of height 4 (wrong Merkle root), then a valid one at height 4. OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:12:00Z. |
+| `fixtures/verification-result-placeholder-policy-oid-string.json` | verification-result | Simulated: a placeholder policyOid 1.40.5 (not a canonical OID) listed verbatim in the policy still matches, because placeholder policy OIDs are compared as strings. |
+| `fixtures/verification-result-real-32-certificates.json` | verification-result | Design 6.2 step 6: 32 entries in the certificates field, the most accepted, all well-formed; repeats count as entries. The token is valid. |
+| `fixtures/verification-result-real-accuracy-at-9999.json` | verification-result | Design 6.2 step 11: the token's accuracy puts notAfter exactly at 9999-12-31T23:59:59Z, the latest accepted; the token is valid. |
+| `fixtures/verification-result-real-checkpoint-height-max.json` | verification-result | Policy bound: Checkpoint height 2^53 - 1, the largest accepted; it is not in the header file. OpenTimestamps outcome `invalid`. |
 | `fixtures/verification-result-real-decoy-first.json` | verification-result | A valid token under an intermediate, with a decoy certificate of the same name inserted first; path building backtracks and the token is valid. |
+| `fixtures/verification-result-real-decoy-year-0000.json` | verification-result | Design 6.2 step 6: a decoy certificate placed first has notBefore 0000-01-01T00:00:00Z as a GeneralizedTime. Year 0 is a valid date in the proleptic Gregorian calendar, so the decoy is well-formed and the token is valid. |
 | `fixtures/verification-result-real-ecdsa.json` | verification-result | D7: a valid token from an ECDSA TSA; this checker reports it `unsupported`, never as a forgery. |
 | `fixtures/verification-result-real-expired-intermediate.json` | verification-result | D4: TSA certificate under an intermediate that expired in 2021. Outcome `path-invalid`. |
+| `fixtures/verification-result-real-fractional-high.json` | verification-result | Design 6.2 step 11: genTime 2026-11-30T09:41:04.409Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T09:41:06Z; genTime fraction above 0.4 s, so genTime + 600 ms crosses the next second: adding whole seconds and rounding up once for any fraction would give one second less. |
+| `fixtures/verification-result-real-fractional-long.json` | verification-result | Design 6.2 step 11: genTime 2026-11-30T09:41:04.4000000001Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T09:41:06Z; a ten-digit genTime fraction, 0.4000000001 s, so genTime + 600 ms passes the next second by 10^-10 s: cutting the fraction to nine digits before rounding would give one second less. |
+| `fixtures/verification-result-real-fractional-low.json` | verification-result | Design 6.2 step 11: genTime 2026-11-30T09:41:04.01Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T09:41:05Z; genTime fraction at most 0.4 s, so genTime + 600 ms stays within the next second: rounding each part up separately would give one second more. |
 | `fixtures/verification-result-real-issued-by-end-entity.json` | verification-result | D4: TSA certificate issued by an end-entity (CA:FALSE) certificate. Outcome `path-invalid`. |
+| `fixtures/verification-result-real-min-confirmations-max.json` | verification-result | Policy bound: minConfirmations 2^53 - 1, the largest accepted; no height qualifies. OpenTimestamps outcome `insufficient-confirmations`. |
+| `fixtures/verification-result-real-policy-large-arc.json` | verification-result | Design 6.2: TSTInfo.policy 2.25.329800735698586629295641978511506172918 has a 128-bit arc; it is well-formed and matches the policy's entry by DER bytes, so the token is valid. |
+| `fixtures/verification-result-real-policy-oid-not-canonical.json` | verification-result | Design 6.2 step 7: policy OIDs are matched by DER bytes, and configured strings that are not canonical OIDs (2.999.01, 2.999.1.0., 02.999.1) never match the token's 2.999.1; outcome `wrong-policy`. |
+| `fixtures/verification-result-real-request-fields.json` | verification-result | Design 6.2 RFC 3161 requests: reqPolicy 2.25.<128-bit arc> is checked for structure only, and absent hash AlgorithmIdentifier parameters are accepted; the token is valid. |
+| `fixtures/verification-result-real-signer-lookalike-first.json` | verification-result | Design 6.2 step 3: a copy of the TSA certificate with its last signature byte flipped, placed first. It has the SignerInfo's issuer and serial but not the hash the ESSCertID binds, so the real certificate is the signer and the token is valid. |
+| `fixtures/verification-result-real-signer-wide-arc-dn.json` | verification-result | Design 6.2 step 6: the TSA certificate's subject DN has an attribute of type 2.25.<128-bit arc>. DN attribute types are compared as bytes and never decoded, so the certificate is read and the token is valid. |
+| `fixtures/verification-result-real-unsigned-attribute.json` | verification-result | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
+| `fixtures/verification-result-real-unused-root-missing-file.json` | verification-result | Design 10 step 1: the policy lists a further TSA root whose rootCertificate file does not exist; no evidence uses it, so it is never read and both evidences are valid. |
 | `fixtures/verification-result-real.json` | verification-result | Not simulated: both real-format evidences verify; anchors computed from the pinned root certificate and header file. |
 | `fixtures/verification-result-recovery-key.json` | verification-result | RD18: after the thief's rotation is disputed, the owner's recovery key, listed in the policy from 2026-11-29, is trusted for later bounds. |
 | `fixtures/verification-result-renewed.json` | verification-result | Verified in 2032: TSA A's token survives its certificate's expiry through the 2030 renewal; TSA B's does not. |
@@ -146,8 +189,49 @@ A fixture registers nothing and proves nothing.
 | `aux/key-event-rotation-to-thief.json` | key-event | A thief holding the key rotates it to the thief's own key. |
 | `aux/key-event-second-rotation-2028.json` | key-event | Eighteen months later, whoever obtained the old key rotates it again. |
 | `aux/verification-result-e1-flipped.json` | verification-result | Draft-4 behaviour with one extra rejected event (the flip), kept as input to the equivalence negative. |
+| `aux/bundle-ots-4096-steps.json` | bundle | Limit: 4,093 forked unknown attestations, then append, SHA-256 and a Bitcoin attestation at height 6: 4,096 operations plus attestations. |
+| `aux/bundle-ots-above-checkpoint-beside-valid.json` | bundle | An attestation at height 14 (above the checkpoint) beside a valid one at height 4. |
+| `aux/bundle-ots-above-checkpoint.json` | bundle | One attestation at height 14, in the header file but above the checkpoint. |
+| `aux/bundle-ots-above-header-file.json` | bundle | One attestation at height 40, beyond the header file. |
+| `aux/bundle-ots-all-shallow.json` | bundle | Two Bitcoin attestations, heights 10 and 9, both too recent. |
+| `aux/bundle-ots-at-minimum-depth.json` | bundle | One attestation at height 6, exactly checkpoint.height - minConfirmations. |
+| `aux/bundle-ots-deep-then-shallow.json` | bundle | Two Bitcoin attestations: height 4 (deep enough) first, then height 10 (too recent). |
+| `aux/bundle-ots-duplicate-height-one-wrong.json` | bundle | Two attestations at height 4, one with another branch's commitment (wrong Merkle root). |
+| `aux/bundle-ots-duplicate-height.json` | bundle | The same attestation at height 4 twice. |
+| `aux/bundle-ots-earliest-time-reversed.json` | bundle | The same two qualifying attestations in the other order, 5 then 3. |
+| `aux/bundle-ots-earliest-time.json` | bundle | Two qualifying attestations, heights 3 and 5; header 5 is timed earlier, so it sets the bound. |
+| `aux/bundle-ots-message-4096-bytes.json` | bundle | Limit: an append that makes the message exactly 4,096 bytes, attested at height 2. |
+| `aux/bundle-ots-nbits-exponent-2.json` | bundle | Header 2 has nBits 0x02008000 (exponent 2: the mantissa is shifted right, target 0x80); proof of work fails. |
+| `aux/bundle-ots-nbits-exponent-32.json` | bundle | Header 2 has nBits 0x2000ffff (exponent 32) and meets that target; the attestation at height 4 is valid. |
+| `aux/bundle-ots-nbits-exponent-33.json` | bundle | Header 2 has nBits 0x2100ffff (exponent 33, above 32); the target is invalid and proof of work fails. |
+| `aux/bundle-ots-nbits-sign-bit.json` | bundle | Header 2 has nBits 0x20800000 (sign bit set) and a hash an unchecked decoder accepts; proof of work fails, so the attestation at height 4 is invalid. |
+| `aux/bundle-ots-one-short.json` | bundle | One attestation at height 7, one block short of minConfirmations. |
+| `aux/bundle-ots-path-256-operations.json` | bundle | Limit: a path of exactly 256 operations (append, then 255 SHA-256) to an attestation at height 1. |
+| `aux/bundle-ots-shallow-then-deep.json` | bundle | Two Bitcoin attestations: height 10 (too recent) first, then height 4 (deep enough). |
+| `aux/bundle-ots-shallow-wrong-merkle.json` | bundle | One attestation at height 10 (too recent) whose commitment is that of height 9: the Merkle root is checked first. |
+| `aux/bundle-ots-valid-then-wrong-merkle.json` | bundle | A valid attestation at height 4, then one naming height 3 for the commitment of height 4 (wrong Merkle root). |
+| `aux/bundle-ots-wrong-merkle-beside-shallow.json` | bundle | A wrong-Merkle attestation at height 3 beside a correct one at height 10 (too recent). |
+| `aux/bundle-ots-wrong-merkle-then-valid.json` | bundle | An attestation naming height 3 for the commitment of height 4 (wrong Merkle root), then a valid one at height 4. |
+| `aux/bundle-placeholder-policy-oid-string.json` | bundle | Placeholder TSA A evidence with policyOid 1.40.5. |
+| `aux/bundle-real-32-certificates.json` | bundle | A token whose certificates field holds 32 entries: the TSA certificate and 31 copies of the test root certificate. |
+| `aux/bundle-real-accuracy-at-9999.json` | bundle | A token re-signed with accuracy seconds that put notAfter exactly at 9999-12-31T23:59:59Z. |
+| `aux/bundle-real-accuracy-past-9999.json` | bundle | A token re-signed with accuracy seconds that put notAfter one second past 9999-12-31T23:59:59Z. |
+| `aux/bundle-real-decoy-year-0000.json` | bundle | Design 6.2 step 6: a decoy certificate placed first has notBefore 0000-01-01T00:00:00Z as a GeneralizedTime. Year 0 is a valid date in the proleptic Gregorian calendar, so the decoy is well-formed and the token is valid. |
+| `aux/bundle-real-fractional-high.json` | bundle | A token with a fractional genTime and 600 ms accuracy; genTime fraction above 0.4 s, so genTime + 600 ms crosses the next second: adding whole seconds and rounding up once for any fraction would give one second less. |
+| `aux/bundle-real-fractional-long.json` | bundle | A token with a fractional genTime and 600 ms accuracy; a ten-digit genTime fraction, 0.4000000001 s, so genTime + 600 ms passes the next second by 10^-10 s: cutting the fraction to nine digits before rounding would give one second less. |
+| `aux/bundle-real-fractional-low.json` | bundle | A token with a fractional genTime and 600 ms accuracy; genTime fraction at most 0.4 s, so genTime + 600 ms stays within the next second: rounding each part up separately would give one second more. |
+| `aux/bundle-real-header-file-missing-pending.json` | bundle | Design 10 step 1: the proof is pending, and the header file it would need does not exist. |
+| `aux/bundle-real-header-file-missing-wrong-target.json` | bundle | Design 10 step 1: the proof's file digest has one byte flipped, and the header file does not exist. |
+| `aux/bundle-real-policy-large-arc.json` | bundle | A token whose TSTInfo.policy is 2.25.<128-bit arc>. |
+| `aux/bundle-real-request-fields.json` | bundle | A request with a 128-bit reqPolicy arc and absent hash parameters. |
+| `aux/bundle-real-root-certificate-missing-imprint.json` | bundle | Design 10 step 1: the token's imprint has one byte flipped, and the root certificate file does not exist. |
+| `aux/bundle-real-signer-lookalike-first.json` | bundle | Design 6.2 step 3: a copy of the TSA certificate with its last signature byte flipped, placed first. It has the SignerInfo's issuer and serial but not the hash the ESSCertID binds, so the real certificate is the signer and the token is valid. |
+| `aux/bundle-real-signer-wide-arc-dn.json` | bundle | A token whose TSA certificate's subject has an attribute of type 2.25.<128-bit arc>. |
+| `aux/bundle-real-two-faults-header-then-imprint.json` | bundle | Design 10 step 1: evidence 0's header file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape. |
+| `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
+| `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 157 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 227 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -157,23 +241,38 @@ A fixture registers nothing and proves nothing.
 | `real-format/opentimestamps-other-digest.ots` | `bc4ca13c114cfb82…` |
 | `real-format/opentimestamps-pending.ots` | `1bd5597f59ad87ad…` |
 | `real-format/opentimestamps-proof.ots` | `6d4ad3c8729ca55c…` |
+| `real-format/rfc3161-request-fractional.der` | `112760fc0682573b…` |
 | `real-format/rfc3161-request-other-digest.der` | `d8e3653cec3ee22d…` |
 | `real-format/rfc3161-request.der` | `52f0f4d2a680f6c1…` |
+| `real-format/rfc3161-response-accuracy-at-9999.der` | `1f2dbbd078469ba3…` |
+| `real-format/rfc3161-response-accuracy-past-9999.der` | `744366d54212341a…` |
 | `real-format/rfc3161-response-decoy-first.der` | `2be6a66c1782ce44…` |
 | `real-format/rfc3161-response-ecdsa.der` | `1aeb3f1350944c0b…` |
+| `real-format/rfc3161-response-ess-hash-params.der` | `a233f7d99a523d40…` |
+| `real-format/rfc3161-response-ess-trailing-element.der` | `f574cd7c6708a685…` |
 | `real-format/rfc3161-response-expired-intermediate.der` | `d455a077d35df16d…` |
+| `real-format/rfc3161-response-fractional-high.der` | `78158d4cd91f6df6…` |
+| `real-format/rfc3161-response-fractional-long.der` | `b23c902b98a1f862…` |
+| `real-format/rfc3161-response-fractional-low.der` | `a54ca91cec5c4e9c…` |
 | `real-format/rfc3161-response-issued-by-end-entity.der` | `4b473b0b20ded5e4…` |
 | `real-format/rfc3161-response-noncritical-eku.der` | `28b7123ebd20bcb1…` |
 | `real-format/rfc3161-response-other-digest.der` | `d3efbbc4b2899242…` |
+| `real-format/rfc3161-response-policy-large-arc.der` | `78e3f62ed0cc7a87…` |
+| `real-format/rfc3161-response-signer-wide-arc-dn.der` | `0bbcc6da6db6d2e4…` |
+| `real-format/rfc3161-response-signer-wide-arc-eku.der` | `30c03897901f3c0a…` |
+| `real-format/rfc3161-response-signer-wide-arc.der` | `045d03f1361c75cb…` |
 | `real-format/rfc3161-response-tampered.der` | `338fbee6b301ab36…` |
 | `real-format/rfc3161-response-valid-intermediate.der` | `42b3b622266ba555…` |
 | `real-format/rfc3161-response-wrong-ess.der` | `4e9017fea8cd27bb…` |
 | `real-format/rfc3161-response.der` | `01dd5b7bfb11a4e9…` |
+| `real-format/test-root-ca-fractional.der` | `c2a75b7f28602875…` |
 | `real-format/test-root-ca.der` | `ba5c2850a36caee8…` |
+
+The `fractional` files, `rfc3161-response-policy-large-arc.der` and the three `rfc3161-response-signer-wide-arc*.der` tokens (TSA certificates with a 128-bit arc as an extension OID, an EKU purpose and a subject DN attribute type) the two `rfc3161-response-ess-*.der` tokens (re-signed with a malformed first ESSCertIDv2) and the two `rfc3161-response-accuracy-*-9999.der` tokens (re-signed with accuracy seconds that put the bound at, or one second past, 9999-12-31T23:59:59Z) come from `make_real_vectors.py --fractional`, which uses a separate test-only CA and leaves every other file alone. `rfc3161-response-fractional-long.der` is the `high` token re-signed with a ten-digit genTime fraction, which openssl does not write itself. `aux/headers-multi.bin` (16 headers, checkpoint 12) and `aux/headers-nbits-*.bin` (13 headers, the nBits under test at height 2) are mined deterministically by `build_fixtures.py` at regtest difficulty, for the §6.2 attestation, limit and compact-target vectors.
 
 Scripts, all standard library only, Python 3.11 or later:
 - `build_fixtures.py` rebuilds `fixtures/`, `negative/` and `aux/` deterministically, reading `real-format/` as input.
-- `make_real_vectors.py` remakes `real-format/` and is run by hand. It needs the local `openssl`, contacts nothing, and its output is not reproducible byte for byte.
+- `make_real_vectors.py` remakes `real-format/` and is run by hand. It needs the local `openssl`, contacts nothing, and its output is not reproducible byte for byte. With `--fractional` it writes only the fractional-time and 128-bit-arc policy tokens, their CA and request, and their `MANIFEST.json` entries.
 - `check_registration.py` is the checker, and `realformat.py` is its DER, X.509 (with RFC 5280 path validation), CMS, RSA and OpenTimestamps code. The checker loads it by path.
 - `enumerate_key_events.py` is the key-event enumeration test (design §8). It checks every sequence of length 1–3 over 100 symbols (1,010,100) and 200,000 sampled sequences of length 4 against 13 invariants. It also rebuilds 300 sampled sequences as real signed bundles and loads them, and runs a mutation check against three weakened rule sets, the draft-4 fixed point among them. It runs separately, in about a minute.
 
@@ -191,11 +290,16 @@ Scripts, all standard library only, Python 3.11 or later:
   - witness evidence resting on two anchors.
 - **Real-format vectors** (§6.5):
   - RFC 3161 imprint, request nonce, ESSCertIDv2, critical timeStamping EKU, single SignerInfo, TSTInfo version, no duplicate signed attributes, messageDigest and RSA signature, and RFC 5280 path validation to the pinned root at `genTime`; `MANIFEST.json` records `openssl ts -verify` for every token, and the checker agrees;
-  - OpenTimestamps operations, proof of work, Merkle root, and linkage back from the pinned checkpoint header, with `blockTime` read from the header.
+  - OpenTimestamps operations, proof of work, Merkle root, and linkage back from the pinned checkpoint header, with `blockTime` read from the header;
+  - every Bitcoin attestation: one sufficiently deep attestation is enough, and the bound is the earliest qualifying block time (§6.2);
+  - the §6.2 limits: OpenTimestamps proof size, operations, path length, message length and trailing bytes, compact targets, and RFC 3161 request, OID and hash-parameter structure;
+  - `notAfter` rounded once, on the exact sum of `genTime` and accuracy;
+  - strict DER and the token structure for the whole RFC 3161 response and its TSTInfo, the certificate profile and 32-entry cap for the `certificates` field, and the signer chosen by the ESSCertID binding;
+  - evidences in order, each one's policy file read just before its own checks, stopping at the first refused evidence.
 - **Verification results** (§10). Recomputed and compared field by field: per-signature bounds over union-find independence classes; key events evaluated in two passes (standing, then disputes; no fixed point), with supersession and the own-standing exemption (B1–B3, D1, D2, E1); event identity by payload and signature; recovery keys; certificate-level revocation (D5); trust from quorum bounds only (S1); the claim compared with trusted signatures only (S11).
 - **Result equivalence** (`result-equivalence` fixtures): results that differ only by rejected events must agree byte for byte (E1).
 - **Links, sets, renderings and agent fixtures** as in the design: the report link; nonce freshness; the §11 allow-list with three fixed sentences, the ordering rule, 128-bit key display and the simulated-result marker (D6); and §19.
-- **Wrong-implementation self-test.** 46 cases: plausible wrong verifiers, renderings and decoders built in memory, each of which must be caught.
+- **Wrong-implementation self-test.** 51 cases: plausible wrong verifiers, renderings and decoders built in memory, each of which must be caught.
 - **Drift.** Every failure code appears in the design document and has a negative fixture.
 
 The A2A fixtures are **not validated against a published A2A schema** (none is committed upstream). The MCP tool fixture was validated against MCP `schema.json` `$defs/Tool` (design §19.4).
@@ -255,6 +359,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-duplicate-key` | `duplicate-key` | Duplicate JSON key; the strict parser refuses the file, so the code is in the file name |
 | `neg-duplicate-signer` | `envelope-shape` | The same key signs the envelope twice. |
 | `neg-e1-report-disputes-own-appointment` | `key-event-ignored` | E1 (review case): the successor's report disputes the rotation that gives it standing; successor reported untrusted. |
+| `neg-envelope-65-signatures` | `envelope-shape` | Design 10 step 1: an envelope with 65 signatures by 65 keys. |
+| `neg-envelope-before-witness-count` | `envelope-shape` | Design 10 step 1: a malformed envelope (wrong payloadType) and 65 witness evidences; the envelope is checked first. |
 | `neg-envelope-shape` | `envelope-shape` | Wrong DSSE payload type. |
 | `neg-event-identity-collision` | `key-event-ignored` | Enumeration finding: two signers of one statement collapsed into one event. |
 | `neg-event-order-dependent` | `key-event-ignored` | B2: a list-order evaluator ignores the retirement that precedes its rotation in the list. |
@@ -291,8 +397,27 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-opening-nonce-trailing-newline` | `nonce-invalid` | Trailing newline in catalogue opening nonce (CD-B2). |
 | `neg-opening-nonce-uppercase` | `nonce-invalid` | Uppercase hex in catalogue opening nonce (CD-B2). |
 | `neg-ordering-claim` | `ordering-claim` + `rendering-unlisted-line` | Two registrations' times presented as an order (S8). |
+| `neg-ots-4097-steps` | `evidence-shape` | Design 6.2 OpenTimestamps limits: 4,097 operations plus attestations. |
+| `neg-ots-above-checkpoint-invalid` | `result-mismatch` | A lone attestation above the checkpoint is reported invalid instead of insufficient-confirmations. |
+| `neg-ots-attestation-payload-trailing` | `evidence-shape` | Design 6.2 OpenTimestamps limits: A Bitcoin attestation payload with a byte after its height. |
+| `neg-ots-bound-from-lowest-height` | `result-mismatch` | The bound is taken from the lowest qualifying height (3), not the earliest block time (header 5). |
+| `neg-ots-first-attestation-only` | `quorum-miscount` | Only the first attestation is evaluated, so the deep one after it is ignored. |
+| `neg-ots-fork-in-fork` | `evidence-shape` | Design 6.2 OpenTimestamps limits: A fork branch that begins with another fork. |
+| `neg-ots-height-varuint-too-long` | `evidence-shape` | Design 6.2 OpenTimestamps limits: A Bitcoin attestation height written in ten bytes (varuints are read up to nine). |
+| `neg-ots-message-4097-bytes-append` | `evidence-shape` | Design 6.2 OpenTimestamps limits: An append that makes the message 4,097 bytes. |
+| `neg-ots-message-4097-bytes-prepend` | `evidence-shape` | Design 6.2 OpenTimestamps limits: A prepend that makes the message 4,097 bytes. |
+| `neg-ots-nbits-sign-bit-accepted` | `quorum-miscount` | The sign bit of nBits is ignored, so header 2 passes proof of work and the attestation is reported valid. |
+| `neg-ots-no-bitcoin-attestation` | `evidence-shape` | Design 6.2: a proof whose only attestation is of an unknown kind (neither Bitcoin nor pending). |
+| `neg-ots-path-257-operations` | `evidence-shape` | Design 6.2 OpenTimestamps limits: A path of 257 operations. |
+| `neg-ots-shallow-blocks-deep` | `quorum-miscount` | Draft-5 rule before this change: a too-recent attestation beside a deep one is reported insufficient-confirmations. |
+| `neg-ots-shallow-wrong-merkle-insufficient` | `result-mismatch` | The depth is checked before the Merkle root, so a too-recent attestation with a wrong Merkle root is reported insufficient-confirmations. |
+| `neg-ots-trailing-bytes` | `evidence-shape` | Design 6.2 OpenTimestamps limits: A byte after the end of the proof. |
+| `neg-ots-unsupported-op` | `evidence-shape` | Design 6.2 OpenTimestamps limits: A hexlify operation (0xf3), which is not supported. |
+| `neg-ots-wrong-target-before-operations` | `evidence-wrong-target` | Design 6.2: a proof for another digest whose operations are also malformed (a hexlify operation); the file digest is checked first. |
 | `neg-pending-counted` | `pending-counted` | A pending proof that states a block time. |
 | `neg-placeholder-unlabelled` | `placeholder-unlabelled` | Placeholder presented as a real token. |
+| `neg-policy-checkpoint-height-over-max` | `result-mismatch` | Policy bound: checkpoint 2^53, one past the largest accepted; the policy is refused. |
+| `neg-policy-min-confirmations-over-max` | `result-mismatch` | Policy bound: minConfirmations 2^53, one past the largest accepted; the policy is refused. |
 | `neg-policy-min-confirmations-zero` | `result-mismatch` | Draft-4 review: minConfirmations 0 would admit headers forged above the checkpoint; the policy is refused. |
 | `neg-policy-negative-lookback` | `result-mismatch` | Draft-4 review: a negative compromise look-back is refused. |
 | `neg-possession-mismatch` | `possession-mismatch` | Possession digest not computed from the content. |
@@ -301,12 +426,25 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-provenance-shape` | `provenance-shape` | Implementation commit is not an object id (B10). |
 | `neg-quorum-miscount` | `quorum-miscount` | The Rekor entry, which has no time, counted as a fourth root. |
 | `neg-quorum-same-anchor` | `quorum-miscount` | Two tokens under one CA counted as two roots (W3). |
+| `neg-real-33-certificates` | `evidence-shape` | Design 6.2 step 6: 33 entries in the certificates field (the TSA certificate and 32 copies of the test root certificate), one past the limit. |
+| `neg-real-decoy-malformed-oid-refuses` | `evidence-shape` | Design 6.2 step 6: The test root certificate with a non-minimal OID in its outer signatureAlgorithm, inserted first in the unsigned certificates field. Every entry must be a well-formed certificate, so anyone who can edit the token refuses it this way. |
+| `neg-real-decoy-unparseable-refuses` | `evidence-shape` | Design 6.2 step 6: An entry that is not a certificate, SEQUENCE { INTEGER 0 }, inserted first in the unsigned certificates field. Every entry must be a well-formed certificate, so anyone who can edit the token refuses it this way. |
 | `neg-real-expired-intermediate-accepted` | `quorum-miscount` | D4 (review case): TSA certificate under an intermediate that expired in 2021. The token is reported valid anyway. |
+| `neg-real-fractional-high-rounded-early` | `result-mismatch` | Design 6.2 step 11: whole seconds added and one second added for any fraction, one second early. |
+| `neg-real-fractional-long-fraction-truncated` | `result-mismatch` | Design 6.2 step 11: the genTime fraction cut to nine digits before rounding, one second early. |
+| `neg-real-fractional-low-rounded-per-part` | `result-mismatch` | Design 6.2 step 11: genTime and accuracy rounded up separately, one second late. |
+| `neg-real-header-file-missing-pending` | `evidence-shape` | Design 10 step 1: the proof is pending, and the header file it would need does not exist; the file is read before the evidence's own checks, so the verification is evidence-shape. A valid result is claimed anyway. |
+| `neg-real-header-file-missing-wrong-target` | `evidence-shape` | Design 10 step 1: the proof's file digest has one byte flipped, and the header file does not exist; the file is read before the evidence's own checks, so the verification is evidence-shape. A valid result is claimed anyway. |
 | `neg-real-issued-by-end-entity-accepted` | `quorum-miscount` | D4 (review case): TSA certificate issued by an end-entity (CA:FALSE) certificate. The token is reported valid anyway. |
 | `neg-real-ots-forked-headers` | `quorum-miscount` | D3 (review case): headers re-mined on the pinned first header at easy difficulty, attested time 2001-01-01; reported valid anyway. |
 | `neg-real-ots-other-chain` | `quorum-miscount` | Header file that does not contain the attested block; the proof is reported valid anyway. |
 | `neg-real-ots-wrong-target` | `evidence-wrong-target` | A real-format proof for another digest. |
+| `neg-real-root-certificate-missing` | `evidence-shape` | Design 10 step 1: the root certificate file the TSA evidence needs does not exist; the verification is refused, and the result is claimed anyway. |
+| `neg-real-root-certificate-missing-imprint` | `evidence-shape` | Design 10 step 1: the token's imprint has one byte flipped, and the root certificate file does not exist; the file is read before the evidence's own checks, so the verification is evidence-shape. A valid result is claimed anyway. |
 | `neg-real-root-not-pinned` | `quorum-miscount` | Pinned root file does not hash to the anchor; the token is reported valid anyway. |
+| `neg-real-two-faults-header-then-imprint` | `evidence-shape` | Design 10 step 1: evidence 0's header file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape. A valid result is claimed anyway; the checker reports `evidence-shape`. |
+| `neg-real-two-faults-imprint-then-header` | `result-mismatch` | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. A valid result is claimed anyway; the checker reports `result-mismatch`. |
+| `neg-real-two-faults-imprint-then-wrong-digest` | `tsa-imprint-mismatch` | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1 a proof for another digest; evidence 0 is refused first, so only its code is reported. |
 | `neg-reference-jump-transposed` | `reference-mismatch` | Two characters two apart swapped: Luhn mod 32 gives them the same weight, so the check character misses it and only the bundle comparison catches it. |
 | `neg-reference-letter-U` | `reference-shape` | U is not in the alphabet. |
 | `neg-reference-look-alike-I` | `reference-shape` | Look-alike I is not in the alphabet. |
@@ -345,11 +483,47 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-time-in-statement` | `time-in-statement` | A 'provedAt' written by the registrant. |
 | `neg-trust-by-hint` | `key-identity-by-hint` | B3: the policy lists trusted keys by their 64-bit keyid. |
 | `neg-trust-without-quorum` | `trust-without-quorum` | S1: trust after a key event decided on one source. |
+| `neg-tsa-accuracy-past-9999` | `evidence-shape` | Design 6.2 step 11: the token's accuracy puts notAfter one second past 9999-12-31T23:59:59Z, so the verification is evidence-shape; a valid result is claimed anyway. |
 | `neg-tsa-eku-invalid` | `tsa-eku-invalid` | Re-signed by a TSA certificate whose timeStamping EKU is not critical. |
+| `neg-tsa-ess-hash-params` | `tsa-signing-cert-mismatch` | Design 6.2 step 3: a token re-signed so that its first ESSCertIDv2 names SHA-384 with INTEGER parameters (the hash itself is right; openssl ts -verify accepts it). A malformed ESSCertIDv2 binds no certificate, so no signer is found. |
+| `neg-tsa-ess-trailing-element` | `tsa-signing-cert-mismatch` | Design 6.2 step 3: a token re-signed so that its first ESSCertIDv2 has an extra NULL after the hash (the hash itself is right). A malformed ESSCertIDv2 binds no certificate, so no signer is found. |
 | `neg-tsa-imprint-mismatch` | `tsa-imprint-mismatch` | A real token over another digest (the statement bytes). |
 | `neg-tsa-nonce-mismatch` | `tsa-nonce-mismatch` | Token nonce differs from the request nonce: a possibly replayed response. |
+| `neg-tsa-request-certreq-false` | `evidence-shape` | Design 6.2 RFC 3161 requests: A request with certReq explicitly FALSE, which DER forbids for a DEFAULT value. |
+| `neg-tsa-request-empty-string` | `evidence-shape` | Design 6.2 RFC 3161 requests and hash parameters: An empty request string, which is a request that cannot be read, not an absent one. |
+| `neg-tsa-request-extensions-empty` | `evidence-shape` | Design 6.2 RFC 3161 requests and hash parameters: A request with an empty extensions field. |
+| `neg-tsa-request-hash-params` | `evidence-shape` | Design 6.2 RFC 3161 requests: A request whose hash AlgorithmIdentifier has parameters other than NULL. |
+| `neg-tsa-request-imprint-algorithm` | `tsa-nonce-mismatch` | Design 6.2 RFC 3161 requests and hash parameters: A request naming SHA-384 for the same digest bytes, so its imprint algorithm differs from the token's. |
+| `neg-tsa-request-misordered` | `evidence-shape` | Design 6.2 RFC 3161 requests: A request with certReq before the nonce. |
+| `neg-tsa-request-no-nonce` | `tsa-nonce-mismatch` | Design 6.2 RFC 3161 requests: A request without a nonce. |
+| `neg-tsa-request-nonce-non-minimal` | `evidence-shape` | Design 6.2 RFC 3161 requests and hash parameters: A request whose nonce INTEGER has a superfluous leading zero byte. |
+| `neg-tsa-request-policy-non-minimal` | `evidence-shape` | Design 6.2 RFC 3161 requests: A request whose reqPolicy OID has a non-minimal sub-identifier. |
+| `neg-tsa-request-version-2` | `evidence-shape` | Design 6.2 RFC 3161 requests and hash parameters: A request with version 2. |
 | `neg-tsa-signature-invalid` | `tsa-signature-invalid` | genTime edited after signing: messageDigest no longer matches. |
+| `neg-tsa-signer-lookalike-only` | `tsa-signing-cert-mismatch` | Design 6.2 step 3: the TSA certificate is replaced by a copy with its last signature byte flipped. No certificate with the SignerInfo's issuer and serial has the hash the ESSCertID binds. |
+| `neg-tsa-signer-wide-arc-eku` | `evidence-shape` | A valid token (openssl ts -verify OK) whose TSA certificate's extended key usage lists timeStamping and 2.25.<128-bit arc>. EKU purposes are decoded, so the entry is not a well-formed certificate and the token is refused. |
+| `neg-tsa-signer-wide-arc-extension` | `evidence-shape` | A valid token (openssl ts -verify OK) whose TSA certificate carries a non-critical extension with OID 2.25.<128-bit arc>. An extnID is decoded and an arc of 2^64 or more is refused, so the entry is not a well-formed certificate and the token is refused. |
 | `neg-tsa-signing-cert-mismatch` | `tsa-signing-cert-mismatch` | ESSCertIDv2 names another certificate (RFC 5816). |
+| `neg-tsa-strict-der-decoy-dn-type` | `evidence-shape` | Design 6.2 strict DER: a decoy certificate placed first has a subject attribute type OID 55 80 03 (a sub-identifier starting with 0x80). The token is refused. |
+| `neg-tsa-strict-der-decoy-serial` | `evidence-shape` | Design 6.2 strict DER: a decoy certificate placed first has a serial number with a superfluous leading zero byte. The token is refused. |
+| `neg-tsa-strict-der-status` | `evidence-shape` | Design 6.2 strict DER: the PKIStatusInfo status INTEGER is written 02 02 00 00, not minimal. The token is refused. |
+| `neg-tsa-strict-der-unsigned-boolean` | `evidence-shape` | Design 6.2 strict DER: an unsigned attribute holds the BOOLEAN 01, which DER writes only as 00 or FF. The token is refused. |
+| `neg-tsa-structure-attribute-values-tag` | `evidence-shape` | Design 6.2 token structure: the first signed attribute's values are a TeletexString instead of a SET. |
+| `neg-tsa-structure-content-type-missing` | `tsa-signature-invalid` | Design 6.2 token structure: the contentType signed attribute's OID is changed, so the contentType attribute is missing. |
+| `neg-tsa-structure-digest-algorithm-set` | `evidence-shape` | Design 6.2 token structure: the first digestAlgorithms entry is a SET, not an AlgorithmIdentifier SEQUENCE. |
+| `neg-tsa-structure-econtent-tag` | `evidence-shape` | Design 6.2 token structure: the eContent is a UTF8String instead of an OCTET STRING. |
+| `neg-tsa-structure-ess-cert-id-tag` | `tsa-signing-cert-mismatch` | Design 6.2 token structure: the first ESSCertIDv2 is a private-class primitive instead of a SEQUENCE, so it binds no certificate. |
+| `neg-tsa-structure-gentime-non-ascii` | `evidence-shape` | Design 6.2 token structure: a genTime byte is 0xE3, not an ASCII digit. |
+| `neg-tsa-structure-message-digest-missing` | `tsa-signature-invalid` | Design 6.2 token structure: the messageDigest signed attribute's OID is changed, so the messageDigest attribute is missing. |
+| `neg-tsa-structure-signed-attribute-tag` | `evidence-shape` | Design 6.2 token structure: the first signed attribute is a SET instead of a SEQUENCE. |
+| `neg-tsa-structure-signeddata-version-4` | `evidence-shape` | Design 6.2 token structure: SignedData version 4; it must be 3. |
+| `neg-tsa-structure-signerinfo-tag` | `tsa-signature-invalid` | Design 6.2 token structure: the only signerInfos entry is a context-tagged primitive instead of a SignerInfo SEQUENCE, so there is no SignerInfo. |
+| `neg-tsa-structure-signerinfo-version-3` | `evidence-shape` | Design 6.2 token structure: SignerInfo version 3; with issuerAndSerialNumber it must be 1. |
+| `neg-tsa-structure-status-2` | `evidence-shape` | Design 6.2 token structure: PKIStatusInfo status 2 (rejection); only 0 and 1 are granted. |
+| `neg-tsa-structure-tstinfo-serial-tag` | `evidence-shape` | Design 6.2 token structure: the TSTInfo serialNumber is an ENUMERATED instead of an INTEGER. |
+| `neg-tsa-structure-wrapper-tag` | `evidence-shape` | Design 6.2 token structure: the ContentInfo content wrapper tagged [2] instead of [0]. |
+| `neg-tsa-token-hash-params` | `evidence-shape` | Design 6.2 RFC 3161 requests and hash parameters: A token whose SignerInfo digestAlgorithm (unsigned) has parameters other than NULL. |
+| `neg-witness-65-nested` | `witness-shape` | Design 10 step 1: 64 witness evidences, the first holding one more in its witness bundle: 65 in all. |
 | `neg-witness-authorship` | `authorship-claim` | Witness statement asserts the caller is the author. |
 | `neg-witness-duplicate-data` | `a2a-shape` | Hosted request part restriction: witness-duplicate-data. |
 | `neg-witness-empty-parts` | `a2a-shape` | Hosted request part restriction: witness-empty-parts. |
@@ -401,4 +575,6 @@ python3 -I test-vectors/registration/enumerate_key_events.py      # about a minu
 git status --short test-vectors/registration   # rebuilt files must be unchanged
 # only after a change to the registration statement (needs the local openssl; contacts nothing):
 python3 -I test-vectors/registration/make_real_vectors.py
+# only to remake the fractional-time tokens of section 6.2 step 11 (same conditions):
+python3 -I test-vectors/registration/make_real_vectors.py --fractional
 ```
