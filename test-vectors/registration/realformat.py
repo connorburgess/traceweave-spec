@@ -1321,7 +1321,7 @@ def ots_parse(data, expected_digest=None):
     if len(data) > OTS_MAX_PROOF_BYTES:
         raise Bad("evidence-shape", "proof larger than 1 MiB")
     r = _Reader(data)
-    if r.take(len(OTS_MAGIC)) != OTS_MAGIC or r.take(1) != b"\x01":
+    if r.take(len(OTS_MAGIC)) != OTS_MAGIC or r.varuint() != 1:  # the version, a varuint, in any of its encodings
         raise Bad("evidence-shape", "not an OpenTimestamps proof, version 1")
     if r.take(1) != b"\x08":
         raise Bad("evidence-shape", "file hash op must be sha256")

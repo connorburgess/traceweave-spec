@@ -105,6 +105,9 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-ots-valid-then-wrong-merkle.json` | verification-result | A valid attestation at height 4, then one naming height 3 for the commitment of height 4 (wrong Merkle root). OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:12:00Z. |
 | `fixtures/verification-result-ots-wrong-merkle-beside-shallow.json` | verification-result | A wrong-Merkle attestation at height 3 beside a correct one at height 10 (too recent). OpenTimestamps outcome `insufficient-confirmations`. |
 | `fixtures/verification-result-ots-wrong-merkle-then-valid.json` | verification-result | An attestation naming height 3 for the commitment of height 4 (wrong Merkle root), then a valid one at height 4. OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:12:00Z. |
+| `fixtures/verification-result-placeholder-bound-past-9999-not-simulated.json` | verification-result | Design 6.2 step 11: without a simulated result no placeholder bound is computed, so a placeholder whose bound would pass 9999-12-31T23:59:59Z is `placeholder`, not refused. |
+| `fixtures/verification-result-placeholder-free-strings.json` | verification-result | Design 6.2: a placeholder's nonces, policyOid and certificate digest are strings compared as written; the nonces match, and policyOid x is not listed, so the outcome is `wrong-policy`. |
+| `fixtures/verification-result-placeholder-notice-prefix.json` | verification-result | Design 6.2: a placeholder's notice need only start with PLACEHOLDER, as its token must. |
 | `fixtures/verification-result-placeholder-policy-oid-string.json` | verification-result | Simulated: a placeholder policyOid 1.40.5 (not a canonical OID) listed verbatim in the policy still matches, because placeholder policy OIDs are compared as strings. |
 | `fixtures/verification-result-real-32-certificates.json` | verification-result | Design 6.2 step 6: 32 entries in the certificates field, the most accepted, all well-formed; repeats count as entries. The token is valid. |
 | `fixtures/verification-result-real-accuracy-at-9999.json` | verification-result | Design 6.2 step 11: the token's accuracy puts notAfter exactly at 9999-12-31T23:59:59Z, the latest accepted; the token is valid. |
@@ -119,6 +122,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-issued-by-end-entity.json` | verification-result | D4: TSA certificate issued by an end-entity (CA:FALSE) certificate. Outcome `path-invalid`. |
 | `fixtures/verification-result-real-min-confirmations-max.json` | verification-result | Policy bound: minConfirmations 2^53 - 1, the largest accepted; no height qualifies. OpenTimestamps outcome `insufficient-confirmations`. |
 | `fixtures/verification-result-real-nesting-at-limit.json` | verification-result | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
+| `fixtures/verification-result-real-ots-version-long.json` | verification-result | Design 6.2: an OpenTimestamps proof's version is a varuint, read in any of its encodings; 81 00 is 1, and the proof is valid. |
 | `fixtures/verification-result-real-path-lookalike-1024-first.json` | verification-result | Design 6.2 step 6: a look-alike of Int One with a 1,024-bit key, placed before the real Int One; the valid path through Int One is found. Outcome `valid`. |
 | `fixtures/verification-result-real-path-lookalike-1024-last.json` | verification-result | Design 6.2 step 6: a look-alike of Int One with a 1,024-bit key, placed after the real Int One; the token is valid. Outcome `valid`. |
 | `fixtures/verification-result-real-path-lookalike-exponent-first.json` | verification-result | Design 6.2 step 6: a look-alike of Int One with exponent 2^32 + 1, placed before the real Int One; the valid path through Int One is found. Outcome `valid`. |
@@ -130,6 +134,8 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-path-root-revoked.json` | verification-result | Design 6.2 step 6: the policy revokes the pinned root certificate itself, without a reasonCode; it is on every path, so the outcome is `revoked`. Outcome `revoked`. |
 | `fixtures/verification-result-real-path-unsupported-only.json` | verification-result | Design 6.2 step 6: the only certificate named Int One has a 1,024-bit key, so no valid path exists and an unsupported link was reached; outcome `unsupported`. Outcome `unsupported`. |
 | `fixtures/verification-result-real-policy-large-arc.json` | verification-result | Design 6.2: TSTInfo.policy 2.25.329800735698586629295641978511506172918 has a 128-bit arc; it is well-formed and matches the policy's entry by DER bytes, so the token is valid. |
+| `fixtures/verification-result-real-policy-no-checkpoint.json` | verification-result | Design 6.3: the Bitcoin root names no checkpoint; the policy is accepted and the proof is `unsupported`. |
+| `fixtures/verification-result-real-policy-no-min-confirmations.json` | verification-result | Design 6.3: the Bitcoin root names no minConfirmations, which then is 1; the proof is valid. |
 | `fixtures/verification-result-real-policy-oid-1024-chars.json` | verification-result | Design 6.2 step 7: the token's policy is 2.999.<ones> of 1,024 characters, and the policy lists exactly that OID, the longest accepted; the token is valid. |
 | `fixtures/verification-result-real-policy-oid-1025-chars.json` | verification-result | Design 6.2 step 7: the token's policy is 2.999.<ones> of 1,025 characters, and the policy lists exactly that OID, one character past the limit, so the entry is not canonical and never matches; outcome `wrong-policy`. |
 | `fixtures/verification-result-real-policy-oid-not-canonical.json` | verification-result | Design 6.2 step 7: policy OIDs are matched by DER bytes, and configured strings that are not canonical OIDs (2.999.01, 2.999.1.0., 02.999.1) never match the token's 2.999.1; outcome `wrong-policy`. |
@@ -143,6 +149,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-signer-key-exponent-even.json` | verification-result | Design 6.2 (D7): the signer certificate's RSA key has the even exponent 65,536, so the token's signature is not checked and the outcome is `unsupported`. |
 | `fixtures/verification-result-real-signer-lookalike-first.json` | verification-result | Design 6.2 step 3: a copy of the TSA certificate with its last signature byte flipped, placed first. It has the SignerInfo's issuer and serial but not the hash the ESSCertID binds, so the real certificate is the signer and the token is valid. |
 | `fixtures/verification-result-real-signer-wide-arc-dn.json` | verification-result | Design 6.2 step 6: the TSA certificate's subject DN has an attribute of type 2.25.<128-bit arc>. DN attribute types are compared as bytes and never decoded, so the certificate is read and the token is valid. |
+| `fixtures/verification-result-real-unlisted-root-unread.json` | verification-result | Design 10 step 1: an evidence whose root the policy does not list is `untrusted-root`, and its proof is never read, so version 2 (which would be evidence-shape) is not seen. |
 | `fixtures/verification-result-real-unsigned-attribute.json` | verification-result | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 | `fixtures/verification-result-real-unused-root-missing-file.json` | verification-result | Design 10 step 1: the policy lists a further TSA root whose rootCertificate file does not exist; no evidence uses it, so it is never read and both evidences are valid. |
 | `fixtures/verification-result-real.json` | verification-result | Not simulated: both real-format evidences verify; anchors computed from the pinned root certificate and header file. |
@@ -154,6 +161,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-revoked-one-unit.json` | verification-result | D5: the revocation names signing certificate 1; certificate 2's token under the same root stays valid. |
 | `fixtures/verification-result-revoked-retaining.json` | verification-result | TSA A revoked as superseded after genTime: its earlier token stays valid. |
 | `fixtures/verification-result-revoked.json` | verification-result | TSA A revoked without a reasonCode: all its tokens are invalid (RFC 3161 section 4 item 1). |
+| `fixtures/verification-result-root-kind-other.json` | verification-result | Design 6.3: an RFC 3161 evidence whose root kind is log-key names no root the policy lists for it; `untrusted-root`, not refused. |
 | `fixtures/verification-result-rotation-applied.json` | verification-result | The successor is trusted for signatures bounded after the rotation. |
 | `fixtures/verification-result-rotation-conflict.json` | verification-result | D2: a second, different rotation of an already-rotated key is `ignored-superseded`; the first successor stays trusted. |
 | `fixtures/verification-result-rotation-hijack.json` | verification-result | B1: the rotation falls inside the later compromise window, so it is `disputed` and the thief's key gains no trust. |
@@ -176,11 +184,17 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-one-source.json` | bundle | Only one time source (TSA A) for the creator's signature. |
 | `aux/bundle-other-catalogue.json` | bundle | Registration committing to another catalogue. |
 | `aux/bundle-other-profile.json` | bundle | Registration under a different profile version. |
+| `aux/bundle-placeholder-accuracy-late.json` | bundle | Design 6.2: a placeholder's accuracySeconds is -1 and the next evidence's nonce differs from its request's; the nonce fault is reported, because an accuracy that is not a count is refused only after every other fault of the evidence list. |
+| `aux/bundle-placeholder-accuracy-minus-zero.json` | bundle | Design 6.2: a placeholder's accuracySeconds is -0, so the verification is evidence-shape. |
+| `aux/bundle-placeholder-bound-past-9999.json` | bundle | A placeholder token with genTime 9999-12-31T23:59:59Z and accuracy 1 s. |
+| `aux/bundle-placeholder-free-strings.json` | bundle | A placeholder token whose nonce, requestNonce, policyOid and certificate digest are free strings. |
+| `aux/bundle-placeholder-notice-prefix.json` | bundle | bundle-three-roots whose TSA B placeholder carries another notice starting PLACEHOLDER. |
 | `aux/bundle-real-decoy-first.json` | bundle | A valid token under an intermediate, with a decoy certificate of the same name inserted first; path building backtracks and the token is valid. |
 | `aux/bundle-real-ecdsa.json` | bundle | D7: a valid token from an ECDSA TSA; this checker reports it `unsupported`, never as a forgery. |
 | `aux/bundle-real-expired-intermediate.json` | bundle | TSA certificate under an intermediate that expired in 2021. |
 | `aux/bundle-real-issued-by-end-entity.json` | bundle | TSA certificate issued by an end-entity (CA:FALSE) certificate. |
 | `aux/bundle-real-nesting-at-limit.json` | bundle | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
+| `aux/bundle-real-ots-version-long.json` | bundle | The real proof with its version, 1, written as the varuint 81 00. |
 | `aux/bundle-real-path-lookalike-1024-first.json` | bundle | Design 6.2 step 6: a look-alike of Int One with a 1,024-bit key, placed before the real Int One; the valid path through Int One is found. |
 | `aux/bundle-real-path-lookalike-1024-last.json` | bundle | Design 6.2 step 6: a look-alike of Int One with a 1,024-bit key, placed after the real Int One; the token is valid. |
 | `aux/bundle-real-path-lookalike-exponent-first.json` | bundle | Design 6.2 step 6: a look-alike of Int One with exponent 2^32 + 1, placed before the real Int One; the valid path through Int One is found. |
@@ -199,8 +213,10 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-signer-key-8193-bits.json` | bundle | The signer certificate's RSA key has an 8,193-bit modulus, one bit past the range. |
 | `aux/bundle-real-signer-key-exponent-2-32-plus-1.json` | bundle | The signer certificate's RSA key has the exponent 2^32 + 1, past the range. |
 | `aux/bundle-real-signer-key-exponent-even.json` | bundle | The signer certificate's RSA key has the even exponent 65,536. |
+| `aux/bundle-real-unlisted-root-unread.json` | bundle | The real proof with version 2, under a root the policy does not list. |
 | `aux/bundle-real-witness-two-faults-imprint-then-root.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0 has a wrong imprint and evidence 1's root certificate file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-witness-two-faults-root-then-imprint.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0's root certificate file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape. |
+| `aux/bundle-root-kind-other.json` | bundle | Evidence 0, an RFC 3161 placeholder, names root kind log-key. |
 | `aux/bundle-same-anchor.json` | bundle | Two TSA tokens under one trust anchor. |
 | `aux/bundle-second-successor-late.json` | bundle | A registration signed by the second successor, 2026-12-15. |
 | `aux/bundle-second-successor.json` | bundle | A registration signed by the second successor, 2026-12-10. |
@@ -280,7 +296,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 241 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 269 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -427,6 +443,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-envelope-shape` | `envelope-shape` | Wrong DSSE payload type. |
 | `neg-event-identity-collision` | `key-event-ignored` | Enumeration finding: two signers of one statement collapsed into one event. |
 | `neg-event-order-dependent` | `key-event-ignored` | B2: a list-order evaluator ignores the retirement that precedes its rotation in the list. |
+| `neg-evidence-index-boolean` | `evidence-shape` | Design 6.6: a renewal's evidenceIndex is true, not an integer. |
 | `neg-evidence-shape` | `evidence-shape` | Malformed genTime. |
 | `neg-evidence-target-base64` | `evidence-wrong-target` | Token over the base64 text of the signature, not its raw bytes (A1). |
 | `neg-evidence-wrong-target` | `evidence-wrong-target` | Token over the statement bytes, not over the signature. |
@@ -439,6 +456,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-json-nested-depth-65` | `envelope-shape` | Design 10 step 1: 15 witness bundles nested inside one another, JSON depth 65; a document nested more than 64 levels deep is not strict JSON. |
 | `neg-key-bound-misattributed` | `key-bound-misattributed` | A later co-signature inherits the earlier signature's bound (W8). |
 | `neg-key-bound-misattributed-rendering` | `key-bound-misattributed` | The co-signer is given the first signature's bound (W8). |
+| `neg-key-event-bundle-version-missing` | `envelope-shape` | A key-event bundle with no bundleVersion; it must carry the fixed bundle version. |
+| `neg-key-event-bundle-version` | `envelope-shape` | A key-event bundle with an earlier version string; it must carry the fixed bundle version. |
 | `neg-key-event-ignored` | `key-event-ignored` | A compromise event covering the bound is ignored; signer still `trusted` (W10). |
 | `neg-key-event-shape` | `key-event-shape` | Compromise event without its claimed start. |
 | `neg-key-event-subject-mismatch` | `key-event-shape` | B3: the event's keyid hint names the creator key but its subject digest names another key. |
@@ -479,12 +498,25 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-ots-unsupported-op` | `evidence-shape` | Design 6.2 OpenTimestamps limits: A hexlify operation (0xf3), which is not supported. |
 | `neg-ots-wrong-target-before-operations` | `evidence-wrong-target` | Design 6.2: a proof for another digest whose operations are also malformed (a hexlify operation); the file digest is checked first. |
 | `neg-pending-counted` | `pending-counted` | A pending proof that states a block time. |
+| `neg-placeholder-accuracy-late` | `result-mismatch` | Design 6.2: a placeholder's accuracySeconds is -1 and the next evidence's nonce differs from its request's; the nonce fault is reported, because an accuracy that is not a count is refused only after every other fault of the evidence list. A valid result is claimed anyway. |
+| `neg-placeholder-accuracy-minus-zero` | `evidence-shape` | Design 6.2: a placeholder's accuracySeconds is -0, so the verification is evidence-shape. A valid result is claimed anyway. |
+| `neg-placeholder-bound-past-9999-simulated` | `evidence-shape` | Design 6.2 step 11: with a simulated result the placeholder's bound is computed, and one past 9999-12-31T23:59:59Z makes the verification evidence-shape. A result is claimed anyway. |
+| `neg-placeholder-labelled-real` | `placeholder-unlabelled` | Design 6.2: placeholder data (a token and notice starting PLACEHOLDER) labelled `placeholder: false`; the labels are read before any file the root names, so the missing root certificate is never reported. |
+| `neg-placeholder-not-boolean` | `evidence-shape` | Design 6.2: an evidence's placeholder is 1, not a boolean. |
+| `neg-placeholder-token-missing` | `evidence-shape` | Design 6.2: a placeholder evidence with no token. |
+| `neg-placeholder-token-not-string` | `evidence-shape` | Design 6.2: a placeholder whose token is a number. |
 | `neg-placeholder-unlabelled` | `placeholder-unlabelled` | Placeholder presented as a real token. |
+| `neg-policy-accuracy-negative` | `result-mismatch` | Policy: a root's accuracySeconds -1. A policy number is a plain integer in its range, so the policy is refused. |
+| `neg-policy-accuracy-over-max` | `result-mismatch` | Policy: a root's accuracySeconds 2^53. A policy number is a plain integer in its range, so the policy is refused. |
 | `neg-policy-checkpoint-height-over-max` | `result-mismatch` | Policy bound: checkpoint 2^53, one past the largest accepted; the policy is refused. |
+| `neg-policy-lookback-minus-zero` | `result-mismatch` | Policy: compromiseLookbackSeconds -0. A policy number is a plain integer in its range, so the policy is refused. |
 | `neg-policy-min-confirmations-over-max` | `result-mismatch` | Policy bound: minConfirmations 2^53, one past the largest accepted; the policy is refused. |
 | `neg-policy-min-confirmations-zero` | `result-mismatch` | Draft-4 review: minConfirmations 0 would admit headers forged above the checkpoint; the policy is refused. |
 | `neg-policy-negative-lookback` | `result-mismatch` | Draft-4 review: a negative compromise look-back is refused. |
+| `neg-policy-number-exponent` | `result-mismatch` | Policy: quorum written 2e0, a number with an exponent. A policy number is a plain integer in its range, so the policy is refused. |
+| `neg-policy-quorum-minus-zero` | `result-mismatch` | Policy: quorum -0. A policy number is a plain integer in its range, so the policy is refused. |
 | `neg-policy-quorum-over-max` | `result-mismatch` | Policy bound: quorum 2^53, one past the largest accepted; the policy is refused. |
+| `neg-policy-time-trailing-newline` | `result-mismatch` | Policy: verificationTime followed by a line feed; nothing may follow the Z, so the policy is refused. |
 | `neg-possession-mismatch` | `possession-mismatch` | Possession digest not computed from the content. |
 | `neg-predicate-type` | `predicate-type` | Draft-2 predicate type. |
 | `neg-profile-mismatch` | `profile-mismatch` | Registered profile differs from the report's. |
@@ -501,9 +533,12 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-real-header-file-missing-pending` | `evidence-shape` | Design 10 step 1: the proof is pending, and the header file it would need does not exist; the file is read before the evidence's own checks, so the verification is evidence-shape. A valid result is claimed anyway. |
 | `neg-real-header-file-missing-wrong-target` | `evidence-shape` | Design 10 step 1: the proof's file digest has one byte flipped, and the header file does not exist; the file is read before the evidence's own checks, so the verification is evidence-shape. A valid result is claimed anyway. |
 | `neg-real-issued-by-end-entity-accepted` | `quorum-miscount` | D4 (review case): TSA certificate issued by an end-entity (CA:FALSE) certificate. The token is reported valid anyway. |
+| `neg-real-labelled-placeholder` | `placeholder-unlabelled` | Design 6.2: a real token labelled placeholder: true. |
 | `neg-real-ots-forked-headers` | `quorum-miscount` | D3 (review case): headers re-mined on the pinned first header at easy difficulty, attested time 2001-01-01; reported valid anyway. |
 | `neg-real-ots-other-chain` | `quorum-miscount` | Header file that does not contain the attested block; the proof is reported valid anyway. |
 | `neg-real-ots-wrong-target` | `evidence-wrong-target` | A real-format proof for another digest. |
+| `neg-real-policy-no-header-file` | `evidence-shape` | Design 10 step 1: the root an evidence names has no headerFile; like a file that cannot be read, the verification is evidence-shape. A valid result is claimed anyway. |
+| `neg-real-policy-no-root-certificate` | `evidence-shape` | Design 10 step 1: the root an evidence names has no rootCertificate; like a file that cannot be read, the verification is evidence-shape. A valid result is claimed anyway. |
 | `neg-real-root-certificate-missing` | `evidence-shape` | Design 10 step 1: the root certificate file the TSA evidence needs does not exist; the verification is refused, and the result is claimed anyway. |
 | `neg-real-root-certificate-missing-imprint` | `evidence-shape` | Design 10 step 1: the token's imprint has one byte flipped, and the root certificate file does not exist; the file is read before the evidence's own checks, so the verification is evidence-shape. A valid result is claimed anyway. |
 | `neg-real-root-not-pinned` | `quorum-miscount` | Pinned root file does not hash to the anchor; the token is reported valid anyway. |
@@ -536,18 +571,27 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-retired-key-rotates-same-time` | `key-event-ignored` | D1 (review case): equal proved times; the thief's key reported trusted. |
 | `neg-revocation-by-root` | `result-mismatch` | D5 (review case): one revoked TSA certificate invalidates every TSA under the same root. |
 | `neg-revocation-ignored` | `result-mismatch` | A key-compromise revocation ignored. |
+| `neg-root-kind-not-string` | `root-not-anchored` | Design 6.2: an evidence's root kind is a number. |
 | `neg-root-not-anchored` | `root-not-anchored` | Root named by a producer-written label instead of a trust anchor (W3). |
 | `neg-rotation-hijack` | `key-event-ignored` | B1: the thief's successor key reported `trusted`. |
+| `neg-signature-index-fraction` | `envelope-shape` | Design 10 step 1: an evidence's target signatureIndex is written 0.0; a number with a fraction makes the bundle not strict JSON. |
+| `neg-signature-index-minus-zero` | `evidence-shape` | Design 10 step 1: an evidence's target signatureIndex is -0. |
 | `neg-signature-index-out-of-range` | `evidence-shape` | Target names a signature the envelope does not have. |
 | `neg-signature-invalid` | `signature-invalid` | Claimed time edited after signing. |
 | `neg-simulated-unmarked` | `simulated-unmarked` | D6 (review case): a rendering of a simulated result without the marker line. |
 | `neg-single-verdict` | `single-verdict` | Adds a single 'authentic' verdict. |
 | `neg-statement-digest` | `statement-digest` | The link names a different statement. |
+| `neg-statement-duplicate-key` | `duplicate-key` | Design 10 step 1: the signed statement repeats a key; parsed strictly, it is duplicate-key. |
 | `neg-statement-shape` | `statement-shape` | Unknown predicate field. |
 | `neg-subject-mismatch` | `subject-mismatch` | Links the candidate's digest instead of the registered reference. |
 | `neg-subject-name` | `subject-name` | A path as subject name. |
 | `neg-subject-unsupplied-match` | `result-mismatch` | Reports `match` without the file (W6b). |
+| `neg-target-sha256-not-hex` | `evidence-shape` | Design 6.2: an evidence's target sha256 is not 64 hexadecimal digits. |
+| `neg-target-sha256-number` | `evidence-shape` | Design 6.2: an evidence's target sha256 is a number. |
+| `neg-time-fraction` | `evidence-shape` | A placeholder genTime with a fraction of a second; a time is exactly YYYY-MM-DDTHH:MM:SSZ with ASCII digits, so the evidence is malformed. |
 | `neg-time-in-statement` | `time-in-statement` | A 'provedAt' written by the registrant. |
+| `neg-time-lowercase-t` | `evidence-shape` | A placeholder genTime with a lowercase t; a time is exactly YYYY-MM-DDTHH:MM:SSZ with ASCII digits, so the evidence is malformed. |
+| `neg-time-non-ascii-digits` | `evidence-shape` | A placeholder genTime written with Arabic-Indic digits; a time is exactly YYYY-MM-DDTHH:MM:SSZ with ASCII digits, so the evidence is malformed. |
 | `neg-trust-by-hint` | `key-identity-by-hint` | B3: the policy lists trusted keys by their 64-bit keyid. |
 | `neg-trust-without-quorum` | `trust-without-quorum` | S1: trust after a key event decided on one source. |
 | `neg-tsa-accuracy-past-9999` | `evidence-shape` | Design 6.2 step 11: the token's accuracy puts notAfter one second past 9999-12-31T23:59:59Z, so the verification is evidence-shape; a valid result is claimed anyway. |

@@ -158,16 +158,10 @@ class ReleaseRequirementTests(unittest.TestCase):
         add('root-invalid-anchor', lambda p: p['timeRoots'][0].__setitem__('anchorSha256', 'bad'))
         for value in (0, True, 1.5):
             add('root-confirmations', lambda p, v=value: p['timeRoots'][1].__setitem__('minConfirmations', v))
-        add('root-missing-confirmations', lambda p: p['timeRoots'][1].pop('minConfirmations'))
-        add('root-missing-checkpoint', lambda p: p['timeRoots'][1].pop('checkpoint'))
         for key in ('height', 'headerSha256'):
             add('root-missing-checkpoint-field', lambda p, k=key: p['timeRoots'][1]['checkpoint'].pop(k))
         for key, value in [('height', -1), ('height', True), ('headerSha256', 'bad')]:
             add('root-invalid-checkpoint', lambda p, k=key, v=value: p['timeRoots'][1]['checkpoint'].__setitem__(k, v))
-        def no_headers(p):
-            p['timeRoots'][1].pop('headerFile')
-            p['timeRoots'][1].pop('checkpoint')
-        add('root-missing-checkpoint-without-header-file', no_headers)
         def bad_confirmations_no_headers(p):
             p['timeRoots'][1].pop('headerFile')
             p['timeRoots'][1]['minConfirmations'] = 0
@@ -177,6 +171,15 @@ class ReleaseRequirementTests(unittest.TestCase):
                 out = set()
                 r.check_result(result, base['fixture'], out)
                 self.assertTrue(out, 'invalid policy accepted')
+        # minConfirmations (1 when absent) and the checkpoint are optional, as in both verifiers: such a policy is
+        # accepted, and a Bitcoin proof under a root without a checkpoint is `unsupported` (design 6.2, 6.3).
+        for name, change in [('root-missing-confirmations', lambda p: p['timeRoots'][1].pop('minConfirmations')),
+                             ('root-missing-checkpoint', lambda p: p['timeRoots'][1].pop('checkpoint'))]:
+            policy = copy.deepcopy(base['object']['policy'])
+            change(policy)
+            with self.subTest(case=name):
+                out = set()
+                self.assertTrue(r.check_policy(policy, out, simulated=False), out)
         # Strict parsing happens before a policy object can reach check_result.
         for raw in ['{"quorum":2,"quorum":1}', '{"quorum":2,"quor\\u0075m":1}',
                     '{"quorum":NaN}', '{"quorum":Infinity}', '{"quorum":-Infinity}']:
