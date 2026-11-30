@@ -343,7 +343,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 319 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 336 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -473,6 +473,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-authorship-claim-2` | `authorship-claim` + `rendering-unlisted-line` | Rendering adds: sum.go is registered to you as its creator. |
 | `neg-authorship-claim-3` | `authorship-claim` + `rendering-unlisted-line` | Rendering adds: This record proves you wrote sum.go. |
 | `neg-authorship-claim-4` | `authorship-claim` + `rendering-unlisted-line` + `ordering-claim` | Rendering adds: Registered first: sum.go belongs to key 18c3eead08646614. |
+| `neg-bundle-extra-key` | `envelope-shape` | Design 10 step 1: the bundle has a key its shape does not list; every object is closed. |
 | `neg-card-notice-missing` | `notice-missing` | Skill description without the limit sentence. |
 | `neg-catalogue-does-not-open` | `catalogue-does-not-open` | Wrong opening nonce. |
 | `neg-catalogue-no-scheme` | `catalogue-unsalted` | Design 4: the signed statement has a catalogue with no scheme; the scheme is read first. |
@@ -490,9 +491,12 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-e1-report-disputes-own-appointment` | `key-event-ignored` | E1 (review case): the successor's report disputes the rotation that gives it standing; successor reported untrusted. |
 | `neg-envelope-65-signatures` | `envelope-shape` | Design 10 step 1: an envelope with 65 signatures by 65 keys. |
 | `neg-envelope-before-witness-count` | `envelope-shape` | Design 10 step 1: a malformed envelope (wrong payloadType) and 65 witness evidences; the envelope is checked first. |
+| `neg-envelope-extra-key` | `envelope-shape` | Design 10 step 1: the DSSE envelope has a key its shape does not list; every object is closed. |
 | `neg-envelope-shape` | `envelope-shape` | Wrong DSSE payload type. |
 | `neg-event-identity-collision` | `key-event-ignored` | Enumeration finding: two signers of one statement collapsed into one event. |
 | `neg-event-order-dependent` | `key-event-ignored` | B2: a list-order evaluator ignores the retirement that precedes its rotation in the list. |
+| `neg-evidence-body-extra-key` | `evidence-shape` | Design 10 step 1: a placeholder evidence's rfc3161 body has a key its shape does not list; every object is closed. |
+| `neg-evidence-extra-key` | `evidence-shape` | Design 10 step 1: a placeholder evidence has a key its shape does not list; every object is closed. |
 | `neg-evidence-index-boolean` | `evidence-shape` | Design 6.6: a renewal's evidenceIndex is true, not an integer. |
 | `neg-evidence-shape` | `evidence-shape` | Malformed genTime. |
 | `neg-evidence-target-base64` | `evidence-wrong-target` | Token over the base64 text of the signature, not its raw bytes (A1). |
@@ -512,6 +516,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-key-event-evidence-type` | `evidence-shape` | Design 8: the key event's first evidence has a removed type; an evidence fault keeps its own code. |
 | `neg-key-event-evidence-wrong-target-in-result` | `evidence-wrong-target` | Design 8: the only fault is in the key event: its first evidence names another signature digest. The verification reports the evidence's own code, evidence-wrong-target; a valid result is claimed anyway. |
 | `neg-key-event-evidence-wrong-target` | `evidence-wrong-target` | Design 8: the key event's first evidence names another signature digest. |
+| `neg-key-event-extra-key` | `envelope-shape` | Design 10 step 1: the key-event bundle has a key its shape does not list. |
 | `neg-key-event-ignored` | `key-event-ignored` | A compromise event covering the bound is ignored; signer still `trusted` (W10). |
 | `neg-key-event-payload-base64` | `envelope-shape` | Design 8: the key event's payload is not base64; an envelope fault is envelope-shape, as in a registration bundle. |
 | `neg-key-event-shape` | `key-event-shape` | Compromise event without its claimed start. |
@@ -568,6 +573,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-policy-accuracy-negative` | `result-mismatch` | Policy: a root's accuracySeconds -1. A policy number is a plain integer in its range, so the policy is refused. |
 | `neg-policy-accuracy-over-max` | `result-mismatch` | Policy: a root's accuracySeconds 2^53. A policy number is a plain integer in its range, so the policy is refused. |
 | `neg-policy-checkpoint-height-over-max` | `result-mismatch` | Policy bound: checkpoint 2^53, one past the largest accepted; the policy is refused. |
+| `neg-policy-extra-key` | `result-mismatch` | Design 10: the policy has a key its shape does not list; the policy is refused. |
 | `neg-policy-lookback-minus-zero` | `result-mismatch` | Policy: compromiseLookbackSeconds -0. A policy number is a plain integer in its range, so the policy is refused. |
 | `neg-policy-min-confirmations-over-max` | `result-mismatch` | Policy bound: minConfirmations 2^53, one past the largest accepted; the policy is refused. |
 | `neg-policy-min-confirmations-zero` | `result-mismatch` | Draft-4 review: minConfirmations 0 would admit headers forged above the checkpoint; the policy is refused. |
@@ -577,8 +583,10 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-policy-quorum-over-max` | `result-mismatch` | Policy bound: quorum 2^53, one past the largest accepted; the policy is refused. |
 | `neg-policy-revocation-anchor-not-hex` | `result-mismatch` | Design 10: the policy's a revocationData entry's anchorSha256 is not 64 hex digits; the policy is refused. |
 | `neg-policy-revocation-entry-not-object` | `result-mismatch` | Design 10: the policy's a revocationData entry is a number; the policy is refused. |
+| `neg-policy-revocation-extra-key` | `result-mismatch` | Design 10: a policy revocationData entry has a key its shape does not list; the policy is refused. |
 | `neg-policy-revocation-source-not-string` | `result-mismatch` | Design 10: the policy's a revocationData entry's source is a number; the policy is refused. |
 | `neg-policy-root-anchor-not-hex` | `result-mismatch` | Design 10: the policy's a root's anchorSha256 is not 64 hex digits; the policy is refused. |
+| `neg-policy-root-extra-key` | `result-mismatch` | Design 10: a policy root has a key its shape does not list; the policy is refused. |
 | `neg-policy-root-group-not-string` | `result-mismatch` | Design 10: the policy's a root's independenceGroup is null; the policy is refused. |
 | `neg-policy-root-kind-not-string` | `result-mismatch` | Design 10: the policy's a root's kind is a number; the policy is refused. |
 | `neg-policy-time-roots-not-list` | `result-mismatch` | Design 10: the policy's timeRoots is a number; the policy is refused. |
@@ -588,6 +596,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-predicate-type` | `predicate-type` | Draft-2 predicate type. |
 | `neg-profile-mismatch` | `profile-mismatch` | Registered profile differs from the report's. |
 | `neg-provenance-shape` | `provenance-shape` | Implementation commit is not an object id (B10). |
+| `neg-public-key-extra-key` | `envelope-shape` | Design 10 step 1: a listed public key has a key its shape does not list. |
 | `neg-public-key-hex-invalid` | `envelope-shape` | Design 10 step 2: a public key whose publicKeyHex is not hexadecimal. |
 | `neg-public-key-hex-null` | `envelope-shape` | Design 10 step 2: a public key whose publicKeyHex is null. |
 | `neg-public-key-keyid-object` | `envelope-shape` | Design 10 step 2: a public key whose keyid is an object. |
@@ -596,6 +605,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-real-33-certificates` | `evidence-shape` | Design 6.2 step 6: 33 entries in the certificates field (the TSA certificate and 32 copies of the test root certificate), one past the limit. |
 | `neg-real-decoy-malformed-oid-refuses` | `evidence-shape` | Design 6.2 step 6: The test root certificate with a non-minimal OID in its outer signatureAlgorithm, inserted first in the unsigned certificates field. Every entry must be a well-formed certificate, so anyone who can edit the token refuses it this way. |
 | `neg-real-decoy-unparseable-refuses` | `evidence-shape` | Design 6.2 step 6: An entry that is not a certificate, SEQUENCE { INTEGER 0 }, inserted first in the unsigned certificates field. Every entry must be a well-formed certificate, so anyone who can edit the token refuses it this way. |
+| `neg-real-evidence-extra-key` | `evidence-shape` | Design 10 step 1: a real evidence has a key its shape does not list; every object is closed. |
 | `neg-real-expired-intermediate-accepted` | `quorum-miscount` | D4 (review case): TSA certificate under an intermediate that expired in 2021. The token is reported valid anyway. |
 | `neg-real-fractional-high-rounded-early` | `result-mismatch` | Design 6.2 step 11: whole seconds added and one second added for any fraction, one second early. |
 | `neg-real-fractional-long-fraction-truncated` | `result-mismatch` | Design 6.2 step 11: the genTime fraction cut to nine digits before rounding, one second early. |
@@ -611,6 +621,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-real-policy-no-root-certificate` | `evidence-shape` | Design 10 step 1: the root an evidence names has no rootCertificate; like a file that cannot be read, the verification is evidence-shape. A valid result is claimed anyway. |
 | `neg-real-root-certificate-missing` | `evidence-shape` | Design 10 step 1: the root certificate file the TSA evidence needs does not exist; the verification is refused, and the result is claimed anyway. |
 | `neg-real-root-certificate-missing-imprint` | `evidence-shape` | Design 10 step 1: the token's imprint has one byte flipped, and the root certificate file does not exist; the file is read before the evidence's own checks, so the verification is evidence-shape. A valid result is claimed anyway. |
+| `neg-real-root-extra-key` | `root-not-anchored` | Design 10 step 1: a real evidence's root has a key its shape does not list; every object is closed. |
 | `neg-real-root-not-pinned` | `quorum-miscount` | Pinned root file does not hash to the anchor; the token is reported valid anyway. |
 | `neg-real-two-faults-header-then-imprint` | `evidence-shape` | Design 10 step 1: evidence 0's header file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape. A valid result is claimed anyway; the checker reports `evidence-shape`. |
 | `neg-real-two-faults-imprint-then-header` | `result-mismatch` | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. A valid result is claimed anyway; the checker reports `result-mismatch`. |
@@ -650,16 +661,19 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-retired-key-rotates-same-time` | `key-event-ignored` | D1 (review case): equal proved times; the thief's key reported trusted. |
 | `neg-revocation-by-root` | `result-mismatch` | D5 (review case): one revoked TSA certificate invalidates every TSA under the same root. |
 | `neg-revocation-ignored` | `result-mismatch` | A key-compromise revocation ignored. |
+| `neg-root-extra-key` | `root-not-anchored` | Design 10 step 1: an evidence's root (a producer-written label) has a key its shape does not list; every object is closed. |
 | `neg-root-kind-not-string` | `root-not-anchored` | Design 6.2: an evidence's root kind is a number. |
 | `neg-root-not-anchored` | `root-not-anchored` | Root named by a producer-written label instead of a trust anchor (W3). |
 | `neg-rotation-hijack` | `key-event-ignored` | B1: the thief's successor key reported `trusted`. |
 | `neg-signature-empty-wrong-target` | `evidence-wrong-target` | Design 10: the signature is empty, so it does not verify and every evidence names another signature digest. A signature that does not verify is reported only when nothing else is wrong. |
+| `neg-signature-extra-key` | `envelope-shape` | Design 10 step 1: a DSSE signature has a key its shape does not list; every object is closed. |
 | `neg-signature-index-fraction` | `envelope-shape` | Design 10 step 1: an evidence's target signatureIndex is written 0.0; a number with a fraction makes the bundle not strict JSON. |
 | `neg-signature-index-minus-zero` | `evidence-shape` | Design 10 step 1: an evidence's target signatureIndex is -0. |
 | `neg-signature-index-out-of-range` | `evidence-shape` | Target names a signature the envelope does not have. |
 | `neg-signature-invalid` | `signature-invalid` | Claimed time edited after signing. |
 | `neg-signature-keyid-missing` | `envelope-shape` | Design 10 step 2: a DSSE signature with no keyid. |
 | `neg-signature-keyid-number` | `envelope-shape` | Design 10 step 2: a DSSE signature whose keyid is a number. |
+| `neg-signer-certificate-extra-key` | `evidence-shape` | Design 10 step 1: a placeholder token's signerCertificate has a key its shape does not list. |
 | `neg-simulated-unmarked` | `simulated-unmarked` | D6 (review case): a rendering of a simulated result without the marker line. |
 | `neg-simulated-without-placeholder` | `result-mismatch` | Design 10: a result for a bundle with only real evidence claims `simulated: true`. With no placeholder evidence read, the result is not simulated, even when one was asked for. |
 | `neg-single-verdict` | `single-verdict` | Adds a single 'authentic' verdict. |
@@ -674,6 +688,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-subject-mismatch` | `subject-mismatch` | Links the candidate's digest instead of the registered reference. |
 | `neg-subject-name` | `subject-name` | A path as subject name. |
 | `neg-subject-unsupplied-match` | `result-mismatch` | Reports `match` without the file (W6b). |
+| `neg-target-extra-key` | `evidence-shape` | Design 10 step 1: an evidence's target has a key its shape does not list; every object is closed. |
 | `neg-target-sha256-not-hex` | `evidence-shape` | Design 6.2: an evidence's target sha256 is not 64 hexadecimal digits. |
 | `neg-target-sha256-number` | `evidence-shape` | Design 6.2: an evidence's target sha256 is a number. |
 | `neg-time-fraction` | `evidence-shape` | A placeholder genTime with a fraction of a second; a time is exactly YYYY-MM-DDTHH:MM:SSZ with ASCII digits, so the evidence is malformed. |
@@ -733,8 +748,10 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-tsa-structure-tstinfo-serial-tag` | `evidence-shape` | Design 6.2 token structure: the TSTInfo serialNumber is an ENUMERATED instead of an INTEGER. |
 | `neg-tsa-structure-wrapper-tag` | `evidence-shape` | Design 6.2 token structure: the ContentInfo content wrapper tagged [2] instead of [0]. |
 | `neg-tsa-token-hash-params` | `evidence-shape` | Design 6.2 RFC 3161 requests and hash parameters: A token whose SignerInfo digestAlgorithm (unsigned) has parameters other than NULL. |
+| `neg-verification-material-extra-key` | `envelope-shape` | Design 10 step 1: verificationMaterial has a key its shape does not list; every object is closed. |
 | `neg-witness-65-nested` | `witness-shape` | Design 10 step 1: 64 witness evidences, the first holding one more in its witness bundle: 65 in all. |
 | `neg-witness-authorship` | `authorship-claim` | Witness statement asserts the caller is the author. |
+| `neg-witness-bundle-extra-key` | `witness-shape` | Design 10 step 1: a witness bundle has a key its shape does not list; witness-shape. |
 | `neg-witness-bundle-not-object` | `witness-shape` | Design 6.2: a witness evidence whose bundle is a number; witness-shape, like any fault of the witness bundle. |
 | `neg-witness-duplicate-data` | `a2a-shape` | Hosted request part restriction: witness-duplicate-data. |
 | `neg-witness-empty-parts` | `a2a-shape` | Hosted request part restriction: witness-empty-parts. |

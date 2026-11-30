@@ -2850,6 +2850,61 @@ def build_open_simulated():
         bundle=meta["bundle"], artifacts=meta["artifacts"]))
 
 
+def build_open_extra_keys():
+    """Design 10 step 1: every object of a bundle, a key-event bundle and a policy is closed; an extra key has that object's code."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    real = json.loads((HERE / "fixtures/bundle-real.json").read_text())["object"]
+
+    def at(b, path):
+        o = b
+        for k in path:
+            o = o[k]
+        return o
+
+    for name, base, path, code, desc in [
+            ("bundle-extra-key", three, [], "envelope-shape", "the bundle"),
+            ("envelope-extra-key", three, ["envelope"], "envelope-shape", "the DSSE envelope"),
+            ("signature-extra-key", three, ["envelope", "signatures", 0], "envelope-shape", "a DSSE signature"),
+            ("verification-material-extra-key", three, ["verificationMaterial"], "envelope-shape", "verificationMaterial"),
+            ("evidence-extra-key", three, ["timeEvidence", 0], "evidence-shape", "a placeholder evidence"),
+            ("evidence-body-extra-key", three, ["timeEvidence", 0, "rfc3161"], "evidence-shape", "a placeholder evidence's rfc3161 body"),
+            ("target-extra-key", three, ["timeEvidence", 0, "target"], "evidence-shape", "an evidence's target"),
+            ("root-extra-key", three, ["timeEvidence", 0, "root"], "root-not-anchored", "an evidence's root (a producer-written label)"),
+            ("real-evidence-extra-key", real, ["timeEvidence", 0], "evidence-shape", "a real evidence"),
+            ("real-root-extra-key", real, ["timeEvidence", 0, "root"], "root-not-anchored", "a real evidence's root")]:
+        b = copy.deepcopy(base)
+        at(b, path)["label"] = "tsa-operator-a"
+        write("negative", f"neg-{name}", fixture("bundle", f"Design 10 step 1: {desc} has a key its shape does not list; every object is "
+                                                 "closed.", b, code, artifacts=ART))
+    for name, path, code, desc in [
+            ("public-key-extra-key", ["verificationMaterial", "publicKeys", 0], "envelope-shape", "a listed public key"),
+            ("signer-certificate-extra-key", ["timeEvidence", 0, "rfc3161", "signerCertificate"], "evidence-shape",
+             "a placeholder token's signerCertificate")]:
+        b = copy.deepcopy(three)
+        at(b, path)["label"] = "x"
+        write("negative", f"neg-{name}", fixture("bundle", f"Design 10 step 1: {desc} has a key its shape does not list.", b, code,
+                                                 artifacts=ART))
+    env_w, sigs_w = envelope(statement())
+    wb = witness_bundle(C.sha(sigs_w[0]))
+    wb["label"] = "x"
+    write("negative", "neg-witness-bundle-extra-key", fixture(
+        "bundle", "Design 10 step 1: a witness bundle has a key its shape does not list; witness-shape.",
+        bundle_of(env_w, [tsa(sigs_w[0]), evidence("traceweave-witness", sigs_w[0], "witness", {"bundle": wb})]), "witness-shape",
+        artifacts=ART))
+    kb, _ = key_event("retired")
+    kb["label"] = "x"
+    write("negative", "neg-key-event-extra-key", fixture("key-event", "Design 10 step 1: the key-event bundle has a key its shape does "
+                                                         "not list.", kb, "envelope-shape"))
+    vr = json.loads((HERE / "fixtures/verification-result.json").read_text())
+    for name, path, desc in [("policy-extra-key", [], "the policy"), ("policy-root-extra-key", ["timeRoots", 0], "a policy root"),
+                             ("policy-revocation-extra-key", ["revocationData", 0], "a policy revocationData entry")]:
+        res = copy.deepcopy(vr["object"])
+        at(res["policy"], path)["label"] = "x"
+        write("negative", f"neg-{name}", fixture("verification-result", f"Design 10: {desc} has a key its shape does not list; the "
+                                                 "policy is refused.", res, "result-mismatch", bundle=vr["fixture"]["bundle"],
+                                                 artifacts=vr["fixture"]["artifacts"]))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2871,5 +2926,6 @@ if __name__ == "__main__":
     build_open_placeholder_expired()
     build_open_key_event_codes()
     build_open_simulated()
+    build_open_extra_keys()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

@@ -705,7 +705,7 @@ def check_statement(st, artifacts, out):
 
 def read_keys(material, out):
     keys = {}
-    entries = material.get("publicKeys") if isinstance(material, dict) else None
+    entries = material.get("publicKeys") if isinstance(material, dict) and set(material) == {"publicKeys"} else None
     if not isinstance(entries, list):
         out.add("envelope-shape")
         return keys
