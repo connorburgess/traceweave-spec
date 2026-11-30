@@ -66,8 +66,10 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-ai-use-no-generative-ai.json` | verification-result | The declaration is echoed as declared and not checked; trust and time are unchanged. |
 | `fixtures/verification-result-chain-same-time.json` | verification-result | Enumeration finding: trust flows only through a rotation proved strictly after its signer became trusted. |
 | `fixtures/verification-result-claim-trusted-only.json` | verification-result | The claimed time is compared only with trusted signatures (S11): `claimed-only`. |
+| `fixtures/verification-result-claims-empty.json` | verification-result | Design 4: the statement has an empty claims object, so no claimed creation time. |
 | `fixtures/verification-result-compromise-early.json` | verification-result | An early-dated claim is clamped to the look-back window: `trusted`. |
 | `fixtures/verification-result-compromise-recent.json` | verification-result | Bound between the claimed start and the event's proved time: `disputed`. |
+| `fixtures/verification-result-content-kind-other.json` | verification-result | Design 4: the statement has a contentKind outside the four examples; contentKind is a string the registrant chooses, and its value is not checked. |
 | `fixtures/verification-result-cosigned.json` | verification-result | Per-signature bounds: the co-signer gets none. |
 | `fixtures/verification-result-e1-extra-1.json` | verification-result | E1 with one extra rejected event: same outcomes. |
 | `fixtures/verification-result-e1-extra-2.json` | verification-result | E1 with two extra rejected events: same outcomes. |
@@ -81,6 +83,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-late-compromise-claim.json` | verification-result | D2: a compromise claim filed after the look-back window cannot dispute the honest rotation. |
 | `fixtures/verification-result-late-second-rotation.json` | verification-result | D2: a second rotation of an already-rotated key is `ignored-superseded`; the honest successor stays trusted. |
 | `fixtures/verification-result-no-accuracy.json` | verification-result | TSA B's token has no accuracy and the policy gives none: `unsupported`. |
+| `fixtures/verification-result-no-public-keys.json` | verification-result | Design 10 steps 2 and 10: the bundle lists no public keys. The signature is `unknown-key`, its signer is not evaluated, and it keeps its time bounds: the evidence bounds the signature bytes, whoever made them. |
 | `fixtures/verification-result-no-revocation-data.json` | verification-result | No revocation data for TSA A: its token cannot be judged offline (S3). |
 | `fixtures/verification-result-ots-4096-steps.json` | verification-result | Limit: 4,093 forked unknown attestations, then append, SHA-256 and a Bitcoin attestation at height 6: 4,096 operations plus attestations. OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:32:00Z. |
 | `fixtures/verification-result-ots-above-checkpoint-beside-valid.json` | verification-result | An attestation at height 14 (above the checkpoint) beside a valid one at height 4. OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:12:00Z. |
@@ -109,6 +112,12 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-placeholder-free-strings.json` | verification-result | Design 6.2: a placeholder's nonces, policyOid and certificate digest are strings compared as written; the nonces match, and policyOid x is not listed, so the outcome is `wrong-policy`. |
 | `fixtures/verification-result-placeholder-notice-prefix.json` | verification-result | Design 6.2: a placeholder's notice need only start with PLACEHOLDER, as its token must. |
 | `fixtures/verification-result-placeholder-policy-oid-string.json` | verification-result | Simulated: a placeholder policyOid 1.40.5 (not a canonical OID) listed verbatim in the policy still matches, because placeholder policy OIDs are compared as strings. |
+| `fixtures/verification-result-policy-no-recovery-keys.json` | verification-result | Design 10: the policy has no recoveryKeys, which is optional. |
+| `fixtures/verification-result-policy-no-revocation-data.json` | verification-result | Design 10: the policy has no revocationData, which is optional: every TSA token is `no-revocation-data`. |
+| `fixtures/verification-result-policy-policy-oids-not-list.json` | verification-result | Design 10: the policy lists TSA A's policyOids as a number, which lists nothing, so TSA A's token is `wrong-policy`. |
+| `fixtures/verification-result-policy-revocations-missing.json` | verification-result | Design 10: the policy has a revocationData entry with no revocations, which then holds none. |
+| `fixtures/verification-result-policy-revocations-not-list.json` | verification-result | Design 10: the policy has a revocationData entry whose revocations is a number, which then holds none. |
+| `fixtures/verification-result-public-key-other-keyid.json` | verification-result | Design 10 steps 2 and 10: the bundle's key is listed under a keyid that is not its own hint, so the signature's keyid names no key. The signature is `unknown-key`, its signer is not evaluated, and it keeps its time bounds: the evidence bounds the signature bytes, whoever made them. |
 | `fixtures/verification-result-real-32-certificates.json` | verification-result | Design 6.2 step 6: 32 entries in the certificates field, the most accepted, all well-formed; repeats count as entries. The token is valid. |
 | `fixtures/verification-result-real-accuracy-at-9999.json` | verification-result | Design 6.2 step 11: the token's accuracy puts notAfter exactly at 9999-12-31T23:59:59Z, the latest accepted; the token is valid. |
 | `fixtures/verification-result-real-checkpoint-height-max.json` | verification-result | Policy bound: Checkpoint height 2^53 - 1, the largest accepted; it is not in the header file. OpenTimestamps outcome `invalid`. |
@@ -157,6 +166,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-renewed.json` | verification-result | Verified in 2032: TSA A's token survives its certificate's expiry through the 2030 renewal; TSA B's does not. |
 | `fixtures/verification-result-retired-and-rotated-same-time.json` | verification-result | D1: a retirement and a rotation of one key at the same proved time are both `disputed`; no trust flows. |
 | `fixtures/verification-result-retired-then-rotated.json` | verification-result | D1: after the retirement, the old key's later rotation is `ignored-superseded`; the thief's key stays untrusted. |
+| `fixtures/verification-result-revocation-reason-unknown.json` | verification-result | Design 6.7: a revocation whose reasonCode is not one RFC 3161 lets a token keep counts as one with no reasonCode: the certificate is revoked for every token. |
 | `fixtures/verification-result-revoked-key-compromise.json` | verification-result | TSA A revoked for key compromise: all its tokens are invalid (section 4 item 2). |
 | `fixtures/verification-result-revoked-one-unit.json` | verification-result | D5: the revocation names signing certificate 1; certificate 2's token under the same root stays valid. |
 | `fixtures/verification-result-revoked-retaining.json` | verification-result | TSA A revoked as superseded after genTime: its earlier token stays valid. |
@@ -169,9 +179,11 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-same-statement-two-signers.json` | verification-result | Enumeration finding: one statement signed by two keys is two events (identity = SHA-256 of payload and signature). |
 | `fixtures/verification-result-single-source-event.json` | verification-result | S1: a key event affects the key and the signature has no quorum bound: `disputed`, never `trusted`. |
 | `fixtures/verification-result-stripped.json` | verification-result | Removing an evidence can only make the bounds later (N3). |
+| `fixtures/verification-result-unknown-key.json` | verification-result | Design 10 steps 2 and 10: the signature's keyid names no key in the bundle. The signature is `unknown-key`, its signer is not evaluated, and it keeps its time bounds: the evidence bounds the signature bytes, whoever made them. |
 | `fixtures/verification-result-witness-earliest-candidate.json` | verification-result | Design 6.2, traceweave-witness: two RFC 3161 evidences over the witness signature, the later listed first; the earliest counted bound is the witness's. |
 | `fixtures/verification-result-witness-independent.json` | verification-result | S4: witness on TSA B plus direct TSA A: two classes, `quorum-met`. |
 | `fixtures/verification-result-witness-nested-depth-61.json` | verification-result | Simulated, design 10 step 1: 14 witness bundles nested inside one another, JSON depth 61, within the 64 levels a document may nest; the evidences are read. |
+| `fixtures/verification-result-witness-no-bundle-version.json` | verification-result | Design 6.2: a witness bundle's bundleVersion is not read, so one without it is read like any other. |
 | `fixtures/verification-result-witness-not-simulated.json` | verification-result | Design 6.2, traceweave-witness: without a simulated result a witness that would count is `placeholder`, and gives no bound. |
 | `fixtures/verification-result-witness-renewal-not-candidate.json` | verification-result | Design 6.2, traceweave-witness: a renewal listed first in the witness bundle, earlier than the token it renews; a renewal is never a candidate, so the bound is the token's. |
 | `fixtures/verification-result-witness-shared-tsa.json` | verification-result | S4: the witness rests on TSA A, so it and the direct token form one class: `below-quorum`. |
@@ -183,6 +195,9 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result.json` | verification-result | Expected outcomes for bundle-three-roots and sum.go; placeholders assumed valid (simulated). |
 | `aux/bundle-cert-expired.json` | bundle | TSA A's signing certificate expired before genTime. |
 | `aux/bundle-claim.json` | bundle | Claimed 10:00:03; the trusted signature's earliest bound is 10:00:06, the untrusted co-signer's 10:00:01. |
+| `aux/bundle-claims-empty.json` | bundle | bundle-three-roots with an empty claims object, so no claimed creation time. |
+| `aux/bundle-content-kind-other.json` | bundle | bundle-three-roots with a contentKind outside the four examples; contentKind is a string the registrant chooses, and its value is not checked. |
+| `aux/bundle-no-public-keys.json` | bundle | bundle-three-roots where the bundle lists no public keys. |
 | `aux/bundle-nonce-reused.json` | bundle | Another work registered with the same nonce. |
 | `aux/bundle-opening-nonce-reused.json` | bundle | Registration whose catalogue commitment reuses `predicate.nonce` (CD-B2). |
 | `aux/bundle-one-source.json` | bundle | Only one time source (TSA A) for the creator's signature. |
@@ -193,6 +208,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-placeholder-bound-past-9999.json` | bundle | A placeholder token with genTime 9999-12-31T23:59:59Z and accuracy 1 s. |
 | `aux/bundle-placeholder-free-strings.json` | bundle | A placeholder token whose nonce, requestNonce, policyOid and certificate digest are free strings. |
 | `aux/bundle-placeholder-notice-prefix.json` | bundle | bundle-three-roots whose TSA B placeholder carries another notice starting PLACEHOLDER. |
+| `aux/bundle-public-key-other-keyid.json` | bundle | bundle-three-roots where the bundle's key is listed under a keyid that is not its own hint, so the signature's keyid names no key. |
 | `aux/bundle-real-decoy-first.json` | bundle | A valid token under an intermediate, with a decoy certificate of the same name inserted first; path building backtracks and the token is valid. |
 | `aux/bundle-real-ecdsa.json` | bundle | D7: a valid token from an ECDSA TSA; this checker reports it `unsupported`, never as a forgery. |
 | `aux/bundle-real-expired-intermediate.json` | bundle | TSA certificate under an intermediate that expired in 2021. |
@@ -230,9 +246,11 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-thief-2027.json` | bundle | A registration signed by the thief's key in 2027. |
 | `aux/bundle-thief.json` | bundle | A registration signed by the thief's key after the hijacking rotation. |
 | `aux/bundle-two-tsa-units.json` | bundle | Tokens from two signing certificates under TSA A's root, plus Bitcoin. |
+| `aux/bundle-unknown-key.json` | bundle | bundle-three-roots where the signature's keyid names no key in the bundle. |
 | `aux/bundle-witness-earliest-candidate.json` | bundle | Design 6.2: two RFC 3161 evidences over the witness signature, the later listed first; the earliest counted bound is the witness's. |
 | `aux/bundle-witness-independent.json` | bundle | Direct TSA A token plus a witness whose token comes from TSA B. |
 | `aux/bundle-witness-nested-depth-61.json` | bundle | 14 witness bundles nested inside one another: JSON depth 61. |
+| `aux/bundle-witness-no-bundle-version.json` | bundle | A witness bundle with no bundleVersion. |
 | `aux/bundle-witness-not-simulated.json` | bundle | Design 6.2: without a simulated result a witness that would count is `placeholder`, and gives no bound. |
 | `aux/bundle-witness-renewal-not-candidate.json` | bundle | Design 6.2: a renewal listed first in the witness bundle, earlier than the token it renews; a renewal is never a candidate, so the bound is the token's. |
 | `aux/bundle-witness-shared-tsa.json` | bundle | Direct TSA A token plus a witness whose own token also comes from TSA A. |
@@ -304,7 +322,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 269 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 299 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -404,6 +422,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-ai-use-authorship-in-tool` | `authorship-claim` + `ai-origin-claim` | An authorship word smuggled into the tool identifier. |
 | `neg-ai-use-authorship-key` | `authorship-claim` | An authorship key smuggled into the claim. |
 | `neg-ai-use-changes-trust` | `ai-use-affected-outcome` | The declaration lowered the signer's trust. |
+| `neg-ai-use-declared-object` | `ai-use-shape` | Design 4: the signed statement has an aiUse whose declared value is an object. |
 | `neg-ai-use-extra-key` | `ai-use-shape` | An extra key in the claim. |
 | `neg-ai-use-human-written` | `ai-origin-claim` + `authorship-claim` + `rendering-unlisted-line` | No-AI declaration rendered as human authorship. |
 | `neg-ai-use-missing-value` | `ai-use-shape` | A tool without a declaration. |
@@ -435,7 +454,9 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-authorship-claim-4` | `authorship-claim` + `rendering-unlisted-line` + `ordering-claim` | Rendering adds: Registered first: sum.go belongs to key 18c3eead08646614. |
 | `neg-card-notice-missing` | `notice-missing` | Skill description without the limit sentence. |
 | `neg-catalogue-does-not-open` | `catalogue-does-not-open` | Wrong opening nonce. |
+| `neg-catalogue-no-scheme` | `catalogue-unsalted` | Design 4: the signed statement has a catalogue with no scheme; the scheme is read first. |
 | `neg-catalogue-not-report-input` | `catalogue-not-report-input` | Opens a registered catalogue that is not the report's reference catalogue. |
+| `neg-catalogue-profile-not-object` | `statement-shape` | Design 4: the signed statement has a catalogue profile that is a number. |
 | `neg-catalogue-unsalted` | `catalogue-unsalted` | Plain catalogue digest. |
 | `neg-cert-validity-ignored` | `result-mismatch` | TSA certificate validity at genTime ignored (W9). |
 | `neg-chain-same-time` | `key-event-ignored` | Enumeration finding: trust passed on through a rotation with the same proved time as the predecessor's own. |
@@ -466,9 +487,13 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-key-bound-misattributed-rendering` | `key-bound-misattributed` | The co-signer is given the first signature's bound (W8). |
 | `neg-key-event-bundle-version-missing` | `envelope-shape` | A key-event bundle with no bundleVersion; it must carry the fixed bundle version. |
 | `neg-key-event-bundle-version` | `envelope-shape` | A key-event bundle with an earlier version string; it must carry the fixed bundle version. |
+| `neg-key-event-envelope-not-object` | `envelope-shape` | Design 8: the key event's envelope is a string; envelope-shape, as in a registration bundle (key-event-signatures is for a signature list of another length). |
 | `neg-key-event-ignored` | `key-event-ignored` | A compromise event covering the bound is ignored; signer still `trusted` (W10). |
 | `neg-key-event-shape` | `key-event-shape` | Compromise event without its claimed start. |
+| `neg-key-event-statement-type` | `key-event-shape` | Design 8: the key event's statement has a statement _type that is not in-toto's. |
+| `neg-key-event-subject-digest-not-object` | `key-event-shape` | Design 8: the key event's statement has a subject digest that is a number. |
 | `neg-key-event-subject-mismatch` | `key-event-shape` | B3: the event's keyid hint names the creator key but its subject digest names another key. |
+| `neg-key-event-successor-not-hex` | `key-event-shape` | Design 8: a rotation whose successorPublicKeyHex is not hexadecimal. |
 | `neg-key-event-two-signatures` | `key-event-signatures` | F1 (review case): a foreign signature prepended to a valid K-signed rotation. |
 | `neg-late-rotation-erases-chain` | `key-event-ignored` | D2 (review case): a much later second rotation disputes the honest chain; the successor reported untrusted. |
 | `neg-local-register-agent-notice` | `notice-missing` | Illustrative description missing one complete required notice: local-register-agent-notice. |
@@ -524,11 +549,22 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-policy-number-exponent` | `result-mismatch` | Policy: quorum written 2e0, a number with an exponent. A policy number is a plain integer in its range, so the policy is refused. |
 | `neg-policy-quorum-minus-zero` | `result-mismatch` | Policy: quorum -0. A policy number is a plain integer in its range, so the policy is refused. |
 | `neg-policy-quorum-over-max` | `result-mismatch` | Policy bound: quorum 2^53, one past the largest accepted; the policy is refused. |
+| `neg-policy-revocation-anchor-not-hex` | `result-mismatch` | Design 10: the policy's a revocationData entry's anchorSha256 is not 64 hex digits; the policy is refused. |
+| `neg-policy-revocation-entry-not-object` | `result-mismatch` | Design 10: the policy's a revocationData entry is a number; the policy is refused. |
+| `neg-policy-revocation-source-not-string` | `result-mismatch` | Design 10: the policy's a revocationData entry's source is a number; the policy is refused. |
+| `neg-policy-root-anchor-not-hex` | `result-mismatch` | Design 10: the policy's a root's anchorSha256 is not 64 hex digits; the policy is refused. |
+| `neg-policy-root-group-not-string` | `result-mismatch` | Design 10: the policy's a root's independenceGroup is null; the policy is refused. |
+| `neg-policy-root-kind-not-string` | `result-mismatch` | Design 10: the policy's a root's kind is a number; the policy is refused. |
+| `neg-policy-time-roots-not-list` | `result-mismatch` | Design 10: the policy's timeRoots is a number; the policy is refused. |
 | `neg-policy-time-trailing-newline` | `result-mismatch` | Policy: verificationTime followed by a line feed; nothing may follow the Z, so the policy is refused. |
+| `neg-policy-trusted-keys-not-list` | `result-mismatch` | Design 10: the policy's trustedKeys is null; the policy is refused. |
 | `neg-possession-mismatch` | `possession-mismatch` | Possession digest not computed from the content. |
 | `neg-predicate-type` | `predicate-type` | Draft-2 predicate type. |
 | `neg-profile-mismatch` | `profile-mismatch` | Registered profile differs from the report's. |
 | `neg-provenance-shape` | `provenance-shape` | Implementation commit is not an object id (B10). |
+| `neg-public-key-hex-invalid` | `envelope-shape` | Design 10 step 2: a public key whose publicKeyHex is not hexadecimal. |
+| `neg-public-key-hex-null` | `envelope-shape` | Design 10 step 2: a public key whose publicKeyHex is null. |
+| `neg-public-key-keyid-object` | `envelope-shape` | Design 10 step 2: a public key whose keyid is an object. |
 | `neg-quorum-miscount` | `quorum-miscount` | The Rekor entry, which has no time, counted as a fourth root. |
 | `neg-quorum-same-anchor` | `quorum-miscount` | Two tokens under one CA counted as two roots (W3). |
 | `neg-real-33-certificates` | `evidence-shape` | Design 6.2 step 6: 33 entries in the certificates field (the TSA certificate and 32 copies of the test root certificate), one past the limit. |
@@ -582,14 +618,22 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-root-kind-not-string` | `root-not-anchored` | Design 6.2: an evidence's root kind is a number. |
 | `neg-root-not-anchored` | `root-not-anchored` | Root named by a producer-written label instead of a trust anchor (W3). |
 | `neg-rotation-hijack` | `key-event-ignored` | B1: the thief's successor key reported `trusted`. |
+| `neg-signature-empty-wrong-target` | `evidence-wrong-target` | Design 10: the signature is empty, so it does not verify and every evidence names another signature digest. A signature that does not verify is reported only when nothing else is wrong. |
 | `neg-signature-index-fraction` | `envelope-shape` | Design 10 step 1: an evidence's target signatureIndex is written 0.0; a number with a fraction makes the bundle not strict JSON. |
 | `neg-signature-index-minus-zero` | `evidence-shape` | Design 10 step 1: an evidence's target signatureIndex is -0. |
 | `neg-signature-index-out-of-range` | `evidence-shape` | Target names a signature the envelope does not have. |
 | `neg-signature-invalid` | `signature-invalid` | Claimed time edited after signing. |
+| `neg-signature-keyid-missing` | `envelope-shape` | Design 10 step 2: a DSSE signature with no keyid. |
+| `neg-signature-keyid-number` | `envelope-shape` | Design 10 step 2: a DSSE signature whose keyid is a number. |
 | `neg-simulated-unmarked` | `simulated-unmarked` | D6 (review case): a rendering of a simulated result without the marker line. |
 | `neg-single-verdict` | `single-verdict` | Adds a single 'authentic' verdict. |
 | `neg-statement-digest` | `statement-digest` | The link names a different statement. |
 | `neg-statement-duplicate-key` | `duplicate-key` | Design 10 step 1: the signed statement repeats a key; parsed strictly, it is duplicate-key. |
+| `neg-statement-implementation-name-number` | `provenance-shape` | Design 4: the signed statement has an implementation name that is a number. |
+| `neg-statement-no-implementation` | `provenance-shape` | Design 4: the signed statement has no implementation. |
+| `neg-statement-no-nonce` | `nonce-invalid` | Design 4: the signed statement has no nonce. |
+| `neg-statement-no-predicate-type` | `predicate-type` | Design 4: the signed statement has no predicateType. |
+| `neg-statement-no-spec-commit` | `provenance-shape` | Design 4: the signed statement has no specCommit. |
 | `neg-statement-shape` | `statement-shape` | Unknown predicate field. |
 | `neg-subject-mismatch` | `subject-mismatch` | Links the candidate's digest instead of the registered reference. |
 | `neg-subject-name` | `subject-name` | A path as subject name. |
@@ -659,9 +703,13 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-witness-extra-text` | `content-on-wire` | Hosted request part restriction: witness-extra-text. |
 | `neg-witness-extra-url` | `content-on-wire` | Hosted request part restriction: witness-extra-url. |
 | `neg-witness-mixed-part` | `a2a-shape` | Hosted request part restriction: witness-mixed-part. |
+| `neg-witness-payload-not-base64` | `witness-shape` | Design 6.2: a witness payload that is not base64; a fault inside a witness bundle is witness-shape. |
+| `neg-witness-payload-type` | `witness-shape` | Design 6.2: another witness payloadType; a fault inside a witness bundle is witness-shape. |
 | `neg-witness-shape` | `witness-shape` | Witness statement without the caller it authenticated. |
 | `neg-witness-shared-tsa` | `quorum-miscount` | S4: a witness and the TSA its time comes from counted as two sources. |
+| `neg-witness-subject-empty` | `witness-shape` | Design 6.2: a witness statement with no subject; a fault inside a witness bundle is witness-shape. |
 | `neg-witness-text-only` | `content-on-wire` | Hosted request part restriction: witness-text-only. |
+| `neg-witness-time-evidence-not-list` | `witness-shape` | Design 6.2: a witness bundle whose timeEvidence is 1; a fault inside a witness bundle is witness-shape. |
 | `neg-witness-wrong-digest` | `evidence-wrong-target` | Presents the artifact digest instead of the signature digest. |
 | `neg-wrong-policy-accepted` | `result-mismatch` | A token whose policy OID the verifier does not accept, counted anyway. |
 

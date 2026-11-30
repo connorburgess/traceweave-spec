@@ -2333,6 +2333,159 @@ def result_for_policy(bundle_rel, policy, simulated=False):
     return C.expected_result(ctx, arts, copy.deepcopy(policy), simulated, C.sha((HERE / bundle_rel).read_bytes()), [], set())
 
 
+def build_inputs_shared():
+    """Design 4, 6.2, 8, 10: malformed and unusual input read as both verifiers read it. Each class has one vector."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    vr = json.loads((HERE / "fixtures/verification-result.json").read_text())
+    neg = lambda name, kind, desc, obj, code, **meta: write("negative", f"neg-{name}", fixture(kind, desc, obj, code, **meta))
+
+    def evs_for(env, sig):
+        return [tsa(sig, "a"), tsa(sig, "b", "2026-11-23T10:00:05Z"), ots(sig), rekor(sig)]
+
+    # Keys and signatures (design 10 step 2).
+    for name, change, desc in [
+            ("signature-keyid-missing", lambda b: b["envelope"]["signatures"][0].pop("keyid"), "a DSSE signature with no keyid"),
+            ("signature-keyid-number", lambda b: b["envelope"]["signatures"][0].__setitem__("keyid", 1), "a DSSE signature whose keyid is a number"),
+            ("public-key-hex-invalid", lambda b: b["verificationMaterial"]["publicKeys"][0].__setitem__("publicKeyHex", "zz"),
+             "a public key whose publicKeyHex is not hexadecimal"),
+            ("public-key-hex-null", lambda b: b["verificationMaterial"]["publicKeys"][0].__setitem__("publicKeyHex", None),
+             "a public key whose publicKeyHex is null"),
+            ("public-key-keyid-object", lambda b: b["verificationMaterial"]["publicKeys"][0].__setitem__("keyid", {}),
+             "a public key whose keyid is an object")]:
+        b = copy.deepcopy(three)
+        change(b)
+        neg(name, "bundle", f"Design 10 step 2: {desc}.", b, "envelope-shape", artifacts=ART)
+    for name, change, desc in [
+            ("unknown-key", lambda b: b["envelope"]["signatures"][0].__setitem__("keyid", "0000000000000000"),
+             "the signature's keyid names no key in the bundle"),
+            ("no-public-keys", lambda b: b["verificationMaterial"].__setitem__("publicKeys", []), "the bundle lists no public keys"),
+            ("public-key-other-keyid", lambda b: b["verificationMaterial"]["publicKeys"][0].__setitem__("keyid", "0000000000000000"),
+             "the bundle's key is listed under a keyid that is not its own hint, so the signature's keyid names no key")]:
+        b = copy.deepcopy(three)
+        change(b)
+        write("aux", f"bundle-{name}", fixture("bundle", f"bundle-three-roots where {desc}.", b))
+        rel = f"aux/bundle-{name}.json"
+        write("fixtures", f"verification-result-{name}", fixture(
+            "verification-result", f"Design 10 steps 2 and 10: {desc}. The signature is `unknown-key`, its signer is not evaluated, "
+            "and it keeps its time bounds: the evidence bounds the signature bytes, whoever made them.", result_for(rel), bundle=rel,
+            artifacts=ART))
+    b = copy.deepcopy(three)
+    b["envelope"]["signatures"][0]["sig"] = ""
+    neg("signature-empty-wrong-target", "bundle", "Design 10: the signature is empty, so it does not verify and every evidence names "
+        "another signature digest. A signature that does not verify is reported only when nothing else is wrong.", b,
+        "evidence-wrong-target", artifacts=ART)
+
+    # The policy (design 10 inputs).
+    pol_negs = [
+        ("time-roots-not-list", lambda p: p.__setitem__("timeRoots", 5), "timeRoots is a number"),
+        ("trusted-keys-not-list", lambda p: p.__setitem__("trustedKeys", None), "trustedKeys is null"),
+        ("root-anchor-not-hex", lambda p: p["timeRoots"][0].__setitem__("anchorSha256", "x"), "a root's anchorSha256 is not 64 hex digits"),
+        ("root-kind-not-string", lambda p: p["timeRoots"][0].__setitem__("kind", 1), "a root's kind is a number"),
+        ("root-group-not-string", lambda p: p["timeRoots"][0].__setitem__("independenceGroup", None), "a root's independenceGroup is null"),
+        ("revocation-entry-not-object", lambda p: p["revocationData"].__setitem__(0, 1), "a revocationData entry is a number"),
+        ("revocation-anchor-not-hex", lambda p: p["revocationData"][0].__setitem__("anchorSha256", "x"),
+         "a revocationData entry's anchorSha256 is not 64 hex digits"),
+        ("revocation-source-not-string", lambda p: p["revocationData"][0].__setitem__("source", 1), "a revocationData entry's source is a number")]
+    for name, change, desc in pol_negs:
+        res = copy.deepcopy(vr["object"])
+        change(res["policy"])
+        neg(f"policy-{name}", "verification-result", f"Design 10: the policy's {desc}; the policy is refused.", res, "result-mismatch",
+            bundle=B3, artifacts=ART)
+    for name, change, desc in [
+            ("no-recovery-keys", lambda p: p.pop("recoveryKeys"), "has no recoveryKeys, which is optional"),
+            ("no-revocation-data", lambda p: p.pop("revocationData"), "has no revocationData, which is optional: every TSA token is "
+             "`no-revocation-data`"),
+            ("revocations-missing", lambda p: p["revocationData"][0].pop("revocations"), "has a revocationData entry with no revocations, "
+             "which then holds none"),
+            ("revocations-not-list", lambda p: p["revocationData"][0].__setitem__("revocations", 5), "has a revocationData entry whose "
+             "revocations is a number, which then holds none"),
+            ("policy-oids-not-list", lambda p: p["timeRoots"][0].__setitem__("policyOids", 5), "lists TSA A's policyOids as a number, "
+             "which lists nothing, so TSA A's token is `wrong-policy`")]:
+        pol = copy.deepcopy(POLICY)
+        change(pol)
+        write("fixtures", f"verification-result-policy-{name}", fixture(
+            "verification-result", f"Design 10: the policy {desc}.", result_for(B3, pol), bundle=B3, artifacts=ART))
+    rv = json.loads((HERE / "fixtures/verification-result-revoked-one-unit.json").read_text())
+    pol = copy.deepcopy(rv["object"]["policy"])
+    for rd in pol["revocationData"]:
+        for rev in rd["revocations"]:
+            rev["reasonCode"] = "notAReason"
+    write("fixtures", "verification-result-revocation-reason-unknown", fixture(
+        "verification-result", "Design 6.7: a revocation whose reasonCode is not one RFC 3161 lets a token keep counts as one with no "
+        "reasonCode: the certificate is revoked for every token.", result_for(rv["fixture"]["bundle"], pol, artifacts=rv["fixture"]["artifacts"]),
+        bundle=rv["fixture"]["bundle"], artifacts=rv["fixture"]["artifacts"]))
+
+    # The registration statement (design 4).
+    for name, changes, code, desc in [
+            ("statement-no-predicate-type", {"predicateType": DELETE}, "predicate-type", "no predicateType"),
+            ("statement-no-nonce", {"predicate.nonce": DELETE}, "nonce-invalid", "no nonce"),
+            ("statement-no-implementation", {"predicate.implementation": DELETE}, "provenance-shape", "no implementation"),
+            ("statement-implementation-name-number", {"predicate.implementation.name": 1}, "provenance-shape", "an implementation name that is a number"),
+            ("statement-no-spec-commit", {"predicate.specCommit": DELETE}, "provenance-shape", "no specCommit"),
+            ("catalogue-no-scheme", {"predicate.catalogue.scheme": DELETE}, "catalogue-unsalted", "a catalogue with no scheme; the scheme is read first"),
+            ("catalogue-profile-not-object", {"predicate.catalogue.profile": 1}, "statement-shape", "a catalogue profile that is a number"),
+            ("ai-use-declared-object", {"predicate.claims.aiUse": {"declared": {}}}, "ai-use-shape", "an aiUse whose declared value is an object")]:
+        b, _ = three_roots(statement(**changes))
+        neg(name, "bundle", f"Design 4: the signed statement has {desc}.", b, code, artifacts=ART)
+    for name, changes, desc in [
+            ("content-kind-other", {"predicate.contentKind": "documentation"}, "a contentKind outside the four examples; contentKind is a "
+             "string the registrant chooses, and its value is not checked"),
+            ("claims-empty", {"predicate.claims": {}}, "an empty claims object, so no claimed creation time")]:
+        b, _ = three_roots(statement(**changes))
+        write("aux", f"bundle-{name}", fixture("bundle", f"bundle-three-roots with {desc}.", b))
+        rel = f"aux/bundle-{name}.json"
+        write("fixtures", f"verification-result-{name}", fixture("verification-result", f"Design 4: the statement has {desc}.",
+                                                                 result_for(rel), bundle=rel, artifacts=ART))
+
+    # Key events (design 8).
+    kb, st = key_event("retired")
+    k = copy.deepcopy(kb)
+    k["envelope"] = "x"
+    neg("key-event-envelope-not-object", "key-event", "Design 8: the key event's envelope is a string; envelope-shape, as in a "
+        "registration bundle (key-event-signatures is for a signature list of another length).", k, "envelope-shape")
+    for name, change, desc in [
+            ("key-event-statement-type", lambda st: st.__setitem__("_type", "x"), "a statement _type that is not in-toto's"),
+            ("key-event-subject-digest-not-object", lambda st: st["subject"][0].__setitem__("digest", 1), "a subject digest that is a number")]:
+        st2 = copy.deepcopy(st)
+        change(st2)
+        env, sigs = envelope(st2)
+        neg(name, "key-event", f"Design 8: the key event's statement has {desc}.",
+            bundle_of(env, [tsa(sigs[0], "a", "2026-11-25T00:00:00Z"), ots(sigs[0], "2026-11-25T01:00:00Z")]), "key-event-shape")
+    rot, rst = key_event("rotated", successorPublicKeyHex=NEXT[2].hex())
+    rst["predicate"]["successorPublicKeyHex"] = "zz"
+    env, sigs = envelope(rst)
+    neg("key-event-successor-not-hex", "key-event", "Design 8: a rotation whose successorPublicKeyHex is not hexadecimal.",
+        bundle_of(env, [tsa(sigs[0], "a", "2026-11-25T00:00:00Z"), ots(sigs[0], "2026-11-25T01:00:00Z")]), "key-event-shape")
+    # Witness bundles (design 6.2).
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    wpol = copy.deepcopy(POLICY)
+    wpol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+    wb = witness_bundle(C.sha(sig))
+    wb.pop("bundleVersion")
+    b = bundle_of(env, [tsa(sig), evidence("traceweave-witness", sig, "witness", {"bundle": wb})])
+    write("aux", "bundle-witness-no-bundle-version", fixture("bundle", "A witness bundle with no bundleVersion.", b))
+    rel = "aux/bundle-witness-no-bundle-version.json"
+    write("fixtures", "verification-result-witness-no-bundle-version", fixture(
+        "verification-result", "Design 6.2: a witness bundle's bundleVersion is not read, so one without it is read like any other.",
+        result_for(rel, wpol), bundle=rel, artifacts=ART))
+    for name, change, desc in [
+            ("witness-payload-not-base64", lambda w: w["envelope"].__setitem__("payload", "!!!"), "a witness payload that is not base64"),
+            ("witness-payload-type", lambda w: w["envelope"].__setitem__("payloadType", "text/plain"), "another witness payloadType"),
+            ("witness-subject-empty", None, "a witness statement with no subject"),
+            ("witness-time-evidence-not-list", lambda w: w.__setitem__("timeEvidence", 1), "a witness bundle whose timeEvidence is 1")]:
+        w = witness_bundle(C.sha(sig))
+        if change:
+            change(w)
+        else:
+            wst = json.loads(base64.b64decode(w["envelope"]["payload"]))
+            wst["subject"] = []
+            wenv, wsigs = envelope(wst, signers=((SEED_WITNESS, KEYID_W, WITNESS_PUB),))
+            w = bundle_of(wenv, [tsa(wsigs[0], "a", "2026-11-23T10:00:03Z")], keys=((SEED_WITNESS, KEYID_W, WITNESS_PUB),))
+        neg(name, "bundle", f"Design 6.2: {desc}; a fault inside a witness bundle is witness-shape.",
+            bundle_of(env, [tsa(sig), evidence("traceweave-witness", sig, "witness", {"bundle": w})]), "witness-shape", artifacts=ART)
+
+
 def build_witness_bounds():
     """A witness's bound: from its own RFC 3161 evidence over the witness signature, never a renewal; the earliest
     counted candidate; `placeholder` without a simulated result; otherwise the first candidate's own outcome."""
@@ -2407,6 +2560,7 @@ if __name__ == "__main__":
     build_times()
     build_fields()
     build_label_fields()
+    build_inputs_shared()
     build_witness_bounds()
     build_key_event_fields()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
