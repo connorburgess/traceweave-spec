@@ -1478,6 +1478,7 @@ def load_event_bundles(items, policy, simulated, out):
         evs.append({"hash": sha(ctx["payload"] + ctx["sigs"][0]), "file": file_digest,
                     "target": ctx["statement"]["subject"][0]["digest"]["sha256"], "signer": ctx["keyDigests"][0],
                     "event": pred["event"], "E": bound["quorum"], "sigok": ctx["sigOutcomes"][0] == "valid",
+                    "placeholder": any(e is not None and not e["real"] for e in ctx["evidence"]),
                     "claimed": parse_time(pred["compromisedNotBefore"]) if "compromisedNotBefore" in pred else None,
                     "successor": sha(bytes.fromhex(pred["successorPublicKeyHex"])) if "successorPublicKeyHex" in pred else None})
     if late and not out - {"signature-invalid"}:
@@ -1635,7 +1636,12 @@ def expected_result(ctx, artifacts, policy, simulated, bundle_sha, event_paths, 
         ev_out.append({"index": i, "target": target, "type": e["type"] if e else None, "anchorSha256": e["anchors"][0] if e else None,
                        "outcome": o, "notAfter": fmt_time(t), "revocationDataAsOf": rd["asOf"] if rd and e["type"] == "rfc3161" else None})
     bounds = signature_bounds(ctx["evidence"], outs, policy, len(ctx["sigs"]))
-    ke_out, ok_events, all_applied = evaluate_events(load_events(event_paths, policy, simulated, out), policy)
+    loaded = load_events(event_paths, policy, simulated, out)
+    ke_out, ok_events, all_applied = evaluate_events(loaded, policy)
+    # Design 10: the result is simulated only when a simulated result was asked for and placeholder evidence was read,
+    # in the bundle (witnesses included) or in a key-event bundle.
+    simulated_out = bool(simulated) and (any(e is not None and not e["real"] for e in ctx["evidence"])
+                                         or any(e["placeholder"] for e in loaded))
     trust = [signer_trust(d, o, b, policy, ok_events, all_applied) for d, o, b in zip(ctx["keyDigests"], ctx["sigOutcomes"], bounds)]
     time = []
     for i, (kid, d, b) in enumerate(zip(ctx["keyids"], ctx["keyDigests"], bounds)):
@@ -1663,7 +1669,7 @@ def expected_result(ctx, artifacts, policy, simulated, bundle_sha, event_paths, 
                      ("match" if possession_digest(pred["nonce"], art) == pred["possession"][i]["sha256"] else "mismatch")})
     return {
         "resultVersion": RESULT_VERSION,
-        "simulated": simulated,
+        "simulated": simulated_out,
         "inputs": {"bundleSha256": bundle_sha, "artifacts": [{"subjectIndex": i, "sha256": artifact_sha256(io.BytesIO(a))} for i, a in sorted(artifacts.items())],
                    "keyEvents": sorted(sha((HERE / p).read_bytes()) for p in event_paths)},
         "policy": policy,

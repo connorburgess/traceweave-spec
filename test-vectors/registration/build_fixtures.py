@@ -1304,6 +1304,7 @@ def build_ots_and_limits():
         write("aux", f"bundle-{name}", fixture("bundle", f"Design 10 step 1: {desc}.", bundle_of(env, [witness_of(kinds)])))
         rel = f"aux/bundle-{name}.json"
         r = copy.deepcopy(result_for(BR, wp, simulated=True))
+        r["simulated"] = True  # the claimed result is for this bundle, whose witness evidence is a placeholder
         r["inputs"]["bundleSha256"] = C.sha((HERE / rel).read_bytes())
         neg(name, fixture("verification-result", f"Design 10 step 1: {desc}. Simulated; a valid result is claimed anyway, and the "
                           f"checker reports `{code}`.", r, code, bundle=rel, artifacts=ART))
@@ -2825,6 +2826,30 @@ def build_open_key_event_codes():
         "verification-result", "Design 6.2: rekorV2.logIndex 2^63 - 1, the largest accepted.", result_for(rel), bundle=rel, artifacts=ART))
 
 
+def build_open_simulated():
+    """Design 10: `simulated` is true only when a simulated result was asked for and placeholder evidence was read, in the bundle
+    or in a key-event bundle."""
+    real = json.loads((HERE / "fixtures/verification-result-real.json").read_text())
+    meta, res = real["fixture"], copy.deepcopy(real["object"])
+    res["simulated"] = True
+    write("negative", "neg-simulated-without-placeholder", fixture(
+        "verification-result", "Design 10: a result for a bundle with only real evidence claims `simulated: true`. With no placeholder "
+        "evidence read, the result is not simulated, even when one was asked for.", res, "result-mismatch",
+        bundle=meta["bundle"], artifacts=meta["artifacts"]))
+    pol = copy.deepcopy(res["policy"])
+    pol["timeRoots"] += [r for r in POLICY["timeRoots"] if r["kind"] in ("tsa-certificate-chain", "bitcoin-proof-of-work")]
+    pol["revocationData"] += copy.deepcopy(POLICY["revocationData"])
+    kb, _ = key_event("retired", gen="2026-11-25T00:00:00Z", block="2026-11-25T01:00:00Z")
+    write("aux", "key-event-retired-placeholder", fixture("key-event", "The creator retires its key; the event's time evidence is "
+                                                          "placeholder only.", kb))
+    evs = ["aux/key-event-retired-placeholder.json"]
+    write("fixtures", "verification-result-real-key-event-placeholder", fixture(
+        "verification-result", "Design 10: a bundle with only real evidence, and a key event whose evidence is placeholder only. "
+        "Placeholder evidence was read, so the result is simulated.",
+        result_for(meta["bundle"], pol, artifacts=meta["artifacts"], events=evs, simulated=True), keyEvents=evs,
+        bundle=meta["bundle"], artifacts=meta["artifacts"]))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2845,5 +2870,6 @@ if __name__ == "__main__":
     build_open_key_event_invalid_signature()
     build_open_placeholder_expired()
     build_open_key_event_codes()
+    build_open_simulated()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

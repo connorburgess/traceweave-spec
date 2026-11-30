@@ -133,6 +133,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-fractional-long.json` | verification-result | Design 6.2 step 11: genTime 2026-11-30T16:01:14.4000000001Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T16:01:16Z; a ten-digit genTime fraction, 0.4000000001 s, so genTime + 600 ms passes the next second by 10^-10 s: cutting the fraction to nine digits before rounding would give one second less. |
 | `fixtures/verification-result-real-fractional-low.json` | verification-result | Design 6.2 step 11: genTime 2026-11-30T16:01:15.016Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T16:01:16Z; genTime fraction at most 0.4 s, so genTime + 600 ms stays within the next second: rounding each part up separately would give one second more. |
 | `fixtures/verification-result-real-issued-by-end-entity.json` | verification-result | D4: TSA certificate issued by an end-entity (CA:FALSE) certificate. Outcome `path-invalid`. |
+| `fixtures/verification-result-real-key-event-placeholder.json` | verification-result | Design 10: a bundle with only real evidence, and a key event whose evidence is placeholder only. Placeholder evidence was read, so the result is simulated. |
 | `fixtures/verification-result-real-min-confirmations-max.json` | verification-result | Policy bound: minConfirmations 2^53 - 1, the largest accepted; no height qualifies. OpenTimestamps outcome `insufficient-confirmations`. |
 | `fixtures/verification-result-real-nesting-at-limit.json` | verification-result | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
 | `fixtures/verification-result-real-ots-version-long.json` | verification-result | Design 6.2: an OpenTimestamps proof's version is a varuint, read in any of its encodings; 81 00 is 1, and the proof is valid. |
@@ -288,6 +289,7 @@ A fixture registers nothing and proves nothing.
 | `aux/key-event-retired-by-successor.json` | key-event | The successor retires the old key after the rotation. |
 | `aux/key-event-retired-invalid-signature.json` | key-event | A retirement of the creator key whose signature does not verify; its time evidence is over the signature as written. |
 | `aux/key-event-retired-later-proof.json` | key-event | The same signed retirement as key-event-retired, with a later proof. |
+| `aux/key-event-retired-placeholder.json` | key-event | The creator retires its key; the event's time evidence is placeholder only. |
 | `aux/key-event-retired-wrong-target.json` | key-event | A retirement whose first evidence names another signature digest. |
 | `aux/key-event-retired.json` | key-event | The owner retires the key, proved 2026-11-26T03:00. |
 | `aux/key-event-rotation-after-retirement.json` | key-event | Whoever later holds the retired key rotates it to the thief. |
@@ -341,7 +343,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 318 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 319 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -659,6 +661,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-signature-keyid-missing` | `envelope-shape` | Design 10 step 2: a DSSE signature with no keyid. |
 | `neg-signature-keyid-number` | `envelope-shape` | Design 10 step 2: a DSSE signature whose keyid is a number. |
 | `neg-simulated-unmarked` | `simulated-unmarked` | D6 (review case): a rendering of a simulated result without the marker line. |
+| `neg-simulated-without-placeholder` | `result-mismatch` | Design 10: a result for a bundle with only real evidence claims `simulated: true`. With no placeholder evidence read, the result is not simulated, even when one was asked for. |
 | `neg-single-verdict` | `single-verdict` | Adds a single 'authentic' verdict. |
 | `neg-statement-digest` | `statement-digest` | The link names a different statement. |
 | `neg-statement-duplicate-key` | `duplicate-key` | Design 10 step 1: the signed statement repeats a key; parsed strictly, it is duplicate-key. |
