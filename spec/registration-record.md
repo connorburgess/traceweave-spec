@@ -175,7 +175,7 @@ An all-zero, malformed or missing nonce is rejected (`nonce-invalid`; `neg-state
 
 ### 4.6 Claims, and the closed key lists
 
-`claims.createdAt` is the only time in the statement, and it is claimed. `claims` may be empty (`verification-result-claims-empty`). The checker's lists are closed and are part of the rule:
+`claims.createdAt` is the only time in the statement, and it is claimed. `claims` may be empty (`verification-result-claims-empty`). It is written only when the registrant gives it: a registering tool never fills it in, from its own clock or otherwise, because a time the registrant did not state is not their claim. Without it the statement has no `createdAt`, and the result's `claimedCreatedAt` is `absent` (`verification-result-no-claimed-time`, `rendering-no-claimed-time`). The checker's lists are closed and are part of the rule:
 - **Time keys** rejected anywhere in the predicate (`time-in-statement`): `provedAt`, `timestamp`, `notAfter`, `genTime`, `registeredAt`, `recordedAt`, `time`, `provedTime`.
 - **Content keys** rejected anywhere in the predicate, and in hosted-route requests (`forbidden-field`): `fingerprints`, `tokens`, `source`, `text`, `content`, `catalogueBytes`, `opening`, `nonceHex`, `inputBase64`.
 - Other unknown fields are rejected (`statement-shape`), and so is a wrong or missing predicate type (`predicate-type`; `neg-statement-no-predicate-type`), including the types of earlier drafts.
