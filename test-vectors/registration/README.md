@@ -120,6 +120,8 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-min-confirmations-max.json` | verification-result | Policy bound: minConfirmations 2^53 - 1, the largest accepted; no height qualifies. OpenTimestamps outcome `insufficient-confirmations`. |
 | `fixtures/verification-result-real-nesting-at-limit.json` | verification-result | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
 | `fixtures/verification-result-real-policy-large-arc.json` | verification-result | Design 6.2: TSTInfo.policy 2.25.329800735698586629295641978511506172918 has a 128-bit arc; it is well-formed and matches the policy's entry by DER bytes, so the token is valid. |
+| `fixtures/verification-result-real-policy-oid-arc-4300-digits.json` | verification-result | Design 6.2 step 7: the policy lists 2.999.<4,300 nines> before 2.999.1; the long entry is encoded and does not match, the second does, and the token is valid. |
+| `fixtures/verification-result-real-policy-oid-arc-4301-digits.json` | verification-result | Design 6.2 step 7: the policy lists 2.999.<4,301 nines> before 2.999.1; the long entry is encoded and does not match, the second does, and the token is valid. |
 | `fixtures/verification-result-real-policy-oid-not-canonical.json` | verification-result | Design 6.2 step 7: policy OIDs are matched by DER bytes, and configured strings that are not canonical OIDs (2.999.01, 2.999.1.0., 02.999.1) never match the token's 2.999.1; outcome `wrong-policy`. |
 | `fixtures/verification-result-real-request-fields.json` | verification-result | Design 6.2 RFC 3161 requests: reqPolicy 2.25.<128-bit arc> is checked for structure only, and absent hash AlgorithmIdentifier parameters are accepted; the token is valid. |
 | `fixtures/verification-result-real-signer-lookalike-first.json` | verification-result | Design 6.2 step 3: a copy of the TSA certificate with its last signature byte flipped, placed first. It has the SignerInfo's issuer and serial but not the hash the ESSCertID binds, so the real certificate is the signer and the token is valid. |
@@ -241,7 +243,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 231 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 235 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -499,8 +501,12 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-tsa-eku-invalid` | `tsa-eku-invalid` | Re-signed by a TSA certificate whose timeStamping EKU is not critical. |
 | `neg-tsa-ess-hash-params` | `tsa-signing-cert-mismatch` | Design 6.2 step 3: a token re-signed so that its first ESSCertIDv2 names SHA-384 with INTEGER parameters (the hash itself is right; openssl ts -verify accepts it). A malformed ESSCertIDv2 binds no certificate, so no signer is found. |
 | `neg-tsa-ess-trailing-element` | `tsa-signing-cert-mismatch` | Design 6.2 step 3: a token re-signed so that its first ESSCertIDv2 has an extra NULL after the hash (the hash itself is right). A malformed ESSCertIDv2 binds no certificate, so no signer is found. |
+| `neg-tsa-gentime-fraction-4300-digits` | `tsa-signature-invalid` | Design 6.2: genTime has a fraction of 4,300 digits, read like a short one; the TSTInfo was changed after signing, so the token is refused for its signature. |
+| `neg-tsa-gentime-fraction-4301-digits` | `tsa-signature-invalid` | Design 6.2: genTime has a fraction of 4,301 digits, read like a short one; the TSTInfo was changed after signing, so the token is refused for its signature. |
 | `neg-tsa-imprint-mismatch` | `tsa-imprint-mismatch` | A real token over another digest (the statement bytes). |
 | `neg-tsa-nonce-mismatch` | `tsa-nonce-mismatch` | Token nonce differs from the request nonce: a possibly replayed response. |
+| `neg-tsa-policy-arc-4300-digits` | `tsa-signature-invalid` | Design 6.2: TSTInfo.policy is 2.999.<4,300 nines>, read like a short OID; the TSTInfo was changed after signing, so the token is refused for its signature. |
+| `neg-tsa-policy-arc-4301-digits` | `tsa-signature-invalid` | Design 6.2: TSTInfo.policy is 2.999.<4,301 nines>, read like a short OID; the TSTInfo was changed after signing, so the token is refused for its signature. |
 | `neg-tsa-request-certreq-false` | `evidence-shape` | Design 6.2 RFC 3161 requests: A request with certReq explicitly FALSE, which DER forbids for a DEFAULT value. |
 | `neg-tsa-request-empty-string` | `evidence-shape` | Design 6.2 RFC 3161 requests and hash parameters: An empty request string, which is a request that cannot be read, not an absent one. |
 | `neg-tsa-request-extensions-empty` | `evidence-shape` | Design 6.2 RFC 3161 requests and hash parameters: A request with an empty extensions field. |

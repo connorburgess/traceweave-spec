@@ -33,6 +33,7 @@ import math
 import re
 import sys
 from datetime import timedelta
+from fractions import Fraction
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -1923,6 +1924,15 @@ def self_test():
     subs, subs_missed, trans, trans_missed = reference_error_detection()
     assert subs_missed == 0, subs_missed
     assert text_reference("ab" * 32) == "tw1-NENTQAXBNENTQAXBNENTQAXBNE4"
+    # Decimal numbers of any length (genTime fractions, OID arcs) never meet Python's int/str conversion limit.
+    for n in (4300, 4301, 12345):
+        digits = "1" * (n - 1) + "7"
+        assert RF.int_to_decimal(RF.decimal_to_int(digits)) == digits
+        exact = Fraction(RF.decimal_to_int(digits), 10 ** n)
+        for acc in (Fraction(0), Fraction(888888, 10 ** 6), Fraction(888889, 10 ** 6), Fraction(3, 5)):
+            assert math.ceil(RF.fraction_of(digits) + acc) == math.ceil(exact + acc)
+        arc = "2.999." + "9" * n
+        assert RF.oid(RF.Node(0x06, RF.encode_oid(arc))) == arc
 
 
 def reference_error_detection():

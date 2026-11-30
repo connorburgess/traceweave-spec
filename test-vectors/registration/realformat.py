@@ -208,6 +208,39 @@ def oid_value_ok(value):
     return at_start
 
 
+_DIGITS_AT_ONCE = 1000  # well under Python's default int/str conversion limit (4,300 digits)
+_SMALL = 10 ** _DIGITS_AT_ONCE
+
+
+def decimal_to_int(digits):
+    """A non-negative integer from ASCII decimal digits of any length. Long strings are split in halves, so no
+    single int() conversion is longer than _DIGITS_AT_ONCE digits and Python's conversion limit never applies."""
+    if len(digits) <= _DIGITS_AT_ONCE:
+        return int(digits)
+    k = len(digits) // 2
+    return decimal_to_int(digits[:-k]) * 10 ** k + decimal_to_int(digits[-k:])
+
+
+def int_to_decimal(n):
+    """The decimal digits of a non-negative integer of any size, by halves as decimal_to_int."""
+    if n < _SMALL:
+        return str(n)
+    k = n.bit_length() * 30103 // 100000 // 2  # half of a lower bound on the digit count, so n >= 10^k
+    high, low = divmod(n, 10 ** k)
+    return int_to_decimal(high) + int_to_decimal(low).rjust(k, "0")
+
+
+def fraction_of(digits):
+    """The fraction 0.<digits> (non-empty ASCII digits, the last not zero) for the only uses it has: adding
+    amounts with at most nine decimal places and rounding up to a whole second, or testing it for zero. Up to
+    nine digits it is exact. With more, it is the first nine digits plus half a nanosecond: the true value lies
+    strictly between the same two whole nanoseconds (its last digit is not zero), so every such sum rounds up
+    to the same second. The verifiers read a fraction the same way, as nanoseconds and whether digits follow;
+    no conversion depends on the fraction's length."""
+    head = Fraction(int(digits[:9].ljust(9, "0")), 10 ** 9)
+    return head + Fraction(1, 2 * 10 ** 9) if len(digits) > 9 else head
+
+
 def encode_oid(text):
     """DER value bytes of a dotted OID with arcs of any size, or None unless the string is canonical: at least
     two arcs of ASCII digits without leading zeros, a first arc of 0, 1 or 2, and a second arc below 40 when
@@ -217,11 +250,13 @@ def encode_oid(text):
     arcs = text.split(".")
     if len(arcs) < 2 or any(not a or not a.isascii() or not a.isdigit() or (len(a) > 1 and a[0] == "0") for a in arcs):
         return None
-    first, second = int(arcs[0]), int(arcs[1])
-    if first > 2 or (first < 2 and second >= 40):
+    if arcs[0] not in ("0", "1", "2"):
+        return None
+    first, second = int(arcs[0]), decimal_to_int(arcs[1])
+    if first < 2 and second >= 40:
         return None
     out = b""
-    for v in [40 * first + second] + [int(a) for a in arcs[2:]]:
+    for v in [40 * first + second] + [decimal_to_int(a) for a in arcs[2:]]:
         groups = [v & 0x7F]
         v >>= 7
         while v:
@@ -242,7 +277,7 @@ def oid(node):
             v = 0
     first = subids[0]
     top = min(first // 40, 2)
-    return ".".join(str(x) for x in [top, first - 40 * top] + subids[1:])
+    return ".".join(int_to_decimal(x) for x in [top, first - 40 * top] + subids[1:])
 
 
 def integer(node):
@@ -359,7 +394,7 @@ def civil_time(base):
 
 
 def gtime_parts(node):
-    """(the time truncated to the whole second, its fractional part as an exact Fraction of a second)."""
+    """(the time truncated to the whole second, its fractional part as a Fraction of a second (fraction_of))."""
     text = node.value.decode("ascii")
     if node.tag == 0x17:
         year = int(text[:2])
@@ -373,7 +408,7 @@ def gtime_parts(node):
     if frac:
         if not frac.startswith(".") or not frac[1:].isascii() or not frac[1:].isdigit() or frac.endswith("0"):
             raise Bad("evidence-shape", "bad fractional seconds")
-        return t, Fraction(int(frac[1:]), 10 ** (len(frac) - 1))
+        return t, fraction_of(frac[1:])
     return t, Fraction(0)
 
 
@@ -700,7 +735,8 @@ def _explicit0(node):
 
 def parse_gen_time(node):
     """TSTInfo.genTime: GeneralizedTime YYYYMMDDHHMMSS[.f*]Z, a valid date, a fraction (if any) of ASCII digits
-    with no trailing zero. Returns (whole seconds as an Instant, the fraction as a Fraction)."""
+    with no trailing zero, of any length. Returns (whole seconds as an Instant, the fraction as a Fraction
+    (fraction_of))."""
     _shape(node.tag == 0x18, "genTime must be a GeneralizedTime")
     try:
         text = node.value.decode("ascii")
@@ -712,7 +748,7 @@ def parse_gen_time(node):
     whole = civil_time(base)
     if "." in text:
         _shape(frac != "" and frac.isascii() and frac.isdigit() and not frac.endswith("0"), "bad genTime fraction")
-        return whole, Fraction(int(frac), 10 ** len(frac))
+        return whole, fraction_of(frac)
     return whole, Fraction(0)
 
 

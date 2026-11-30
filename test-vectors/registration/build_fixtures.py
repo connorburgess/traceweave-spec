@@ -993,6 +993,43 @@ def build_ots_and_limits():
         neg(f"tsa-{name}", fixture("evidence", f"Design 6.2 token structure: {desc}",
                                    real_evidence("rfc3161", sig, whole_token(edit), good_request), code, bundle=BR))
 
+    # Long decimal numbers: a genTime fraction and a TSTInfo.policy arc of 4,300 and 4,301 digits (Python's default
+    # int/str conversion limit is 4,300 digits) are read like short ones. The TSTInfo is changed after signing, so
+    # each token is refused for its signature, not for its shape.
+    def gen_fraction(n):
+        def apply(tst):
+            tst[4].value = tst[4].value[:14] + b"." + b"1" * (n - 1) + b"7Z"
+        return tst_edit(apply)
+
+    def policy_arc(n):
+        v, groups = 10 ** n - 1, []
+        while True:
+            groups.append(v & 0x7F)
+            v >>= 7
+            if not v:
+                break
+        der = bytes([0x88, 0x37]) + bytes(g | (0x80 if i else 0) for i, g in reversed(list(enumerate(groups))))
+
+        def apply(tst):
+            tst[1].value = der
+        return tst_edit(apply)
+
+    for n in (4300, 4301):
+        neg(f"tsa-gentime-fraction-{n}-digits", fixture("evidence", f"Design 6.2: genTime has a fraction of {n:,} digits, read like a short "
+                                                     "one; the TSTInfo was changed after signing, so the token is refused for its signature.",
+                                                     real_evidence("rfc3161", sig, whole_token(gen_fraction(n)), good_request),
+                                                     "tsa-signature-invalid", bundle=BR))
+        neg(f"tsa-policy-arc-{n}-digits", fixture("evidence", f"Design 6.2: TSTInfo.policy is 2.999.<{n:,} nines>, read like a short OID; "
+                                               "the TSTInfo was changed after signing, so the token is refused for its signature.",
+                                               real_evidence("rfc3161", sig, whole_token(policy_arc(n)), good_request),
+                                               "tsa-signature-invalid", bundle=BR))
+    for n in (4300, 4301):
+        p = copy.deepcopy(rp)
+        p["timeRoots"][0]["policyOids"] = ["2.999." + "9" * n, "2.999.1"]
+        write("fixtures", f"verification-result-real-policy-oid-arc-{n}-digits", fixture(
+            "verification-result", f"Design 6.2 step 7: the policy lists 2.999.<{n:,} nines> before 2.999.1; the long entry is encoded and "
+            "does not match, the second does, and the token is valid.", result_for(BR, p, simulated=False), bundle=BR, artifacts=ART))
+
     def lookalike_only(sd):
         field = certs_of(sd)
         sig_bits = field.children[0].children[2]
