@@ -187,6 +187,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-witness-no-bundle-version.json` | verification-result | Design 6.2: a witness bundle's bundleVersion is not read, so one without it is read like any other. |
 | `fixtures/verification-result-witness-not-simulated.json` | verification-result | Design 6.2, traceweave-witness: without a simulated result a witness that would count is `placeholder`, and gives no bound. |
 | `fixtures/verification-result-witness-renewal-not-candidate.json` | verification-result | Design 6.2, traceweave-witness: a renewal listed first in the witness bundle, earlier than the token it renews; a renewal is never a candidate, so the bound is the token's. |
+| `fixtures/verification-result-witness-renewed.json` | verification-result | Design 6.6 inside a witness bundle, V = 2032: the witness's candidate has expired but is renewed in time by the renewal beside it, so the witness counts. |
 | `fixtures/verification-result-witness-shared-tsa.json` | verification-result | S4: the witness rests on TSA A, so it and the direct token form one class: `below-quorum`. |
 | `fixtures/verification-result-witness-unlisted-candidate.json` | verification-result | Design 6.2, traceweave-witness: the witness bundle's only RFC 3161 evidence names a root the policy does not list; no candidate counts, and the witness has that candidate's own outcome, `untrusted-root`. |
 | `fixtures/verification-result-wrong-policy.json` | verification-result | TSA A's token policy OID is not one the verifier accepts: `wrong-policy`. |
@@ -255,6 +256,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-witness-no-bundle-version.json` | bundle | A witness bundle with no bundleVersion. |
 | `aux/bundle-witness-not-simulated.json` | bundle | Design 6.2: without a simulated result a witness that would count is `placeholder`, and gives no bound. |
 | `aux/bundle-witness-renewal-not-candidate.json` | bundle | Design 6.2: a renewal listed first in the witness bundle, earlier than the token it renews; a renewal is never a candidate, so the bound is the token's. |
+| `aux/bundle-witness-renewed.json` | bundle | A witness whose RFC 3161 evidence (TSA A, certificate expiring in 2031) is renewed inside the witness bundle by a TSA B token. |
 | `aux/bundle-witness-shared-tsa.json` | bundle | Direct TSA A token plus a witness whose own token also comes from TSA A. |
 | `aux/bundle-witness-unlisted-candidate.json` | bundle | Design 6.2: the witness bundle's only RFC 3161 evidence names a root the policy does not list; no candidate counts, and the witness has that candidate's own outcome, `untrusted-root`. |
 | `aux/bundle-year-0000-before-certificate.json` | bundle | Simulated: a placeholder token with genTime 0000-03-01T00:00:00Z and a signer certificate valid from 0000-06-01T00:00:00Z; genTime is before notBefore, so the token is invalid. |

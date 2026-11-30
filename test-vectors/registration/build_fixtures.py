@@ -2602,6 +2602,28 @@ def build_open_renewal_cycles():
                                                        bundle_of(env, evs), "evidence-shape", artifacts=ART))
 
 
+def build_open_witness_renewal():
+    """Design 6.6 inside a witness bundle: a renewal there renews a candidate whose TSA certificate has expired."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    long = ("2026-01-01T00:00:00Z", "2040-01-01T00:00:00Z")
+    pol = policy_with(verificationTime="2032-01-01T00:00:00Z")
+    pol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+    wb = witness_bundle(C.sha(sig))
+    ws = base64.b64decode(wb["envelope"]["signatures"][0]["sig"])
+    t = tsa(ws, "a", "2026-11-23T10:00:03Z")
+    r = tsa(C.token_bytes(t), "b", "2026-11-23T10:00:05Z", cert=long)
+    r["target"] = {"kind": "evidence-token", "evidenceIndex": 0, "sha256": C.sha(C.token_bytes(t))}
+    wb["timeEvidence"] = [t, r]
+    b = bundle_of(env, [tsa(sig, "b", cert=long), evidence("traceweave-witness", sig, "witness", {"bundle": wb})])
+    write("aux", "bundle-witness-renewed", fixture("bundle", "A witness whose RFC 3161 evidence (TSA A, certificate expiring in 2031) "
+                                                   "is renewed inside the witness bundle by a TSA B token.", b))
+    rel = "aux/bundle-witness-renewed.json"
+    write("fixtures", "verification-result-witness-renewed", fixture(
+        "verification-result", "Design 6.6 inside a witness bundle, V = 2032: the witness's candidate has expired but is renewed in "
+        "time by the renewal beside it, so the witness counts.", result_for(rel, pol), bundle=rel, artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2614,5 +2636,6 @@ if __name__ == "__main__":
     build_key_event_fields()
     build_open_cap_before_expiry()
     build_open_renewal_cycles()
+    build_open_witness_renewal()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

@@ -956,6 +956,7 @@ def check_witness_evidence(body, target_sha, s, out, policy=None):
         out.add("evidence-shape")
         return None
     s["inner"] = w["inner"]
+    s["all"], s["cand"] = w["all"], w["cand"]
     s["late"] = w["late"]
     s["anchors"] = s["anchors"] + [e["anchors"][0] for e in w["inner"]]
     return s
@@ -1234,14 +1235,13 @@ def _outcome(i, e, summaries, policy, simulated, memo):
     if root is None:
         return "untrusted-root", None
     if e["type"] == "traceweave-witness":
-        inner = e["inner"]
-        sub = list(inner)
+        inner_memo = {"_view": view}
+        outs = _evaluate(e["all"], policy, simulated, inner_memo)  # renewals inside the witness bundle apply (6.6)
+        if inner_memo.get("_late"):
+            memo["_late"] = True
         best = first = None
-        for j, ie in enumerate(sub):
-            inner_memo = {"_view": view}
-            o, t = _outcome(None, ie, sub, policy, simulated, inner_memo)
-            if inner_memo.get("_late"):
-                memo["_late"] = True
+        for j in e["cand"]:
+            o, t = outs[j]
             first = first or o
             if o in COUNTED and t is not None and (best is None or t < best[1]):
                 best = (o, t)
@@ -1403,12 +1403,19 @@ def outcomes_for(ctx, policy, simulated):
     renewals of any length needs no recursion. A renewal of itself is evidence-shape when read. In a cycle of
     renewals (A renews B and B renews A) an evidence still being evaluated does not renew, so no member of the
     cycle is renewed by another (design 6.6)."""
-    summaries = ctx["evidence"]
+    memo = {}
+    result = _evaluate(ctx["evidence"], policy, simulated, memo)
+    if memo.get("_late") or any(e is not None and e.get("late") for e in ctx["evidence"]):
+        raise LateShape("a placeholder accuracy that is not a count, or a placeholder bound past 9999")
+    return result
+
+
+def _evaluate(summaries, policy, simulated, memo):
+    """Every outcome of one evidence list (a bundle's, or a witness bundle's), renewals first."""
     renewers = {}
     for j, other in enumerate(summaries):
         if other is not None and other["target"][0] == "evidence":
             renewers.setdefault(other["target"][1], []).append(j)
-    memo = {}
     for start in range(len(summaries)):
         if start in memo:
             continue
@@ -1425,8 +1432,6 @@ def outcomes_for(ctx, policy, simulated):
                 continue
             stack.pop()
             memo[node] = _outcome(node, summaries[node], summaries, policy, simulated, memo)  # still in progress inside
-    if memo.get("_late") or any(e is not None and e.get("late") for e in summaries):
-        raise LateShape("a placeholder accuracy that is not a count, or a placeholder bound past 9999")
     return [memo[i] for i in range(len(summaries))]
 
 
@@ -2182,8 +2187,10 @@ def check_witness_bundle(wb, presented, out, policy=None):
     tokens = [token_bytes(ev) for ev in wb["timeEvidence"]]
     inner = check_evidences(wb["timeEvidence"], sigs, out, tokens, policy)
     late = any(e is not None and e.get("late") for e in inner)
-    inner = [e for e in inner if e is not None and e["type"] == "rfc3161" and e["target"][0] == "sig"]
-    return {"keyDigest": digests[0], "inner": inner, "late": late}
+    # The candidates are the RFC 3161 evidences over the witness signature; every evidence of the witness bundle,
+    # renewals included, is kept so that renewals apply inside it as in any bundle (design 6.6).
+    cand = [j for j, e in enumerate(inner) if e is not None and e["type"] == "rfc3161" and e["target"][0] == "sig"]
+    return {"keyDigest": digests[0], "inner": [inner[j] for j in cand], "all": inner, "cand": cand, "late": late}
 
 
 def check_task(task, meta, out):
