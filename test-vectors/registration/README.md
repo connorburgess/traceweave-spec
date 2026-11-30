@@ -76,6 +76,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-e1-second-level.json` | verification-result | E1 one level down: the second successor's report about the first successor does not dispute its own appointment. |
 | `fixtures/verification-result-e1-twin-rotation.json` | verification-result | Draft-5 review note: twin statements of one appointment at the same time are one appointment; the successor's report disputes neither. |
 | `fixtures/verification-result-e1.json` | verification-result | E1: a successor's compromise report never disputes its own appointment; the successor stays trusted. |
+| `fixtures/verification-result-event-invalid-signature.json` | verification-result | Design 10 step 3: the key event's signature does not verify, so it is `invalid-signature` with `provedAt` null, though its time evidence is well formed; the signer stays trusted. |
 | `fixtures/verification-result-event-order-a.json` | verification-result | B2: retirement listed before the rotation it relies on; identical result to order b. |
 | `fixtures/verification-result-event-order-b.json` | verification-result | B2: the same two events in the other order; identical result to order a. |
 | `fixtures/verification-result-event-unauthorized.json` | verification-result | An event signed by another key is `ignored-unauthorized`. |
@@ -279,6 +280,7 @@ A fixture registers nothing and proves nothing.
 | `aux/key-event-rejected-1.json` | key-event | An unauthorized event: the attacker's key signs a retirement of the old key. |
 | `aux/key-event-rejected-2.json` | key-event | An unauthorized event: the attacker's key signs a retirement of the old key. |
 | `aux/key-event-retired-by-successor.json` | key-event | The successor retires the old key after the rotation. |
+| `aux/key-event-retired-invalid-signature.json` | key-event | A retirement of the creator key whose signature does not verify; its time evidence is over the signature as written. |
 | `aux/key-event-retired-later-proof.json` | key-event | The same signed retirement as key-event-retired, with a later proof. |
 | `aux/key-event-retired.json` | key-event | The owner retires the key, proved 2026-11-26T03:00. |
 | `aux/key-event-rotation-after-retirement.json` | key-event | Whoever later holds the retired key rotates it to the thief. |

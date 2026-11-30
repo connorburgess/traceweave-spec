@@ -2720,6 +2720,23 @@ def build_open_witness_line():
         "key-bound-misattributed"))
 
 
+def build_open_key_event_invalid_signature():
+    """Design 10 step 3: a key event whose signature does not verify is invalid-signature, with no provedAt."""
+    st = {"_type": C.STATEMENT_TYPE, "subject": [{"name": "key", "digest": {"sha256": C.sha(CREATOR[2])}}],
+          "predicateType": C.KEY_EVENT_TYPE, "predicate": {"eventVersion": C.KEY_EVENT_VERSION, "keyid": CREATOR[1], "event": "retired"}}
+    env, sigs = envelope(st, signers=(CREATOR,))
+    bad = bytes([sigs[0][0] ^ 1]) + sigs[0][1:]
+    env["signatures"][0]["sig"] = base64.b64encode(bad).decode()
+    kb = bundle_of(env, [tsa(bad, "a", "2026-11-25T00:00:00Z"), ots(bad, "2026-11-25T01:00:00Z")], keys=(CREATOR,))
+    rel = "aux/key-event-retired-invalid-signature.json"
+    write("aux", "key-event-retired-invalid-signature", fixture("key-event", "A retirement of the creator key whose signature does not "
+                                                                "verify; its time evidence is over the signature as written.", kb))
+    write("fixtures", "verification-result-event-invalid-signature", fixture(
+        "verification-result", "Design 10 step 3: the key event's signature does not verify, so it is `invalid-signature` with "
+        "`provedAt` null, though its time evidence is well formed; the signer stays trusted.",
+        result_for(B3, events=[rel]), keyEvents=[rel], bundle=B3, artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2736,5 +2753,6 @@ if __name__ == "__main__":
     build_open_witness_groups()
     build_open_witness_faults()
     build_open_witness_line()
+    build_open_key_event_invalid_signature()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

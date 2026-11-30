@@ -1560,8 +1560,10 @@ def evaluate_events(evs, policy):
             o = "disputed"
         else:
             o = status.get(e["hash"], "ignored-unauthorized")
+        # Design 10 step 3: an event whose signature does not verify has no proved time; its evidence bounds bytes
+        # that no key signed.
         results.append({"eventSha256": e["hash"], "keySha256": e["target"], "event": e["event"], "outcome": o,
-                        "provedAt": fmt_time(e["E"])})
+                        "provedAt": fmt_time(e["E"]) if e["sigok"] else None})
     ok = [e for e in applied if e["hash"] not in disputed]
     return results, ok, applied
 
