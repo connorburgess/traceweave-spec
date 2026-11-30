@@ -1649,7 +1649,7 @@ def expected_result(ctx, artifacts, policy, simulated, bundle_sha, event_paths, 
     created = pred.get("claims", {}).get("createdAt")
     declared = declared_ai_use(pred) if not ai_use_invalid(pred) else {"status": "not-declared"}
     if created is None:
-        status = "absent"
+        status, compared = "absent", None  # nothing claimed, so nothing is compared (both verifiers)
     elif compared is None:
         status = "not-compared"
     else:

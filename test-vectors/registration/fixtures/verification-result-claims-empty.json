@@ -173,7 +173,7 @@
       "claimedCreatedAt": {
         "value": null,
         "status": "absent",
-        "comparedWith": "2026-11-23T10:00:01Z"
+        "comparedWith": null
       },
       "declaredAiUse": {
         "status": "not-declared"

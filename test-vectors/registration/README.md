@@ -52,6 +52,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/rendering-ai-use-modified.json` | rendering | The fixed declaration sentence and the fixed not-checked sentence. |
 | `fixtures/rendering-ai-use-no-generative-ai.json` | rendering | The fixed declaration sentence and the fixed not-checked sentence. |
 | `fixtures/rendering-cosigned.json` | rendering | Text for the co-signed bundle: a bound sentence only for the key that has one. |
+| `fixtures/rendering-no-claimed-time.json` | rendering | Text for a registration without a claimed creation time: no "Creation time claimed" line. |
 | `fixtures/rendering.json` | rendering | User-facing text built only from the allowed templates. |
 | `fixtures/report-link.json` | report-link | Links the committed example comparison report to the registration, without changing the report. |
 | `fixtures/result-equivalence-e1.json` | result-equivalence | E1: the same events with 0, 1 and 2 extra rejected events give byte-identical outcomes for the common events. |
@@ -84,6 +85,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-late-compromise-claim.json` | verification-result | D2: a compromise claim filed after the look-back window cannot dispute the honest rotation. |
 | `fixtures/verification-result-late-second-rotation.json` | verification-result | D2: a second rotation of an already-rotated key is `ignored-superseded`; the honest successor stays trusted. |
 | `fixtures/verification-result-no-accuracy.json` | verification-result | TSA B's token has no accuracy and the policy gives none: `unsupported`. |
+| `fixtures/verification-result-no-claimed-time.json` | verification-result | Design 10 step 11: the statement has no claims.createdAt, so claimedCreatedAt is `absent` with value and comparedWith null. |
 | `fixtures/verification-result-no-public-keys.json` | verification-result | Design 10 steps 2 and 10: the bundle lists no public keys. The signature is `unknown-key`, its signer is not evaluated, and it keeps its time bounds: the evidence bounds the signature bytes, whoever made them. |
 | `fixtures/verification-result-no-revocation-data.json` | verification-result | No revocation data for TSA A: its token cannot be judged offline (S3). |
 | `fixtures/verification-result-ots-4096-steps.json` | verification-result | Limit: 4,093 forked unknown attestations, then append, SHA-256 and a Bitcoin attestation at height 6: 4,096 operations plus attestations. OpenTimestamps outcome `valid`, notAfter 2026-11-23T13:32:00Z. |
@@ -203,6 +205,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-claim.json` | bundle | Claimed 10:00:03; the trusted signature's earliest bound is 10:00:06, the untrusted co-signer's 10:00:01. |
 | `aux/bundle-claims-empty.json` | bundle | bundle-three-roots with an empty claims object, so no claimed creation time. |
 | `aux/bundle-content-kind-other.json` | bundle | bundle-three-roots with a contentKind outside the four examples; contentKind is a string the registrant chooses, and its value is not checked. |
+| `aux/bundle-no-claimed-time.json` | bundle | bundle-three-roots with a statement that carries no claims, so no claimed creation time. |
 | `aux/bundle-no-public-keys.json` | bundle | bundle-three-roots where the bundle lists no public keys. |
 | `aux/bundle-nonce-reused.json` | bundle | Another work registered with the same nonce. |
 | `aux/bundle-opening-nonce-reused.json` | bundle | Registration whose catalogue commitment reuses `predicate.nonce` (CD-B2). |

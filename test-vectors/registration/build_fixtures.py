@@ -2553,6 +2553,24 @@ def build_key_event_fields():
                                                              "strictly, it is duplicate-key.", b, "duplicate-key", artifacts=ART))
 
 
+def build_no_claimed_time():
+    """Design 10 step 11: a statement without claims.createdAt is `absent`, and nothing is compared."""
+    st = statement()
+    del st["predicate"]["claims"]
+    b, _ = three_roots(st)
+    write("aux", "bundle-no-claimed-time", fixture("bundle", "bundle-three-roots with a statement that carries no claims, so no "
+                                                   "claimed creation time.", b, artifacts=ART))
+    rel = "aux/bundle-no-claimed-time.json"
+    res = result_for(rel)
+    write("fixtures", "verification-result-no-claimed-time", fixture(
+        "verification-result", "Design 10 step 11: the statement has no claims.createdAt, so claimedCreatedAt is `absent` with value "
+        "and comparedWith null.", res, bundle=rel, artifacts=ART))
+    write("fixtures", "rendering-no-claimed-time", fixture(
+        "rendering", "Text for a registration without a claimed creation time: no \"Creation time claimed\" line.",
+        {"renderingVersion": C.RENDERING_VERSION, "result": "fixtures/verification-result-no-claimed-time.json",
+         "lines": render(res, bundle_rel=rel)}))
+
+
 def build_open_cap_before_expiry():
     """Design 6.2 step 11: the 9999 cap is checked before the expiry check of step 10."""
     rel = "aux/bundle-real-accuracy-past-9999.json"
@@ -2747,6 +2765,7 @@ if __name__ == "__main__":
     build_inputs_shared()
     build_witness_bounds()
     build_key_event_fields()
+    build_no_claimed_time()
     build_open_cap_before_expiry()
     build_open_renewal_cycles()
     build_open_witness_renewal()
