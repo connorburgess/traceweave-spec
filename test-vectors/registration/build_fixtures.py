@@ -1093,6 +1093,46 @@ def build_ots_and_limits():
         r["policy"]["timeRoots"][1]["headerFile"] = "real-format/no-such-headerFile.bin"
         neg(name, fixture("verification-result", f"Design 10 step 1: {desc}. A valid result is claimed anyway; the checker reports "
                           f"`{code}`.", r, code, bundle=rel, artifacts=ART))
+    # Design 10 step 1, inside a witness bundle: its evidences are taken in order too, each one's file read just
+    # before its own checks. Evidence 0 is a real token for another signature (wrong imprint); evidence 1 is under a
+    # second TSA root whose rootCertificate file does not exist. Simulated, since the witness evidence is a placeholder.
+    froot_w = C.RF.Cert(real_bytes("test-root-ca-fractional.der"))
+    wp = copy.deepcopy(rp)
+    wp["timeRoots"].append({"anchorSha256": froot_w.sha256(), "kind": "tsa-certificate-chain", "independenceGroup": "test-tsa-second",
+                            "policyOids": ["2.999.1"], "rootCertificate": "real-format/no-such-rootCertificate.bin"})
+    wp["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+    wp["revocationData"].append({"anchorSha256": froot_w.sha256(), "source": "real-format fractional-time test CA: no CRL issued",
+                                 "asOf": "2026-11-24T12:00:00Z", "revocations": []})
+
+    def witness_of(kinds):
+        wb = witness_bundle(C.sha(sig))
+        wsig = base64.b64decode(wb["envelope"]["signatures"][0]["sig"])
+        inner = []
+        for k in kinds:
+            if k == "imprint":
+                ev = real_evidence("rfc3161", sig, good_token, good_request)
+            else:
+                ev = real_evidence("rfc3161", sig, real_bytes("rfc3161-response-fractional-low.der"), real_bytes("rfc3161-request-fractional.der"))
+                ev["root"]["anchorSha256"] = froot_w.sha256()
+            ev["target"]["sha256"] = C.sha(wsig)
+            inner.append(ev)
+        wb["timeEvidence"] = inner
+        return evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+
+    for name, kinds, code, desc in [
+            ("real-witness-two-faults-imprint-then-root", ["imprint", "root"], "result-mismatch",
+             "in a witness bundle, evidence 0 has a wrong imprint and evidence 1's root certificate file does not exist; evidence 0 "
+             "is refused first (tsa-imprint-mismatch), so evidence 1's file is never read"),
+            ("real-witness-two-faults-root-then-imprint", ["root", "imprint"], "evidence-shape",
+             "in a witness bundle, evidence 0's root certificate file does not exist and evidence 1 has a wrong imprint; evidence 0 "
+             "is refused first, as evidence-shape"),
+    ]:
+        write("aux", f"bundle-{name}", fixture("bundle", f"Design 10 step 1: {desc}.", bundle_of(env, [witness_of(kinds)])))
+        rel = f"aux/bundle-{name}.json"
+        r = copy.deepcopy(result_for(BR, wp, simulated=True))
+        r["inputs"]["bundleSha256"] = C.sha((HERE / rel).read_bytes())
+        neg(name, fixture("verification-result", f"Design 10 step 1: {desc}. Simulated; a valid result is claimed anyway, and the "
+                          f"checker reports `{code}`.", r, code, bundle=rel, artifacts=ART))
     # Design 10 step 1: the first evidence refused is reported, for token and proof faults too.
     wrong_digest_ots = real_evidence("opentimestamps", sig, flip(good_ots, good_ots.index(target)))
     neg("real-two-faults-imprint-then-wrong-digest", fixture(

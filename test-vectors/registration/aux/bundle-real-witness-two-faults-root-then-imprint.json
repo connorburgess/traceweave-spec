@@ -1,0 +1,107 @@
+{
+  "fixture": {
+    "kind": "bundle",
+    "description": "Design 10 step 1: in a witness bundle, evidence 0's root certificate file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape.",
+    "notice": "Illustrative fixture for spec/registration-record.md. Synthetic data and a public test-only key; it registers nothing and proves nothing."
+  },
+  "object": {
+    "bundleVersion": "traceweave-registration-bundle-draft-5",
+    "envelope": {
+      "payloadType": "application/vnd.in-toto+json",
+      "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY2F0YWxvZ3VlIjp7InByb2ZpbGUiOnsiY29uZmlnU2hhMjU2IjoiZGZiYzVmZTM1MTdlOWRhNjUxODljZjJlZjMyYzQ2NTViNWVjNjYyNDQxZjJlNzFmNTA4NTQzYTBhNWM4ZjdiMiIsImlkIjoiZ28tdG9rZW5zIiwidmVyc2lvbiI6ImRyYWZ0LTEifSwic2NoZW1lIjoic2hhMjU2LXNhbHRlZC1jYXRhbG9ndWUtdjEiLCJzaGEyNTYiOiJjMTRmY2Y2NGFmMDAwZjg4N2YzNzIzNGJiMGQzOTQzN2NjZjgwYmE5YmQ2ZDA3MjE2YmE1ZmVhODJiNjMzYjE1In0sImNsYWltcyI6eyJjcmVhdGVkQXQiOiIyMDI2LTExLTIwVDA5OjAwOjAwWiJ9LCJjb250ZW50S2luZCI6InNvdXJjZS1jb2RlIiwiaW1wbGVtZW50YXRpb24iOnsiY29tbWl0IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsIm5hbWUiOiJidWlsZF9maXh0dXJlcy5weSIsInZlcnNpb24iOiJkcmFmdC01In0sIm5vbmNlIjoiYzU3NTE0Y2QwMDkxMGFmNGFmYjg0NDNkMzIzMWM5N2U4OTYzM2QwNTAzNTU0MWFhYTFlZjRhNDA0MzUwYTdhYyIsInBvc3Nlc3Npb24iOlt7InNjaGVtZSI6InNoYTI1Ni1zYWx0ZWQtcG9zc2Vzc2lvbi12MSIsInNoYTI1NiI6ImY0MWI4ZGZjOTEzZWU1YWI1NDM3MTUxMWQ3ZGEwZTE4MDcwZmEyODhiY2U1MWNjNTA5ZTYwY2I2NzlhNTRhOTkiLCJzdWJqZWN0SW5kZXgiOjB9XSwicmVnaXN0cmF0aW9uVmVyc2lvbiI6InRyYWNld2VhdmUtcmVnaXN0cmF0aW9uLWRyYWZ0LTUiLCJzcGVjQ29tbWl0IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCJ9LCJwcmVkaWNhdGVUeXBlIjoiaHR0cHM6Ly90cmFjZXdlYXZlLm9yZy9wcmVkaWNhdGUvcmVnaXN0cmF0aW9uL2RyYWZ0LTUiLCJzdWJqZWN0IjpbeyJkaWdlc3QiOnsic2hhMjU2IjoiOTc0YzhkMGFkMTQ0YzNjMzllOWYxY2U0MTA3NDBmNDQ5ZjYyM2JmZmQyOWM3NTBlOGVkM2JkNjg2NDBiNjk3YyJ9LCJuYW1lIjoic3VtLmdvIn1dfQ==",
+      "signatures": [
+        {
+          "keyid": "18c3eead08646614",
+          "sig": "y/FWl7Fqr4fS4VYGOnNsb3u229HkJIk0IbMFI0zLwltyCLCG92TZujgHcgF0Z+N1Myk+8gONVi7Hn21MNZGNDw=="
+        }
+      ]
+    },
+    "verificationMaterial": {
+      "publicKeys": [
+        {
+          "keyid": "18c3eead08646614",
+          "alg": "ed25519",
+          "publicKeyHex": "d0fb7f8f8f5c8fa2cf9ce29ca36d85058df67eef34d57df07791870339056704"
+        }
+      ]
+    },
+    "timeEvidence": [
+      {
+        "evidenceVersion": "traceweave-time-evidence-draft-5",
+        "type": "traceweave-witness",
+        "placeholder": true,
+        "notice": "PLACEHOLDER. Not a real time-stamp token, proof, log entry or cosignature. No service issued it and it cannot be verified. Times in it are invented for illustration.",
+        "target": {
+          "kind": "dsse-signature",
+          "signatureIndex": 0,
+          "sha256": "817289222896a1b8ff43396a8e2d955f14a9cfc903d9379684fb20c64a3a14c4"
+        },
+        "root": {
+          "kind": "witness-service-key",
+          "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885"
+        },
+        "token": "PLACEHOLDER-NOT-A-TRACEWEAVE-WITNESS-OBJECT-817289222896-witness",
+        "witness": {
+          "bundle": {
+            "bundleVersion": "traceweave-registration-bundle-draft-5",
+            "envelope": {
+              "payloadType": "application/vnd.in-toto+json",
+              "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY2FsbGVyIjp7Imlzc3VlciI6Imh0dHBzOi8vaXNzdWVyLmV4YW1wbGUuaW52YWxpZCIsInNjaGVtZSI6Im9wZW5JZENvbm5lY3QiLCJzdWJqZWN0IjoicGxhY2Vob2xkZXItc3ViamVjdC0wMDAxIn0sIm5vdFNob3duIjpbImF1dGhvcnNoaXAiLCJvcmlnaW5hbGl0eSIsImZpcnN0LWNyZWF0aW9uIiwib3duZXJzaGlwIiwicGVybWlzc2lvbiJdLCJwcmVzZW50ZWRLaW5kIjoiZHNzZS1zaWduYXR1cmUtc2hhMjU2IiwicmVjZWl2ZWRBdCI6IjIwMjYtMTEtMjNUMTA6MDA6MDJaIiwicmVxdWVzdE1lc3NhZ2VJZCI6IjBmNmMyYThlLWlsbHVzdHJhdGl2ZS0wMDAxIiwid2l0bmVzc1ZlcnNpb24iOiJ0cmFjZXdlYXZlLXdpdG5lc3MtZHJhZnQtNSJ9LCJwcmVkaWNhdGVUeXBlIjoiaHR0cHM6Ly90cmFjZXdlYXZlLm9yZy9wcmVkaWNhdGUvd2l0bmVzcy9kcmFmdC01Iiwic3ViamVjdCI6W3siZGlnZXN0Ijp7InNoYTI1NiI6IjgxNzI4OTIyMjg5NmExYjhmZjQzMzk2YThlMmQ5NTVmMTRhOWNmYzkwM2Q5Mzc5Njg0ZmIyMGM2NGEzYTE0YzQifSwibmFtZSI6InByZXNlbnRlZC1kaWdlc3QifV19",
+              "signatures": [
+                {
+                  "keyid": "e4fbf7d5d9e35ceb",
+                  "sig": "uo97DOVtaFRJZ0ostoPlToBzoNnLRLDOOwG2ooEe4dEvlfkak7NhvJhNhVh36p1dJOwrxUT2OhXemUuXsO9ZCg=="
+                }
+              ]
+            },
+            "verificationMaterial": {
+              "publicKeys": [
+                {
+                  "keyid": "e4fbf7d5d9e35ceb",
+                  "alg": "ed25519",
+                  "publicKeyHex": "853a91d0be5489505ebc265f8cb668135c4d3c8d620b313b1b39983d02215580"
+                }
+              ]
+            },
+            "timeEvidence": [
+              {
+                "evidenceVersion": "traceweave-time-evidence-draft-5",
+                "type": "rfc3161",
+                "placeholder": false,
+                "notice": "TEST VECTOR. Real format, issued by a local test-only TSA or built against a locally mined header file. No external service issued it, and its trust anchor must never be trusted.",
+                "target": {
+                  "kind": "dsse-signature",
+                  "signatureIndex": 0,
+                  "sha256": "81d4e2364fa7c6a10de9741d20fe3355d4af745c6a9e86ce0c65ac218d064158"
+                },
+                "root": {
+                  "kind": "tsa-certificate-chain",
+                  "anchorSha256": "c2a75b7f286028755ab16017f7e9540e9f0fe1ace2f72f6dd34b71512cb87bbd"
+                },
+                "token": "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",
+                "request": "MEMCAQEwMTANBglghkgBZQMEAgEFAAQggXKJIiiWobj/Qzlqji2VXxSpz8kD2TeWhPsgxko6FMQCCBmtBFpEDVqsAQH/"
+              },
+              {
+                "evidenceVersion": "traceweave-time-evidence-draft-5",
+                "type": "rfc3161",
+                "placeholder": false,
+                "notice": "TEST VECTOR. Real format, issued by a local test-only TSA or built against a locally mined header file. No external service issued it, and its trust anchor must never be trusted.",
+                "target": {
+                  "kind": "dsse-signature",
+                  "signatureIndex": 0,
+                  "sha256": "81d4e2364fa7c6a10de9741d20fe3355d4af745c6a9e86ce0c65ac218d064158"
+                },
+                "root": {
+                  "kind": "tsa-certificate-chain",
+                  "anchorSha256": "ba5c2850a36caee83cb5133747a48c310c9c5ff62ad20c5518d8ba817472820e"
+                },
+                "token": "MIIGFTADAgEAMIIGDAYJKoZIhvcNAQcCoIIF/TCCBfkCAQMxDzANBglghkgBZQMEAgEFADByBgsqhkiG9w0BCRABBKBjBGEwXwIBAQYDiDcBMDEwDQYJYIZIAWUDBAIBBQAEIIFyiSIolqG4/0M5ao4tlV8Uqc/JA9k3loT7IMZKOhTEAgECGA8yMDI2MTEyNDAzMjAwN1owAwIBAQIJAI/iftqRJgTcoIIDXTCCA1kwggJBoAMCAQICAQIwDQYJKoZIhvcNAQELBQAwNTEzMDEGA1UEAwwqVHJhY2V3ZWF2ZSBURVNULU9OTFkgcm9vdCBDQSAobmV2ZXIgdHJ1c3QpMB4XDTI2MTEyNDAzMjAwN1oXDTMxMTEyMzAzMjAwN1owMTEvMC0GA1UEAwwmVHJhY2V3ZWF2ZSBURVNULU9OTFkgdHNhIChuZXZlciB0cnVzdCkwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAwggEKAoIBAQDQZjeqngj7J3PoedVxWsDr+uUCm1nMPFwK6d3GdqS3cIbhsd6w2W8N5BCKkYL4R/Ec91qs/o+k97d3IfRTy7+OksRpmBJD6T6LCjK7xyJskBjA2d+DTKnG5xRKIoVgQJ5RckqDIU9wkc/1AVAJVpIAqxtee0OktqFDlS7QvxujsOhWslOSRrqhmb1KeMV52FVz4k95AymTrZqxgqC0kRJSAspcyYbrSG19jemWBAOgkQu1D77pXv4hUDAoB+XJ0AEta7YV3xBZIk+NjIXl4Pvj7Kbbv1HH8KhyOgAePp3vrbgwkEr4YKwH5rTK+Y0nGrcZURlmqwTyBLb8tf5z3JgFAgMBAAGjeDB2MAwGA1UdEwEB/wQCMAAwDgYDVR0PAQH/BAQDAgbAMBYGA1UdJQEB/wQMMAoGCCsGAQUFBwMIMB0GA1UdDgQWBBSte24EoNxZFRxxWB3vdtlpdxlksDAfBgNVHSMEGDAWgBRJmxrO0GWbMveZ1SheOPDG60hBkDANBgkqhkiG9w0BAQsFAAOCAQEAGRonuldy7bFgA8lttWhcuVcGSsvUFWac2br83xkkalp0tFxBedWbKL1IgHqM3TCdHEk50D48BSJrg/sgPZDIKpUg5jdRSOpFqdnI/KR22VV45+GHc6LbMrJqBcun63Shtk3J/5yYxDbCtpN0xlBqpyp4rWfVs0dZzzfaiy/oJiJuYzUXMn6F1zABQ1pBMzj2+sQO8wDAt+RyXKZOyGOz4HH89GZnBJrp4XEWoz+zLeOWKptrI/Mf4HnUOOdTvDOpiI4qo6pOjjUk3/CIq3aLmyJfzB2Omphza2UroAKJfNLwEEqhloR93MsbRDNukxCgfXOVUCeZ5duwzeYDg/S7VTGCAgwwggIIAgEBMDowNTEzMDEGA1UEAwwqVHJhY2V3ZWF2ZSBURVNULU9OTFkgcm9vdCBDQSAobmV2ZXIgdHJ1c3QpAgECMA0GCWCGSAFlAwQCAQUAoIGkMBoGCSqGSIb3DQEJAzENBgsqhkiG9w0BCRABBDAcBgkqhkiG9w0BCQUxDxcNMjYxMTI0MDMyMDA3WjAvBgkqhkiG9w0BCQQxIgQgpTgyZpbWwN10j1CazkVHUk+NVcxPPbb9k88E5U12IWcwNwYLKoZIhvcNAQkQAi8xKDAmMCQwIgQgRx1GpWzKF3m/LCpqqCkrimVcMp8ckGf/KeWJT9NqdGowDQYJKoZIhvcNAQEBBQAEggEAF9VA3s6KWvCOAovJC1RqQDhPdSebyHV+IrjEis+BBVuZp51jlAgjikCP89s5HJjT+3RZl2DMV8GLexRaeH5R8lTaAphOk44JRpTqQ4rI7AG/6wPqJ+BSWDEFRLVpSRdAliXajEaJ+x3hgdbm+s/mdtjGA/57iTiOdkUA6QN+zTKuXi9fzkfUb+7c1LfOS4jyd4gBYdBv2qdS1AxAMwQjQAINwBOiM57W8T5YdG+Bmepzg0skRrOHdA+maJtNREDFBT7pDu7Y87kpjP4zEcA0jKao8Q9D5/aaR+FVCZYcx8L7mjpwIBVEZ+juMOIN/hfXAaIdztXIUlb7MEqbZOMRnw==",
+                "request": "MEQCAQEwMTANBglghkgBZQMEAgEFAAQggXKJIiiWobj/Qzlqji2VXxSpz8kD2TeWhPsgxko6FMQCCQCP4n7akSYE3AEB/w=="
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

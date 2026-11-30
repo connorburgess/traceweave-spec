@@ -158,6 +158,8 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-expired-intermediate.json` | bundle | TSA certificate under an intermediate that expired in 2021. |
 | `aux/bundle-real-issued-by-end-entity.json` | bundle | TSA certificate issued by an end-entity (CA:FALSE) certificate. |
 | `aux/bundle-real-nesting-at-limit.json` | bundle | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
+| `aux/bundle-real-witness-two-faults-imprint-then-root.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0 has a wrong imprint and evidence 1's root certificate file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
+| `aux/bundle-real-witness-two-faults-root-then-imprint.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0's root certificate file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape. |
 | `aux/bundle-same-anchor.json` | bundle | Two TSA tokens under one trust anchor. |
 | `aux/bundle-second-successor-late.json` | bundle | A registration signed by the second successor, 2026-12-15. |
 | `aux/bundle-second-successor.json` | bundle | A registration signed by the second successor, 2026-12-10. |
@@ -233,7 +235,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 229 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 231 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -447,6 +449,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-real-two-faults-header-then-imprint` | `evidence-shape` | Design 10 step 1: evidence 0's header file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape. A valid result is claimed anyway; the checker reports `evidence-shape`. |
 | `neg-real-two-faults-imprint-then-header` | `result-mismatch` | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. A valid result is claimed anyway; the checker reports `result-mismatch`. |
 | `neg-real-two-faults-imprint-then-wrong-digest` | `tsa-imprint-mismatch` | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1 a proof for another digest; evidence 0 is refused first, so only its code is reported. |
+| `neg-real-witness-two-faults-imprint-then-root` | `result-mismatch` | Design 10 step 1: in a witness bundle, evidence 0 has a wrong imprint and evidence 1's root certificate file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. Simulated; a valid result is claimed anyway, and the checker reports `result-mismatch`. |
+| `neg-real-witness-two-faults-root-then-imprint` | `evidence-shape` | Design 10 step 1: in a witness bundle, evidence 0's root certificate file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape. Simulated; a valid result is claimed anyway, and the checker reports `evidence-shape`. |
 | `neg-reference-jump-transposed` | `reference-mismatch` | Two characters two apart swapped: Luhn mod 32 gives them the same weight, so the check character misses it and only the bundle comparison catches it. |
 | `neg-reference-letter-U` | `reference-shape` | U is not in the alphabet. |
 | `neg-reference-look-alike-I` | `reference-shape` | Look-alike I is not in the alphabet. |

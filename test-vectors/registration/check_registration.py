@@ -700,8 +700,9 @@ def token_bytes(ev):
     return str(ev.get("token")).encode("utf-8")
 
 
-def check_evidence(ev, sig_bytes, out, tokens=None):
-    """Structural, target and producer-obligation checks (design section 6). Returns a summary dict or None."""
+def check_evidence(ev, sig_bytes, out, tokens=None, policy=None):
+    """Structural, target and producer-obligation checks (design section 6). Returns a summary dict or None.
+    With a policy, the evidences inside a witness bundle have their files read in turn (check_witness_bundle)."""
     base = {"evidenceVersion", "type", "placeholder", "notice", "target", "root", "token"}
     if not isinstance(ev, dict) or not isinstance(ev.get("type"), str) or ev["type"] not in EVIDENCE_TYPES \
             or ev.get("evidenceVersion") != EVIDENCE_VERSION:
@@ -759,7 +760,7 @@ def check_evidence(ev, sig_bytes, out, tokens=None):
         out.add("evidence-shape")
         return None
     if ev["type"] == "traceweave-witness":
-        return check_witness_evidence(body, tgt["sha256"], s, out)
+        return check_witness_evidence(body, tgt["sha256"], s, out, policy)
     if ev["type"] == "opentimestamps":
         status = body.get("status")
         if status == "pending":
@@ -845,14 +846,14 @@ def check_real_evidence(ev, target_sha, s, out):
         return None
 
 
-def check_witness_evidence(body, target_sha, s, out):
+def check_witness_evidence(body, target_sha, s, out, policy=None):
     """A hosted witness's statement as time evidence (S4): its bound comes from its own TSA token, so it
     depends on two anchors: the witness key and that TSA."""
     if set(body) != {"bundle"}:
         out.add("evidence-shape")
         return None
     inner_out = set()
-    w = check_witness_bundle(body["bundle"], target_sha, inner_out)
+    w = check_witness_bundle(body["bundle"], target_sha, inner_out, policy)
     out.update(inner_out)
     if w is None or not w["inner"]:
         return None
@@ -892,17 +893,7 @@ def check_bundle(bundle, artifacts, out, statement_check=None, policy=None):
         out.add("witness-shape")
         return None
     tokens = [token_bytes(ev) for ev in bundle["timeEvidence"]]
-    # Design 10 step 1: evidences are taken in order and the first one refused stops the run. With a policy, each
-    # evidence's needed file is read as soon as its root is found, before its token or proof (PolicyFileError
-    # propagates for a file; a token or proof refusal leaves its code in `out`).
-    evidence = []
-    for ev in bundle["timeEvidence"]:
-        if policy is not None:
-            read_needed_files([ev], policy)
-        before = set(out)
-        evidence.append(check_evidence(ev, sig_bytes, out, tokens))
-        if out - before:
-            break
+    evidence = check_evidences(bundle["timeEvidence"], sig_bytes, out, tokens, policy)
     return {"payload": payload, "statement": st, "sigs": sig_bytes, "sigOutcomes": sig_outcomes, "keyids": kids,
             "keyDigests": digests, "keys": keys, "evidence": evidence}
 
@@ -942,16 +933,28 @@ def policy_file(rel, limit):
 NEEDED_FILE = {"rfc3161": ("rootCertificate", MAX_ROOT_CERTIFICATE_BYTES), "opentimestamps": ("headerFile", MAX_HEADER_FILE_BYTES)}
 
 
+def check_evidences(evidences, sig_bytes, out, tokens, policy):
+    """Design 10 step 1: evidences are taken in order and the first one refused stops the run, in a bundle and
+    in a witness bundle alike. With a policy, each evidence's needed file is read as soon as its root is found,
+    before its token or proof (PolicyFileError propagates for a file; a token or proof refusal leaves its code in
+    `out`); a witness evidence's own evidences are read one at a time as they are reached."""
+    summaries = []
+    for ev in evidences:
+        if policy is not None:
+            read_needed_files([ev], policy)
+        before = set(out)
+        summaries.append(check_evidence(ev, sig_bytes, out, tokens, policy))
+        if out - before:
+            break
+    return summaries
+
+
 def read_needed_files(evidences, policy):
-    """Read, under its cap, the file each real evidence's root names, in evidence order and nested witness
-    bundles included; raise PolicyFileError for the first that is missing, unreadable or oversized. A root no
-    evidence uses is never read (design 10 step 1)."""
+    """Read, under its cap, the file each real evidence's root names, in evidence order; raise PolicyFileError
+    for the first that is missing, unreadable or oversized. A root no evidence uses is never read, and the
+    evidences inside a witness bundle are read only when that bundle is checked (design 10 step 1)."""
     for ev in evidences if isinstance(evidences, list) else []:
         if not isinstance(ev, dict):
-            continue
-        if ev.get("type") == "traceweave-witness":
-            wb = ev.get("witness", {}).get("bundle") if isinstance(ev.get("witness"), dict) else None
-            read_needed_files(wb.get("timeEvidence") if isinstance(wb, dict) else None, policy)
             continue
         root = ev.get("root")
         if ev.get("placeholder") is not False or not isinstance(ev.get("type"), str) or ev["type"] not in NEEDED_FILE \
@@ -1795,7 +1798,7 @@ def check_request(req, meta, out):
             out.add("evidence-wrong-target")
 
 
-def check_witness_bundle(wb, presented, out):
+def check_witness_bundle(wb, presented, out, policy=None):
     """Returns {"keyDigest", "inner": [evidence summaries over the witness signature]} or None."""
     if not isinstance(wb, dict) or set(wb) != {"bundleVersion", "envelope", "verificationMaterial", "timeEvidence"}:
         out.add("witness-shape")
@@ -1822,7 +1825,7 @@ def check_witness_bundle(wb, presented, out):
     if st["subject"][0]["digest"]["sha256"] != presented:
         out.add("evidence-wrong-target")
     tokens = [token_bytes(ev) for ev in wb["timeEvidence"]]
-    inner = [check_evidence(ev, sigs, out, tokens) for ev in wb["timeEvidence"]]
+    inner = check_evidences(wb["timeEvidence"], sigs, out, tokens, policy)
     inner = [e for e in inner if e is not None and e["type"] == "rfc3161" and e["target"][0] == "sig"]
     return {"keyDigest": digests[0], "inner": inner}
 
