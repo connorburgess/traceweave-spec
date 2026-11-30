@@ -332,7 +332,7 @@ A root identified by anything other than an anchor digest is rejected (`root-not
 - **Not built:** high tag numbers, `subjectKeyIdentifier` signer identifiers, name constraints, policy mappings and revocation fetching.
 
 **Requests, OIDs and hash parameters.** A malformed structure in any of these is `evidence-shape`:
-- **The request** (TimeStampReq, RFC 3161 §2.4.1) has version 1 and a messageImprint. Only these optional fields may follow, in this order and each at most once: `reqPolicy`, `nonce` (a minimal DER INTEGER), `certReq`, and `extensions` (non-empty, each a SEQUENCE).
+- **The request** (TimeStampReq, RFC 3161 §2.4.1) has version 1 and a messageImprint. Only these optional fields may follow, in this order and each at most once: `reqPolicy`, `nonce` (a minimal DER INTEGER), `certReq`, and `extensions` (non-empty, each a SEQUENCE). Nothing inside an extension is read, however deep it nests or whatever it holds (`verification-result-real-request-extension-deep`, 100,000 levels; `-request-extension-contents-unread`).
   - `certReq` is `DEFAULT FALSE`, so DER allows only an explicit TRUE. An explicit FALSE is refused (`neg-tsa-request-certreq-false`).
   - Fields out of order are refused (`neg-tsa-request-misordered`), and so are a version other than 1 (`neg-tsa-request-version-2`), a nonce with a superfluous leading byte (`neg-tsa-request-nonce-non-minimal`) and empty extensions (`neg-tsa-request-extensions-empty`).
   - A `request` field that is present but cannot be decoded, the empty string included, is refused; it is not treated as absent (`neg-tsa-request-empty-string`). A request whose imprint hash algorithm differs from the token's is `tsa-nonce-mismatch` (`neg-tsa-request-imprint-algorithm`).

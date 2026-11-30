@@ -32,6 +32,7 @@ import json
 import math
 import re
 import sys
+import time
 from datetime import timedelta
 from fractions import Fraction
 from pathlib import Path
@@ -1924,6 +1925,23 @@ def self_test():
     subs, subs_missed, trans, trans_missed = reference_error_detection()
     assert subs_missed == 0, subs_missed
     assert text_reference("ab" * 32) == "tw1-NENTQAXBNENTQAXBNENTQAXBNE4"
+    # DER is read in time linear in its size, however deep it nests: about 3 MB of 600,000 nested SEQUENCEs is read
+    # in well under a second, and a request carrying them in an extension does not read them at all.
+    headers, length = [], 2
+    for _ in range(600000):
+        header = b"\x30" + RF._len(length)
+        headers.append(header)
+        length += len(header)
+    deep = b"".join(reversed(headers)) + b"\x05\x00"
+    assert len(deep) > 2_900_000
+    started = time.perf_counter()
+    RF.parse(deep)
+    assert time.perf_counter() - started < 1.0
+    imprint = b"\x30\x31\x30\x0d\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x01\x05\x00\x04\x20" + bytes(32)
+    content = b"\x02\x01\x01" + imprint + b"\xa0" + RF._len(len(deep)) + deep
+    started = time.perf_counter()
+    RF.parse_request(b"\x30" + RF._len(len(content)) + content)
+    assert time.perf_counter() - started < 0.1
     # Decimal numbers of any length (genTime fractions, OID arcs) never meet Python's int/str conversion limit.
     for n in (4300, 4301, 12345):
         digits = "1" * (n - 1) + "7"

@@ -48,10 +48,29 @@ class Bad(ValueError):
 # ------------------------------------------------------------------ DER
 
 class Node:
-    __slots__ = ("tag", "value", "children")
+    """A DER element. A node read from input keeps only the offsets of its contents in that input; the bytes are
+    copied the first time `value` is used, so reading is linear in the input's size however deep it nests."""
+    __slots__ = ("tag", "_value", "_data", "_start", "_end", "children")
 
     def __init__(self, tag, value=b"", children=None):
-        self.tag, self.value, self.children = tag, value, children
+        self.tag, self._value, self._data, self.children = tag, value, None, children
+
+    @classmethod
+    def _of(cls, tag, data, start, end):
+        node = cls.__new__(cls)
+        node.tag, node._value, node._data, node._start, node._end, node.children = tag, None, data, start, end, None
+        return node
+
+    @property
+    def value(self):
+        if self._value is None:
+            self._value = self._data[self._start:self._end]
+            self._data = None
+        return self._value
+
+    @value.setter
+    def value(self, v):
+        self._value, self._data = v, None
 
     @property
     def constructed(self):
@@ -92,7 +111,7 @@ def _read(data, pos, max_depth=None):
     recursion. With `max_depth`, an element nested more than that many levels below the outermost one is
     refused as it is reached."""
     tag, start, end = _header(data, pos, len(data))
-    root = Node(tag, data[start:end])
+    root = Node._of(tag, data, start, end)
     stack = []
     if tag & 0x20:
         root.children = []
@@ -104,7 +123,7 @@ def _read(data, pos, max_depth=None):
             continue
         ctag, cstart, cend = _header(data, p, stop)
         stack[-1] = (parent, cend, stop)
-        child = Node(ctag, data[cstart:cend])
+        child = Node._of(ctag, data, cstart, cend)
         parent.children.append(child)
         if max_depth is not None and len(stack) > max_depth:
             raise Bad("evidence-shape", "DER nested too deeply")
@@ -112,6 +131,18 @@ def _read(data, pos, max_depth=None):
             child.children = []
             stack.append((child, cstart, cend))
     return root, end
+
+
+def _level(node):
+    """The elements directly inside a constructed node's contents, read one level deep: their own contents are not
+    read (a constructed one has no children). Raises Bad unless the contents are a sequence of complete elements."""
+    data = node.value
+    out, p = [], 0
+    while p < len(data):
+        tag, start, end = _header(data, p, len(data))
+        out.append(Node._of(tag, data, start, end))
+        p = end
+    return out
 
 
 STRICT_DER_MAX_DEPTH = 64
@@ -690,13 +721,27 @@ def parse_request(der):
     absent or NULL parameters, then the optional fields in their ASN.1 order, each at most once: reqPolicy (an
     OID, structure only, arcs of any size), nonce (a minimal INTEGER), certReq (DEFAULT FALSE, so only an
     explicit TRUE is DER) and non-empty extensions. Anything else is evidence-shape. The nonce is kept as its
-    DER content bytes; a request without one is tsa-nonce-mismatch in check_token."""
-    req = parse(der)
-    if req.tag != 0x30 or len(req.children) < 2 or req[0].tag != 0x02 or req[0].value != b"\x01":
+    DER content bytes; a request without one is tsa-nonce-mismatch in check_token.
+    As in the verifiers, the request is read only as deep as these checks need: the TimeStampReq's fields, the
+    messageImprint's, the hash AlgorithmIdentifier's, and the extensions' list, whose entries must be SEQUENCEs;
+    nothing inside an extension is read."""
+    tag, start, end = _header(der, 0, len(der))
+    if end != len(der):
+        raise Bad("evidence-shape", "trailing bytes after DER")
+    req = Node._of(tag, der, start, end)
+    if req.tag != 0x30:
+        raise Bad("evidence-shape", "TimeStampReq must be a SEQUENCE")
+    req.children = _level(req)
+    if len(req.children) < 2 or req[0].tag != 0x02 or req[0].value != b"\x01":
         raise Bad("evidence-shape", "TimeStampReq version must be 1")
     imprint = req[1]
-    if imprint.tag != 0x30 or len(imprint.children) != 2 or imprint[1].tag != 0x04:
+    if imprint.tag != 0x30:
         raise Bad("evidence-shape", "malformed messageImprint in the request")
+    imprint.children = _level(imprint)
+    if len(imprint.children) != 2 or imprint[1].tag != 0x04:
+        raise Bad("evidence-shape", "malformed messageImprint in the request")
+    if imprint[0].tag == 0x30:
+        imprint[0].children = _level(imprint[0])
     hash_alg(imprint[0])
     fields = {"hashAlgDer": imprint[0][0].value, "hash": imprint[1].value.hex(), "nonce": None}
     stage = 0
@@ -714,7 +759,8 @@ def parse_request(der):
                 raise Bad("evidence-shape", "certReq FALSE must be omitted (DER DEFAULT)")
             stage = 3
         elif child.tag == 0xA0 and stage < 4:
-            if not child.children or any(c.tag != 0x30 for c in child.children):
+            exts = _level(child)
+            if not exts or any(c.tag != 0x30 for c in exts):
                 raise Bad("evidence-shape", "malformed request extensions")
             stage = 4
         else:

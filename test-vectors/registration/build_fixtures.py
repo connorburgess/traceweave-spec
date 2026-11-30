@@ -667,6 +667,23 @@ def build_ots_and_limits():
         "verification-result", "Design 6.2 RFC 3161 requests: reqPolicy 2.25.<128-bit arc> is checked for structure only, and absent hash AlgorithmIdentifier "
         "parameters are accepted; the token is valid.", result_for("aux/bundle-real-request-fields.json", rp, simulated=False),
         bundle="aux/bundle-real-request-fields.json", artifacts=ART))
+    # Request extensions are read only as a list of SEQUENCEs; nothing inside one is read, however deep it nests or
+    # whatever it holds. The bytes are written directly (a Node without children is encoded with its value as is).
+    deep = b"\x05\x00"
+    for _ in range(100000):
+        deep = b"\x30" + C.RF._len(len(deep)) + deep
+    for name, ext, desc in [
+            ("request-extension-deep", deep, "an extension of 100,000 nested SEQUENCEs around a NULL (about 0.5 MB)"),
+            ("request-extension-contents-unread", b"\x30\x02\xff\xff",
+             "an extension SEQUENCE whose contents, FF FF, are not a DER element"),
+    ]:
+        der = request(nonce, cert_req, C.RF.Node(0xA0, ext), alg_params=null)
+        b = bundle_of(env, [real_evidence("rfc3161", sig, real_bytes("rfc3161-response.der"), der), ots_good])
+        write("aux", f"bundle-real-{name}", fixture("bundle", f"A request with {desc}.", b))
+        write("fixtures", f"verification-result-real-{name}", fixture(
+            "verification-result", f"Design 6.2 RFC 3161 requests: the request has {desc}. Extensions are read only as a list of "
+            "SEQUENCEs, so the token is valid.", result_for(f"aux/bundle-real-{name}.json", rp, simulated=False),
+            bundle=f"aux/bundle-real-{name}.json", artifacts=ART))
     p = copy.deepcopy(rp)
     p["timeRoots"][0]["policyOids"] = ["2.999.01", "2.999.1.0.", "02.999.1"]
     write("fixtures", "verification-result-real-policy-oid-not-canonical", fixture(
