@@ -950,8 +950,8 @@ def check_witness_evidence(body, target_sha, s, out, policy=None):
     inner_out = set()
     w = check_witness_bundle(body["bundle"], target_sha, inner_out, policy)
     out.update(inner_out)
-    if w is None or not w["inner"]:
-        return None
+    if w is None:
+        return None  # a witness with no candidate is still read: its outcome is invalid (_outcome)
     if w["keyDigest"] != s["anchors"][0]:
         out.add("evidence-shape")
         return None
@@ -2158,8 +2158,11 @@ def check_witness_bundle(wb, presented, out, policy=None):
         env_out -= {"envelope-shape", "statement-shape"}
         env_out.add("witness-shape")
         opened = None
-    elif opened is not None and "unknown-key" in opened[3]:
-        env_out.add("witness-shape")  # a witness signature under no listed key (both verifiers)
+    elif opened is not None and any(o != "valid" for o in opened[3]):
+        # Design 6.2: a witness signature that is invalid or under an unknown key refuses the bundle. It is
+        # witness-shape, not the per-signature outcome signature-invalid of the registration's own envelope.
+        env_out.discard("signature-invalid")
+        env_out.add("witness-shape")
         opened = None
     out.update(env_out)
     if opened is None:
@@ -2188,8 +2191,8 @@ def check_witness_bundle(wb, presented, out, policy=None):
         out.add("evidence-wrong-target")  # as 57298ec read a digest that names no signature; item 16 makes a malformed digest witness-shape
     elif digest["sha256"] != presented:
         out.add("evidence-wrong-target")
-    if not isinstance(wb["timeEvidence"], list):
-        out.add("witness-shape")  # design 6.2: a witness bundle's timeEvidence is a list; both verifiers refuse any other type
+    if not isinstance(wb["timeEvidence"], list) or not wb["timeEvidence"]:
+        out.add("witness-shape")  # design 6.2: the witness bundle carries the witness's own time evidence
         return None
     tokens = [token_bytes(ev) for ev in wb["timeEvidence"]]
     inner = check_evidences(wb["timeEvidence"], sigs, out, tokens, policy)

@@ -186,6 +186,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-witness-independent.json` | verification-result | S4: witness on TSA B plus direct TSA A: two classes, `quorum-met`. |
 | `fixtures/verification-result-witness-nested-depth-61.json` | verification-result | Simulated, design 10 step 1: 14 witness bundles nested inside one another, JSON depth 61, within the 64 levels a document may nest; the evidences are read. |
 | `fixtures/verification-result-witness-no-bundle-version.json` | verification-result | Design 6.2: a witness bundle's bundleVersion is not read, so one without it is read like any other. |
+| `fixtures/verification-result-witness-no-candidate.json` | verification-result | Design 6.2, traceweave-witness: the witness bundle holds time evidence but no RFC 3161 evidence over the witness signature, so the witness has no candidate and is `invalid`. |
 | `fixtures/verification-result-witness-not-simulated.json` | verification-result | Design 6.2, traceweave-witness: without a simulated result a witness that would count is `placeholder`, and gives no bound. |
 | `fixtures/verification-result-witness-renewal-not-candidate.json` | verification-result | Design 6.2, traceweave-witness: a renewal listed first in the witness bundle, earlier than the token it renews; a renewal is never a candidate, so the bound is the token's. |
 | `fixtures/verification-result-witness-renewed.json` | verification-result | Design 6.6 inside a witness bundle, V = 2032: the witness's candidate has expired but is renewed in time by the renewal beside it, so the witness counts. |
@@ -257,6 +258,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-witness-independent.json` | bundle | Direct TSA A token plus a witness whose token comes from TSA B. |
 | `aux/bundle-witness-nested-depth-61.json` | bundle | 14 witness bundles nested inside one another: JSON depth 61. |
 | `aux/bundle-witness-no-bundle-version.json` | bundle | A witness bundle with no bundleVersion. |
+| `aux/bundle-witness-no-candidate.json` | bundle | A witness whose bundle holds only an OpenTimestamps proof over the witness signature, so it has no candidate. |
 | `aux/bundle-witness-not-simulated.json` | bundle | Design 6.2: without a simulated result a witness that would count is `placeholder`, and gives no bound. |
 | `aux/bundle-witness-renewal-not-candidate.json` | bundle | Design 6.2: a renewal listed first in the witness bundle, earlier than the token it renews; a renewal is never a candidate, so the bound is the token's. |
 | `aux/bundle-witness-renewed.json` | bundle | A witness whose RFC 3161 evidence (TSA A, certificate expiring in 2031) is renewed inside the witness bundle by a TSA B token. |
@@ -330,7 +332,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 301 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 305 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -708,15 +710,19 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-tsa-token-hash-params` | `evidence-shape` | Design 6.2 RFC 3161 requests and hash parameters: A token whose SignerInfo digestAlgorithm (unsigned) has parameters other than NULL. |
 | `neg-witness-65-nested` | `witness-shape` | Design 10 step 1: 64 witness evidences, the first holding one more in its witness bundle: 65 in all. |
 | `neg-witness-authorship` | `authorship-claim` | Witness statement asserts the caller is the author. |
+| `neg-witness-bundle-not-object` | `witness-shape` | Design 6.2: a witness evidence whose bundle is a number; witness-shape, like any fault of the witness bundle. |
 | `neg-witness-duplicate-data` | `a2a-shape` | Hosted request part restriction: witness-duplicate-data. |
 | `neg-witness-empty-parts` | `a2a-shape` | Hosted request part restriction: witness-empty-parts. |
 | `neg-witness-extra-text` | `content-on-wire` | Hosted request part restriction: witness-extra-text. |
 | `neg-witness-extra-url` | `content-on-wire` | Hosted request part restriction: witness-extra-url. |
 | `neg-witness-mixed-part` | `a2a-shape` | Hosted request part restriction: witness-mixed-part. |
+| `neg-witness-nested-signature-invalid` | `witness-shape` | Design 6.2: a witness bundle holds, after its own RFC 3161 evidence, a witness evidence whose statement signature does not verify; that is witness-shape at any depth. |
+| `neg-witness-no-evidence` | `witness-shape` | Design 6.2: the witness bundle holds no time evidence at all. |
 | `neg-witness-payload-not-base64` | `witness-shape` | Design 6.2: a witness payload that is not base64; a fault inside a witness bundle is witness-shape. |
 | `neg-witness-payload-type` | `witness-shape` | Design 6.2: another witness payloadType; a fault inside a witness bundle is witness-shape. |
 | `neg-witness-shape` | `witness-shape` | Witness statement without the caller it authenticated. |
 | `neg-witness-shared-tsa` | `quorum-miscount` | S4: a witness and the TSA its time comes from counted as two sources. |
+| `neg-witness-signature-invalid` | `witness-shape` | Design 6.2: the witness statement's signature does not verify under the witness key; the bundle is refused as witness-shape, not given the per-signature outcome signature-invalid. |
 | `neg-witness-subject-empty` | `witness-shape` | Design 6.2: a witness statement with no subject; a fault inside a witness bundle is witness-shape. |
 | `neg-witness-text-only` | `content-on-wire` | Hosted request part restriction: witness-text-only. |
 | `neg-witness-time-evidence-not-list` | `witness-shape` | Design 6.2: a witness bundle whose timeEvidence is 1; a fault inside a witness bundle is witness-shape. |

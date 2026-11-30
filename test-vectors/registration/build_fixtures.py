@@ -2656,6 +2656,51 @@ def build_open_witness_groups():
                                                                  result_for(rel, pol), bundle=rel, artifacts=ART))
 
 
+def build_open_witness_faults():
+    """Design 6.2: a witness signature that does not verify, or a witness bundle with no time evidence, is witness-shape;
+    a witness with evidence but no candidate is invalid."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    pol = copy.deepcopy(POLICY)
+    pol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+
+    def broken(wb):
+        raw = bytearray(base64.b64decode(wb["envelope"]["signatures"][0]["sig"]))
+        raw[0] ^= 1
+        wb["envelope"]["signatures"][0]["sig"] = base64.b64encode(bytes(raw)).decode()
+
+    def witness_with(evs_of, presented=None, signed_by=sig, change=None):
+        wb = witness_bundle(C.sha(presented or signed_by))
+        if change:
+            change(wb)
+        ws = base64.b64decode(wb["envelope"]["signatures"][0]["sig"])
+        wb["timeEvidence"] = evs_of(ws)
+        return evidence("traceweave-witness", signed_by, "witness", {"bundle": wb})
+
+    bad = witness_with(lambda ws: [tsa(ws, "a", "2026-11-23T10:00:03Z")], change=broken)
+    neg = lambda name, desc, evs: write("negative", f"neg-{name}", fixture("bundle", f"Design 6.2: {desc}.", bundle_of(env, evs),
+                                                                         "witness-shape", artifacts=ART))
+    neg("witness-signature-invalid", "the witness statement's signature does not verify under the witness key; the bundle is refused "
+        "as witness-shape, not given the per-signature outcome signature-invalid", [tsa(sig), bad])
+
+    def nested(ws):
+        inner = witness_with(lambda ws2: [tsa(ws2, "a", "2026-11-23T10:00:03Z")], change=broken, signed_by=ws)
+        return [tsa(ws, "a", "2026-11-23T10:00:03Z"), inner]
+    neg("witness-nested-signature-invalid", "a witness bundle holds, after its own RFC 3161 evidence, a witness evidence whose statement "
+        "signature does not verify; that is witness-shape at any depth", [tsa(sig), witness_with(nested)])
+    neg("witness-no-evidence", "the witness bundle holds no time evidence at all", [tsa(sig), witness_with(lambda ws: [])])
+    write("negative", "neg-witness-bundle-not-object", fixture(
+        "bundle", "Design 6.2: a witness evidence whose bundle is a number; witness-shape, like any fault of the witness bundle.",
+        bundle_of(env, [tsa(sig), evidence("traceweave-witness", sig, "witness", {"bundle": 5})]), "witness-shape", artifacts=ART))
+    b = bundle_of(env, [tsa(sig), witness_with(lambda ws: [ots(ws)])])
+    rel = "aux/bundle-witness-no-candidate.json"
+    write("aux", "bundle-witness-no-candidate", fixture("bundle", "A witness whose bundle holds only an OpenTimestamps proof over the "
+                                                        "witness signature, so it has no candidate.", b))
+    write("fixtures", "verification-result-witness-no-candidate", fixture(
+        "verification-result", "Design 6.2, traceweave-witness: the witness bundle holds time evidence but no RFC 3161 evidence over "
+        "the witness signature, so the witness has no candidate and is `invalid`.", result_for(rel, pol), bundle=rel, artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2670,5 +2715,6 @@ if __name__ == "__main__":
     build_open_renewal_cycles()
     build_open_witness_renewal()
     build_open_witness_groups()
+    build_open_witness_faults()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")
