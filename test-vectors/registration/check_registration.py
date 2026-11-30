@@ -1195,6 +1195,15 @@ def _outcome(i, e, summaries, policy, simulated, memo):
     if e["type"] == "rekor-v2":
         return _final(e, simulated, None)
     # rfc3161, placeholder or real
+    floor = e["exact"][0] if e["real"] else e["time"]
+    data = view.revocation_data(e["anchors"][0])
+
+    def cert_revoked(sha256_hex):
+        """Step 9 for one certificate: an entry naming it with no reasonCode or keyCompromise (RFC 3161 section 4
+        items 1-2), or with a retained reason and revokedAt no later than genTime."""
+        return data is not None and any(rev["reasonCode"] not in RETAIN_REASONS or floor >= parse_time(rev["revokedAt"])
+                                        for rev in view.revocations(data, sha256_hex))
+
     if e["real"]:
         if "rootCertificate" not in root:
             return "unsupported", None
@@ -1205,7 +1214,8 @@ def _outcome(i, e, summaries, policy, simulated, memo):
         if root_cert.sha256() != root["anchorSha256"]:
             return "untrusted-root", None
         try:
-            path = RF.validate_path(e["signer"], e["certs"], root_cert, (e["exact"][0], e["time"]))
+            # Step 6 prefers a valid path on which no certificate is revoked for this token (step 9).
+            path = RF.validate_path(e["signer"], e["certs"], root_cert, (e["exact"][0], e["time"]), lambda c: cert_revoked(c.sha256()))
         except RF.Bad as bad:
             return ("unsupported" if bad.code == "unsupported-algorithm" else "path-invalid"), None
         e = dict(e, pathCerts=[c.sha256() for c in path])
@@ -1216,17 +1226,13 @@ def _outcome(i, e, summaries, policy, simulated, memo):
             return "wrong-policy", None
     elif not view.policy_matches(root, policy_oid=e["policyOid"]):
         return "wrong-policy", None
-    floor = e["exact"][0] if e["real"] else e["time"]
     if not (e["cert"][0] <= floor and e["time"] <= e["cert"][1]):
         return "invalid", None
-    data = view.revocation_data(e["anchors"][0])
     if data is None:
         return "no-revocation-data", None
     # D5: an entry names one certificate (leaf or intermediate) by SHA-256 and applies only to paths through it.
-    for rev in (rev for c in dict.fromkeys(e["pathCerts"]) for rev in view.revocations(data, c)):
-        # RFC 3161 section 4 items 1-2: no reasonCode, or keyCompromise, invalidates every token of that key.
-        if rev["reasonCode"] not in RETAIN_REASONS or floor >= parse_time(rev["revokedAt"]):
-            return "revoked", None
+    if any(cert_revoked(c) for c in e["pathCerts"]):
+        return "revoked", None
     accuracy = e["accuracy"] if e["accuracy"] is not None else root.get("accuracySeconds")
     if not isinstance(accuracy, int) or isinstance(accuracy, bool) or accuracy < 0:
         # A policy accuracySeconds that is not a non-negative integer is not specified, and the verifiers differ

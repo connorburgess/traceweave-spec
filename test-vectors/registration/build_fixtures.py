@@ -1111,6 +1111,56 @@ def build_ots_and_limits():
                                              "signature is checked, and it is not valid.",
                                              real_evidence("rfc3161", sig, whole_token(signer_key(**kw)), good_request), "tsa-signature-invalid", bundle=BR))
 
+    # Design 6.2 step 6, the order of outcomes when several paths are possible (make_real_vectors.py --paths): a valid
+    # path with no revoked certificate; else one with a revoked certificate (step 9 decides); else unsupported, when an
+    # unsupported link was reached; else path-invalid. Only the token's unsigned certificates field and the policy's
+    # revocations change.
+    proot = C.RF.Cert(real_bytes("test-root-ca-paths.der"))
+    pcert = {n: C.RF.parse(real_bytes(f"paths-{n}.der")) for n in ("tsa", "int-one", "int-one-reissued", "int-two", "int-one-1024", "int-one-exponent")}
+
+    def paths_token(names):
+        tree = C.RF.parse(real_bytes("rfc3161-response-paths.der"))
+        certs_of(sd_of(tree)).children = [pcert[n] for n in names]
+        return C.RF.encode(tree)
+
+    def paths_policy(revoked=()):
+        p = copy.deepcopy(rp)
+        p["timeRoots"][0].update(anchorSha256=proot.sha256(), rootCertificate="real-format/test-root-ca-paths.der")
+        p["revocationData"] = [{"anchorSha256": proot.sha256(), "source": "path-order test CA: test only", "asOf": "2026-11-24T12:00:00Z",
+                                "revocations": [{"certificateSha256": C.sha(real_bytes(f"paths-{n}.der")), "revokedAt": "2026-01-01T00:00:00Z",
+                                                 "reasonCode": None} for n in revoked]}]
+        return p
+
+    for name, names, revoked, desc in [
+            ("lookalike-1024-first", ["tsa", "int-one-1024", "int-two", "int-one"], (),
+             "a look-alike of Int One with a 1,024-bit key, placed before the real Int One; the valid path through Int One is found"),
+            ("lookalike-1024-last", ["tsa", "int-two", "int-one", "int-one-1024"], (),
+             "a look-alike of Int One with a 1,024-bit key, placed after the real Int One; the token is valid"),
+            ("lookalike-exponent-first", ["tsa", "int-one-exponent", "int-two", "int-one"], (),
+             "a look-alike of Int One with exponent 2^32 + 1, placed before the real Int One; the valid path through Int One is found"),
+            ("lookalike-exponent-last", ["tsa", "int-two", "int-one", "int-one-exponent"], (),
+             "a look-alike of Int One with exponent 2^32 + 1, placed after the real Int One; the token is valid"),
+            ("revoked-reissued-after", ["tsa", "int-two", "int-one", "int-one-reissued"], ("int-one",),
+             "Int One is revoked without a reasonCode, and a re-issued copy (same name and key) follows it; the path through the copy "
+             "is valid with no revoked certificate, so the token is valid"),
+            ("revoked-reissued-before", ["tsa", "int-two", "int-one-reissued", "int-one"], ("int-one",),
+             "Int One is revoked without a reasonCode, and a re-issued copy (same name and key) comes before it; the token is valid"),
+            ("unsupported-only", ["tsa", "int-two", "int-one-1024"], (),
+             "the only certificate named Int One has a 1,024-bit key, so no valid path exists and an unsupported link was reached; "
+             "outcome `unsupported`"),
+            ("revoked-beside-unsupported", ["tsa", "int-two", "int-one", "int-one-1024"], ("int-one",),
+             "Int One is revoked without a reasonCode and its only other copy has a 1,024-bit key; the valid path through the revoked "
+             "Int One comes before `unsupported`, and step 9 makes the outcome `revoked`"),
+    ]:
+        ev = real_evidence("rfc3161", sig, paths_token(names), real_bytes("rfc3161-request-paths.der"))
+        ev["root"]["anchorSha256"] = proot.sha256()
+        write("aux", f"bundle-real-path-{name}", fixture("bundle", f"Design 6.2 step 6: {desc}.", bundle_of(env, [ev, ots_good])))
+        rel = f"aux/bundle-real-path-{name}.json"
+        res = result_for(rel, paths_policy(revoked), simulated=False)
+        write("fixtures", f"verification-result-real-path-{name}", fixture(
+            "verification-result", f"Design 6.2 step 6: {desc}. Outcome `{res['outcomes']['timeEvidence'][0]['outcome']}`.", res,
+            bundle=rel, artifacts=ART))
+
     def lookalike_only(sd):
         field = certs_of(sd)
         sig_bits = field.children[0].children[2]

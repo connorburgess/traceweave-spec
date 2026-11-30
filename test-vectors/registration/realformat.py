@@ -1110,115 +1110,110 @@ def check_token(fields, target_sha256, request_der):
     return signer
 
 
-def validate_path(signer, certs, root, at):
-    """RFC 5280 path validation at time `at` (design 6.2 step 6), restricted to what these vectors need.
-    Path building tries every candidate issuer and backtracks, because the SignedData `certificates`
-    field is unsigned and anyone can insert a decoy (draft-4 review note). Returns the path from the
-    signer to the pinned root, or raises Bad("path-invalid", ...).
-    Checked on the path: every signature; every certificate valid at `at`; every issuer has
-    basicConstraints cA=TRUE and, if keyUsage is present, keyCertSign; pathLenConstraint; no unknown
-    critical extension; the leaf's keyUsage, if present, asserts digitalSignature or nonRepudiation."""
-    errors = []
-    # `at` is genTime: an Instant, or (whole second, rounded up) for a fractional genTime. A certificate is valid
-    # at genTime when notBefore <= the whole second and the rounded-up second <= notAfter (bounds inclusive).
+MAX_PATH_CERTS = 10  # certificates below the root on a path, as the verifiers' MAX_PATH_CERTS
+SHA256_WITH_RSA = "1.2.840.113549.1.1.11"
+
+
+def validate_path(signer, certs, root, at, revoked=None):
+    """RFC 5280 path validation at genTime (design 6.2 step 6), the search the Rust and Go verifiers make
+    (build_valid_path). Returns the path from the signer to the pinned root, or raises Bad("unsupported-algorithm")
+    or Bad("path-invalid").
+
+    A path is valid when every link is supported (sha256WithRSAEncryption under a usable RSA key, D7), every
+    signature verifies, the signer has no unknown critical extension, is valid at `at` and, if it has keyUsage,
+    asserts digitalSignature or nonRepudiation, every issuer (the root included) has no unknown critical extension,
+    is valid at `at`, has basicConstraints cA and, if it has keyUsage, keyCertSign, and has no more
+    non-self-issued intermediates below it than its pathLenConstraint, and at most MAX_PATH_CERTS certificates
+    are below the root. `revoked(cert)` is step 9 for one certificate.
+
+    The result, in order: a valid path with no revoked certificate; else a valid path with one (step 9 then
+    decides); else `unsupported-algorithm` if a certificate reached over valid links names as its issuer a
+    certificate whose key or signature algorithm is unsupported; else `path-invalid`. So neither the order of
+    the unsigned certificates field nor an added well-formed certificate changes the outcome of a valid token.
+
+    The search is breadth-first over (certificate, non-self-issued intermediates below it, certificates so far),
+    skipping a state when the same certificate was already reached with no more of either: every check is
+    monotone in both, so the skipped state reaches nothing the kept one cannot. Each (child, issuer) signature
+    is checked at most once, so at most 32 x 33 checks are made."""
     floor, ceil = at if isinstance(at, tuple) else (at, at)
+    revoked = revoked or (lambda cert: False)
+    pool = list(certs)
+    if not any(c is signer for c in pool):
+        raise Bad("path-invalid", "the signer is not in the certificates field")
+    within = lambda c: c.not_before <= floor and ceil <= c.not_after
 
-    def check(path):
-        for k, cert in enumerate(path):
-            if not (cert.not_before <= floor and ceil <= cert.not_after):
-                return "a certificate in the path is not valid at genTime"
-            if cert.unknown_critical():
-                return "unknown critical extension"
-            if k == 0:
-                ku = cert.key_usage()
-                if ku is not None and not ku & {0, 1}:
-                    return "leaf keyUsage lacks digitalSignature and nonRepudiation"
-                continue
-            ca, path_len = cert.basic_constraints()
-            ku = cert.key_usage()
-            if not ca or (ku is not None and 5 not in ku):
-                return "issuer is not a CA certificate"
-            if path_len is not None and k - 1 > path_len:
-                return "pathLenConstraint exceeded"
-        return None
+    def leaf_ok(c):
+        ku = c.key_usage()
+        return not c.unknown_critical() and within(c) and (ku is None or bool(ku & {0, 1}))
 
-    # Each (child, issuer) signature is checked at most once, and the search does not enter a certificate from
-    # which, within the depth left, it could neither reach a certificate signed by the root nor a signature check
-    # that raises (an unsupported algorithm or key). Such a branch cannot end in a path, append an error or raise,
-    # so skipping it changes nothing the search returns or raises; it keeps the search small when certificates
-    # sign one another without leading to the root. Reaching the root is computed backwards from it, checking
-    # signatures only with keys of certificates already shown to chain to it; reaching a raising check is
-    # over-estimated from issuer and subject names alone, with no signature checked.
+    def ca_ok(c, below):
+        if c.unknown_critical() or not within(c):
+            return False
+        ca, path_len = c.basic_constraints()
+        ku = c.key_usage()
+        return ca and (path_len is None or below <= path_len) and (ku is None or 5 in ku)
+
+    def supported(child, issuer):
+        return child.sig_alg == SHA256_WITH_RSA and issuer.n is not None
+
     signed = {}
 
-    def signed_by(child, issuer):
+    def verify(child, issuer):
         key = (id(child), id(issuer))
         if key not in signed:
-            try:
-                signed[key] = cert_signed_by(child, issuer)
-            except Bad as bad:
-                signed[key] = bad
-        got = signed[key]
-        if isinstance(got, Bad):
-            raise got
-        return got
+            signed[key] = cert_signed_by(child, issuer)  # names match and the link is supported, so it does not raise
+        return signed[key]
 
-    def raises(child, issuer):  # cert_signed_by would raise, without checking the signature
-        return child.issuer_der == issuer.subject_der and (child.sig_alg != "1.2.840.113549.1.1.11" or issuer.n is None)
+    signer_ok = leaf_ok(signer)
+    is_revoked = {id(c): revoked(c) for c in pool + [root]}
 
-    def distances(seeds, edge):
-        dist = dict(seeds)
-        frontier = list(seeds)
-        while frontier:
-            nxt = []
-            for y in frontier:
-                for x in certs:
-                    if x is not y and id(x) not in dist and x.issuer_der == certs_by_id[y].subject_der and edge(x, certs_by_id[y]):
-                        dist[id(x)] = dist[y] + 1
-                        nxt.append(id(x))
-            frontier = nxt
-        return dist
-
-    def signed_quietly(x, y):
-        try:
-            return signed_by(x, y)
-        except Bad:
-            return False
-
-    certs_by_id = {id(c): c for c in certs}
-    to_root = distances({id(c): 0 for c in certs if raises(c, root) or signed_quietly(c, root)}, signed_quietly)
-    to_raise = distances({id(c): 0 for c in certs if any(i is not c and raises(c, i) for i in certs)}, lambda x, y: True)
-
-    def worth_entering(cand, length):  # `cand` would be the length-th certificate of the path
-        d = to_root.get(id(cand))
-        e = to_raise.get(id(cand))
-        return (d is not None and length + d <= 6) or (e is not None and length + e <= 5)
-
-    def build(path):
-        current = path[-1]
-        if signed_by(current, root):
-            full = path + [root]
-            problem = check(full)
-            if problem is None:
-                return full
-            errors.append(problem)
-        if len(path) > 5:
-            return None
-        for cand in certs:
-            if cand in path or cand.subject_der != current.issuer_der:
+    def search(allow_revoked):
+        allowed = lambda c: allow_revoked or not is_revoked[id(c)]
+        unsupported_seen = False
+        states, reached = [], {}
+        if allowed(signer):
+            states.append((signer, 0, 1, None))
+            reached[id(signer)] = [(0, 1)]
+        q = 0
+        while q < len(states):
+            x, below, length, _ = states[q]
+            if x.issuer_der == root.subject_der:
+                if not supported(x, root):
+                    unsupported_seen = True
+                elif signer_ok and allowed(root) and ca_ok(root, below) and verify(x, root):
+                    path, s = [root], q
+                    while s is not None:
+                        path.append(states[s][0])
+                        s = states[s][3]
+                    return path[::-1], unsupported_seen
+            if length > MAX_PATH_CERTS:
+                q += 1
                 continue
-            if raises(current, cand):
-                signed_by(current, cand)  # raises, where the search always did
-            if worth_entering(cand, len(path) + 1) and signed_by(current, cand):
-                found = build(path + [cand])
-                if found:
-                    return found
-        return None
+            for y in pool:
+                if y is x or y.subject_der != x.issuer_der:
+                    continue
+                if not supported(x, y):
+                    unsupported_seen = True
+                    continue
+                if not allowed(y) or not ca_ok(y, below) or not verify(x, y):
+                    continue
+                nxt = (below + (y.issuer_der != y.subject_der), length + 1)
+                seen = reached.setdefault(id(y), [])
+                if any(b <= nxt[0] and n <= nxt[1] for b, n in seen):
+                    continue
+                seen.append(nxt)
+                states.append((y, nxt[0], nxt[1], q))
+            q += 1
+        return None, unsupported_seen
 
-    found = build([signer])
-    if found is None:
-        raise Bad("path-invalid", errors[0] if errors else "no signature path to the pinned root")
-    return found
+    found, unsupported_seen = search(False)
+    if found is None and any(is_revoked.values()):
+        found, unsupported_seen = search(True)
+    if found is not None:
+        return found
+    if unsupported_seen:
+        raise Bad("unsupported-algorithm", "a certificate on every way to the root has an unsupported key or signature algorithm")
+    raise Bad("path-invalid", "no valid path to the pinned root")
 
 
 def chain_to_root(signer, certs, root, at=None):

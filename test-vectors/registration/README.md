@@ -119,6 +119,14 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-issued-by-end-entity.json` | verification-result | D4: TSA certificate issued by an end-entity (CA:FALSE) certificate. Outcome `path-invalid`. |
 | `fixtures/verification-result-real-min-confirmations-max.json` | verification-result | Policy bound: minConfirmations 2^53 - 1, the largest accepted; no height qualifies. OpenTimestamps outcome `insufficient-confirmations`. |
 | `fixtures/verification-result-real-nesting-at-limit.json` | verification-result | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
+| `fixtures/verification-result-real-path-lookalike-1024-first.json` | verification-result | Design 6.2 step 6: a look-alike of Int One with a 1,024-bit key, placed before the real Int One; the valid path through Int One is found. Outcome `valid`. |
+| `fixtures/verification-result-real-path-lookalike-1024-last.json` | verification-result | Design 6.2 step 6: a look-alike of Int One with a 1,024-bit key, placed after the real Int One; the token is valid. Outcome `valid`. |
+| `fixtures/verification-result-real-path-lookalike-exponent-first.json` | verification-result | Design 6.2 step 6: a look-alike of Int One with exponent 2^32 + 1, placed before the real Int One; the valid path through Int One is found. Outcome `valid`. |
+| `fixtures/verification-result-real-path-lookalike-exponent-last.json` | verification-result | Design 6.2 step 6: a look-alike of Int One with exponent 2^32 + 1, placed after the real Int One; the token is valid. Outcome `valid`. |
+| `fixtures/verification-result-real-path-revoked-beside-unsupported.json` | verification-result | Design 6.2 step 6: Int One is revoked without a reasonCode and its only other copy has a 1,024-bit key; the valid path through the revoked Int One comes before `unsupported`, and step 9 makes the outcome `revoked`. Outcome `revoked`. |
+| `fixtures/verification-result-real-path-revoked-reissued-after.json` | verification-result | Design 6.2 step 6: Int One is revoked without a reasonCode, and a re-issued copy (same name and key) follows it; the path through the copy is valid with no revoked certificate, so the token is valid. Outcome `valid`. |
+| `fixtures/verification-result-real-path-revoked-reissued-before.json` | verification-result | Design 6.2 step 6: Int One is revoked without a reasonCode, and a re-issued copy (same name and key) comes before it; the token is valid. Outcome `valid`. |
+| `fixtures/verification-result-real-path-unsupported-only.json` | verification-result | Design 6.2 step 6: the only certificate named Int One has a 1,024-bit key, so no valid path exists and an unsupported link was reached; outcome `unsupported`. Outcome `unsupported`. |
 | `fixtures/verification-result-real-policy-large-arc.json` | verification-result | Design 6.2: TSTInfo.policy 2.25.329800735698586629295641978511506172918 has a 128-bit arc; it is well-formed and matches the policy's entry by DER bytes, so the token is valid. |
 | `fixtures/verification-result-real-policy-oid-1024-chars.json` | verification-result | Design 6.2 step 7: the token's policy is 2.999.<ones> of 1,024 characters, and the policy lists exactly that OID, the longest accepted; the token is valid. |
 | `fixtures/verification-result-real-policy-oid-1025-chars.json` | verification-result | Design 6.2 step 7: the token's policy is 2.999.<ones> of 1,025 characters, and the policy lists exactly that OID, one character past the limit, so the entry is not canonical and never matches; outcome `wrong-policy`. |
@@ -171,6 +179,14 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-expired-intermediate.json` | bundle | TSA certificate under an intermediate that expired in 2021. |
 | `aux/bundle-real-issued-by-end-entity.json` | bundle | TSA certificate issued by an end-entity (CA:FALSE) certificate. |
 | `aux/bundle-real-nesting-at-limit.json` | bundle | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
+| `aux/bundle-real-path-lookalike-1024-first.json` | bundle | Design 6.2 step 6: a look-alike of Int One with a 1,024-bit key, placed before the real Int One; the valid path through Int One is found. |
+| `aux/bundle-real-path-lookalike-1024-last.json` | bundle | Design 6.2 step 6: a look-alike of Int One with a 1,024-bit key, placed after the real Int One; the token is valid. |
+| `aux/bundle-real-path-lookalike-exponent-first.json` | bundle | Design 6.2 step 6: a look-alike of Int One with exponent 2^32 + 1, placed before the real Int One; the valid path through Int One is found. |
+| `aux/bundle-real-path-lookalike-exponent-last.json` | bundle | Design 6.2 step 6: a look-alike of Int One with exponent 2^32 + 1, placed after the real Int One; the token is valid. |
+| `aux/bundle-real-path-revoked-beside-unsupported.json` | bundle | Design 6.2 step 6: Int One is revoked without a reasonCode and its only other copy has a 1,024-bit key; the valid path through the revoked Int One comes before `unsupported`, and step 9 makes the outcome `revoked`. |
+| `aux/bundle-real-path-revoked-reissued-after.json` | bundle | Design 6.2 step 6: Int One is revoked without a reasonCode, and a re-issued copy (same name and key) follows it; the path through the copy is valid with no revoked certificate, so the token is valid. |
+| `aux/bundle-real-path-revoked-reissued-before.json` | bundle | Design 6.2 step 6: Int One is revoked without a reasonCode, and a re-issued copy (same name and key) comes before it; the token is valid. |
+| `aux/bundle-real-path-unsupported-only.json` | bundle | Design 6.2 step 6: the only certificate named Int One has a 1,024-bit key, so no valid path exists and an unsupported link was reached; outcome `unsupported`. |
 | `aux/bundle-real-policy-oid-1024-chars.json` | bundle | A token whose TSTInfo.policy is 2.999.<ones>, 1,024 characters in dotted form. |
 | `aux/bundle-real-policy-oid-1025-chars.json` | bundle | A token whose TSTInfo.policy is 2.999.<ones>, 1,025 characters in dotted form. |
 | `aux/bundle-real-request-extension-contents-unread.json` | bundle | A request with an extension SEQUENCE whose contents, FF FF, are not a DER element. |
@@ -270,8 +286,15 @@ A fixture registers nothing and proves nothing.
 | `real-format/opentimestamps-other-digest.ots` | `bc4ca13c114cfb82…` |
 | `real-format/opentimestamps-pending.ots` | `1bd5597f59ad87ad…` |
 | `real-format/opentimestamps-proof.ots` | `6d4ad3c8729ca55c…` |
+| `real-format/paths-int-one-1024.der` | `aaa398b8c29f40d1…` |
+| `real-format/paths-int-one-exponent.der` | `0a95dabf22630a5d…` |
+| `real-format/paths-int-one-reissued.der` | `673e63931ec6257c…` |
+| `real-format/paths-int-one.der` | `fe868d8a8c7923c1…` |
+| `real-format/paths-int-two.der` | `d04c66387d9fcee2…` |
+| `real-format/paths-tsa.der` | `aaadbf8b6b07f9d5…` |
 | `real-format/rfc3161-request-fractional.der` | `21050144a83ece8b…` |
 | `real-format/rfc3161-request-other-digest.der` | `d8e3653cec3ee22d…` |
+| `real-format/rfc3161-request-paths.der` | `04c440e17e80a1f9…` |
 | `real-format/rfc3161-request.der` | `52f0f4d2a680f6c1…` |
 | `real-format/rfc3161-response-accuracy-at-9999.der` | `8ce1bd54a7759174…` |
 | `real-format/rfc3161-response-accuracy-past-9999.der` | `000704befa290f03…` |
@@ -286,6 +309,7 @@ A fixture registers nothing and proves nothing.
 | `real-format/rfc3161-response-issued-by-end-entity.der` | `4b473b0b20ded5e4…` |
 | `real-format/rfc3161-response-noncritical-eku.der` | `28b7123ebd20bcb1…` |
 | `real-format/rfc3161-response-other-digest.der` | `d3efbbc4b2899242…` |
+| `real-format/rfc3161-response-paths.der` | `a62b79489bcda01d…` |
 | `real-format/rfc3161-response-policy-large-arc.der` | `cf48724ff7e236ef…` |
 | `real-format/rfc3161-response-policy-oid-1024.der` | `a4de7d984a79f3d6…` |
 | `real-format/rfc3161-response-policy-oid-1025.der` | `86d000b4ac907c66…` |
@@ -297,9 +321,10 @@ A fixture registers nothing and proves nothing.
 | `real-format/rfc3161-response-wrong-ess.der` | `4e9017fea8cd27bb…` |
 | `real-format/rfc3161-response.der` | `01dd5b7bfb11a4e9…` |
 | `real-format/test-root-ca-fractional.der` | `2db71619c700d99c…` |
+| `real-format/test-root-ca-paths.der` | `ff207617611849d0…` |
 | `real-format/test-root-ca.der` | `ba5c2850a36caee8…` |
 
-The `fractional` files, `rfc3161-response-policy-large-arc.der` and the three `rfc3161-response-signer-wide-arc*.der` tokens (TSA certificates with a 128-bit arc as an extension OID, an EKU purpose and a subject DN attribute type) the two `rfc3161-response-ess-*.der` tokens (re-signed with a malformed first ESSCertIDv2) and the two `rfc3161-response-accuracy-*-9999.der` tokens (re-signed with accuracy seconds that put the bound at, or one second past, 9999-12-31T23:59:59Z), and the two `rfc3161-response-policy-oid-*.der` tokens (re-signed with a TSTInfo.policy of 1,024 and 1,025 characters in dotted form) come from `make_real_vectors.py --fractional`, which uses a separate test-only CA and leaves every other file alone. `rfc3161-response-fractional-long.der` is the `high` token re-signed with a ten-digit genTime fraction, which openssl does not write itself. `aux/headers-multi.bin` (16 headers, checkpoint 12) and `aux/headers-nbits-*.bin` (13 headers, the nBits under test at height 2) are mined deterministically by `build_fixtures.py` at regtest difficulty, for the §6.2 attestation, limit and compact-target vectors.
+The `fractional` files, `rfc3161-response-policy-large-arc.der` and the three `rfc3161-response-signer-wide-arc*.der` tokens (TSA certificates with a 128-bit arc as an extension OID, an EKU purpose and a subject DN attribute type) the two `rfc3161-response-ess-*.der` tokens (re-signed with a malformed first ESSCertIDv2) and the two `rfc3161-response-accuracy-*-9999.der` tokens (re-signed with accuracy seconds that put the bound at, or one second past, 9999-12-31T23:59:59Z), and the two `rfc3161-response-policy-oid-*.der` tokens (re-signed with a TSTInfo.policy of 1,024 and 1,025 characters in dotted form). `make_real_vectors.py --paths` writes the `paths-*.der` certificates, `test-root-ca-paths.der`, and `rfc3161-request-paths.der` and `rfc3161-response-paths.der` from another test-only CA, for the §6.2 step 6 path-order vectors; their keys are deleted when it ends come from `make_real_vectors.py --fractional`, which uses a separate test-only CA and leaves every other file alone. `rfc3161-response-fractional-long.der` is the `high` token re-signed with a ten-digit genTime fraction, which openssl does not write itself. `aux/headers-multi.bin` (16 headers, checkpoint 12) and `aux/headers-nbits-*.bin` (13 headers, the nBits under test at height 2) are mined deterministically by `build_fixtures.py` at regtest difficulty, for the §6.2 attestation, limit and compact-target vectors.
 
 Scripts, all standard library only, Python 3.11 or later:
 - `build_fixtures.py` rebuilds `fixtures/`, `negative/` and `aux/` deterministically, reading `real-format/` as input.

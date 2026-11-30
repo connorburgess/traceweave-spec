@@ -15,6 +15,7 @@ registration statement, because the tokens are bound to the statement's signatur
 
 Usage: python3 -I make_real_vectors.py               (everything; not reproducible)
        python3 -I make_real_vectors.py --fractional  (only the fractional-time tokens of section 6.2 step 11)
+       python3 -I make_real_vectors.py --paths       (only the path-order certificates and token of section 6.2 step 6)
 """
 
 from __future__ import annotations
@@ -479,8 +480,71 @@ def fractional():
         print(f"  openssl ts -verify {name}: {manifest['opensslVerify'][name]}")
 
 
+PATHS_CNF = CNF.replace("CN = Traceweave TEST-ONLY root CA (never trust)", "CN = Traceweave TEST-ONLY path-order root CA (never trust)")
+PATHS_CERTS = ("int-one", "int-one-reissued", "int-two", "tsa", "int-one-1024", "int-one-exponent")
+
+
+def paths():
+    """Design 6.2 step 6, the order of path outcomes: a separate test-only CA issues "Int One" (and a re-issued
+    copy with the same name and key), "Int Two" under it, and a TSA certificate under Int Two; and two look-alikes
+    of Int One signed by the root, one with a 1,024-bit key and one with exponent 2^32 + 1, which the verifiers do
+    not use (D7). One token is issued by the TSA; the fixtures vary only its unsigned certificates field. Writes
+    only these files and their MANIFEST.json entries; every private key is deleted before it returns."""
+    sig = B.envelope(B.statement())[1][0]
+    digest = hashlib.sha256(sig).hexdigest()
+    manifest = json.loads((OUT / "MANIFEST.json").read_text())
+    files = {}
+    with tempfile.TemporaryDirectory(dir=os.environ.get("TMPDIR")) as tmpname:
+        tmp = Path(tmpname)
+        (tmp / "ca.cnf").write_text(PATHS_CNF)
+        (tmp / "ts.cnf").write_text(TSCNF)
+        (tmp / "serial").write_text("01\n")
+        run("req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", "ca.key", "-out", "ca.pem", "-days", "3650",
+            "-config", "ca.cnf", "-extensions", "v3_ca", "-set_serial", "1", cwd=tmp)
+        keys = {"one": ["-pkeyopt", "rsa_keygen_bits:2048"], "two": ["-pkeyopt", "rsa_keygen_bits:2048"],
+                "tsa": ["-pkeyopt", "rsa_keygen_bits:2048"], "small": ["-pkeyopt", "rsa_keygen_bits:1024"],
+                "bige": ["-pkeyopt", "rsa_keygen_bits:2048", "-pkeyopt", "rsa_keygen_pubexp:4294967297"]}
+        for k, opts in keys.items():
+            run("genpkey", "-algorithm", "RSA", *opts, "-out", f"{k}.key", cwd=tmp)
+
+        def issue(name, cn, key, ca_pem, ca_key, ext, serial):
+            run("req", "-new", "-key", key, "-subj", f"/CN={cn}", "-out", f"{name}.csr", cwd=tmp)
+            run("x509", "-req", "-in", f"{name}.csr", "-CA", ca_pem, "-CAkey", ca_key, "-out", f"{name}.pem", "-days", "1825",
+                "-extfile", "ca.cnf", "-extensions", ext, "-set_serial", str(serial), cwd=tmp)
+            files[f"paths-{name}.der"] = der(f"{name}.pem", tmp)
+
+        issue("int-one", "Traceweave TEST-ONLY path-order Int One (never trust)", "one.key", "ca.pem", "ca.key", "v3_int", 2)
+        issue("int-one-reissued", "Traceweave TEST-ONLY path-order Int One (never trust)", "one.key", "ca.pem", "ca.key", "v3_int", 3)
+        issue("int-two", "Traceweave TEST-ONLY path-order Int Two (never trust)", "two.key", "int-one.pem", "one.key", "v3_int", 4)
+        issue("tsa", "Traceweave TEST-ONLY path-order tsa (never trust)", "tsa.key", "int-two.pem", "two.key", "v3_tsa", 5)
+        issue("int-one-1024", "Traceweave TEST-ONLY path-order Int One (never trust)", "small.key", "ca.pem", "ca.key", "v3_int", 6)
+        issue("int-one-exponent", "Traceweave TEST-ONLY path-order Int One (never trust)", "bige.key", "ca.pem", "ca.key", "v3_int", 7)
+        files["test-root-ca-paths.der"] = der("ca.pem", tmp)
+        run("ts", "-query", "-digest", digest, "-sha256", "-cert", "-out", "q.tsq", cwd=tmp)
+        files["rfc3161-request-paths.der"] = (tmp / "q.tsq").read_bytes()
+        run("ts", "-reply", "-config", "ts.cnf", "-queryfile", "q.tsq", "-signer", "tsa.pem", "-inkey", "tsa.key", "-out", "r.tsr", cwd=tmp)
+        files["rfc3161-response-paths.der"] = (tmp / "r.tsr").read_bytes()
+        (tmp / "chain.pem").write_text((tmp / "int-two.pem").read_text() + (tmp / "int-one.pem").read_text())
+        res = subprocess.run([OPENSSL, "ts", "-verify", "-queryfile", "q.tsq", "-in", "r.tsr", "-CAfile", "ca.pem",
+                              "-untrusted", "chain.pem"], cwd=tmp, capture_output=True, text=True)
+        lines = [l for l in (res.stdout + res.stderr).splitlines() if "Verification" in l or "error" in l.lower()]
+        manifest["opensslVerify"]["rfc3161-response-paths.der"] = " | ".join(l.strip() for l in lines[:3])
+        for name in ("ca.key", *(f"{k}.key" for k in keys)):
+            os.remove(tmp / name)
+    for name, data in sorted(files.items()):
+        (OUT / name).write_bytes(data)
+        manifest["files"][name] = hashlib.sha256(data).hexdigest()
+    manifest["files"] = dict(sorted(manifest["files"].items()))
+    manifest["opensslVerify"] = dict(sorted(manifest["opensslVerify"].items()))
+    (OUT / "MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print("wrote", len(files), "path-order files to", OUT.name)
+    print("  openssl ts -verify rfc3161-response-paths.der:", manifest["opensslVerify"]["rfc3161-response-paths.der"])
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--fractional"]:
         fractional()
+    elif sys.argv[1:] == ["--paths"]:
+        paths()
     else:
         main()
