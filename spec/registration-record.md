@@ -140,7 +140,7 @@ All version strings and predicate URLs are proposals in the `traceweave.org` nam
 
 - Each subject is the SHA-256 of the **original artifact bytes**, exactly as stored, with no normalization (`sha256`, contract §3.2).
 - There are one to 64 subjects, and no two share a digest.
-- `name` is an opaque label with the catalogue id pattern `^[a-z0-9][a-z0-9._-]{0,63}$`, so it cannot hold a path (`subject-name`). in-toto matches subjects "purely by digest", so the name rule is a local one.
+- `name` is an opaque label with the catalogue id pattern `^[a-z0-9][a-z0-9._-]{0,63}$`, so it cannot hold a path (`subject-name`). A name that is missing or not a string is `statement-shape` (`neg-subject-name-missing`, `-number`). in-toto matches subjects "purely by digest", so the name rule is a local one.
 - **Selective disclosure (`CD-A2`):** Disclosing a multi-subject statement exposes every bundled `subject` digest and filename. Registrants requiring per-work selective disclosure SHOULD register one work/catalogue per statement rather than batching unrelated works (`v1` does not specify per-entry Merkle commitments).
 
 **Producer obligation:** hash the original bytes. A verifier can check this only when the bytes are supplied (§10 step 5). Without them, the only correct outcome is `not-supplied`; reporting `match` is wrong (`neg-subject-unsupplied-match`).
@@ -179,7 +179,8 @@ An all-zero, malformed or missing nonce is rejected (`nonce-invalid`; `neg-state
 - **Time keys** rejected anywhere in the predicate (`time-in-statement`): `provedAt`, `timestamp`, `notAfter`, `genTime`, `registeredAt`, `recordedAt`, `time`, `provedTime`.
 - **Content keys** rejected anywhere in the predicate, and in hosted-route requests (`forbidden-field`): `fingerprints`, `tokens`, `source`, `text`, `content`, `catalogueBytes`, `opening`, `nonceHex`, `inputBase64`.
 - Other unknown fields are rejected (`statement-shape`), and so is a wrong or missing predicate type (`predicate-type`; `neg-statement-no-predicate-type`), including the types of earlier drafts.
-- Any non-empty `contentKind` string is accepted; its value is not checked (`verification-result-content-kind-other`).
+- `contentKind` is a non-empty string the registrant chooses; its value is not otherwise checked (`verification-result-content-kind-other`; `neg-content-kind-empty`).
+- The statement's nested objects are closed too: a subject, its digest, a possession entry, the catalogue and its profile, and the implementation have exactly the keys their shapes list; a catalogue is an object; and the catalogue profile's `id` and `version` and the implementation's `name` and `version` are non-empty strings. Otherwise the statement is `statement-shape`, or `provenance-shape` for the implementation (`neg-subject-extra-key`, `neg-possession-extra-key`, `neg-catalogue-not-object`, `neg-catalogue-profile-id-empty`, `neg-implementation-extra-key`, `neg-implementation-name-empty`).
 - A missing `implementation` or `specCommit`, or an implementation `name` or `version` that is not a string, is `provenance-shape` (`neg-statement-no-implementation`, `-no-spec-commit`, `-implementation-name-number`).
 - A catalogue's `scheme` is read first: a catalogue with another scheme or none is `catalogue-unsalted` (`neg-catalogue-no-scheme`); otherwise a malformed catalogue or profile is `statement-shape` (`neg-catalogue-profile-not-object`). An `aiUse` whose `declared` is not a string is `ai-use-shape` (`neg-ai-use-declared-object`).
 

@@ -350,7 +350,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 379 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 388 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -485,7 +485,9 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-card-notice-missing` | `notice-missing` | Skill description without the limit sentence. |
 | `neg-catalogue-does-not-open` | `catalogue-does-not-open` | Wrong opening nonce. |
 | `neg-catalogue-no-scheme` | `catalogue-unsalted` | Design 4: the signed statement has a catalogue with no scheme; the scheme is read first. |
+| `neg-catalogue-not-object` | `statement-shape` | Design 4: the signed statement has a catalogue that is a string. |
 | `neg-catalogue-not-report-input` | `catalogue-not-report-input` | Opens a registered catalogue that is not the report's reference catalogue. |
+| `neg-catalogue-profile-id-empty` | `statement-shape` | Design 4: the signed statement has an empty catalogue profile id. |
 | `neg-catalogue-profile-not-object` | `statement-shape` | Design 4: the signed statement has a catalogue profile that is a number. |
 | `neg-catalogue-unsalted` | `catalogue-unsalted` | Plain catalogue digest. |
 | `neg-cert-validity-ignored` | `result-mismatch` | TSA certificate validity at genTime ignored (W9). |
@@ -493,6 +495,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-checkpoint-type-removed` | `evidence-shape` | The cosigned-checkpoint type is removed in draft-3 (S5). |
 | `neg-claim-any-signer` | `result-mismatch` | S11: the claim compared with the untrusted co-signer's earlier bound. |
 | `neg-claimed-as-proved` | `claimed-as-proved` | Claimed creation time reported as the earliest bound. |
+| `neg-content-kind-empty` | `statement-shape` | Design 4: the signed statement has an empty contentKind. |
 | `neg-content-on-wire` | `content-on-wire` | Sends the file itself as a raw part to the hosted witness. |
 | `neg-duplicate-key` | `duplicate-key` | Duplicate JSON key; the strict parser refuses the file, so the code is in the file name |
 | `neg-duplicate-signer` | `envelope-shape` | The same key signs the envelope twice. |
@@ -516,6 +519,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-fixture-shape` | `fixture-shape` | Fixture notice removed. |
 | `neg-forbidden-field` | `forbidden-field` | Fingerprints in the statement. |
 | `neg-hosted-plain-http` | `content-on-wire` | Digests-only witness offered over plain HTTP. |
+| `neg-implementation-extra-key` | `provenance-shape` | Design 4: the signed statement has an implementation with an extra key. |
+| `neg-implementation-name-empty` | `provenance-shape` | Design 4: the signed statement has an empty implementation name. |
 | `neg-json-nested-depth-65` | `envelope-shape` | Design 10 step 1: 15 witness bundles nested inside one another, JSON depth 65; a document nested more than 64 levels deep is not strict JSON. |
 | `neg-key-bound-misattributed` | `key-bound-misattributed` | A later co-signature inherits the earlier signature's bound (W8). |
 | `neg-key-bound-misattributed-rendering` | `key-bound-misattributed` | The co-signer is given the first signature's bound (W8). |
@@ -619,6 +624,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-policy-time-roots-not-list` | `result-mismatch` | Design 10: the policy's timeRoots is a number; the policy is refused. |
 | `neg-policy-time-trailing-newline` | `result-mismatch` | Policy: verificationTime followed by a line feed; nothing may follow the Z, so the policy is refused. |
 | `neg-policy-trusted-keys-not-list` | `result-mismatch` | Design 10: the policy's trustedKeys is null; the policy is refused. |
+| `neg-possession-extra-key` | `statement-shape` | Design 4: the signed statement has a possession entry with an extra key. |
 | `neg-possession-mismatch` | `possession-mismatch` | Possession digest not computed from the content. |
 | `neg-predicate-type` | `predicate-type` | Draft-2 predicate type. |
 | `neg-profile-mismatch` | `profile-mismatch` | Registered profile differs from the report's. |
@@ -717,7 +723,10 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-statement-no-predicate-type` | `predicate-type` | Design 4: the signed statement has no predicateType. |
 | `neg-statement-no-spec-commit` | `provenance-shape` | Design 4: the signed statement has no specCommit. |
 | `neg-statement-shape` | `statement-shape` | Unknown predicate field. |
+| `neg-subject-extra-key` | `statement-shape` | Design 4: the signed statement has a subject with a key its shape does not list. |
 | `neg-subject-mismatch` | `subject-mismatch` | Links the candidate's digest instead of the registered reference. |
+| `neg-subject-name-missing` | `statement-shape` | Design 4: the signed statement has a subject with no name. |
+| `neg-subject-name-number` | `statement-shape` | Design 4: the signed statement has a subject name that is a number. |
 | `neg-subject-name` | `subject-name` | A path as subject name. |
 | `neg-subject-unsupplied-match` | `result-mismatch` | Reports `match` without the file (W6b). |
 | `neg-target-extra-key` | `evidence-shape` | Design 10 step 1: an evidence's target has a key its shape does not list; every object is closed. |

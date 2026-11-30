@@ -3165,6 +3165,22 @@ def build_open_certificate_digest():
             "bundle", f"Design 6.2: a placeholder RFC 3161 evidence whose signerCertificate has {desc}.", b, "evidence-shape", artifacts=ART))
 
 
+def build_open_statement_shape():
+    """Design 4: the registration statement's fields the verifiers read differently."""
+    for name, changes, code, desc in [
+            ("subject-name-missing", {"subject.0.name": DELETE}, "statement-shape", "a subject with no name"),
+            ("subject-name-number", {"subject.0.name": 1}, "statement-shape", "a subject name that is a number"),
+            ("content-kind-empty", {"predicate.contentKind": ""}, "statement-shape", "an empty contentKind"),
+            ("catalogue-profile-id-empty", {"predicate.catalogue.profile.id": ""}, "statement-shape", "an empty catalogue profile id"),
+            ("implementation-name-empty", {"predicate.implementation.name": ""}, "provenance-shape", "an empty implementation name"),
+            ("catalogue-not-object", {"predicate.catalogue": "sha256-salted-catalogue-v1"}, "statement-shape", "a catalogue that is a string"),
+            ("subject-extra-key", {"subject.0.note": "x"}, "statement-shape", "a subject with a key its shape does not list"),
+            ("possession-extra-key", {"predicate.possession.0.note": "x"}, "statement-shape", "a possession entry with an extra key"),
+            ("implementation-extra-key", {"predicate.implementation.note": "x"}, "provenance-shape", "an implementation with an extra key")]:
+        b, _ = three_roots(statement(**changes))
+        write("negative", f"neg-{name}", fixture("bundle", f"Design 4: the signed statement has {desc}.", b, code, artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3198,5 +3214,6 @@ if __name__ == "__main__":
     build_open_time_evidence_list()
     build_open_verification_material()
     build_open_certificate_digest()
+    build_open_statement_shape()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

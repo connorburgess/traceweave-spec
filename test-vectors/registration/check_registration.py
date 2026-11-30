@@ -633,10 +633,10 @@ def check_statement(st, artifacts, out):
                 or set(s["digest"]) != {"sha256"} or not isinstance(s["digest"]["sha256"], str) or not HEX64.fullmatch(s["digest"]["sha256"]):
             out.add("statement-shape")
             return
-        if "name" not in s:
-            out.add("statement-shape")
+        if not isinstance(s.get("name"), str):
+            out.add("statement-shape")  # design 4.1: a name that is missing or not a string is malformed
             return
-        if not SUBJECT_NAME.match(str(s["name"])):
+        if not SUBJECT_NAME.match(s["name"]):
             out.add("subject-name")
         if s["digest"]["sha256"] in seen:
             out.add("statement-shape")
@@ -664,7 +664,7 @@ def check_statement(st, artifacts, out):
         nonce = None
     impl = pred.get("implementation")
     if not isinstance(impl, dict) or set(impl) != {"name", "version", "commit"} or not isinstance(impl["name"], str) \
-            or not isinstance(impl["version"], str) or not isinstance(impl["commit"], str) or not HEX40.fullmatch(impl["commit"]) \
+            or not isinstance(impl["version"], str) or not impl["name"] or not impl["version"] or not isinstance(impl["commit"], str) or not HEX40.fullmatch(impl["commit"]) \
             or not isinstance(pred.get("specCommit"), str) or not HEX40.fullmatch(pred["specCommit"]):
         out.add("provenance-shape")  # missing, too
     poss = pred["possession"]
@@ -688,7 +688,7 @@ def check_statement(st, artifacts, out):
         elif set(cat) != {"scheme", "sha256", "profile"} or not isinstance(cat["sha256"], str) or not HEX64.fullmatch(cat["sha256"]) \
                 or not isinstance(prof, dict) or set(prof) != {"configSha256", "id", "version"} \
                 or not isinstance(prof["configSha256"], str) or not HEX64.fullmatch(prof["configSha256"]) \
-                or not isinstance(prof["id"], str) or not isinstance(prof["version"], str):
+                or not isinstance(prof["id"], str) or not isinstance(prof["version"], str) or not prof["id"] or not prof["version"]:
             out.add("statement-shape")
     if "claims" in pred:
         claims = pred["claims"]
