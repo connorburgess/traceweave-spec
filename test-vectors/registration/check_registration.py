@@ -1949,8 +1949,14 @@ def self_test():
         exact = Fraction(RF.decimal_to_int(digits), 10 ** n)
         for acc in (Fraction(0), Fraction(888888, 10 ** 6), Fraction(888889, 10 ** 6), Fraction(3, 5)):
             assert math.ceil(RF.fraction_of(digits) + acc) == math.ceil(exact + acc)
-        arc = "2.999." + "9" * n
-        assert RF.oid(RF.Node(0x06, RF.encode_oid(arc))) == arc
+        arc = "2.999." + "9" * n  # a token's TSTInfo.policy may have arcs of any size
+        assert RF.oid(RF.Node(0x06, RF.encode_oid_any_length(arc))) == arc
+    # Design 6.2 step 7: a listed policy OID has at most 1,024 characters, checked before anything is converted, so
+    # even a 1,000,000-digit entry is set aside at once.
+    assert RF.encode_oid("2.999." + "1" * 1018) is not None and RF.encode_oid("2.999." + "1" * 1019) is None
+    started = time.perf_counter()
+    assert RF.encode_oid("2.999." + "9" * 1_000_000) is None
+    assert time.perf_counter() - started < 0.1
 
 
 def reference_error_detection():

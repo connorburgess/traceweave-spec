@@ -63,7 +63,7 @@ class Node:
 
     @property
     def value(self):
-        if self._value is None:
+        if self._data is not None:
             self._value = self._data[self._start:self._end]
             self._data = None
         return self._value
@@ -292,10 +292,21 @@ def fraction_of(digits):
     return head + Fraction(1, 2 * 10 ** 9) if len(digits) > 9 else head
 
 
+MAX_DOTTED_OID_LEN = 1024  # as the verifiers' MAX_DOTTED_OID_LEN (Rust) and maxDottedOIDLen (Go)
+
+
 def encode_oid(text):
-    """DER value bytes of a dotted OID with arcs of any size, or None unless the string is canonical: at least
-    two arcs of ASCII digits without leading zeros, a first arc of 0, 1 or 2, and a second arc below 40 when
-    the first is 0 or 1. Policy OIDs are matched by these bytes (design 6.2 step 7)."""
+    """DER value bytes of a dotted OID, or None unless the string is canonical: at most 1,024 characters (checked
+    before anything is converted), at least two arcs of ASCII digits without leading zeros, a first arc of 0, 1
+    or 2, and a second arc below 40 when the first is 0 or 1. Policy OIDs are matched by these bytes (design 6.2
+    step 7)."""
+    if not isinstance(text, str) or len(text) > MAX_DOTTED_OID_LEN:
+        return None
+    return encode_oid_any_length(text)
+
+
+def encode_oid_any_length(text):
+    """encode_oid without the length limit, for building test tokens only."""
     if not isinstance(text, str):
         return None
     arcs = text.split(".")

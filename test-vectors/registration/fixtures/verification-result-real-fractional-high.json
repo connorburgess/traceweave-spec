@@ -1,7 +1,7 @@
 {
   "fixture": {
     "kind": "verification-result",
-    "description": "Design 6.2 step 11: genTime 2026-11-30T09:41:04.409Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T09:41:06Z; genTime fraction above 0.4 s, so genTime + 600 ms crosses the next second: adding whole seconds and rounding up once for any fraction would give one second less.",
+    "description": "Design 6.2 step 11: genTime 2026-11-30T16:01:14.52Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T16:01:16Z; genTime fraction above 0.4 s, so genTime + 600 ms crosses the next second: adding whole seconds and rounding up once for any fraction would give one second less.",
     "notice": "Illustrative fixture for spec/registration-record.md. Synthetic data and a public test-only key; it registers nothing and proves nothing.",
     "bundle": "aux/bundle-real-fractional-high.json",
     "artifacts": [
@@ -15,7 +15,7 @@
     "resultVersion": "traceweave-registration-verification-draft-5",
     "simulated": false,
     "inputs": {
-      "bundleSha256": "ab5b16be63a4d476d622a41548e02f1c468000f6051da4934ae21742de3c1107",
+      "bundleSha256": "3390194896fca08841e398c97403864bb1afef65041623c0de7f912d4d86bc5f",
       "artifacts": [
         {
           "subjectIndex": 0,
@@ -28,7 +28,7 @@
       "quorum": 2,
       "timeRoots": [
         {
-          "anchorSha256": "c2a75b7f286028755ab16017f7e9540e9f0fe1ace2f72f6dd34b71512cb87bbd",
+          "anchorSha256": "2db71619c700d99c0e84594d8746c30b1ccde149dc8e772361ce8c6462414cc2",
           "kind": "tsa-certificate-chain",
           "independenceGroup": "test-tsa-fractional",
           "policyOids": [
@@ -54,7 +54,7 @@
       "recoveryKeys": [],
       "revocationData": [
         {
-          "anchorSha256": "c2a75b7f286028755ab16017f7e9540e9f0fe1ace2f72f6dd34b71512cb87bbd",
+          "anchorSha256": "2db71619c700d99c0e84594d8746c30b1ccde149dc8e772361ce8c6462414cc2",
           "source": "real-format fractional-time test CA: no CRL issued",
           "asOf": "2026-12-01T00:00:00Z",
           "revocations": []
@@ -101,9 +101,9 @@
             "signatureIndex": 0
           },
           "type": "rfc3161",
-          "anchorSha256": "c2a75b7f286028755ab16017f7e9540e9f0fe1ace2f72f6dd34b71512cb87bbd",
+          "anchorSha256": "2db71619c700d99c0e84594d8746c30b1ccde149dc8e772361ce8c6462414cc2",
           "outcome": "valid",
-          "notAfter": "2026-11-30T09:41:06Z",
+          "notAfter": "2026-11-30T16:01:16Z",
           "revocationDataAsOf": "2026-12-01T00:00:00Z"
         },
         {
@@ -127,7 +127,7 @@
           "quorum": 2,
           "distinctRoots": 2,
           "notAfterAnyRoot": "2026-11-23T13:12:00Z",
-          "notAfterQuorum": "2026-11-30T09:41:06Z"
+          "notAfterQuorum": "2026-11-30T16:01:16Z"
         }
       ],
       "claimedCreatedAt": {

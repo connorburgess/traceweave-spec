@@ -318,6 +318,26 @@ def with_gen_time_fraction(resp, fraction, tmp, key):
     return resign(RF.encode(tree), tmp, key)
 
 
+def with_policy(resp, policy_oid, tmp, key):
+    """The token with TSTInfo.policy replaced by `policy_oid` (of any length) and the messageDigest attribute and
+    signature redone with `key` (design 6.2 step 7, the 1,024-character limit on listed policy OIDs)."""
+    tree = RF.parse(resp)
+    sd = tree[1][1][0]
+    octets = sd[2][1][0]
+    tst = RF.parse(octets.value)
+    tst.children[1] = RF.Node(0x06, RF.encode_oid_any_length(policy_oid))
+    octets.value = RF.encode(tst)
+    si = sd.children[-1][0]
+    for attr in si[3].children:
+        if RF.oid(attr[0]) == RF.OID_MESSAGE_DIGEST:
+            attr[1].children[0] = RF.Node(0x04, hashlib.sha256(octets.value).digest())
+    return resign(RF.encode(tree), tmp, key)
+
+
+POLICY_OID_AT_LIMIT = "2.999." + "1" * 1018  # 1,024 characters
+POLICY_OID_PAST_LIMIT = "2.999." + "1" * 1019  # 1,025 characters
+
+
 def with_ess_cert_id(resp, tmp, key, build):
     """The token with the first ESSCertIDv2 of its SigningCertificateV2 replaced by `build()` and the signed
     attributes re-signed with `key` (design 6.2 step 3 vectors)."""
@@ -352,7 +372,8 @@ def fractional():
     test-only CA (the original CA's key no longer exists). Accuracy is 600 ms. The `low` token's genTime
     fraction is at most 0.4 s, so genTime + accuracy stays within the next second; the `high` token's is above
     0.4 s, so the sum crosses it. The `long` token is the `high` one re-signed with a ten-digit fraction, and
-    `policy-large-arc` names a policy OID with a 128-bit arc. Writes only these files, their CA and request, and
+    `policy-large-arc` names a policy OID with a 128-bit arc; `policy-oid-1024` and `-1025` name policy OIDs of
+    1,024 and 1,025 characters. Writes only these files, their CA and request, and
     their MANIFEST.json entries."""
     sig = B.envelope(B.statement())[1][0]
     digest = hashlib.sha256(sig).hexdigest()
@@ -420,6 +441,9 @@ def fractional():
         files["rfc3161-response-accuracy-past-9999.der"] = with_accuracy_seconds(files["rfc3161-response-fractional-low.der"], tmp, "tsa.key", True)
         files["rfc3161-response-ess-trailing-element.der"] = with_ess_cert_id(files["rfc3161-response-fractional-low.der"], tmp, "tsa.key", lambda: N(0x30, children=[
             N(0x04, hashlib.sha256(tsa_der).digest()), N(0x05, b"")]))
+        for n in (1024, 1025):
+            files[f"rfc3161-response-policy-oid-{n}.der"] = with_policy(
+                files["rfc3161-response-fractional-low.der"], POLICY_OID_AT_LIMIT if n == 1024 else POLICY_OID_PAST_LIMIT, tmp, "tsa.key")
         for label in ("eku", "dn"):
             run("ts", "-reply", "-config", "ts.cnf", "-queryfile", "q.tsq", "-signer", f"tsa_{label}.pem", "-inkey", f"tsa_{label}.key",
                 "-out", "r.tsr", cwd=tmp)
@@ -429,7 +453,8 @@ def fractional():
                      "rfc3161-response-signer-wide-arc.der", "rfc3161-response-signer-wide-arc-eku.der",
                      "rfc3161-response-signer-wide-arc-dn.der", "rfc3161-response-ess-hash-params.der",
                      "rfc3161-response-ess-trailing-element.der", "rfc3161-response-accuracy-at-9999.der",
-                     "rfc3161-response-accuracy-past-9999.der"):
+                     "rfc3161-response-accuracy-past-9999.der", "rfc3161-response-policy-oid-1024.der",
+                     "rfc3161-response-policy-oid-1025.der"):
             (tmp / "check.tsr").write_bytes(files[name])
             res = subprocess.run([OPENSSL, "ts", "-verify", "-queryfile", "q.tsq", "-in", "check.tsr", "-CAfile", "ca.pem"],
                                  cwd=tmp, capture_output=True, text=True)
@@ -449,7 +474,8 @@ def fractional():
                      "rfc3161-response-signer-wide-arc.der", "rfc3161-response-signer-wide-arc-eku.der",
                      "rfc3161-response-signer-wide-arc-dn.der", "rfc3161-response-ess-hash-params.der",
                      "rfc3161-response-ess-trailing-element.der", "rfc3161-response-accuracy-at-9999.der",
-                     "rfc3161-response-accuracy-past-9999.der"):
+                     "rfc3161-response-accuracy-past-9999.der", "rfc3161-response-policy-oid-1024.der",
+                     "rfc3161-response-policy-oid-1025.der"):
         print(f"  openssl ts -verify {name}: {manifest['opensslVerify'][name]}")
 
 

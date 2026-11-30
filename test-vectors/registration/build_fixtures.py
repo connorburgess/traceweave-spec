@@ -743,6 +743,22 @@ def build_ots_and_limits():
         "verification-result", "Design 6.2: TSTInfo.policy 2.25.329800735698586629295641978511506172918 has a 128-bit arc; it is "
         "well-formed and matches the policy's entry by DER bytes, so the token is valid.",
         result_for("aux/bundle-real-policy-large-arc.json", lp, simulated=False), bundle="aux/bundle-real-policy-large-arc.json", artifacts=ART))
+    # Design 6.2 step 7: a listed policy OID has at most 1,024 characters. Tokens whose TSTInfo.policy is 2.999.<ones>
+    # of 1,024 and 1,025 characters, each listed as the policy's only entry: the first matches, the second never does.
+    for n in (1024, 1025):
+        listed = "2.999." + "1" * (n - 6)
+        ev = real_evidence("rfc3161", sig, real_bytes(f"rfc3161-response-policy-oid-{n}.der"), real_bytes("rfc3161-request-fractional.der"))
+        ev["root"]["anchorSha256"] = froot.sha256()
+        rel = f"aux/bundle-real-policy-oid-{n}-chars.json"
+        write("aux", f"bundle-real-policy-oid-{n}-chars", fixture("bundle", f"A token whose TSTInfo.policy is 2.999.<ones>, {n:,} characters "
+                                                                  "in dotted form.", bundle_of(env, [ev, ots_good])))
+        op = copy.deepcopy(fp)
+        op["timeRoots"][0]["policyOids"] = [listed]
+        write("fixtures", f"verification-result-real-policy-oid-{n}-chars", fixture(
+            "verification-result", f"Design 6.2 step 7: the token's policy is 2.999.<ones> of {n:,} characters, and the policy lists exactly "
+            + ("that OID, the longest accepted; the token is valid." if n == 1024 else
+               "that OID, one character past the limit, so the entry is not canonical and never matches; outcome `wrong-policy`."),
+            result_for(rel, op, simulated=False), bundle=rel, artifacts=ART))
     # Design 6.2 step 11: a bound past 9999-12-31T23:59:59Z is evidence-shape; one exactly at it is valid.
     for name in ("at-9999", "past-9999"):
         ev = real_evidence("rfc3161", sig, real_bytes(f"rfc3161-response-accuracy-{name}.der"), real_bytes("rfc3161-request-fractional.der"))
@@ -1040,12 +1056,6 @@ def build_ots_and_limits():
                                                "the TSTInfo was changed after signing, so the token is refused for its signature.",
                                                real_evidence("rfc3161", sig, whole_token(policy_arc(n)), good_request),
                                                "tsa-signature-invalid", bundle=BR))
-    for n in (4300, 4301):
-        p = copy.deepcopy(rp)
-        p["timeRoots"][0]["policyOids"] = ["2.999." + "9" * n, "2.999.1"]
-        write("fixtures", f"verification-result-real-policy-oid-arc-{n}-digits", fixture(
-            "verification-result", f"Design 6.2 step 7: the policy lists 2.999.<{n:,} nines> before 2.999.1; the long entry is encoded and "
-            "does not match, the second does, and the token is valid.", result_for(BR, p, simulated=False), bundle=BR, artifacts=ART))
 
     def lookalike_only(sd):
         field = certs_of(sd)

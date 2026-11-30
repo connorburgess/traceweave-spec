@@ -18,7 +18,7 @@
     "resultVersion": "traceweave-registration-verification-draft-5",
     "simulated": true,
     "inputs": {
-      "bundleSha256": "fe2f7569437d201f6f33ab59da8c31abd20ea19d9a0a66ebda0d897acad83850",
+      "bundleSha256": "f166a070c87ad1a62835104a1f3c2e2fb713ee959eefe5e5a8e505074b75d96b",
       "artifacts": [
         {
           "subjectIndex": 0,
@@ -51,7 +51,7 @@
           }
         },
         {
-          "anchorSha256": "c2a75b7f286028755ab16017f7e9540e9f0fe1ace2f72f6dd34b71512cb87bbd",
+          "anchorSha256": "2db71619c700d99c0e84594d8746c30b1ccde149dc8e772361ce8c6462414cc2",
           "kind": "tsa-certificate-chain",
           "independenceGroup": "test-tsa-second",
           "policyOids": [
@@ -77,7 +77,7 @@
           "revocations": []
         },
         {
-          "anchorSha256": "c2a75b7f286028755ab16017f7e9540e9f0fe1ace2f72f6dd34b71512cb87bbd",
+          "anchorSha256": "2db71619c700d99c0e84594d8746c30b1ccde149dc8e772361ce8c6462414cc2",
           "source": "real-format fractional-time test CA: no CRL issued",
           "asOf": "2026-11-24T12:00:00Z",
           "revocations": []

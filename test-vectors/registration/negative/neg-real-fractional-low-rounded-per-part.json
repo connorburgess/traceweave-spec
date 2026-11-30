@@ -18,7 +18,7 @@
     "resultVersion": "traceweave-registration-verification-draft-5",
     "simulated": false,
     "inputs": {
-      "bundleSha256": "231d9d303c648bbc2ee014006835e1b69452a4ee7cb68d27e23c7cc7c17c7f57",
+      "bundleSha256": "b96047f85b87143ccfb033351f63e02bb2c691eaee9c41421062fb3e8079c845",
       "artifacts": [
         {
           "subjectIndex": 0,
@@ -31,7 +31,7 @@
       "quorum": 2,
       "timeRoots": [
         {
-          "anchorSha256": "c2a75b7f286028755ab16017f7e9540e9f0fe1ace2f72f6dd34b71512cb87bbd",
+          "anchorSha256": "2db71619c700d99c0e84594d8746c30b1ccde149dc8e772361ce8c6462414cc2",
           "kind": "tsa-certificate-chain",
           "independenceGroup": "test-tsa-fractional",
           "policyOids": [
@@ -57,7 +57,7 @@
       "recoveryKeys": [],
       "revocationData": [
         {
-          "anchorSha256": "c2a75b7f286028755ab16017f7e9540e9f0fe1ace2f72f6dd34b71512cb87bbd",
+          "anchorSha256": "2db71619c700d99c0e84594d8746c30b1ccde149dc8e772361ce8c6462414cc2",
           "source": "real-format fractional-time test CA: no CRL issued",
           "asOf": "2026-12-01T00:00:00Z",
           "revocations": []
@@ -104,9 +104,9 @@
             "signatureIndex": 0
           },
           "type": "rfc3161",
-          "anchorSha256": "c2a75b7f286028755ab16017f7e9540e9f0fe1ace2f72f6dd34b71512cb87bbd",
+          "anchorSha256": "2db71619c700d99c0e84594d8746c30b1ccde149dc8e772361ce8c6462414cc2",
           "outcome": "valid",
-          "notAfter": "2026-11-30T09:41:06Z",
+          "notAfter": "2026-11-30T16:01:17Z",
           "revocationDataAsOf": "2026-12-01T00:00:00Z"
         },
         {
@@ -130,7 +130,7 @@
           "quorum": 2,
           "distinctRoots": 2,
           "notAfterAnyRoot": "2026-11-23T13:12:00Z",
-          "notAfterQuorum": "2026-11-30T09:41:06Z"
+          "notAfterQuorum": "2026-11-30T16:01:17Z"
         }
       ],
       "claimedCreatedAt": {

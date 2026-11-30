@@ -113,15 +113,15 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-decoy-year-0000.json` | verification-result | Design 6.2 step 6: a decoy certificate placed first has notBefore 0000-01-01T00:00:00Z as a GeneralizedTime. Year 0 is a valid date in the proleptic Gregorian calendar, so the decoy is well-formed and the token is valid. |
 | `fixtures/verification-result-real-ecdsa.json` | verification-result | D7: a valid token from an ECDSA TSA; this checker reports it `unsupported`, never as a forgery. |
 | `fixtures/verification-result-real-expired-intermediate.json` | verification-result | D4: TSA certificate under an intermediate that expired in 2021. Outcome `path-invalid`. |
-| `fixtures/verification-result-real-fractional-high.json` | verification-result | Design 6.2 step 11: genTime 2026-11-30T09:41:04.409Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T09:41:06Z; genTime fraction above 0.4 s, so genTime + 600 ms crosses the next second: adding whole seconds and rounding up once for any fraction would give one second less. |
-| `fixtures/verification-result-real-fractional-long.json` | verification-result | Design 6.2 step 11: genTime 2026-11-30T09:41:04.4000000001Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T09:41:06Z; a ten-digit genTime fraction, 0.4000000001 s, so genTime + 600 ms passes the next second by 10^-10 s: cutting the fraction to nine digits before rounding would give one second less. |
-| `fixtures/verification-result-real-fractional-low.json` | verification-result | Design 6.2 step 11: genTime 2026-11-30T09:41:04.01Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T09:41:05Z; genTime fraction at most 0.4 s, so genTime + 600 ms stays within the next second: rounding each part up separately would give one second more. |
+| `fixtures/verification-result-real-fractional-high.json` | verification-result | Design 6.2 step 11: genTime 2026-11-30T16:01:14.52Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T16:01:16Z; genTime fraction above 0.4 s, so genTime + 600 ms crosses the next second: adding whole seconds and rounding up once for any fraction would give one second less. |
+| `fixtures/verification-result-real-fractional-long.json` | verification-result | Design 6.2 step 11: genTime 2026-11-30T16:01:14.4000000001Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T16:01:16Z; a ten-digit genTime fraction, 0.4000000001 s, so genTime + 600 ms passes the next second by 10^-10 s: cutting the fraction to nine digits before rounding would give one second less. |
+| `fixtures/verification-result-real-fractional-low.json` | verification-result | Design 6.2 step 11: genTime 2026-11-30T16:01:15.016Z plus accuracy 0.6 s, rounded up once: notAfter 2026-11-30T16:01:16Z; genTime fraction at most 0.4 s, so genTime + 600 ms stays within the next second: rounding each part up separately would give one second more. |
 | `fixtures/verification-result-real-issued-by-end-entity.json` | verification-result | D4: TSA certificate issued by an end-entity (CA:FALSE) certificate. Outcome `path-invalid`. |
 | `fixtures/verification-result-real-min-confirmations-max.json` | verification-result | Policy bound: minConfirmations 2^53 - 1, the largest accepted; no height qualifies. OpenTimestamps outcome `insufficient-confirmations`. |
 | `fixtures/verification-result-real-nesting-at-limit.json` | verification-result | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
 | `fixtures/verification-result-real-policy-large-arc.json` | verification-result | Design 6.2: TSTInfo.policy 2.25.329800735698586629295641978511506172918 has a 128-bit arc; it is well-formed and matches the policy's entry by DER bytes, so the token is valid. |
-| `fixtures/verification-result-real-policy-oid-arc-4300-digits.json` | verification-result | Design 6.2 step 7: the policy lists 2.999.<4,300 nines> before 2.999.1; the long entry is encoded and does not match, the second does, and the token is valid. |
-| `fixtures/verification-result-real-policy-oid-arc-4301-digits.json` | verification-result | Design 6.2 step 7: the policy lists 2.999.<4,301 nines> before 2.999.1; the long entry is encoded and does not match, the second does, and the token is valid. |
+| `fixtures/verification-result-real-policy-oid-1024-chars.json` | verification-result | Design 6.2 step 7: the token's policy is 2.999.<ones> of 1,024 characters, and the policy lists exactly that OID, the longest accepted; the token is valid. |
+| `fixtures/verification-result-real-policy-oid-1025-chars.json` | verification-result | Design 6.2 step 7: the token's policy is 2.999.<ones> of 1,025 characters, and the policy lists exactly that OID, one character past the limit, so the entry is not canonical and never matches; outcome `wrong-policy`. |
 | `fixtures/verification-result-real-policy-oid-not-canonical.json` | verification-result | Design 6.2 step 7: policy OIDs are matched by DER bytes, and configured strings that are not canonical OIDs (2.999.01, 2.999.1.0., 02.999.1) never match the token's 2.999.1; outcome `wrong-policy`. |
 | `fixtures/verification-result-real-request-extension-contents-unread.json` | verification-result | Design 6.2 RFC 3161 requests: the request has an extension SEQUENCE whose contents, FF FF, are not a DER element. Extensions are read only as a list of SEQUENCEs, so the token is valid. |
 | `fixtures/verification-result-real-request-extension-deep.json` | verification-result | Design 6.2 RFC 3161 requests: the request has an extension of 100,000 nested SEQUENCEs around a NULL (about 0.5 MB). Extensions are read only as a list of SEQUENCEs, so the token is valid. |
@@ -165,6 +165,8 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-expired-intermediate.json` | bundle | TSA certificate under an intermediate that expired in 2021. |
 | `aux/bundle-real-issued-by-end-entity.json` | bundle | TSA certificate issued by an end-entity (CA:FALSE) certificate. |
 | `aux/bundle-real-nesting-at-limit.json` | bundle | Design 6.2 strict DER: an unsigned attribute holds 55 nested SEQUENCEs, so the innermost NULL is exactly 64 levels below the outermost element; the token is valid. |
+| `aux/bundle-real-policy-oid-1024-chars.json` | bundle | A token whose TSTInfo.policy is 2.999.<ones>, 1,024 characters in dotted form. |
+| `aux/bundle-real-policy-oid-1025-chars.json` | bundle | A token whose TSTInfo.policy is 2.999.<ones>, 1,025 characters in dotted form. |
 | `aux/bundle-real-request-extension-contents-unread.json` | bundle | A request with an extension SEQUENCE whose contents, FF FF, are not a DER element. |
 | `aux/bundle-real-request-extension-deep.json` | bundle | A request with an extension of 100,000 nested SEQUENCEs around a NULL (about 0.5 MB). |
 | `aux/bundle-real-witness-two-faults-imprint-then-root.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0 has a wrong imprint and evidence 1's root certificate file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
@@ -257,34 +259,36 @@ A fixture registers nothing and proves nothing.
 | `real-format/opentimestamps-other-digest.ots` | `bc4ca13c114cfb82…` |
 | `real-format/opentimestamps-pending.ots` | `1bd5597f59ad87ad…` |
 | `real-format/opentimestamps-proof.ots` | `6d4ad3c8729ca55c…` |
-| `real-format/rfc3161-request-fractional.der` | `112760fc0682573b…` |
+| `real-format/rfc3161-request-fractional.der` | `21050144a83ece8b…` |
 | `real-format/rfc3161-request-other-digest.der` | `d8e3653cec3ee22d…` |
 | `real-format/rfc3161-request.der` | `52f0f4d2a680f6c1…` |
-| `real-format/rfc3161-response-accuracy-at-9999.der` | `1f2dbbd078469ba3…` |
-| `real-format/rfc3161-response-accuracy-past-9999.der` | `744366d54212341a…` |
+| `real-format/rfc3161-response-accuracy-at-9999.der` | `8ce1bd54a7759174…` |
+| `real-format/rfc3161-response-accuracy-past-9999.der` | `000704befa290f03…` |
 | `real-format/rfc3161-response-decoy-first.der` | `2be6a66c1782ce44…` |
 | `real-format/rfc3161-response-ecdsa.der` | `1aeb3f1350944c0b…` |
-| `real-format/rfc3161-response-ess-hash-params.der` | `a233f7d99a523d40…` |
-| `real-format/rfc3161-response-ess-trailing-element.der` | `f574cd7c6708a685…` |
+| `real-format/rfc3161-response-ess-hash-params.der` | `97c36b2573ed6c54…` |
+| `real-format/rfc3161-response-ess-trailing-element.der` | `73906516337215a7…` |
 | `real-format/rfc3161-response-expired-intermediate.der` | `d455a077d35df16d…` |
-| `real-format/rfc3161-response-fractional-high.der` | `78158d4cd91f6df6…` |
-| `real-format/rfc3161-response-fractional-long.der` | `b23c902b98a1f862…` |
-| `real-format/rfc3161-response-fractional-low.der` | `a54ca91cec5c4e9c…` |
+| `real-format/rfc3161-response-fractional-high.der` | `3fe4cd72b49f0825…` |
+| `real-format/rfc3161-response-fractional-long.der` | `f0cf97d136f0009b…` |
+| `real-format/rfc3161-response-fractional-low.der` | `f220c5d483dddbb7…` |
 | `real-format/rfc3161-response-issued-by-end-entity.der` | `4b473b0b20ded5e4…` |
 | `real-format/rfc3161-response-noncritical-eku.der` | `28b7123ebd20bcb1…` |
 | `real-format/rfc3161-response-other-digest.der` | `d3efbbc4b2899242…` |
-| `real-format/rfc3161-response-policy-large-arc.der` | `78e3f62ed0cc7a87…` |
-| `real-format/rfc3161-response-signer-wide-arc-dn.der` | `0bbcc6da6db6d2e4…` |
-| `real-format/rfc3161-response-signer-wide-arc-eku.der` | `30c03897901f3c0a…` |
-| `real-format/rfc3161-response-signer-wide-arc.der` | `045d03f1361c75cb…` |
+| `real-format/rfc3161-response-policy-large-arc.der` | `cf48724ff7e236ef…` |
+| `real-format/rfc3161-response-policy-oid-1024.der` | `a4de7d984a79f3d6…` |
+| `real-format/rfc3161-response-policy-oid-1025.der` | `86d000b4ac907c66…` |
+| `real-format/rfc3161-response-signer-wide-arc-dn.der` | `1560b87b1de8378b…` |
+| `real-format/rfc3161-response-signer-wide-arc-eku.der` | `e828c563ff57a70d…` |
+| `real-format/rfc3161-response-signer-wide-arc.der` | `3bd3cb61348c3d76…` |
 | `real-format/rfc3161-response-tampered.der` | `338fbee6b301ab36…` |
 | `real-format/rfc3161-response-valid-intermediate.der` | `42b3b622266ba555…` |
 | `real-format/rfc3161-response-wrong-ess.der` | `4e9017fea8cd27bb…` |
 | `real-format/rfc3161-response.der` | `01dd5b7bfb11a4e9…` |
-| `real-format/test-root-ca-fractional.der` | `c2a75b7f28602875…` |
+| `real-format/test-root-ca-fractional.der` | `2db71619c700d99c…` |
 | `real-format/test-root-ca.der` | `ba5c2850a36caee8…` |
 
-The `fractional` files, `rfc3161-response-policy-large-arc.der` and the three `rfc3161-response-signer-wide-arc*.der` tokens (TSA certificates with a 128-bit arc as an extension OID, an EKU purpose and a subject DN attribute type) the two `rfc3161-response-ess-*.der` tokens (re-signed with a malformed first ESSCertIDv2) and the two `rfc3161-response-accuracy-*-9999.der` tokens (re-signed with accuracy seconds that put the bound at, or one second past, 9999-12-31T23:59:59Z) come from `make_real_vectors.py --fractional`, which uses a separate test-only CA and leaves every other file alone. `rfc3161-response-fractional-long.der` is the `high` token re-signed with a ten-digit genTime fraction, which openssl does not write itself. `aux/headers-multi.bin` (16 headers, checkpoint 12) and `aux/headers-nbits-*.bin` (13 headers, the nBits under test at height 2) are mined deterministically by `build_fixtures.py` at regtest difficulty, for the §6.2 attestation, limit and compact-target vectors.
+The `fractional` files, `rfc3161-response-policy-large-arc.der` and the three `rfc3161-response-signer-wide-arc*.der` tokens (TSA certificates with a 128-bit arc as an extension OID, an EKU purpose and a subject DN attribute type) the two `rfc3161-response-ess-*.der` tokens (re-signed with a malformed first ESSCertIDv2) and the two `rfc3161-response-accuracy-*-9999.der` tokens (re-signed with accuracy seconds that put the bound at, or one second past, 9999-12-31T23:59:59Z), and the two `rfc3161-response-policy-oid-*.der` tokens (re-signed with a TSTInfo.policy of 1,024 and 1,025 characters in dotted form) come from `make_real_vectors.py --fractional`, which uses a separate test-only CA and leaves every other file alone. `rfc3161-response-fractional-long.der` is the `high` token re-signed with a ten-digit genTime fraction, which openssl does not write itself. `aux/headers-multi.bin` (16 headers, checkpoint 12) and `aux/headers-nbits-*.bin` (13 headers, the nBits under test at height 2) are mined deterministically by `build_fixtures.py` at regtest difficulty, for the §6.2 attestation, limit and compact-target vectors.
 
 Scripts, all standard library only, Python 3.11 or later:
 - `build_fixtures.py` rebuilds `fixtures/`, `negative/` and `aux/` deterministically, reading `real-format/` as input.
