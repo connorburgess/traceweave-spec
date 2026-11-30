@@ -2987,6 +2987,14 @@ def build_open_root_not_object():
                                                       "not an object naming an anchor.", b, "root-not-anchored", artifacts=ART))
 
 
+def build_open_empty_type():
+    """Design 6.2: an evidence type outside the list, the empty string included, is evidence-shape."""
+    b = json.loads((HERE / B3).read_text())["object"]
+    b["timeEvidence"][3]["type"] = ""
+    write("negative", "neg-evidence-type-empty", fixture("bundle", "Design 6.2: an evidence whose type is the empty string.", b,
+                                                         "evidence-shape", artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3012,5 +3020,6 @@ if __name__ == "__main__":
     build_open_real_notice()
     build_open_witness_predicate()
     build_open_root_not_object()
+    build_open_empty_type()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

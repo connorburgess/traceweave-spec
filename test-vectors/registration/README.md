@@ -345,7 +345,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 353 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 354 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -502,6 +502,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-evidence-index-boolean` | `evidence-shape` | Design 6.6: a renewal's evidenceIndex is true, not an integer. |
 | `neg-evidence-shape` | `evidence-shape` | Malformed genTime. |
 | `neg-evidence-target-base64` | `evidence-wrong-target` | Token over the base64 text of the signature, not its raw bytes (A1). |
+| `neg-evidence-type-empty` | `evidence-shape` | Design 6.2: an evidence whose type is the empty string. |
 | `neg-evidence-wrong-target` | `evidence-wrong-target` | Token over the statement bytes, not over the signature. |
 | `neg-expired-accepted` | `result-mismatch` | S6: tokens accepted after their TSA certificates expired, with no renewal. |
 | `neg-extra-event-changed-result` | `extra-event-changed-result` | E1 (review case): adding one rejected event flips the successor's trust. |

@@ -403,7 +403,7 @@ A root identified by anything other than an anchor digest is rejected (`root-not
 - A witness bundle that holds time evidence but no candidate is `invalid`, with no bound (`verification-result-witness-no-candidate`).
 - It rests on **two** anchors, the witness key and the TSA of the candidate that gives its bound (the first listed among equal bounds), and counts in both groups (§6.3, S4). The other candidates' TSAs are not its anchors (`verification-result-witness-chosen-group`).
 
-**`cosigned-checkpoint` is removed in draft-3** (S5). A cosignature bounds a checkpoint, not our digest. Without an inclusion proof of the signature digest at that checkpoint, it shows nothing about the registration. If needed later, it returns with an inclusion proof and the checkpoint body. The old type is `evidence-shape` (`neg-checkpoint-type-removed`).
+**`cosigned-checkpoint` is removed in draft-3** (S5). A cosignature bounds a checkpoint, not our digest. Without an inclusion proof of the signature digest at that checkpoint, it shows nothing about the registration. If needed later, it returns with an inclusion proof and the checkpoint body. The old type is `evidence-shape` (`neg-checkpoint-type-removed`). So is any other type outside the four above, the empty string included (`neg-evidence-type-empty`).
 
 ### 6.3 Roots, independence and the policy (F2, S4)
 
