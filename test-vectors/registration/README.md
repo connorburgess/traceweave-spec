@@ -163,6 +163,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-unused-root-missing-file.json` | verification-result | Design 10 step 1: the policy lists a further TSA root whose rootCertificate file does not exist; no evidence uses it, so it is never read and both evidences are valid. |
 | `fixtures/verification-result-real.json` | verification-result | Not simulated: both real-format evidences verify; anchors computed from the pinned root certificate and header file. |
 | `fixtures/verification-result-recovery-key.json` | verification-result | RD18: after the thief's rotation is disputed, the owner's recovery key, listed in the policy from 2026-11-29, is trusted for later bounds. |
+| `fixtures/verification-result-renewal-cycle.json` | verification-result | Design 6.6, V = 2032: two renewals that renew each other. Neither is renewed by the other, so both are expired-unrenewed; only evidence 0 (TSA B) bounds the signature. |
 | `fixtures/verification-result-renewed.json` | verification-result | Verified in 2032: TSA A's token survives its certificate's expiry through the 2030 renewal; TSA B's does not. |
 | `fixtures/verification-result-retired-and-rotated-same-time.json` | verification-result | D1: a retirement and a rotation of one key at the same proved time are both `disputed`; no trust flows. |
 | `fixtures/verification-result-retired-then-rotated.json` | verification-result | D1: after the retirement, the old key's later rotation is `ignored-superseded`; the thief's key stays untrusted. |
@@ -236,6 +237,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-unlisted-root-unread.json` | bundle | The real proof with version 2, under a root the policy does not list. |
 | `aux/bundle-real-witness-two-faults-imprint-then-root.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0 has a wrong imprint and evidence 1's root certificate file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-witness-two-faults-root-then-imprint.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0's root certificate file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape. |
+| `aux/bundle-renewal-cycle.json` | bundle | Evidence 1 renews evidence 2 and evidence 2 renews evidence 1; both TSA A certificates expire in 2031. |
 | `aux/bundle-root-kind-other.json` | bundle | Evidence 0, an RFC 3161 placeholder, names root kind log-key. |
 | `aux/bundle-same-anchor.json` | bundle | Two TSA tokens under one trust anchor. |
 | `aux/bundle-second-successor-late.json` | bundle | A registration signed by the second successor, 2026-12-15. |
@@ -322,7 +324,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 300 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 301 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -607,6 +609,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-reference-wrong-prefix` | `reference-shape` | Unknown version prefix tw2-. |
 | `neg-rendering-reference-mismatch` | `reference-mismatch` | A rendering shows the reference of another statement. |
 | `neg-rendering-unlisted-line` | `rendering-unlisted-line` | A harmless line outside the template list is still refused. |
+| `neg-renewal-of-itself` | `evidence-shape` | Design 6.6: evidence 1 names its own token as the token it renews. A renewal must name another evidence, so this is evidence-shape. |
 | `neg-renewal-wrong-target` | `evidence-wrong-target` | Renewal whose target digest is not the renewed token's bytes. |
 | `neg-report-digest` | `report-digest` | The link names a different report body. |
 | `neg-result-mismatch` | `result-mismatch` | An outcome value outside the closed list. |

@@ -777,7 +777,7 @@ def token_bytes(ev):
     return str(ev.get("token")).encode("utf-8")
 
 
-def check_evidence(ev, sig_bytes, out, tokens=None, policy=None):
+def check_evidence(ev, sig_bytes, out, tokens=None, policy=None, own=None):
     """Structural, target and producer-obligation checks (design section 6). Returns a summary dict or None.
     With a policy, the evidences inside a witness bundle have their files read in turn (check_witness_bundle)."""
     base = {"evidenceVersion", "type", "placeholder", "notice", "target", "root", "token"}
@@ -813,7 +813,7 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None):
     tgt, root = ev["target"], ev["root"]
     if isinstance(tgt, dict) and tgt.get("kind") == "evidence-token" and ev["type"] == "rfc3161" and tokens is not None:
         if set(tgt) != {"kind", "evidenceIndex", "sha256"} or not count(tgt["evidenceIndex"], 0, len(tokens) - 1) \
-                or not isinstance(tgt["sha256"], str) or not HEX64.fullmatch(tgt["sha256"]):
+                or tgt["evidenceIndex"] == own or not isinstance(tgt["sha256"], str) or not HEX64.fullmatch(tgt["sha256"]):
             out.add("evidence-shape")
             return None
         target = ("evidence", tgt["evidenceIndex"])
@@ -1045,7 +1045,7 @@ def check_evidences(evidences, sig_bytes, out, tokens, policy):
         if policy is not None and not mislabelled:  # labels are read before any file (both verifiers)
             read_needed_files([ev], policy)
         before = set(out)
-        summaries.append(check_evidence(ev, sig_bytes, out, tokens, policy))
+        summaries.append(check_evidence(ev, sig_bytes, out, tokens, policy, own=len(summaries)))
         if out - before:
             break
     return summaries
@@ -1400,8 +1400,9 @@ RENEWAL_IN_PROGRESS = ("renewal-in-progress", None)  # never counted, never writ
 
 def outcomes_for(ctx, policy, simulated):
     """Every evidence's outcome. A renewal is evaluated before the evidence it renews, iteratively, so a chain of
-    renewals of any length needs no recursion. In a cycle of renewals (A renews B and B renews A, or A renews
-    itself) an evidence still being evaluated does not renew; the verifiers differ on such cycles."""
+    renewals of any length needs no recursion. A renewal of itself is evidence-shape when read. In a cycle of
+    renewals (A renews B and B renews A) an evidence still being evaluated does not renew, so no member of the
+    cycle is renewed by another (design 6.6)."""
     summaries = ctx["evidence"]
     renewers = {}
     for j, other in enumerate(summaries):

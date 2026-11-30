@@ -453,7 +453,7 @@ Both bounds are always reported, with `distinctRoots`. A signature with no evide
 
 A **renewal** is an `rfc3161` evidence whose target is `{kind: "evidence-token", evidenceIndex: j, sha256}`, the SHA-256 of evidence j's token bytes (for placeholders, the UTF-8 token text). This is RFC 4998's timestamp renewal: a new token over the old one.
 
-**Rule:** at verification time V, if V is after the expiry of evidence j's TSA certificate, evidence j counts only if some valid renewal of it has `notAfter` no later than that expiry. A renewal is itself an RFC 3161 evidence and may need renewing in turn. A renewal never adds to any signature's bounds.
+**Rule:** at verification time V, if V is after the expiry of evidence j's TSA certificate, evidence j counts only if some valid renewal of it has `notAfter` no later than that expiry. A renewal is itself an RFC 3161 evidence and may need renewing in turn. A renewal never adds to any signature's bounds. A renewal names another evidence: one whose `evidenceIndex` is its own index is `evidence-shape` (`neg-renewal-of-itself`). Renewals in a cycle (A renews B and B renews A) never renew each other, so each member of the cycle counts only if a renewal outside the cycle renews it (`verification-result-renewal-cycle`).
 
 **What the renewal covers (D9).** It hashes only the earlier token's bytes. It therefore relies on the policy's `revocationData` for that token's path (§6.7): the revocation data, retained with the bundle, must show the certificate unrevoked. RFC 3161 §4 item 3 asks for "authentic copies of old CRLs", and RFC 4998 covers verification data too. Including the chain and revocation data in the renewed bytes is the stronger form, and it is left for when renewal is implemented (RD11).
 

@@ -2570,6 +2570,38 @@ def build_open_cap_before_expiry():
         "expired-unrenewed; a valid result is claimed anyway.", res, "evidence-shape", bundle=rel, artifacts=ART))
 
 
+def build_open_renewal_cycles():
+    """Design 6.6: a renewal of itself is evidence-shape; renewals in a cycle never renew each other."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    expiring = ("2026-01-01T00:00:00Z", "2031-01-01T00:00:00Z")
+
+    def token(n, gen="2026-11-23T10:00:00Z"):
+        e = tsa(sig, "a", gen, cert=expiring)
+        e["token"] += f"-cycle-{n}"
+        return e
+
+    def renew(evs, i, j):
+        evs[i]["target"] = {"kind": "evidence-token", "evidenceIndex": j, "sha256": C.sha(C.token_bytes(evs[j]))}
+
+    evs = [tsa(sig, "b", cert=("2026-01-01T00:00:00Z", "2040-01-01T00:00:00Z")), token(1), token(2)]
+    renew(evs, 1, 2)
+    renew(evs, 2, 1)
+    b = bundle_of(env, evs)
+    write("aux", "bundle-renewal-cycle", fixture("bundle", "Evidence 1 renews evidence 2 and evidence 2 renews evidence 1; both TSA A "
+                                                 "certificates expire in 2031.", b))
+    rel = "aux/bundle-renewal-cycle.json"
+    write("fixtures", "verification-result-renewal-cycle", fixture(
+        "verification-result", "Design 6.6, V = 2032: two renewals that renew each other. Neither is renewed by the other, so both are "
+        "expired-unrenewed; only evidence 0 (TSA B) bounds the signature.",
+        result_for(rel, policy_with(verificationTime="2032-01-01T00:00:00Z")), bundle=rel, artifacts=ART))
+    evs = [tsa(sig, "b", cert=("2026-01-01T00:00:00Z", "2040-01-01T00:00:00Z")), token(1)]
+    renew(evs, 1, 1)
+    write("negative", "neg-renewal-of-itself", fixture("bundle", "Design 6.6: evidence 1 names its own token as the token it renews. "
+                                                       "A renewal must name another evidence, so this is evidence-shape.",
+                                                       bundle_of(env, evs), "evidence-shape", artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2581,5 +2613,6 @@ if __name__ == "__main__":
     build_witness_bounds()
     build_key_event_fields()
     build_open_cap_before_expiry()
+    build_open_renewal_cycles()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")
