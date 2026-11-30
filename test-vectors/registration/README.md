@@ -350,7 +350,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 364 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 371 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -592,6 +592,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-policy-accuracy-over-max` | `result-mismatch` | Policy: a root's accuracySeconds 2^53. A policy number is a plain integer in its range, so the policy is refused. |
 | `neg-policy-checkpoint-height-over-max` | `result-mismatch` | Policy bound: checkpoint 2^53, one past the largest accepted; the policy is refused. |
 | `neg-policy-extra-key` | `result-mismatch` | Design 10: the policy has a key its shape does not list; the policy is refused. |
+| `neg-policy-header-file-empty` | `result-mismatch` | Design 10: the policy's a root's headerFile is empty; the policy is refused. |
+| `neg-policy-header-file-not-string` | `result-mismatch` | Design 10: the policy's a root's headerFile is a number; the policy is refused. |
 | `neg-policy-lookback-minus-zero` | `result-mismatch` | Policy: compromiseLookbackSeconds -0. A policy number is a plain integer in its range, so the policy is refused. |
 | `neg-policy-min-confirmations-over-max` | `result-mismatch` | Policy bound: minConfirmations 2^53, one past the largest accepted; the policy is refused. |
 | `neg-policy-min-confirmations-zero` | `result-mismatch` | Draft-4 review: minConfirmations 0 would admit headers forged above the checkpoint; the policy is refused. |
@@ -600,12 +602,17 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-policy-quorum-minus-zero` | `result-mismatch` | Policy: quorum -0. A policy number is a plain integer in its range, so the policy is refused. |
 | `neg-policy-quorum-over-max` | `result-mismatch` | Policy bound: quorum 2^53, one past the largest accepted; the policy is refused. |
 | `neg-policy-revocation-anchor-not-hex` | `result-mismatch` | Design 10: the policy's a revocationData entry's anchorSha256 is not 64 hex digits; the policy is refused. |
+| `neg-policy-revocation-data-not-list` | `result-mismatch` | Design 10: the policy's revocationData is an object, not a list; the policy is refused. |
 | `neg-policy-revocation-entry-not-object` | `result-mismatch` | Design 10: the policy's a revocationData entry is a number; the policy is refused. |
 | `neg-policy-revocation-extra-key` | `result-mismatch` | Design 10: a policy revocationData entry has a key its shape does not list; the policy is refused. |
+| `neg-policy-revocation-not-object` | `result-mismatch` | Design 10: the policy's a revocation is a number; the policy is refused. |
 | `neg-policy-revocation-source-not-string` | `result-mismatch` | Design 10: the policy's a revocationData entry's source is a number; the policy is refused. |
 | `neg-policy-root-anchor-not-hex` | `result-mismatch` | Design 10: the policy's a root's anchorSha256 is not 64 hex digits; the policy is refused. |
+| `neg-policy-root-certificate-not-string` | `result-mismatch` | Design 10: the policy's a root's rootCertificate is a number; the policy is refused. |
 | `neg-policy-root-extra-key` | `result-mismatch` | Design 10: a policy root has a key its shape does not list; the policy is refused. |
+| `neg-policy-root-group-empty` | `result-mismatch` | Design 10: the policy's a root's independenceGroup is empty; the policy is refused. |
 | `neg-policy-root-group-not-string` | `result-mismatch` | Design 10: the policy's a root's independenceGroup is null; the policy is refused. |
+| `neg-policy-root-kind-empty` | `result-mismatch` | Design 10: the policy's a root's kind is empty; the policy is refused. |
 | `neg-policy-root-kind-not-string` | `result-mismatch` | Design 10: the policy's a root's kind is a number; the policy is refused. |
 | `neg-policy-time-roots-not-list` | `result-mismatch` | Design 10: the policy's timeRoots is a number; the policy is refused. |
 | `neg-policy-time-trailing-newline` | `result-mismatch` | Policy: verificationTime followed by a line feed; nothing may follow the Z, so the policy is refused. |

@@ -3101,6 +3101,24 @@ def build_open_placeholder_notice():
             "(evidence-shape), not mislabelled.", b, "evidence-shape", artifacts=ART))
 
 
+def build_open_policy_types():
+    """Design 10: the policy fields the verifiers read differently; each wrong one refuses the policy."""
+    vr = json.loads((HERE / "fixtures/verification-result.json").read_text())
+    real = json.loads((HERE / "fixtures/verification-result-real.json").read_text())
+    for base, name, change, desc in [
+            (vr, "root-kind-empty", lambda p: p["timeRoots"][0].__setitem__("kind", ""), "a root's kind is empty"),
+            (vr, "root-group-empty", lambda p: p["timeRoots"][0].__setitem__("independenceGroup", ""), "a root's independenceGroup is empty"),
+            (real, "root-certificate-not-string", lambda p: p["timeRoots"][0].__setitem__("rootCertificate", 1), "a root's rootCertificate is a number"),
+            (real, "header-file-not-string", lambda p: p["timeRoots"][1].__setitem__("headerFile", 1), "a root's headerFile is a number"),
+            (real, "header-file-empty", lambda p: p["timeRoots"][1].__setitem__("headerFile", ""), "a root's headerFile is empty"),
+            (vr, "revocation-data-not-list", lambda p: p.__setitem__("revocationData", {}), "revocationData is an object, not a list"),
+            (vr, "revocation-not-object", lambda p: p["revocationData"][0].__setitem__("revocations", [1]), "a revocation is a number")]:
+        res = copy.deepcopy(base["object"])
+        change(res["policy"])
+        write("negative", f"neg-policy-{name}", fixture("verification-result", f"Design 10: the policy's {desc}; the policy is refused.",
+                                                       res, "result-mismatch", bundle=base["fixture"]["bundle"], artifacts=base["fixture"]["artifacts"]))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3130,5 +3148,6 @@ if __name__ == "__main__":
     build_open_evidence_cap()
     build_open_refusal_order()
     build_open_placeholder_notice()
+    build_open_policy_types()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

@@ -1764,9 +1764,14 @@ def check_policy(policy, out, simulated=False):
         return refuse()
     for r in policy["timeRoots"]:
         if not isinstance(r, dict) or not {"anchorSha256", "kind", "independenceGroup"} <= set(r) or set(r) - ROOT_KEYS \
-                or not hex64(r["anchorSha256"]) or not isinstance(r["kind"], str) or not isinstance(r["independenceGroup"], str):
-            return refuse()
+                or not hex64(r["anchorSha256"]) or not isinstance(r["kind"], str) or not isinstance(r["independenceGroup"], str) \
+                or not r["kind"] or not r["independenceGroup"]:
+            return refuse()  # design 10: kind and independenceGroup are non-empty strings
         if "accuracySeconds" in r and not count(r["accuracySeconds"], 0, MAX_SAFE_INTEGER):
+            return refuse()
+        if "rootCertificate" in r and not isinstance(r["rootCertificate"], str):
+            return refuse()  # design 10: a file name is a string, and a headerFile a non-empty one
+        if "headerFile" in r and (not isinstance(r["headerFile"], str) or not r["headerFile"]):
             return refuse()
         # minConfirmations (1 if absent) and the checkpoint are optional; each is checked when present. Without a
         # checkpoint a Bitcoin proof is `unsupported` (design 6.2).
@@ -1777,10 +1782,7 @@ def check_policy(policy, out, simulated=False):
             return refuse()  # both at most 2^53 - 1
     rds = policy.get("revocationData", [])
     if not isinstance(rds, list):
-        if rds in ("", {}):
-            rds = []  # an empty string or object holds no entries, as at 57298ec; the verifiers differ (item 21)
-        else:
-            return refuse()  # as at 57298ec for a string or object; the verifiers differ (item 21)
+        return refuse()  # design 10: revocationData is a list
     for rd in rds:
         if not isinstance(rd, dict) or not {"anchorSha256", "source", "asOf"} <= set(rd) \
                 or set(rd) - {"anchorSha256", "source", "asOf", "revocations"} or not hex64(rd["anchorSha256"]) \
