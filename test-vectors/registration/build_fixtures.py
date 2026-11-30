@@ -2755,6 +2755,15 @@ def build_open_key_event_invalid_signature():
         result_for(B3, events=[rel]), keyEvents=[rel], bundle=B3, artifacts=ART))
 
 
+def build_open_placeholder_expired():
+    """Design 10 step 9: `placeholder` replaces only an outcome that would count, so an expired placeholder is expired-unrenewed
+    without a simulated result too."""
+    write("fixtures", "verification-result-placeholder-expired-not-simulated", fixture(
+        "verification-result", "Design 10 step 9, V = 2032 and no simulated result: both TSA placeholders' certificates have expired "
+        "without renewal, so they are `expired-unrenewed`, not `placeholder`; the Bitcoin and log placeholders are `placeholder`.",
+        result_for(B3, policy_with(verificationTime="2032-01-01T00:00:00Z"), simulated=False), bundle=B3, artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -2773,5 +2782,6 @@ if __name__ == "__main__":
     build_open_witness_faults()
     build_open_witness_line()
     build_open_key_event_invalid_signature()
+    build_open_placeholder_expired()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")
