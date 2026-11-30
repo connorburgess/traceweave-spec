@@ -1110,7 +1110,7 @@ def check_token(fields, target_sha256, request_der):
     return signer
 
 
-MAX_PATH_CERTS = 10  # certificates below the root on a path, as the verifiers' MAX_PATH_CERTS
+MAX_PATH_CERTS = 10  # as the verifiers' MAX_PATH_CERTS: a path is extended only while it has at most 10 certificates
 SHA256_WITH_RSA = "1.2.840.113549.1.1.11"
 
 
@@ -1123,8 +1123,9 @@ def validate_path(signer, certs, root, at, revoked=None):
     signature verifies, the signer has no unknown critical extension, is valid at `at` and, if it has keyUsage,
     asserts digitalSignature or nonRepudiation, every issuer (the root included) has no unknown critical extension,
     is valid at `at`, has basicConstraints cA and, if it has keyUsage, keyCertSign, and has no more
-    non-self-issued intermediates below it than its pathLenConstraint, and at most MAX_PATH_CERTS certificates
-    are below the root. `revoked(cert)` is step 9 for one certificate.
+    non-self-issued intermediates below it than its pathLenConstraint, and at most 11 certificates are below the
+    root, the TSA certificate and up to 10 intermediates (a path is extended only while it has at most
+    MAX_PATH_CERTS certificates, and the root link is checked from one more). `revoked(cert)` is step 9 for one certificate.
 
     The result, in order: a valid path with no revoked certificate; else a valid path with one (step 9 then
     decides); else `unsupported-algorithm` if a certificate reached over valid links names as its issuer a
