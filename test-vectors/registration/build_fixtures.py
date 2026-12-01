@@ -2861,6 +2861,24 @@ def build_open_simulated():
         "Placeholder evidence was read, so the result is simulated.",
         result_for(meta["bundle"], pol, artifacts=meta["artifacts"], events=evs, simulated=True), keyEvents=evs,
         bundle=meta["bundle"], artifacts=meta["artifacts"]))
+    # The same signed retirement twice: a copy with only a real proof (under a root the policy does not list) and the placeholder
+    # copy. Neither has a proved time, so the first copy is kept; the placeholder copy was still read.
+    bundle_real = json.loads((HERE / "fixtures/bundle-real.json").read_text())["object"]
+    ots_tok = base64.b64decode(bundle_real["timeEvidence"][1]["token"])
+    i = len(C.RF.OTS_MAGIC)
+    real_copy = copy.deepcopy(kb)
+    ev = real_evidence("opentimestamps", base64.b64decode(kb["envelope"]["signatures"][0]["sig"]), ots_tok[:i] + b"\x02" + ots_tok[i + 1:])
+    ev["root"]["anchorSha256"] = "ab" * 32
+    real_copy["timeEvidence"] = [ev]
+    write("aux", "key-event-retired-real-only", fixture("key-event", "The same signed retirement as key-event-retired-placeholder, whose "
+                                                        "only time evidence is a real proof under a root the policy does not list.", real_copy))
+    evs = ["aux/key-event-retired-real-only.json", "aux/key-event-retired-placeholder.json"]
+    write("fixtures", "verification-result-real-key-event-placeholder-copy", fixture(
+        "verification-result", "Design 10: a bundle with only real evidence, and one signed retirement supplied twice: first with only a real "
+        "proof under an unlisted root, then with placeholder evidence under roots the policy does not list. Neither copy has a proved "
+        "time, so they are one event; placeholder evidence was read, so the result is simulated.",
+        result_for(meta["bundle"], res["policy"], artifacts=meta["artifacts"], events=evs, simulated=True), keyEvents=evs,
+        bundle=meta["bundle"], artifacts=meta["artifacts"]))
 
 
 def build_open_extra_keys():

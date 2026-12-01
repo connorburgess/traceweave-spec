@@ -1509,8 +1509,11 @@ def load_event_bundles(items, policy, simulated, out):
     merged = {}
     for e in evs:  # the same signed statement with several proofs: keep the earliest proved time
         cur = merged.get(e["hash"])
+        placeholder = e["placeholder"] or (cur is not None and cur["placeholder"])
         if cur is None or (e["E"] is not None and (cur["E"] is None or e["E"] < cur["E"])):
             merged[e["hash"]] = e
+        # Design 10: placeholder evidence read in any copy makes the result simulated, whichever copy is kept.
+        merged[e["hash"]]["placeholder"] = placeholder
     return list(merged.values())
 
 
