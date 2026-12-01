@@ -3181,6 +3181,20 @@ def build_open_statement_shape():
         write("negative", f"neg-{name}", fixture("bundle", f"Design 4: the signed statement has {desc}.", b, code, artifacts=ART))
 
 
+def build_open_key_event_predicate():
+    """Design 8: a key event's predicate is closed; an event never carries another event's field."""
+    for name, extra, desc in [("key-event-predicate-extra-key", {"note": "x"}, "an extra key"),
+                              ("key-event-retired-with-successor", {"successorPublicKeyHex": NEXT[2].hex()},
+                               "successorPublicKeyHex, which belongs only to a rotation")]:
+        kst = {"_type": C.STATEMENT_TYPE, "subject": [{"name": "key", "digest": {"sha256": C.sha(CREATOR[2])}}],
+               "predicateType": C.KEY_EVENT_TYPE, "predicate": {"eventVersion": C.KEY_EVENT_VERSION, "keyid": CREATOR[1], "event": "retired", **extra}}
+        kenv, ksigs = envelope(kst)
+        write("negative", f"neg-{name}", fixture(
+            "key-event", f"Design 8 and 10 step 1: a signed retirement whose predicate carries {desc}. The key-event predicate is closed, "
+            "so the event is key-event-shape and is never applied.",
+            bundle_of(kenv, [tsa(ksigs[0], "a", "2026-11-25T00:00:00Z"), ots(ksigs[0], "2026-11-25T01:00:00Z")]), "key-event-shape"))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3215,5 +3229,6 @@ if __name__ == "__main__":
     build_open_verification_material()
     build_open_certificate_digest()
     build_open_statement_shape()
+    build_open_key_event_predicate()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

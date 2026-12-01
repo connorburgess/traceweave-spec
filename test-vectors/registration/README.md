@@ -350,7 +350,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-two-faults-imprint-then-header.json` | bundle | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1's header file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-unsigned-attribute.json` | bundle | Design 6.2 strict DER: a well-formed unsigned attribute (BOOLEAN FF) changes nothing; the token is valid. |
 
-`negative/` holds 388 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
+`negative/` holds 390 broken fixtures; each must produce exactly the codes listed below. `aux/` holds inputs that other fixtures refer to; they are not checked on their own.
 
 | Real-format file | SHA-256 (from `MANIFEST.json`) |
 | --- | --- |
@@ -533,6 +533,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-key-event-extra-key` | `envelope-shape` | Design 10 step 1: the key-event bundle has a key its shape does not list. |
 | `neg-key-event-ignored` | `key-event-ignored` | A compromise event covering the bound is ignored; signer still `trusted` (W10). |
 | `neg-key-event-payload-base64` | `envelope-shape` | Design 8: the key event's payload is not base64; an envelope fault is envelope-shape, as in a registration bundle. |
+| `neg-key-event-predicate-extra-key` | `key-event-shape` | Design 8 and 10 step 1: a signed retirement whose predicate carries an extra key. The key-event predicate is closed, so the event is key-event-shape and is never applied. |
+| `neg-key-event-retired-with-successor` | `key-event-shape` | Design 8 and 10 step 1: a signed retirement whose predicate carries successorPublicKeyHex, which belongs only to a rotation. The key-event predicate is closed, so the event is key-event-shape and is never applied. |
 | `neg-key-event-shape` | `key-event-shape` | Compromise event without its claimed start. |
 | `neg-key-event-statement-duplicate-key` | `duplicate-key` | Design 8: the key event's signed statement repeats a key (signed as written); a repeated key is duplicate-key, in a key event's statement as in a registration statement. |
 | `neg-key-event-statement-type` | `key-event-shape` | Design 8: the key event's statement has a statement _type that is not in-toto's. |
