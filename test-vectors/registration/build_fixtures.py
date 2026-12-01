@@ -1249,6 +1249,19 @@ def build_ots_and_limits():
         r["policy"]["timeRoots"][0 if key == "rootCertificate" else 1][key] = f"real-format/no-such-{key}.bin"
         neg(name, fixture("verification-result", f"Design 10 step 1: {desc}; the file is read before the evidence's own checks, so the "
                           "verification is evidence-shape. A valid result is claimed anyway.", r, "evidence-shape", bundle=rel, artifacts=ART))
+    # Design 10 step 1: within one evidence the target is checked before the file its root names is read.
+    wrong_target = copy.deepcopy(tsa_good)
+    wrong_target["target"]["sha256"] = "00" * 32
+    name = "real-wrong-target-root-certificate-missing"
+    desc = "evidence 0 names another signature digest, and the root certificate file it would need does not exist"
+    write("aux", f"bundle-{name}", fixture("bundle", f"Design 10 step 1: {desc}.", bundle_of(env, [wrong_target, ots_good])))
+    rel = f"aux/bundle-{name}.json"
+    r = copy.deepcopy(result_for(BR, rp, simulated=False))
+    r["inputs"]["bundleSha256"] = C.sha((HERE / rel).read_bytes())
+    r["policy"]["timeRoots"][0]["rootCertificate"] = "real-format/no-such-rootCertificate.bin"
+    neg(name, fixture("verification-result", f"Design 10 step 1: {desc}; the target is checked first, so a verifier reports "
+                      "evidence-wrong-target, not the file. A valid result is claimed anyway; the checker reports `result-mismatch`.",
+                      r, "result-mismatch", bundle=rel, artifacts=ART))
     # Design 10 step 1: evidences are taken in order and the first one refused is reported. Two faults in two
     # evidences: a wrong imprint in the TSA token and a missing header file for the proof.
     bad_imprint = real_evidence("rfc3161", sig, flip(good_token, imprint_at), good_request)

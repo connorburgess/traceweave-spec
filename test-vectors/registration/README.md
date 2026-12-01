@@ -254,6 +254,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-unlisted-root-unread.json` | bundle | The real proof with version 2, under a root the policy does not list. |
 | `aux/bundle-real-witness-two-faults-imprint-then-root.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0 has a wrong imprint and evidence 1's root certificate file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. |
 | `aux/bundle-real-witness-two-faults-root-then-imprint.json` | bundle | Design 10 step 1: in a witness bundle, evidence 0's root certificate file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape. |
+| `aux/bundle-real-wrong-target-root-certificate-missing.json` | bundle | Design 10 step 1: evidence 0 names another signature digest, and the root certificate file it would need does not exist. |
 | `aux/bundle-rekor-log-index-max.json` | bundle | bundle-three-roots with the rekor-v2 logIndex 2^63 - 1. |
 | `aux/bundle-renewal-cycle.json` | bundle | Evidence 1 renews evidence 2 and evidence 2 renews evidence 1; both TSA A certificates expire in 2031. |
 | `aux/bundle-root-kind-other.json` | bundle | Evidence 0, an RFC 3161 placeholder, names root kind log-key. |
@@ -667,6 +668,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-real-two-faults-imprint-then-wrong-digest` | `tsa-imprint-mismatch` | Design 10 step 1: evidence 0 has a wrong imprint and evidence 1 a proof for another digest; evidence 0 is refused first, so only its code is reported. |
 | `neg-real-witness-two-faults-imprint-then-root` | `result-mismatch` | Design 10 step 1: in a witness bundle, evidence 0 has a wrong imprint and evidence 1's root certificate file does not exist; evidence 0 is refused first (tsa-imprint-mismatch), so evidence 1's file is never read. Simulated; a valid result is claimed anyway, and the checker reports `result-mismatch`. |
 | `neg-real-witness-two-faults-root-then-imprint` | `evidence-shape` | Design 10 step 1: in a witness bundle, evidence 0's root certificate file does not exist and evidence 1 has a wrong imprint; evidence 0 is refused first, as evidence-shape. Simulated; a valid result is claimed anyway, and the checker reports `evidence-shape`. |
+| `neg-real-wrong-target-root-certificate-missing` | `result-mismatch` | Design 10 step 1: evidence 0 names another signature digest, and the root certificate file it would need does not exist; the target is checked first, so a verifier reports evidence-wrong-target, not the file. A valid result is claimed anyway; the checker reports `result-mismatch`. |
 | `neg-reference-jump-transposed` | `reference-mismatch` | Two characters two apart swapped: Luhn mod 32 gives them the same weight, so the check character misses it and only the bundle comparison catches it. |
 | `neg-reference-letter-U` | `reference-shape` | U is not in the alphabet. |
 | `neg-reference-look-alike-I` | `reference-shape` | Look-alike I is not in the alphabet. |

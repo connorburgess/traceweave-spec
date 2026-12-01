@@ -838,6 +838,8 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None, own=None):
             wrong_target = True
     if wrong_target:
         return None  # design 10 step 1: within one evidence, the target is checked before its root, body, token or proof
+    if policy is not None:
+        read_needed_files([ev], policy)  # design 10 step 1: after the target, before the token or proof (PolicyFileError)
     if not isinstance(root, dict) or set(root) != {"kind", "anchorSha256"} or not HEX64.match(str(root.get("anchorSha256"))):
         out.add("root-not-anchored")
         return None
@@ -1060,15 +1062,12 @@ NEEDED_FILE = {"rfc3161": ("rootCertificate", MAX_ROOT_CERTIFICATE_BYTES), "open
 
 def check_evidences(evidences, sig_bytes, out, tokens, policy):
     """Design 10 step 1: evidences are taken in order and the first one refused stops the run, in a bundle and
-    in a witness bundle alike. With a policy, each evidence's needed file is read as soon as its root is found,
-    before its token or proof (PolicyFileError propagates for a file; a token or proof refusal leaves its code in
-    `out`); a witness evidence's own evidences are read one at a time as they are reached."""
+    in a witness bundle alike. With a policy, each evidence's needed file is read in check_evidence after the
+    evidence's own fields (labels included) and its target, before its token or proof (PolicyFileError propagates
+    for a file; a token or proof refusal leaves its code in `out`); a witness evidence's own evidences are read one
+    at a time as they are reached."""
     summaries = []
     for ev in evidences:
-        mislabelled = isinstance(ev, dict) and ev.get("placeholder") is False and (
-            str(ev.get("token")).startswith("PLACEHOLDER") or str(ev.get("notice")).startswith("PLACEHOLDER"))
-        if policy is not None and not mislabelled:  # labels are read before any file (both verifiers)
-            read_needed_files([ev], policy)
         before = set(out)
         summaries.append(check_evidence(ev, sig_bytes, out, tokens, policy, own=len(summaries)))
         if out - before:
