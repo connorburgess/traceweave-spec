@@ -3103,6 +3103,13 @@ def build_open_refusal_order():
         "bundle", "Design 10 step 1: evidence 1 names another signature digest and its nonce does not match its request; within one "
         "evidence the target is checked first, so only evidence-wrong-target is reported.", b, "evidence-wrong-target", artifacts=ART))
 
+    b = json.loads((HERE / "aux/bundle-real-root-certificate-missing-imprint.json").read_text())["object"]
+    target_fault(b, 1)
+    write("negative", "neg-order-imprint-then-wrong-target", fixture(
+        "bundle", "Design 10 step 1: evidence 0 is a real token whose imprint has one byte flipped, and evidence 1 names another "
+        "signature digest; evidence 0 is refused first, so only tsa-imprint-mismatch is reported, not evidence 1's wrong target.", b,
+        "tsa-imprint-mismatch", artifacts=ART))
+
     kb, st = key_event("retired")
     k_env = copy.deepcopy(kb)
     k_env["envelope"]["payload"] = "!!!"
