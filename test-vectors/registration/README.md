@@ -161,6 +161,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-real-request-extension-contents-unread.json` | verification-result | Design 6.2 RFC 3161 requests: the request has an extension SEQUENCE whose contents, FF FF, are not a DER element. Extensions are read only as a list of SEQUENCEs, so the token is valid. |
 | `fixtures/verification-result-real-request-extension-deep.json` | verification-result | Design 6.2 RFC 3161 requests: the request has an extension of 100,000 nested SEQUENCEs around a NULL (about 0.5 MB). Extensions are read only as a list of SEQUENCEs, so the token is valid. |
 | `fixtures/verification-result-real-request-fields.json` | verification-result | Design 6.2 RFC 3161 requests: reqPolicy 2.25.<128-bit arc> is checked for structure only, and absent hash AlgorithmIdentifier parameters are accepted; the token is valid. |
+| `fixtures/verification-result-real-root-kind-other-file-unread.json` | verification-result | Design 6.3 and 10 step 1: the TSA evidence's root names kind x, so it names no root the policy lists and is `untrusted-root`; the rootCertificate file of the listed root with its anchor does not exist and is never read. |
 | `fixtures/verification-result-real-signer-key-2047-bits.json` | verification-result | Design 6.2 (D7): the signer certificate's RSA key has a 2,047-bit modulus, one bit short of the range, so the token's signature is not checked and the outcome is `unsupported`. |
 | `fixtures/verification-result-real-signer-key-8193-bits.json` | verification-result | Design 6.2 (D7): the signer certificate's RSA key has an 8,193-bit modulus, one bit past the range, so the token's signature is not checked and the outcome is `unsupported`. |
 | `fixtures/verification-result-real-signer-key-exponent-2-32-plus-1.json` | verification-result | Design 6.2 (D7): the signer certificate's RSA key has the exponent 2^32 + 1, past the range, so the token's signature is not checked and the outcome is `unsupported`. |
@@ -248,6 +249,7 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-policy-oid-1025-chars.json` | bundle | A token whose TSTInfo.policy is 2.999.<ones>, 1,025 characters in dotted form. |
 | `aux/bundle-real-request-extension-contents-unread.json` | bundle | A request with an extension SEQUENCE whose contents, FF FF, are not a DER element. |
 | `aux/bundle-real-request-extension-deep.json` | bundle | A request with an extension of 100,000 nested SEQUENCEs around a NULL (about 0.5 MB). |
+| `aux/bundle-real-root-kind-other.json` | bundle | The real bundle whose TSA evidence's root names kind x. |
 | `aux/bundle-real-signer-key-2047-bits.json` | bundle | The signer certificate's RSA key has a 2,047-bit modulus, one bit short of the range. |
 | `aux/bundle-real-signer-key-8193-bits.json` | bundle | The signer certificate's RSA key has an 8,193-bit modulus, one bit past the range. |
 | `aux/bundle-real-signer-key-exponent-2-32-plus-1.json` | bundle | The signer certificate's RSA key has the exponent 2^32 + 1, past the range. |

@@ -1249,6 +1249,17 @@ def build_ots_and_limits():
         r["policy"]["timeRoots"][0 if key == "rootCertificate" else 1][key] = f"real-format/no-such-{key}.bin"
         neg(name, fixture("verification-result", f"Design 10 step 1: {desc}; the file is read before the evidence's own checks, so the "
                           "verification is evidence-shape. A valid result is claimed anyway.", r, "evidence-shape", bundle=rel, artifacts=ART))
+    # Design 6.3: a root of another kind names no root the policy lists, so its file is never read.
+    other_kind = copy.deepcopy(tsa_good)
+    other_kind["root"]["kind"] = "x"
+    write("aux", "bundle-real-root-kind-other", fixture("bundle", "The real bundle whose TSA evidence's root names kind x.",
+                                                        bundle_of(env, [other_kind, ots_good])))
+    pk = copy.deepcopy(rp)
+    pk["timeRoots"][0]["rootCertificate"] = "real-format/no-such-rootCertificate.bin"
+    write("fixtures", "verification-result-real-root-kind-other-file-unread", fixture(
+        "verification-result", "Design 6.3 and 10 step 1: the TSA evidence's root names kind x, so it names no root the policy lists and "
+        "is `untrusted-root`; the rootCertificate file of the listed root with its anchor does not exist and is never read.",
+        result_for_policy("aux/bundle-real-root-kind-other.json", pk), bundle="aux/bundle-real-root-kind-other.json", artifacts=ART))
     # Design 10 step 1: within one evidence the target is checked before the file its root names is read.
     wrong_target = copy.deepcopy(tsa_good)
     wrong_target["target"]["sha256"] = "00" * 32

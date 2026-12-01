@@ -1085,8 +1085,8 @@ def read_needed_files(evidences, policy):
             continue
         root = ev.get("root")
         if ev.get("placeholder") is not False or not isinstance(ev.get("type"), str) or ev["type"] not in NEEDED_FILE \
-                or not isinstance(root, dict):
-            continue
+                or not isinstance(root, dict) or root.get("kind") != EVIDENCE_TYPES[ev["type"]][0]:
+            continue  # a root of another kind names no policy root, so its file is never read (untrusted-root)
         r = view.root(root.get("anchorSha256"), EVIDENCE_TYPES[ev["type"]][0])
         key, limit = NEEDED_FILE[ev["type"]]
         if r is not None:
