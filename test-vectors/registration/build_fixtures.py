@@ -1420,6 +1420,12 @@ def build():
     no_acc = copy.deepcopy(POLICY)
     del no_acc["timeRoots"][1]["accuracySeconds"]
     vr("-no-accuracy", "TSA B's token has no accuracy and the policy gives none: `unsupported`.", result_for(B3, no_acc))
+    no_acc_exp = copy.deepcopy(no_acc)
+    no_acc_exp["verificationTime"] = "2032-01-01T00:00:00Z"
+    vr("-no-accuracy-expired",
+       "Verified in 2032 after both TSA certificates expired, with no renewal, and TSA B has neither token nor policy accuracy: "
+       "missing accuracy is checked before expiry, so TSA B is `unsupported` while TSA A is `expired-unrenewed`.",
+       result_for(B3, no_acc_exp))
     for name, reason, when, desc in [
         ("-revoked", None, "2027-03-01T00:00:00Z", "TSA A revoked without a reasonCode: all its tokens are invalid (RFC 3161 section 4 item 1)."),
         ("-revoked-key-compromise", "keyCompromise", "2027-03-01T00:00:00Z", "TSA A revoked for key compromise: all its tokens are invalid (section 4 item 2)."),
