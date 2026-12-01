@@ -1487,7 +1487,7 @@ def load_event_bundles(items, policy, simulated, out):
             out.add("key-event-signatures")
             continue
         inner = set()
-        ctx = key_event_bundle(bundle, inner)
+        ctx = key_event_bundle(bundle, inner, policy)
         if ctx is None or inner - {"signature-invalid"}:
             out.update((inner - {"signature-invalid"}) or {"key-event-shape"})
             continue
@@ -2099,15 +2099,17 @@ def check_key_event_statement(st, out):
         out.add("key-event-shape")
 
 
-def key_event_bundle(bundle, out):
+def key_event_bundle(bundle, out, policy=None):
     """Design 8: a key-event bundle is read like a registration bundle, and a fault has the code it would have there
     (envelope-shape, an evidence's own code, duplicate-key), except that a document that is not strict JSON and a
-    statement that is not a key event are key-event-shape. Returns the bundle context, or None with codes in `out`."""
+    statement that is not a key event are key-event-shape. With a policy, a real token or proof under a root it does
+    not list is never read, as in a registration bundle (design 10 step 1). Returns the bundle context, or None with
+    codes in `out`."""
     if not json_strict_ok(bundle):
         out.add("key-event-shape")  # not strict JSON: nested too deep, or a fraction or exponent
         return None
     inner = set()
-    ctx = check_bundle(bundle, {}, inner, statement_check=lambda st, a, o: check_key_event_statement(st, o))
+    ctx = check_bundle(bundle, {}, inner, statement_check=lambda st, a, o: check_key_event_statement(st, o), policy=policy)
     if "statement-shape" in inner:
         inner.discard("statement-shape")
         inner.add("key-event-shape")  # a payload that is not a strict JSON statement

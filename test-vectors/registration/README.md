@@ -83,6 +83,7 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-event-order-b.json` | verification-result | B2: the same two events in the other order; identical result to order a. |
 | `fixtures/verification-result-event-unauthorized.json` | verification-result | An event signed by another key is `ignored-unauthorized`. |
 | `fixtures/verification-result-expired.json` | verification-result | Verified in 2032, after both TSA certificates expired, with no renewal: two tokens `expired-unrenewed`. |
+| `fixtures/verification-result-key-event-real-unlisted-root-unread.json` | verification-result | Design 10 step 1: the key event's real proof is under a root the policy does not list, so it is `untrusted-root` and never read, and version 2 (which would be evidence-shape) is not seen; the event is applied with the placeholders' bound. |
 | `fixtures/verification-result-late-compromise-claim.json` | verification-result | D2: a compromise claim filed after the look-back window cannot dispute the honest rotation. |
 | `fixtures/verification-result-late-second-rotation.json` | verification-result | D2: a second rotation of an already-rotated key is `ignored-superseded`; the honest successor stays trusted. |
 | `fixtures/verification-result-no-accuracy.json` | verification-result | TSA B's token has no accuracy and the policy gives none: `unsupported`. |
@@ -297,6 +298,7 @@ A fixture registers nothing and proves nothing.
 | `aux/key-event-retired-invalid-signature.json` | key-event | A retirement of the creator key whose signature does not verify; its time evidence is over the signature as written. |
 | `aux/key-event-retired-later-proof.json` | key-event | The same signed retirement as key-event-retired, with a later proof. |
 | `aux/key-event-retired-placeholder.json` | key-event | The creator retires its key; the event's time evidence is placeholder only. |
+| `aux/key-event-retired-real-unlisted-root.json` | key-event | A retirement of the creator key with its two placeholders and a real proof with version 2, under a root the policy does not list. |
 | `aux/key-event-retired-wrong-target.json` | key-event | A retirement whose first evidence names another signature digest. |
 | `aux/key-event-retired.json` | key-event | The owner retires the key, proved 2026-11-26T03:00. |
 | `aux/key-event-rotation-after-retirement.json` | key-event | Whoever later holds the retired key rotates it to the thief. |

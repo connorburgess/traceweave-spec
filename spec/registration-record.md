@@ -417,7 +417,7 @@ The verifier's policy lists accepted anchors:
                "headerFile": "…", "minConfirmations": 6, "checkpoint": {"height": 12, "headerSha256": "…"}}, …]
 ```
 
-- An evidence whose anchor is not listed for its kind is `untrusted-root`, and a real token or proof under such a root is never read (§10 step 1; `verification-result-real-unlisted-root-unread`).
+- An evidence whose anchor is not listed for its kind is `untrusted-root`, and a real token or proof under such a root is never read, in a key-event bundle as in a registration bundle (§10 step 1; `verification-result-real-unlisted-root-unread`, `verification-result-key-event-real-unlisted-root-unread`).
 - `checkpoint` and `minConfirmations` are optional on a Bitcoin root; each is checked when present, and `minConfirmations` is 1 when absent.
 - `quorum` and `minConfirmations` are integers from 1 to 2^53 − 1, and a checkpoint height an integer from 0 to 2^53 − 1; these are the integers a JSON number holds exactly. A policy outside these ranges is refused (`result-mismatch`; `verification-result-real-min-confirmations-max`, `-checkpoint-height-max`, `-quorum-max`; `neg-policy-min-confirmations-over-max`, `neg-policy-checkpoint-height-over-max`, `neg-policy-quorum-over-max`).
 - Independence is decided **only** by the policy's groups. A producer-written label never counts (`root-not-anchored`). Two TSAs under one CA share an anchor, so they count once (`neg-quorum-same-anchor`).

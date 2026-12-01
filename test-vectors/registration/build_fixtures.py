@@ -3195,6 +3195,25 @@ def build_open_key_event_predicate():
             bundle_of(kenv, [tsa(ksigs[0], "a", "2026-11-25T00:00:00Z"), ots(ksigs[0], "2026-11-25T01:00:00Z")]), "key-event-shape"))
 
 
+def build_key_event_unlisted_root():
+    """Design 10 step 1: a real token or proof under a root the policy does not list is never read, in a key-event bundle as in
+    a registration bundle."""
+    real = json.loads((HERE / "fixtures/bundle-real.json").read_text())["object"]
+    ots_tok = base64.b64decode(real["timeEvidence"][1]["token"])
+    i = len(C.RF.OTS_MAGIC)
+    kb, _ = key_event("retired")
+    ev = real_evidence("opentimestamps", base64.b64decode(kb["envelope"]["signatures"][0]["sig"]), ots_tok[:i] + b"\x02" + ots_tok[i + 1:])
+    ev["root"]["anchorSha256"] = "ab" * 32
+    kb["timeEvidence"].append(ev)
+    rel = "aux/key-event-retired-real-unlisted-root.json"
+    write("aux", "key-event-retired-real-unlisted-root", fixture(
+        "key-event", "A retirement of the creator key with its two placeholders and a real proof with version 2, under a root the "
+        "policy does not list.", kb))
+    write("fixtures", "verification-result-key-event-real-unlisted-root-unread", fixture(
+        "verification-result", "Design 10 step 1: the key event's real proof is under a root the policy does not list, so it is "
+        "`untrusted-root` and never read, and version 2 (which would be evidence-shape) is not seen; the event is applied with the "
+        "placeholders' bound.", result_for(B3, events=[rel]), keyEvents=[rel], bundle=B3, artifacts=ART))
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3230,5 +3249,6 @@ if __name__ == "__main__":
     build_open_certificate_digest()
     build_open_statement_shape()
     build_open_key_event_predicate()
+    build_key_event_unlisted_root()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")
