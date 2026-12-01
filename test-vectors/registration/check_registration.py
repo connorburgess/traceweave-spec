@@ -1493,21 +1493,24 @@ def load_event_bundles(items, policy, simulated, out):
         except LateShape:
             late = True  # reported after the other key events' faults
             continue
+        sigok = ctx["sigOutcomes"][0] == "valid"
         # Event identity: SHA-256 of payload and signature. Two signers of one statement are two events
         # (draft-5 enumeration finding); the same signed statement supplied twice is one event.
+        # A copy whose signature does not verify (including an unknown-key / stripped copy) gives no proved time.
         evs.append({"hash": sha(ctx["payload"] + ctx["sigs"][0]), "file": file_digest,
                     "target": ctx["statement"]["subject"][0]["digest"]["sha256"], "signer": ctx["keyDigests"][0],
-                    "event": pred["event"], "E": bound["quorum"], "sigok": ctx["sigOutcomes"][0] == "valid",
+                    "event": pred["event"], "E": bound["quorum"] if sigok else None, "sigok": sigok,
                     "placeholder": any(e is not None and not e["real"] for e in ctx["evidence"]),
                     "claimed": parse_time(pred["compromisedNotBefore"]) if "compromisedNotBefore" in pred else None,
                     "successor": sha(bytes.fromhex(pred["successorPublicKeyHex"])) if "successorPublicKeyHex" in pred else None})
     if late and not out - {"signature-invalid"}:
         raise LateShape("a key event's evidence")
     merged = {}
-    for e in evs:  # the same signed statement with several proofs: keep the earliest proved time
+    for e in evs:  # the same signed statement with several proofs: keep the earliest proved time from verifying copies
         cur = merged.get(e["hash"])
         placeholder = e["placeholder"] or (cur is not None and cur["placeholder"])
-        if cur is None or (e["E"] is not None and (cur["E"] is None or e["E"] < cur["E"])):
+        if cur is None or (e["sigok"] and not cur["sigok"]) or (
+                e["sigok"] == cur["sigok"] and e["E"] is not None and (cur["E"] is None or e["E"] < cur["E"])):
             merged[e["hash"]] = e
         # Design 10: placeholder evidence read in any copy makes the result simulated, whichever copy is kept.
         merged[e["hash"]]["placeholder"] = placeholder

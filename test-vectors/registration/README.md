@@ -84,6 +84,8 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-event-unauthorized.json` | verification-result | An event signed by another key is `ignored-unauthorized`. |
 | `fixtures/verification-result-expired.json` | verification-result | Verified in 2032, after both TSA certificates expired, with no renewal: two tokens `expired-unrenewed`. |
 | `fixtures/verification-result-key-event-real-unlisted-root-unread.json` | verification-result | Design 10 step 1: the key event's real proof is under a root the policy does not list, so it is `untrusted-root` and never read, and version 2 (which would be evidence-shape) is not seen; the event is applied with the placeholders' bound. |
+| `fixtures/verification-result-key-event-stripped-copy-no-quorum.json` | verification-result | Design 8 and 10 step 3: the stripped (unknown-key) copy with early evidence alongside a verifying copy with only one source (no quorum). The stripped copy lends no proved time, so the event is ignored-no-proved-time with provedAt null and the signer stays trusted. |
+| `fixtures/verification-result-key-event-stripped-copy.json` | verification-result | Design 8 and 10 step 3: one signed retirement supplied as a stripped (unknown-key) copy with early evidence (2026-11-22) and a verifying copy with later evidence (2026-12-01). The stripped copy gives no proved time, so the event is applied at 2026-12-01T03:00:00Z and the signer stays trusted. |
 | `fixtures/verification-result-late-compromise-claim.json` | verification-result | D2: a compromise claim filed after the look-back window cannot dispute the honest rotation. |
 | `fixtures/verification-result-late-second-rotation.json` | verification-result | D2: a second rotation of an already-rotated key is `ignored-superseded`; the honest successor stays trusted. |
 | `fixtures/verification-result-no-accuracy-expired.json` | verification-result | Verified in 2032 after both TSA certificates expired, with no renewal, and TSA B has neither token nor policy accuracy: missing accuracy is checked before expiry, so TSA B is `unsupported` while TSA A is `expired-unrenewed`. |
@@ -305,6 +307,9 @@ A fixture registers nothing and proves nothing.
 | `aux/key-event-retired-placeholder.json` | key-event | The creator retires its key; the event's time evidence is placeholder only. |
 | `aux/key-event-retired-real-only.json` | key-event | The same signed retirement as key-event-retired-placeholder, whose only time evidence is a real proof under a root the policy does not list. |
 | `aux/key-event-retired-real-unlisted-root.json` | key-event | A retirement of the creator key with its two placeholders and a real proof with version 2, under a root the policy does not list. |
+| `aux/key-event-retired-stripped-early.json` | key-event | A retirement of the creator key with empty publicKeys (unknown-key) and early time evidence (2026-11-22). |
+| `aux/key-event-retired-verifying-later.json` | key-event | The same signed retirement with its public key and later time evidence (2026-12-01). |
+| `aux/key-event-retired-verifying-no-quorum.json` | key-event | The same signed retirement with its public key and only one time evidence source (no quorum). |
 | `aux/key-event-retired-wrong-target.json` | key-event | A retirement whose first evidence names another signature digest. |
 | `aux/key-event-retired.json` | key-event | The owner retires the key, proved 2026-11-26T03:00. |
 | `aux/key-event-rotation-after-retirement.json` | key-event | Whoever later holds the retired key rotates it to the thief. |

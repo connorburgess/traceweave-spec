@@ -3318,6 +3318,37 @@ def build_open_witness_single_signature():
         "so this is witness-shape.", bundle_of(env, [tsa(sig), ev]), "witness-shape", artifacts=ART))
 
 
+def build_open_key_event_stripped_copy():
+    """Design 8 and 10 step 3: a copy of a signed key event whose signature does not verify (including an unknown-key copy
+    with empty publicKeys) gives no proved time and cannot lend an earlier proved time to a verifying copy."""
+    later, _ = key_event("retired", gen="2026-12-01T00:00:00Z", block="2026-12-01T01:00:00Z")
+    sig_bytes = base64.b64decode(later["envelope"]["signatures"][0]["sig"])
+    stripped = copy.deepcopy(later)
+    stripped["verificationMaterial"]["publicKeys"] = []
+    stripped["timeEvidence"] = [tsa(sig_bytes, "a", "2026-11-22T00:00:00Z"), ots(sig_bytes, "2026-11-22T01:00:00Z")]
+    no_quorum = copy.deepcopy(later)
+    no_quorum["timeEvidence"] = [tsa(sig_bytes, "a", "2026-12-01T00:00:00Z")]
+    rel_stripped = "aux/key-event-retired-stripped-early.json"
+    rel_later = "aux/key-event-retired-verifying-later.json"
+    rel_no_quorum = "aux/key-event-retired-verifying-no-quorum.json"
+    write("aux", "key-event-retired-stripped-early", fixture(
+        "key-event", "A retirement of the creator key with empty publicKeys (unknown-key) and early time evidence (2026-11-22).", stripped))
+    write("aux", "key-event-retired-verifying-later", fixture(
+        "key-event", "The same signed retirement with its public key and later time evidence (2026-12-01).", later))
+    write("aux", "key-event-retired-verifying-no-quorum", fixture(
+        "key-event", "The same signed retirement with its public key and only one time evidence source (no quorum).", no_quorum))
+    write("fixtures", "verification-result-key-event-stripped-copy", fixture(
+        "verification-result", "Design 8 and 10 step 3: one signed retirement supplied as a stripped (unknown-key) copy with early "
+        "evidence (2026-11-22) and a verifying copy with later evidence (2026-12-01). The stripped copy gives no proved time, so "
+        "the event is applied at 2026-12-01T03:00:00Z and the signer stays trusted.",
+        result_for(B3, events=[rel_stripped, rel_later]), keyEvents=[rel_stripped, rel_later], bundle=B3, artifacts=ART))
+    write("fixtures", "verification-result-key-event-stripped-copy-no-quorum", fixture(
+        "verification-result", "Design 8 and 10 step 3: the stripped (unknown-key) copy with early evidence alongside a verifying "
+        "copy with only one source (no quorum). The stripped copy lends no proved time, so the event is ignored-no-proved-time with "
+        "provedAt null and the signer stays trusted.",
+        result_for(B3, events=[rel_stripped, rel_no_quorum]), keyEvents=[rel_stripped, rel_no_quorum], bundle=B3, artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3356,5 +3387,6 @@ if __name__ == "__main__":
     build_key_event_unlisted_root()
     build_open_witness_key_anchor()
     build_open_witness_single_signature()
+    build_open_key_event_stripped_copy()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")
