@@ -74,14 +74,14 @@
           "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         },
         "root": {
-          "kind": "x",
+          "kind": "tsa-certificate-chain",
           "anchorSha256": "b17252a48ba9c0e7d0f9ae5315caa20e2f28fd7ed6a83582b75353de217547f5"
         },
         "token": "PLACEHOLDER-NOT-A-RFC3161-OBJECT-817289222896-tsa-b-2026-11-23T10:00:05Z-u1",
         "rfc3161": {
           "genTime": "2026-11-23T10:00:05Z",
           "policyOid": "2.999.2",
-          "nonce": "5a17c0de00000002",
+          "nonce": "00",
           "requestNonce": "5a17c0de00000002",
           "signerCertificate": {
             "notBefore": "2026-01-01T00:00:00Z",

@@ -3079,13 +3079,13 @@ def build_open_refusal_order():
         write("negative", f"neg-{name}", fixture("bundle", f"Design 10 step 1: {desc}.", b, code, artifacts=ART))
     b = copy.deepcopy(three)
     target_fault(b, 1)
-    b["timeEvidence"][1]["rfc3161"]["nonce"] = "00"
-    b = copy.deepcopy(three)
-    target_fault(b, 1)
     b["timeEvidence"][1]["root"]["kind"] = "x"
     write("negative", "neg-order-target-before-root", fixture(
         "bundle", "Design 10 step 1: evidence 1 names another signature digest and its root names another kind; the target is "
         "checked before the root, so only evidence-wrong-target is reported.", b, "evidence-wrong-target", artifacts=ART))
+    b = copy.deepcopy(three)
+    target_fault(b, 1)
+    b["timeEvidence"][1]["rfc3161"]["nonce"] = "00"
     write("negative", "neg-order-target-before-token", fixture(
         "bundle", "Design 10 step 1: evidence 1 names another signature digest and its nonce does not match its request; within one "
         "evidence the target is checked first, so only evidence-wrong-target is reported.", b, "evidence-wrong-target", artifacts=ART))
