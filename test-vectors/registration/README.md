@@ -84,8 +84,11 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-event-unauthorized.json` | verification-result | An event signed by another key is `ignored-unauthorized`. |
 | `fixtures/verification-result-expired.json` | verification-result | Verified in 2032, after both TSA certificates expired, with no renewal: two tokens `expired-unrenewed`. |
 | `fixtures/verification-result-key-event-real-unlisted-root-unread.json` | verification-result | Design 10 step 1: the key event's real proof is under a root the policy does not list, so it is `untrusted-root` and never read, and version 2 (which would be evidence-shape) is not seen; the event is applied with the placeholders' bound. |
+| `fixtures/verification-result-key-event-stripped-copy-no-quorum.json` | verification-result | Design 8 and 10 step 3: the stripped (unknown-key) copy with early evidence alongside a verifying copy with only one source (no quorum). The stripped copy lends no proved time, so the event is ignored-no-proved-time with provedAt null and the signer stays trusted. |
+| `fixtures/verification-result-key-event-stripped-copy.json` | verification-result | Design 8 and 10 step 3: one signed retirement supplied as a stripped (unknown-key) copy with early evidence (2026-11-22) and a verifying copy with later evidence (2026-12-01). The stripped copy gives no proved time, so the event is applied at 2026-12-01T03:00:00Z and the signer stays trusted. |
 | `fixtures/verification-result-late-compromise-claim.json` | verification-result | D2: a compromise claim filed after the look-back window cannot dispute the honest rotation. |
 | `fixtures/verification-result-late-second-rotation.json` | verification-result | D2: a second rotation of an already-rotated key is `ignored-superseded`; the honest successor stays trusted. |
+| `fixtures/verification-result-no-accuracy-expired.json` | verification-result | Verified in 2032 after both TSA certificates expired, with no renewal, and TSA B has neither token nor policy accuracy: missing accuracy is checked before expiry, so TSA B is `unsupported` while TSA A is `expired-unrenewed`. |
 | `fixtures/verification-result-no-accuracy.json` | verification-result | TSA B's token has no accuracy and the policy gives none: `unsupported`. |
 | `fixtures/verification-result-no-claimed-time.json` | verification-result | Design 10 step 11: the statement has no claims.createdAt, so claimedCreatedAt is `absent` with value and comparedWith null. |
 | `fixtures/verification-result-no-public-keys.json` | verification-result | Design 10 steps 2 and 10: the bundle lists no public keys. The signature is `unknown-key`, its signer is not evaluated, and it keeps its time bounds: the evidence bounds the signature bytes, whoever made them. |
@@ -308,6 +311,9 @@ A fixture registers nothing and proves nothing.
 | `aux/key-event-retired-placeholder.json` | key-event | The creator retires its key; the event's time evidence is placeholder only. |
 | `aux/key-event-retired-real-only.json` | key-event | The same signed retirement as key-event-retired-placeholder, whose only time evidence is a real proof under a root the policy does not list. |
 | `aux/key-event-retired-real-unlisted-root.json` | key-event | A retirement of the creator key with its two placeholders and a real proof with version 2, under a root the policy does not list. |
+| `aux/key-event-retired-stripped-early.json` | key-event | A retirement of the creator key with empty publicKeys (unknown-key) and early time evidence (2026-11-22). |
+| `aux/key-event-retired-verifying-later.json` | key-event | The same signed retirement with its public key and later time evidence (2026-12-01). |
+| `aux/key-event-retired-verifying-no-quorum.json` | key-event | The same signed retirement with its public key and only one time evidence source (no quorum). |
 | `aux/key-event-retired-wrong-target.json` | key-event | A retirement whose first evidence names another signature digest. |
 | `aux/key-event-retired.json` | key-event | The owner retires the key, proved 2026-11-26T03:00. |
 | `aux/key-event-rotation-after-retirement.json` | key-event | Whoever later holds the retired key rotates it to the thief. |
@@ -816,6 +822,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-witness-empty-parts` | `a2a-shape` | Hosted request part restriction: witness-empty-parts. |
 | `neg-witness-extra-text` | `content-on-wire` | Hosted request part restriction: witness-extra-text. |
 | `neg-witness-extra-url` | `content-on-wire` | Hosted request part restriction: witness-extra-url. |
+| `neg-witness-key-not-anchored-before-signature` | `root-not-anchored` | Design 6.2: a witness bundle whose key differs from root.anchorSha256 and whose witness signature is invalid; root-not-anchored is checked before verifying the witness signature. |
+| `neg-witness-key-not-anchored` | `root-not-anchored` | Design 6.2: a witness bundle signed by another key than the evidence's root.anchorSha256; refused as root-not-anchored. |
 | `neg-witness-mixed-part` | `a2a-shape` | Hosted request part restriction: witness-mixed-part. |
 | `neg-witness-nested-signature-invalid` | `witness-shape` | Design 6.2: a witness bundle holds, after its own RFC 3161 evidence, a witness evidence whose statement signature does not verify; that is witness-shape at any depth. |
 | `neg-witness-no-evidence` | `witness-shape` | Design 6.2: the witness bundle holds no time evidence at all. |
@@ -843,6 +851,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-witness-subject-empty` | `witness-shape` | Design 6.2: a witness statement with no subject; a fault inside a witness bundle is witness-shape. |
 | `neg-witness-text-only` | `content-on-wire` | Hosted request part restriction: witness-text-only. |
 | `neg-witness-time-evidence-not-list` | `witness-shape` | Design 6.2: a witness bundle whose timeEvidence is 1; a fault inside a witness bundle is witness-shape. |
+| `neg-witness-two-signatures` | `witness-shape` | Design 6.2: a witness bundle's envelope carries two valid signatures; a witness envelope carries exactly one, so this is witness-shape. |
 | `neg-witness-wrong-digest` | `evidence-wrong-target` | Presents the artifact digest instead of the signature digest. |
 | `neg-wrong-policy-accepted` | `result-mismatch` | A token whose policy OID the verifier does not accept, counted anyway. |
 

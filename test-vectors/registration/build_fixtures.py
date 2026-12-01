@@ -1420,6 +1420,12 @@ def build():
     no_acc = copy.deepcopy(POLICY)
     del no_acc["timeRoots"][1]["accuracySeconds"]
     vr("-no-accuracy", "TSA B's token has no accuracy and the policy gives none: `unsupported`.", result_for(B3, no_acc))
+    no_acc_exp = copy.deepcopy(no_acc)
+    no_acc_exp["verificationTime"] = "2032-01-01T00:00:00Z"
+    vr("-no-accuracy-expired",
+       "Verified in 2032 after both TSA certificates expired, with no renewal, and TSA B has neither token nor policy accuracy: "
+       "missing accuracy is checked before expiry, so TSA B is `unsupported` while TSA A is `expired-unrenewed`.",
+       result_for(B3, no_acc_exp))
     for name, reason, when, desc in [
         ("-revoked", None, "2027-03-01T00:00:00Z", "TSA A revoked without a reasonCode: all its tokens are invalid (RFC 3161 section 4 item 1)."),
         ("-revoked-key-compromise", "keyCompromise", "2027-03-01T00:00:00Z", "TSA A revoked for key compromise: all its tokens are invalid (section 4 item 2)."),
@@ -3288,6 +3294,84 @@ def build_key_event_unlisted_root():
         "`untrusted-root` and never read, and version 2 (which would be evidence-shape) is not seen; the event is applied with the "
         "placeholders' bound.", result_for(B3, events=[rel]), keyEvents=[rel], bundle=B3, artifacts=ART))
 
+
+def build_open_witness_key_anchor():
+    """Design 6.2: a witness evidence whose root.anchorSha256 differs from the witness public key's SHA-256 is
+    root-not-anchored, checked before verifying the witness signature or reading the witness statement."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    pred = {"witnessVersion": C.WITNESS_VERSION, "presentedKind": "dsse-signature-sha256", "receivedAt": "2026-11-23T10:00:02Z",
+            "caller": {"scheme": "openIdConnect", "issuer": "https://issuer.example.invalid", "subject": "placeholder-subject-0001"},
+            "requestMessageId": "0f6c2a8e-illustrative-0001", "notShown": C.NOT_SHOWN}
+    st = {"_type": C.STATEMENT_TYPE, "subject": [{"name": "presented-digest", "digest": {"sha256": C.sha(sig)}}],
+          "predicateType": C.WITNESS_TYPE, "predicate": pred}
+    wenv, wsigs = envelope(st, signers=(CO,))
+    wb = bundle_of(wenv, [tsa(wsigs[0], "a", "2026-11-23T10:00:03Z")], keys=(CO,))
+    ev = evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+    write("negative", "neg-witness-key-not-anchored", fixture(
+        "bundle", "Design 6.2: a witness bundle signed by another key than the evidence's root.anchorSha256; refused as root-not-anchored.",
+        bundle_of(env, [tsa(sig), ev]), "root-not-anchored", artifacts=ART))
+    wb_bad = copy.deepcopy(wb)
+    raw = bytearray(base64.b64decode(wb_bad["envelope"]["signatures"][0]["sig"]))
+    raw[0] ^= 1
+    wb_bad["envelope"]["signatures"][0]["sig"] = base64.b64encode(bytes(raw)).decode()
+    ev_bad = evidence("traceweave-witness", sig, "witness", {"bundle": wb_bad})
+    write("negative", "neg-witness-key-not-anchored-before-signature", fixture(
+        "bundle", "Design 6.2: a witness bundle whose key differs from root.anchorSha256 and whose witness signature is invalid; "
+        "root-not-anchored is checked before verifying the witness signature.",
+        bundle_of(env, [tsa(sig), ev_bad]), "root-not-anchored", artifacts=ART))
+
+
+def build_open_witness_single_signature():
+    """Design 6.2 and 10 step 1: a witness bundle's envelope carries exactly one signature; zero or two or more is
+    witness-shape."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    pred = {"witnessVersion": C.WITNESS_VERSION, "presentedKind": "dsse-signature-sha256", "receivedAt": "2026-11-23T10:00:02Z",
+            "caller": {"scheme": "openIdConnect", "issuer": "https://issuer.example.invalid", "subject": "placeholder-subject-0001"},
+            "requestMessageId": "0f6c2a8e-illustrative-0001", "notShown": C.NOT_SHOWN}
+    st = {"_type": C.STATEMENT_TYPE, "subject": [{"name": "presented-digest", "digest": {"sha256": C.sha(sig)}}],
+          "predicateType": C.WITNESS_TYPE, "predicate": pred}
+    witness_signer = (SEED_WITNESS, KEYID_W, WITNESS_PUB)
+    wenv, wsigs = envelope(st, signers=(witness_signer, CO))
+    wb = bundle_of(wenv, [tsa(wsigs[0], "a", "2026-11-23T10:00:03Z")], keys=(witness_signer, CO))
+    ev = evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+    write("negative", "neg-witness-two-signatures", fixture(
+        "bundle", "Design 6.2: a witness bundle's envelope carries two valid signatures; a witness envelope carries exactly one, "
+        "so this is witness-shape.", bundle_of(env, [tsa(sig), ev]), "witness-shape", artifacts=ART))
+
+
+def build_open_key_event_stripped_copy():
+    """Design 8 and 10 step 3: a copy of a signed key event whose signature does not verify (including an unknown-key copy
+    with empty publicKeys) gives no proved time and cannot lend an earlier proved time to a verifying copy."""
+    later, _ = key_event("retired", gen="2026-12-01T00:00:00Z", block="2026-12-01T01:00:00Z")
+    sig_bytes = base64.b64decode(later["envelope"]["signatures"][0]["sig"])
+    stripped = copy.deepcopy(later)
+    stripped["verificationMaterial"]["publicKeys"] = []
+    stripped["timeEvidence"] = [tsa(sig_bytes, "a", "2026-11-22T00:00:00Z"), ots(sig_bytes, "2026-11-22T01:00:00Z")]
+    no_quorum = copy.deepcopy(later)
+    no_quorum["timeEvidence"] = [tsa(sig_bytes, "a", "2026-12-01T00:00:00Z")]
+    rel_stripped = "aux/key-event-retired-stripped-early.json"
+    rel_later = "aux/key-event-retired-verifying-later.json"
+    rel_no_quorum = "aux/key-event-retired-verifying-no-quorum.json"
+    write("aux", "key-event-retired-stripped-early", fixture(
+        "key-event", "A retirement of the creator key with empty publicKeys (unknown-key) and early time evidence (2026-11-22).", stripped))
+    write("aux", "key-event-retired-verifying-later", fixture(
+        "key-event", "The same signed retirement with its public key and later time evidence (2026-12-01).", later))
+    write("aux", "key-event-retired-verifying-no-quorum", fixture(
+        "key-event", "The same signed retirement with its public key and only one time evidence source (no quorum).", no_quorum))
+    write("fixtures", "verification-result-key-event-stripped-copy", fixture(
+        "verification-result", "Design 8 and 10 step 3: one signed retirement supplied as a stripped (unknown-key) copy with early "
+        "evidence (2026-11-22) and a verifying copy with later evidence (2026-12-01). The stripped copy gives no proved time, so "
+        "the event is applied at 2026-12-01T03:00:00Z and the signer stays trusted.",
+        result_for(B3, events=[rel_stripped, rel_later]), keyEvents=[rel_stripped, rel_later], bundle=B3, artifacts=ART))
+    write("fixtures", "verification-result-key-event-stripped-copy-no-quorum", fixture(
+        "verification-result", "Design 8 and 10 step 3: the stripped (unknown-key) copy with early evidence alongside a verifying "
+        "copy with only one source (no quorum). The stripped copy lends no proved time, so the event is ignored-no-proved-time with "
+        "provedAt null and the signer stays trusted.",
+        result_for(B3, events=[rel_stripped, rel_no_quorum]), keyEvents=[rel_stripped, rel_no_quorum], bundle=B3, artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3324,5 +3408,8 @@ if __name__ == "__main__":
     build_open_statement_shape()
     build_open_key_event_predicate()
     build_key_event_unlisted_root()
+    build_open_witness_key_anchor()
+    build_open_witness_single_signature()
+    build_open_key_event_stripped_copy()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

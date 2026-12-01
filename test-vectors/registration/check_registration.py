@@ -961,13 +961,10 @@ def check_witness_evidence(body, target_sha, s, out, policy=None):
         out.add("evidence-shape")
         return None
     inner_out = set()
-    w = check_witness_bundle(body["bundle"], target_sha, inner_out, policy)
+    w = check_witness_bundle(body["bundle"], target_sha, inner_out, policy, expected_anchor=s["anchors"][0])
     out.update(inner_out)
     if w is None:
         return None  # a witness with no candidate is still read: its outcome is invalid (_outcome)
-    if w["keyDigest"] != s["anchors"][0]:
-        out.add("evidence-shape")
-        return None
     s["inner"] = w["inner"]
     s["all"], s["cand"] = w["all"], w["cand"]
     s["late"] = w["late"]
@@ -1539,21 +1536,24 @@ def load_event_bundles(items, policy, simulated, out):
         except LateShape:
             late = True  # reported after the other key events' faults
             continue
+        sigok = ctx["sigOutcomes"][0] == "valid"
         # Event identity: SHA-256 of payload and signature. Two signers of one statement are two events
         # (draft-5 enumeration finding); the same signed statement supplied twice is one event.
+        # A copy whose signature does not verify (including an unknown-key / stripped copy) gives no proved time.
         evs.append({"hash": sha(ctx["payload"] + ctx["sigs"][0]), "file": file_digest,
                     "target": ctx["statement"]["subject"][0]["digest"]["sha256"], "signer": ctx["keyDigests"][0],
-                    "event": pred["event"], "E": bound["quorum"], "sigok": ctx["sigOutcomes"][0] == "valid",
+                    "event": pred["event"], "E": bound["quorum"] if sigok else None, "sigok": sigok,
                     "placeholder": any(e is not None and not e["real"] for e in ctx["evidence"]),
                     "claimed": parse_time(pred["compromisedNotBefore"]) if "compromisedNotBefore" in pred else None,
                     "successor": sha(bytes.fromhex(pred["successorPublicKeyHex"])) if "successorPublicKeyHex" in pred else None})
     if late and not out - {"signature-invalid"}:
         raise LateShape("a key event's evidence")
     merged = {}
-    for e in evs:  # the same signed statement with several proofs: keep the earliest proved time
+    for e in evs:  # the same signed statement with several proofs: keep the earliest proved time from verifying copies
         cur = merged.get(e["hash"])
         placeholder = e["placeholder"] or (cur is not None and cur["placeholder"])
-        if cur is None or (e["E"] is not None and (cur["E"] is None or e["E"] < cur["E"])):
+        if cur is None or (e["sigok"] and not cur["sigok"]) or (
+                e["sigok"] == cur["sigok"] and e["E"] is not None and (cur["E"] is None or e["E"] < cur["E"])):
             merged[e["hash"]] = e
         # Design 10: placeholder evidence read in any copy makes the result simulated, whichever copy is kept.
         merged[e["hash"]]["placeholder"] = placeholder
@@ -2257,7 +2257,7 @@ def check_request(req, meta, out):
             out.add("evidence-wrong-target")
 
 
-def check_witness_bundle(wb, presented, out, policy=None):
+def check_witness_bundle(wb, presented, out, policy=None, expected_anchor=None):
     """Returns {"keyDigest", "inner": [evidence summaries over the witness signature]} or None."""
     # Design 6.2: a witness bundle's bundleVersion is not read (both verifiers), so it may be absent.
     if not isinstance(wb, dict) or not {"envelope", "verificationMaterial", "timeEvidence"} <= set(wb) \
@@ -2268,6 +2268,26 @@ def check_witness_bundle(wb, presented, out, policy=None):
     keys = read_keys(wb["verificationMaterial"], key_out)
     if key_out:
         out.add("witness-shape")  # design 10 step 2: a malformed key list or key in a witness bundle is witness-shape
+        return None
+    env = wb["envelope"]
+    if not isinstance(env, dict) or set(env) != {"payloadType", "payload", "signatures"} or env["payloadType"] != PAYLOAD_TYPE:
+        out.add("witness-shape")
+        return None
+    sigs = env["signatures"]
+    if b64d(env["payload"]) is None or not isinstance(sigs, list) or len(sigs) != 1:
+        out.add("witness-shape")  # design 6.2: a witness envelope carries exactly one signature
+        return None
+    s = sigs[0]
+    raw = b64d(s.get("sig")) if isinstance(s, dict) and isinstance(s.get("sig"), str) else None
+    if raw is None or set(s) - {"keyid", "sig"} or not isinstance(s.get("keyid"), str):
+        out.add("witness-shape")
+        return None
+    pub = keys.get(s["keyid"])
+    if pub is None:
+        out.add("witness-shape")
+        return None
+    if expected_anchor is not None and sha(pub) != expected_anchor:
+        out.add("root-not-anchored")
         return None
     env_out = set()
     opened = open_envelope(wb["envelope"], keys, env_out)
