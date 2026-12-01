@@ -1216,11 +1216,9 @@ class HeaderChain:
 def evidence_outcome(i, summaries, policy, simulated, memo=None):
     """Returns (outcome, notAfter or None) for summary i under the policy; renewals are looked up in summaries."""
     memo = {} if memo is None else memo
-    if i in memo:
-        return memo[i]
-    e = summaries[i]
-    memo[i] = result = _outcome(i, e, summaries, policy, simulated, memo)
-    return result
+    if i not in memo:
+        _evaluate(summaries, policy, simulated, memo)
+    return memo[i]
 
 
 class LateShape(VerificationShape):
@@ -1365,20 +1363,22 @@ def _outcome(i, e, summaries, policy, simulated, memo):
     else:
         not_after = RF.Instant(e["time"].timestamp() + accuracy)  # a placeholder bound past 9999 is refused late (_final)
     if parse_time(policy["verificationTime"]) > e["cert"][1]:
-        # Renewal (design 6.6, RFC 4998 timestamp renewal): a valid token over this token's bytes,
-        # bounded no later than the expiry of this token's TSA certificate.
+        # Renewal (design 6.6, RFC 4998 timestamp renewal): a valid token over this token's bytes outside its
+        # strongly connected component, bounded no later than the expiry of this token's TSA certificate.
         renewed = False
-        renewers = memo.get("_renewers")
-        if renewers is None or renewers[0] is not summaries:
-            index = {}
-            for j, other in enumerate(summaries):
-                if other is not None and other["target"][0] == "evidence":
-                    index.setdefault(other["target"][1], []).append(j)
-            renewers = memo["_renewers"] = (summaries, index)
-        for j in renewers[1].get(i, []) if i is not None else []:  # the tokens over this token's bytes, in order
-            o, t = evidence_outcome(j, summaries, policy, simulated, memo)
-            if o in COUNTED and t is not None and t <= e["cert"][1]:
-                renewed = True
+        if i is not None:
+            scc_info = memo.get("_scc")
+            if scc_info is None or scc_info[0] is not summaries:
+                _, comp_id, renewers_map = _renewal_sccs(summaries)
+                scc_info = memo["_scc"] = (summaries, comp_id, renewers_map)
+            _, comp_id, renewers_map = scc_info
+            node_comp = comp_id[i]
+            for j in renewers_map[i]:  # tokens over this token's bytes outside its SCC, in order
+                if comp_id[j] == node_comp:
+                    continue
+                o, t = evidence_outcome(j, summaries, policy, simulated, memo)
+                if o in COUNTED and t is not None and t <= e["cert"][1]:
+                    renewed = True
         if not renewed:
             return "expired-unrenewed", None
     return _final(e, simulated, not_after, memo)
@@ -1426,14 +1426,71 @@ def signature_bounds(summaries, outcomes, policy, n_sigs):
     return out
 
 
-RENEWAL_IN_PROGRESS = ("renewal-in-progress", None)  # never counted, never written
+def _renewal_sccs(summaries):
+    """Iterative Tarjan SCC over the renewal dependency graph (target -> renewer). Returns (sccs, comp_id,
+    renewers) with `sccs` in reverse topological order so every outside renewer of a component appears in an
+    earlier component."""
+    n = len(summaries)
+    renewers = [[] for _ in range(n)]
+    for j, other in enumerate(summaries):
+        if other is not None and other["target"][0] == "evidence":
+            t = other["target"][1]
+            if 0 <= t < n:
+                renewers[t].append(j)
+    index_of = [-1] * n
+    lowlink = [0] * n
+    on_stack = [False] * n
+    tarjan_stack = []
+    next_index = 0
+    sccs = []
+    comp_id = [-1] * n
+
+    for start in range(n):
+        if index_of[start] != -1:
+            continue
+        index_of[start] = lowlink[start] = next_index
+        next_index += 1
+        on_stack[start] = True
+        tarjan_stack.append(start)
+        dfs = [(start, 0)]
+        while dfs:
+            u, k = dfs[-1]
+            kids = renewers[u]
+            if k < len(kids):
+                v = kids[k]
+                dfs[-1] = (u, k + 1)
+                if index_of[v] == -1:
+                    index_of[v] = lowlink[v] = next_index
+                    next_index += 1
+                    on_stack[v] = True
+                    tarjan_stack.append(v)
+                    dfs.append((v, 0))
+                elif on_stack[v] and index_of[v] < lowlink[u]:
+                    lowlink[u] = index_of[v]
+            else:
+                dfs.pop()
+                if dfs:
+                    parent = dfs[-1][0]
+                    if lowlink[u] < lowlink[parent]:
+                        lowlink[parent] = lowlink[u]
+                if lowlink[u] == index_of[u]:
+                    cid = len(sccs)
+                    comp = []
+                    while True:
+                        w = tarjan_stack.pop()
+                        on_stack[w] = False
+                        comp_id[w] = cid
+                        comp.append(w)
+                        if w == u:
+                            break
+                    sccs.append(comp)
+    return sccs, comp_id, renewers
 
 
 def outcomes_for(ctx, policy, simulated):
-    """Every evidence's outcome. A renewal is evaluated before the evidence it renews, iteratively, so a chain of
-    renewals of any length needs no recursion. A renewal of itself is evidence-shape when read. In a cycle of
-    renewals (A renews B and B renews A) an evidence still being evaluated does not renew, so no member of the
-    cycle is renewed by another (design 6.6)."""
+    """Every evidence's outcome. Strongly connected components of the renewal graph are computed iteratively and
+    evaluated in reverse topological order, ignoring intra-SCC renewal edges so renewals in a cycle never renew
+    each other and each member counts only if renewed from outside its cycle (design 6.6)."""
     memo = {}
     result = _evaluate(ctx["evidence"], policy, simulated, memo)
     if memo.get("_late") or any(e is not None and e.get("late") for e in ctx["evidence"]):
@@ -1442,27 +1499,13 @@ def outcomes_for(ctx, policy, simulated):
 
 
 def _evaluate(summaries, policy, simulated, memo):
-    """Every outcome of one evidence list (a bundle's, or a witness bundle's), renewals first."""
-    renewers = {}
-    for j, other in enumerate(summaries):
-        if other is not None and other["target"][0] == "evidence":
-            renewers.setdefault(other["target"][1], []).append(j)
-    for start in range(len(summaries)):
-        if start in memo:
-            continue
-        memo[start] = RENEWAL_IN_PROGRESS
-        stack = [(start, 0)]
-        while stack:
-            node, k = stack[-1]
-            kids = renewers.get(node, [])
-            if k < len(kids):
-                stack[-1] = (node, k + 1)
-                if kids[k] not in memo:
-                    memo[kids[k]] = RENEWAL_IN_PROGRESS
-                    stack.append((kids[k], 0))
-                continue
-            stack.pop()
-            memo[node] = _outcome(node, summaries[node], summaries, policy, simulated, memo)  # still in progress inside
+    """Every outcome of one evidence list (a bundle's, or a witness bundle's), SCCs in reverse topological order."""
+    sccs, comp_id, renewers = _renewal_sccs(summaries)
+    memo["_scc"] = (summaries, comp_id, renewers)
+    for comp in sccs:
+        for node in comp:
+            if node not in memo:
+                memo[node] = _outcome(node, summaries[node], summaries, policy, simulated, memo)
     return [memo[i] for i in range(len(summaries))]
 
 
@@ -2558,6 +2601,59 @@ def self_test():
     finally:
         RF.decimal_to_int = real_decimal_to_int
     assert not conversions, ("listed policy OID converted before its length was checked", conversions)
+    # Design 6.6: 3-cycle with and without outside renewal, cycle inside a witness bundle, and deep chain (iterative SCC).
+    cycle_doc = strict_loads((HERE / "aux/bundle-renewal-cycle.json").read_text(encoding="utf-8"))["object"]
+    cycle_pol = strict_loads((HERE / "fixtures/verification-result-renewal-cycle.json").read_text(encoding="utf-8"))["object"]["policy"]
+    tri_bundle = copy.deepcopy(cycle_doc)
+    c1, c2 = copy.deepcopy(tri_bundle["timeEvidence"][1]), copy.deepcopy(tri_bundle["timeEvidence"][2])
+    c3 = copy.deepcopy(c2)
+    c3["token"] = c3["token"].replace("-cycle-2", "-cycle-3")
+    c1["target"] = {"kind": "evidence-token", "evidenceIndex": 2, "sha256": sha(token_bytes(c2))}
+    c2["target"] = {"kind": "evidence-token", "evidenceIndex": 3, "sha256": sha(token_bytes(c3))}
+    c3["target"] = {"kind": "evidence-token", "evidenceIndex": 1, "sha256": sha(token_bytes(c1))}
+    tri_bundle["timeEvidence"] = [tri_bundle["timeEvidence"][0], c1, c2, c3]
+    tri_out = set()
+    tri_ctx = check_bundle(tri_bundle, {}, tri_out, policy=cycle_pol)
+    assert not tri_out, tri_out
+    assert [o for o, _ in outcomes_for(tri_ctx, cycle_pol, True)] == [
+        "placeholder-assumed-valid", "expired-unrenewed", "expired-unrenewed", "expired-unrenewed"
+    ]
+    c_out = copy.deepcopy(c1)
+    c_out["token"] += "-outside"
+    c_out["rfc3161"]["signerCertificate"]["notAfter"] = "2040-01-01T00:00:00Z"
+    c_out["target"] = {"kind": "evidence-token", "evidenceIndex": 2, "sha256": sha(token_bytes(c2))}
+    tri_bundle["timeEvidence"].append(c_out)
+    tri_ctx2 = check_bundle(tri_bundle, {}, tri_out, policy=cycle_pol)
+    assert not tri_out, tri_out
+    assert [o for o, _ in outcomes_for(tri_ctx2, cycle_pol, True)] == [
+        "placeholder-assumed-valid", "expired-unrenewed", "placeholder-assumed-valid", "expired-unrenewed", "placeholder-assumed-valid"
+    ]
+    w_bundle = strict_loads((HERE / "aux/bundle-witness-renewed.json").read_text(encoding="utf-8"))["object"]
+    w_pol = strict_loads((HERE / "fixtures/verification-result-witness-renewed.json").read_text(encoding="utf-8"))["object"]["policy"]
+    wb_evs = w_bundle["timeEvidence"][1]["witness"]["bundle"]["timeEvidence"]
+    wc1, wc2 = copy.deepcopy(cycle_doc["timeEvidence"][1]), copy.deepcopy(cycle_doc["timeEvidence"][2])
+    wc1["target"] = {"kind": "evidence-token", "evidenceIndex": 3, "sha256": sha(token_bytes(wc2))}
+    wc2["target"] = {"kind": "evidence-token", "evidenceIndex": 2, "sha256": sha(token_bytes(wc1))}
+    wc3 = copy.deepcopy(c_out)
+    wc3["target"] = {"kind": "evidence-token", "evidenceIndex": 3, "sha256": sha(token_bytes(wc2))}
+    wb_evs.extend([wc1, wc2, wc3])
+    w_out = set()
+    w_ctx = check_bundle(w_bundle, {}, w_out, policy=w_pol)
+    assert not w_out, w_out
+    assert [o for o, _ in outcomes_for(w_ctx, w_pol, True)] == ["placeholder-assumed-valid", "placeholder-assumed-valid"]
+    assert [o for o, _ in _evaluate(w_ctx["evidence"][1]["all"], w_pol, True, {})] == [
+        "placeholder-assumed-valid", "placeholder-assumed-valid", "expired-unrenewed", "placeholder-assumed-valid", "placeholder-assumed-valid"
+    ]
+    chain_len = 2500
+    base_summary = copy.deepcopy(tri_ctx2["evidence"][1])
+    tail_summary = copy.deepcopy(tri_ctx2["evidence"][4])
+    chain_summaries = []
+    for idx in range(chain_len):
+        s = copy.deepcopy(tail_summary if idx == chain_len - 1 else base_summary)
+        s["target"] = ("sig", 0) if idx == 0 else ("evidence", idx - 1)
+        chain_summaries.append(s)
+    chain_outs = _evaluate(chain_summaries, cycle_pol, True, {})
+    assert len(chain_outs) == chain_len and all(o == "placeholder-assumed-valid" for o, _ in chain_outs)
 
 def reference_error_detection():
     """Exhaustive over 64 references: every single-character substitution and every adjacent transposition."""
@@ -2832,6 +2928,48 @@ def wrong_implementation_self_test(verbose):
         refused = bad.code == "evidence-shape"
     cases.append(("OpenTimestamps proof of 1 MiB + 1 byte read without the proof cap (6.2)",
                   len(at_limit) == RF.OTS_MAX_PROOF_BYTES and len(RF.ots_parse(at_limit)[1]) == 1, refused))
+    # Design 6.6: an order-dependent DFS evaluator (marking nodes in-progress while recursing into renewers)
+    # evaluates evidence 2 via evidence 1's DFS, sees outside renewal 3, and then lets evidence 2 renew
+    # evidence 1 across the cycle when the outside renewal targets the second member.
+    def _dfs_in_progress_eval(summaries, policy, simulated):
+        renewers = {}
+        for j, other in enumerate(summaries):
+            if other is not None and other["target"][0] == "evidence":
+                renewers.setdefault(other["target"][1], []).append(j)
+        memo = {}
+        in_progress = ("renewal-in-progress", None)
+        for start in range(len(summaries)):
+            if start in memo:
+                continue
+            memo[start] = in_progress
+            stack = [(start, 0)]
+            while stack:
+                node, k = stack[-1]
+                kids = renewers.get(node, [])
+                if k < len(kids):
+                    stack[-1] = (node, k + 1)
+                    if kids[k] not in memo:
+                        memo[kids[k]] = in_progress
+                        stack.append((kids[k], 0))
+                    continue
+                stack.pop()
+                # Evaluate without SCC filtering, reading memo directly as the old checker did.
+                old_memo = dict(memo)
+                old_memo["_scc"] = (summaries, list(range(len(summaries))), [renewers.get(idx, []) for idx in range(len(summaries))])
+                memo[node] = _outcome(node, summaries[node], summaries, policy, simulated, old_memo)
+        return [memo[idx] for idx in range(len(summaries))]
+
+    outside_second_rel = "fixtures/verification-result-renewal-cycle-outside-renews-second.json"
+    outside_first_rel = "fixtures/verification-result-renewal-cycle-outside-renews-first.json"
+    outside_second_doc = strict_loads((HERE / outside_second_rel).read_text(encoding="utf-8"))
+    outside_second_ctx = check_bundle(load_fixture(outside_second_doc["fixture"]["bundle"]), {}, set(), policy=outside_second_doc["object"]["policy"])
+    dfs_outs = _dfs_in_progress_eval(outside_second_ctx["evidence"], outside_second_doc["object"]["policy"], True)
+    dfs_leaks = dfs_outs[1][0] == "placeholder-assumed-valid" and dfs_outs[2][0] == "placeholder-assumed-valid"
+    scc_passes_both = check_file(HERE / outside_second_rel)[0] == set() and check_file(HERE / outside_first_rel)[0] == set()
+    dfs_rejected = mutated(outside_second_rel, lambda r: r["outcomes"]["timeEvidence"][1].update(
+        outcome=dfs_outs[1][0], notAfter=fmt_time(dfs_outs[1][1]))) == {"result-mismatch"}
+    cases.append(("order-dependent DFS renews across a 2-cycle when outside renewal hits second member (6.6)",
+                  dfs_leaks, scc_passes_both and dfs_rejected))
     failures = 0
     for name, wrong_misbehaves, caught in cases:
         ok = wrong_misbehaves and caught
