@@ -234,7 +234,7 @@ def reference_of(bundle_rel):
     return C.text_reference(C.sha(base64.b64decode(obj["envelope"]["payload"])))
 
 
-def render(result, name="sum.go", artifact=ARTIFACT, context=None, witness=None, bundle_rel=B3):
+def render(result, name="sum.go", artifact=ARTIFACT, context=None, bundle_rel=B3):
     o = result["outcomes"]
     h = C.sha(artifact)
     lines = ["Simulated: time evidence is placeholder only."] if result["simulated"] else []
@@ -255,8 +255,7 @@ def render(result, name="sum.go", artifact=ARTIFACT, context=None, witness=None,
             lines.append(f"No proved time for key {t['keyid']}.")
         if t["notAfterAnyRoot"]:
             lines.append(f"Time sources for key {t['keyid']}: {t['distinctRoots']} independent, {t['quorum']} required; the earliest single source says {t['notAfterAnyRoot']}.")
-    if witness:
-        lines.append(witness)
+    lines += C.witness_lines(result, json.loads((HERE / bundle_rel).read_text())["object"])
     lines.append(f"Reference: {reference_of(bundle_rel)}.")
     ai = o.get("declaredAiUse")
     if ai and ai["status"] == "declared-not-checked":
@@ -1250,6 +1249,30 @@ def build_ots_and_limits():
         r["policy"]["timeRoots"][0 if key == "rootCertificate" else 1][key] = f"real-format/no-such-{key}.bin"
         neg(name, fixture("verification-result", f"Design 10 step 1: {desc}; the file is read before the evidence's own checks, so the "
                           "verification is evidence-shape. A valid result is claimed anyway.", r, "evidence-shape", bundle=rel, artifacts=ART))
+    # Design 6.3: a root of another kind names no root the policy lists, so its file is never read.
+    other_kind = copy.deepcopy(tsa_good)
+    other_kind["root"]["kind"] = "x"
+    write("aux", "bundle-real-root-kind-other", fixture("bundle", "The real bundle whose TSA evidence's root names kind x.",
+                                                        bundle_of(env, [other_kind, ots_good])))
+    pk = copy.deepcopy(rp)
+    pk["timeRoots"][0]["rootCertificate"] = "real-format/no-such-rootCertificate.bin"
+    write("fixtures", "verification-result-real-root-kind-other-file-unread", fixture(
+        "verification-result", "Design 6.3 and 10 step 1: the TSA evidence's root names kind x, so it names no root the policy lists and "
+        "is `untrusted-root`; the rootCertificate file of the listed root with its anchor does not exist and is never read.",
+        result_for_policy("aux/bundle-real-root-kind-other.json", pk), bundle="aux/bundle-real-root-kind-other.json", artifacts=ART))
+    # Design 10 step 1: within one evidence the target is checked before the file its root names is read.
+    wrong_target = copy.deepcopy(tsa_good)
+    wrong_target["target"]["sha256"] = "00" * 32
+    name = "real-wrong-target-root-certificate-missing"
+    desc = "evidence 0 names another signature digest, and the root certificate file it would need does not exist"
+    write("aux", f"bundle-{name}", fixture("bundle", f"Design 10 step 1: {desc}.", bundle_of(env, [wrong_target, ots_good])))
+    rel = f"aux/bundle-{name}.json"
+    r = copy.deepcopy(result_for(BR, rp, simulated=False))
+    r["inputs"]["bundleSha256"] = C.sha((HERE / rel).read_bytes())
+    r["policy"]["timeRoots"][0]["rootCertificate"] = "real-format/no-such-rootCertificate.bin"
+    neg(name, fixture("verification-result", f"Design 10 step 1: {desc}; the target is checked first, so a verifier reports "
+                      "evidence-wrong-target, not the file. A valid result is claimed anyway; the checker reports `result-mismatch`.",
+                      r, "result-mismatch", bundle=rel, artifacts=ART))
     # Design 10 step 1: evidences are taken in order and the first one refused is reported. Two faults in two
     # evidences: a wrong imprint in the TSA token and a missing header file for the proof.
     bad_imprint = real_evidence("rfc3161", sig, flip(good_token, imprint_at), good_request)
@@ -1305,6 +1328,7 @@ def build_ots_and_limits():
         write("aux", f"bundle-{name}", fixture("bundle", f"Design 10 step 1: {desc}.", bundle_of(env, [witness_of(kinds)])))
         rel = f"aux/bundle-{name}.json"
         r = copy.deepcopy(result_for(BR, wp, simulated=True))
+        r["simulated"] = True  # the claimed result is for this bundle, whose witness evidence is a placeholder
         r["inputs"]["bundleSha256"] = C.sha((HERE / rel).read_bytes())
         neg(name, fixture("verification-result", f"Design 10 step 1: {desc}. Simulated; a valid result is claimed anyway, and the "
                           f"checker reports `{code}`.", r, code, bundle=rel, artifacts=ART))
@@ -2072,10 +2096,11 @@ def build_agent(sig, result):
     write("fixtures", "a2a-task-witness", fixture("a2a-task", "Completed task: one artifact holding the signed witness statement and the witness's RFC 3161 placeholder.",
                                                    witness_task(presented), request="fixtures/a2a-request-witness.json"))
     write("fixtures", "mcp-tool-register", fixture("mcp-tool", "Illustrative MCP 2026-07-28 Tool for the local route.", mcp_tool()))
-    wline = "Witnessed: the caller placeholder-subject-0001 presented the signature digest no later than 2026-11-23T10:00:04Z, according to the witness's time-stamp authority."
-    ren = {"renderingVersion": C.RENDERING_VERSION, "result": "fixtures/verification-result.json", "context": "agent",
-           "lines": render(result, context="agent", witness=wline)}
-    write("fixtures", "rendering-agent", fixture("rendering", "User-facing text for a registration made through an agent.", ren))
+    wres = json.loads((HERE / "fixtures/verification-result-witness-independent.json").read_text())["object"]
+    ren = {"renderingVersion": C.RENDERING_VERSION, "result": "fixtures/verification-result-witness-independent.json", "context": "agent",
+           "lines": render(wres, context="agent", bundle_rel="aux/bundle-witness-independent.json")}
+    write("fixtures", "rendering-agent", fixture("rendering", "User-facing text for a registration made through an agent, with a hosted "
+                                                 "witness: its \"Witnessed:\" line follows the time lines.", ren))
 
     neg = lambda name, doc: write("negative", f"neg-{name}", doc)
     neg("content-on-wire", fixture("a2a-request", "Sends the file itself as a raw part to the hosted witness.",
@@ -2139,8 +2164,1142 @@ def build_agent_checker_negatives():
         write("negative", "neg-" + name, doc)
 
 
+def write_raw(folder, name, doc, raw):
+    """Write a fixture whose object holds JSON text Python cannot produce (`-0`, `1.0`): each key of `raw` is a
+    placeholder string in `doc`, replaced in the written text by its value."""
+    text = json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
+    for key, value in raw.items():
+        assert text.count(json.dumps(key)) == 1, key
+        text = text.replace(json.dumps(key), value)
+    (HERE / folder / f"{name}.json").write_text(text, encoding="utf-8")
+
+
+def build_numbers():
+    """Number fields as both verifiers read them: plain integers in range; `-0`, fractions and exponents refused."""
+    neg = lambda name, doc, raw=None: write_raw("negative", f"neg-{name}", doc, raw or {})
+    base = result_for(B3)
+    for name, edit, value, desc in [
+            ("policy-quorum-minus-zero", lambda p: p.__setitem__("quorum", "@RAW@"), "-0", "quorum -0"),
+            ("policy-lookback-minus-zero", lambda p: p.__setitem__("compromiseLookbackSeconds", "@RAW@"), "-0", "compromiseLookbackSeconds -0"),
+            ("policy-accuracy-negative", lambda p: p["timeRoots"][1].__setitem__("accuracySeconds", "@RAW@"), "-1", "a root's accuracySeconds -1"),
+            ("policy-accuracy-over-max", lambda p: p["timeRoots"][1].__setitem__("accuracySeconds", "@RAW@"), str(2 ** 53), "a root's accuracySeconds 2^53"),
+            ("policy-number-exponent", lambda p: p.__setitem__("quorum", "@RAW@"), "2e0", "quorum written 2e0, a number with an exponent"),
+    ]:
+        res = copy.deepcopy(base)
+        edit(res["policy"])
+        neg(name, fixture("verification-result", f"Policy: {desc}. A policy number is a plain integer in its range, so the policy is refused.",
+                          res, "result-mismatch", bundle=B3, artifacts=ART), {"@RAW@": value})
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, edit, value, code, desc in [
+            ("signature-index-minus-zero", lambda b: b["timeEvidence"][0]["target"].__setitem__("signatureIndex", "@RAW@"), "-0", "evidence-shape",
+             "an evidence's target signatureIndex is -0"),
+            ("signature-index-fraction", lambda b: b["timeEvidence"][0]["target"].__setitem__("signatureIndex", "@RAW@"), "0.0", "envelope-shape",
+             "an evidence's target signatureIndex is written 0.0; a number with a fraction makes the bundle not strict JSON"),
+    ]:
+        b = copy.deepcopy(three)
+        edit(b)
+        neg(name, fixture("bundle", f"Design 10 step 1: {desc}.", b, code, artifacts=ART), {"@RAW@": value})
+    b = copy.deepcopy(three)
+    renewal = copy.deepcopy(b["timeEvidence"][0])
+    renewal["target"] = {"kind": "evidence-token", "evidenceIndex": True, "sha256": C.sha(C.token_bytes(b["timeEvidence"][0]))}
+    renewal["token"] = renewal["token"] + "-renewal"
+    b["timeEvidence"].append(renewal)
+    neg("evidence-index-boolean", fixture("bundle", "Design 6.6: a renewal's evidenceIndex is true, not an integer.", b, "evidence-shape", artifacts=ART))
+    # A placeholder accuracy that is not a count is refused late: after every other fault of the evidence list.
+    for name, value, more, code, desc in [
+            ("placeholder-accuracy-minus-zero", "-0", None, "evidence-shape", "a placeholder's accuracySeconds is -0, so the verification is evidence-shape"),
+            ("placeholder-accuracy-late", "-1", "nonce", "result-mismatch",
+             "a placeholder's accuracySeconds is -1 and the next evidence's nonce differs from its request's; the nonce fault is "
+             "reported, because an accuracy that is not a count is refused only after every other fault of the evidence list"),
+    ]:
+        b = copy.deepcopy(three)
+        b["timeEvidence"][0]["rfc3161"]["accuracySeconds"] = "@RAW@"
+        if more:
+            b["timeEvidence"][1]["rfc3161"]["nonce"] = "5a17c0de0000000f"
+        write_raw("aux", f"bundle-{name}", fixture("bundle", f"Design 6.2: {desc}.", b), {"@RAW@": value})
+        rel = f"aux/bundle-{name}.json"
+        res = copy.deepcopy(base)
+        res["inputs"]["bundleSha256"] = C.sha((HERE / rel).read_bytes())
+        write("negative", f"neg-{name}", fixture("verification-result", f"Design 6.2: {desc}. A valid result is claimed anyway.", res, code,
+                                                bundle=rel, artifacts=ART))
+    # A placeholder bound past 9999 is computed, and refused, only with a simulated result.
+    env9, sigs9 = envelope(statement())
+    b = bundle_of(env9, [tsa(sigs9[0], "a", "9999-12-31T23:59:59Z", cert=("2026-01-01T00:00:00Z", "9999-12-31T23:59:59Z")), ots(sigs9[0])])
+    write("aux", "bundle-placeholder-bound-past-9999", fixture("bundle", "A placeholder token with genTime 9999-12-31T23:59:59Z and accuracy 1 s.", b))
+    rel = "aux/bundle-placeholder-bound-past-9999.json"
+    write("fixtures", "verification-result-placeholder-bound-past-9999-not-simulated", fixture(
+        "verification-result", "Design 6.2 step 11: without a simulated result no placeholder bound is computed, so a placeholder whose bound "
+        "would pass 9999-12-31T23:59:59Z is `placeholder`, not refused.", result_for(rel, simulated=False), bundle=rel, artifacts=ART))
+    res = result_for(rel, simulated=False)
+    res["simulated"] = True
+    write("negative", "neg-placeholder-bound-past-9999-simulated", fixture(
+        "verification-result", "Design 6.2 step 11: with a simulated result the placeholder's bound is computed, and one past "
+        "9999-12-31T23:59:59Z makes the verification evidence-shape. A result is claimed anyway.", res, "evidence-shape", bundle=rel, artifacts=ART))
+
+
+def build_times():
+    """Time strings: exactly YYYY-MM-DDTHH:MM:SSZ with ASCII digits."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, value, desc in [("time-non-ascii-digits", "٢٠٢٦-11-23T10:00:00Z", "written with Arabic-Indic digits"),
+                              ("time-fraction", "2026-11-23T10:00:00.5Z", "with a fraction of a second"),
+                              ("time-lowercase-t", "2026-11-23t10:00:00Z", "with a lowercase t")]:
+        b = copy.deepcopy(three)
+        b["timeEvidence"][0]["rfc3161"]["genTime"] = value
+        write("negative", f"neg-{name}", fixture("bundle", f"A placeholder genTime {desc}; a time is exactly YYYY-MM-DDTHH:MM:SSZ with ASCII "
+                                                 "digits, so the evidence is malformed.", b, "evidence-shape", artifacts=ART))
+    res = result_for(B3)
+    res["policy"]["verificationTime"] = "2026-11-24T12:00:00Z\n"
+    write("negative", "neg-policy-time-trailing-newline", fixture("verification-result", "Policy: verificationTime followed by a line feed; "
+                                                                   "nothing may follow the Z, so the policy is refused.", res, "result-mismatch",
+                                                                   bundle=B3, artifacts=ART))
+
+
+def build_fields():
+    """Evidence objects, policy roots and the OpenTimestamps version as both verifiers read them."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, edit, code, desc in [
+            ("target-sha256-not-hex", lambda e: e["target"].__setitem__("sha256", "x"), "evidence-shape", "an evidence's target sha256 is not 64 hexadecimal digits"),
+            ("target-sha256-number", lambda e: e["target"].__setitem__("sha256", 5), "evidence-shape", "an evidence's target sha256 is a number"),
+            ("root-kind-not-string", lambda e: e["root"].__setitem__("kind", 5), "root-not-anchored", "an evidence's root kind is a number"),
+            ("placeholder-not-boolean", lambda e: e.__setitem__("placeholder", 1), "evidence-shape", "an evidence's placeholder is 1, not a boolean"),
+    ]:
+        b = copy.deepcopy(three)
+        edit(b["timeEvidence"][0])
+        write("negative", f"neg-{name}", fixture("bundle", f"Design 6.2: {desc}.", b, code, artifacts=ART))
+    b = copy.deepcopy(three)
+    b["timeEvidence"][0]["root"]["kind"] = "log-key"
+    write("aux", "bundle-root-kind-other", fixture("bundle", "Evidence 0, an RFC 3161 placeholder, names root kind log-key.", b))
+    write("fixtures", "verification-result-root-kind-other", fixture(
+        "verification-result", "Design 6.3: an RFC 3161 evidence whose root kind is log-key names no root the policy lists for it; "
+        "`untrusted-root`, not refused.", result_for("aux/bundle-root-kind-other.json"), bundle="aux/bundle-root-kind-other.json", artifacts=ART))
+    b = copy.deepcopy(three)
+    for k, v in (("nonce", "x"), ("requestNonce", "x"), ("policyOid", "x")):
+        b["timeEvidence"][0]["rfc3161"][k] = v
+    b["timeEvidence"][0]["rfc3161"]["signerCertificate"]["sha256"] = "certificate a"
+    write("aux", "bundle-placeholder-free-strings", fixture("bundle", "A placeholder token whose nonce, requestNonce, policyOid and certificate "
+                                                            "digest are free strings.", b))
+    write("fixtures", "verification-result-placeholder-free-strings", fixture(
+        "verification-result", "Design 6.2: a placeholder's nonces, policyOid and certificate digest are strings compared as written; the "
+        "nonces match, and policyOid x is not listed, so the outcome is `wrong-policy`.",
+        result_for("aux/bundle-placeholder-free-strings.json"), bundle="aux/bundle-placeholder-free-strings.json", artifacts=ART))
+    # Real-format evidence.
+    real = json.loads((HERE / "fixtures/bundle-real.json").read_text())["object"]
+    rp = real_policy()
+    b = copy.deepcopy(real)
+    b["timeEvidence"][0]["placeholder"] = True
+    write("negative", "neg-real-labelled-placeholder", fixture("bundle", "Design 6.2: a real token labelled placeholder: true.", b,
+                                                             "placeholder-unlabelled", artifacts=ART))
+    ots_tok = base64.b64decode(real["timeEvidence"][1]["token"])
+    i = len(C.RF.OTS_MAGIC)
+    b = copy.deepcopy(real)
+    b["timeEvidence"][1]["token"] = base64.b64encode(ots_tok[:i] + b"\x81\x00" + ots_tok[i + 1:]).decode()
+    write("aux", "bundle-real-ots-version-long", fixture("bundle", "The real proof with its version, 1, written as the varuint 81 00.", b))
+    write("fixtures", "verification-result-real-ots-version-long", fixture(
+        "verification-result", "Design 6.2: an OpenTimestamps proof's version is a varuint, read in any of its encodings; 81 00 is 1, and "
+        "the proof is valid.", result_for("aux/bundle-real-ots-version-long.json", rp, simulated=False),
+        bundle="aux/bundle-real-ots-version-long.json", artifacts=ART))
+    b = copy.deepcopy(real)
+    b["timeEvidence"][1]["token"] = base64.b64encode(ots_tok[:i] + b"\x02" + ots_tok[i + 1:]).decode()
+    b["timeEvidence"][1]["root"]["anchorSha256"] = "ab" * 32
+    write("aux", "bundle-real-unlisted-root-unread", fixture("bundle", "The real proof with version 2, under a root the policy does not list.", b))
+    write("fixtures", "verification-result-real-unlisted-root-unread", fixture(
+        "verification-result", "Design 10 step 1: an evidence whose root the policy does not list is `untrusted-root`, and its proof is never "
+        "read, so version 2 (which would be evidence-shape) is not seen.", result_for_policy("aux/bundle-real-unlisted-root-unread.json", rp),
+        bundle="aux/bundle-real-unlisted-root-unread.json", artifacts=ART))
+    for name, edit, desc in [
+            ("no-checkpoint", lambda r: r.pop("checkpoint"), "names no checkpoint; the policy is accepted and the proof is `unsupported`"),
+            ("no-min-confirmations", lambda r: r.pop("minConfirmations"), "names no minConfirmations, which then is 1; the proof is valid"),
+    ]:
+        p = copy.deepcopy(rp)
+        edit(p["timeRoots"][1])
+        write("fixtures", f"verification-result-real-policy-{name}", fixture(
+            "verification-result", f"Design 6.3: the Bitcoin root {desc}.", result_for("fixtures/bundle-real.json", p, simulated=False),
+            bundle="fixtures/bundle-real.json", artifacts=ART))
+    base = result_for("fixtures/bundle-real.json", rp, simulated=False)
+    for name, root, key in [("no-header-file", 1, "headerFile"), ("no-root-certificate", 0, "rootCertificate")]:
+        res = copy.deepcopy(base)
+        res["policy"]["timeRoots"][root].pop(key)
+        write("negative", f"neg-real-policy-{name}", fixture(
+            "verification-result", f"Design 10 step 1: the root an evidence names has no {key}; like a file that cannot be read, the "
+            "verification is evidence-shape. A valid result is claimed anyway.", res, "evidence-shape", bundle="fixtures/bundle-real.json",
+            artifacts=ART))
+
+
+def build_label_fields():
+    """Design 6.2: placeholder labels are read by prefix, as both verifiers read them."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    neg = lambda name, kind, desc, obj, code, **meta: write("negative", f"neg-{name}", fixture(kind, desc, obj, code, **meta))
+    # Placeholder labels (design 6.2): read by prefix; a token that is missing or not a string is malformed.
+    for name, change, code, desc in [
+            ("placeholder-token-missing", lambda e: e.pop("token"), "evidence-shape", "a placeholder evidence with no token"),
+            ("placeholder-token-not-string", lambda e: e.__setitem__("token", 1), "evidence-shape", "a placeholder whose token is a number"),
+            ("placeholder-labelled-real", lambda e: e.__setitem__("placeholder", False), "placeholder-unlabelled",
+             "placeholder data (a token and notice starting PLACEHOLDER) labelled `placeholder: false`; the labels are read before "
+             "any file the root names, so the missing root certificate is never reported")]:
+        b = copy.deepcopy(three)
+        change(b["timeEvidence"][0])
+        neg(name, "bundle", f"Design 6.2: {desc}.", b, code, artifacts=ART)
+    b = copy.deepcopy(three)
+    b["timeEvidence"][1]["notice"] = "PLACEHOLDER. Another placeholder text."
+    write("aux", "bundle-placeholder-notice-prefix", fixture("bundle", "bundle-three-roots whose TSA B placeholder carries another notice "
+                                                              "starting PLACEHOLDER.", b))
+    rel = "aux/bundle-placeholder-notice-prefix.json"
+    write("fixtures", "verification-result-placeholder-notice-prefix", fixture(
+        "verification-result", "Design 6.2: a placeholder's notice need only start with PLACEHOLDER, as its token must.",
+        result_for(rel), bundle=rel, artifacts=ART))
+
+
+
+def result_for_policy(bundle_rel, policy, simulated=False):
+    """result_for, with the policy given to check_bundle too, as a verifier reads the bundle under it."""
+    obj = json.loads((HERE / bundle_rel).read_text())["object"]
+    arts = {a["subjectIndex"]: C.load_source(a["source"]) for a in ART}
+    ctx = C.check_bundle(obj, arts, set(), policy=policy)
+    return C.expected_result(ctx, arts, copy.deepcopy(policy), simulated, C.sha((HERE / bundle_rel).read_bytes()), [], set())
+
+
+def build_inputs_shared():
+    """Design 4, 6.2, 8, 10: malformed and unusual input read as both verifiers read it. Each class has one vector."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    vr = json.loads((HERE / "fixtures/verification-result.json").read_text())
+    neg = lambda name, kind, desc, obj, code, **meta: write("negative", f"neg-{name}", fixture(kind, desc, obj, code, **meta))
+
+    def evs_for(env, sig):
+        return [tsa(sig, "a"), tsa(sig, "b", "2026-11-23T10:00:05Z"), ots(sig), rekor(sig)]
+
+    # Keys and signatures (design 10 step 2).
+    for name, change, desc in [
+            ("signature-keyid-missing", lambda b: b["envelope"]["signatures"][0].pop("keyid"), "a DSSE signature with no keyid"),
+            ("signature-keyid-number", lambda b: b["envelope"]["signatures"][0].__setitem__("keyid", 1), "a DSSE signature whose keyid is a number"),
+            ("public-key-hex-invalid", lambda b: b["verificationMaterial"]["publicKeys"][0].__setitem__("publicKeyHex", "zz"),
+             "a public key whose publicKeyHex is not hexadecimal"),
+            ("public-key-hex-null", lambda b: b["verificationMaterial"]["publicKeys"][0].__setitem__("publicKeyHex", None),
+             "a public key whose publicKeyHex is null"),
+            ("public-key-keyid-object", lambda b: b["verificationMaterial"]["publicKeys"][0].__setitem__("keyid", {}),
+             "a public key whose keyid is an object")]:
+        b = copy.deepcopy(three)
+        change(b)
+        neg(name, "bundle", f"Design 10 step 2: {desc}.", b, "envelope-shape", artifacts=ART)
+    for name, change, desc in [
+            ("unknown-key", lambda b: b["envelope"]["signatures"][0].__setitem__("keyid", "0000000000000000"),
+             "the signature's keyid names no key in the bundle"),
+            ("no-public-keys", lambda b: b["verificationMaterial"].__setitem__("publicKeys", []), "the bundle lists no public keys"),
+            ("public-key-other-keyid", lambda b: b["verificationMaterial"]["publicKeys"][0].__setitem__("keyid", "0000000000000000"),
+             "the bundle's key is listed under a keyid that is not its own hint, so the signature's keyid names no key")]:
+        b = copy.deepcopy(three)
+        change(b)
+        write("aux", f"bundle-{name}", fixture("bundle", f"bundle-three-roots where {desc}.", b))
+        rel = f"aux/bundle-{name}.json"
+        write("fixtures", f"verification-result-{name}", fixture(
+            "verification-result", f"Design 10 steps 2 and 10: {desc}. The signature is `unknown-key`, its signer is not evaluated, "
+            "and it keeps its time bounds: the evidence bounds the signature bytes, whoever made them.", result_for(rel), bundle=rel,
+            artifacts=ART))
+    b = copy.deepcopy(three)
+    b["envelope"]["signatures"][0]["sig"] = ""
+    neg("signature-empty-wrong-target", "bundle", "Design 10: the signature is empty, so it does not verify and every evidence names "
+        "another signature digest. A signature that does not verify is reported only when nothing else is wrong.", b,
+        "evidence-wrong-target", artifacts=ART)
+
+    # The policy (design 10 inputs).
+    pol_negs = [
+        ("time-roots-not-list", lambda p: p.__setitem__("timeRoots", 5), "timeRoots is a number"),
+        ("trusted-keys-not-list", lambda p: p.__setitem__("trustedKeys", None), "trustedKeys is null"),
+        ("root-anchor-not-hex", lambda p: p["timeRoots"][0].__setitem__("anchorSha256", "x"), "a root's anchorSha256 is not 64 hex digits"),
+        ("root-kind-not-string", lambda p: p["timeRoots"][0].__setitem__("kind", 1), "a root's kind is a number"),
+        ("root-group-not-string", lambda p: p["timeRoots"][0].__setitem__("independenceGroup", None), "a root's independenceGroup is null"),
+        ("revocation-entry-not-object", lambda p: p["revocationData"].__setitem__(0, 1), "a revocationData entry is a number"),
+        ("revocation-anchor-not-hex", lambda p: p["revocationData"][0].__setitem__("anchorSha256", "x"),
+         "a revocationData entry's anchorSha256 is not 64 hex digits"),
+        ("revocation-source-not-string", lambda p: p["revocationData"][0].__setitem__("source", 1), "a revocationData entry's source is a number")]
+    for name, change, desc in pol_negs:
+        res = copy.deepcopy(vr["object"])
+        change(res["policy"])
+        neg(f"policy-{name}", "verification-result", f"Design 10: the policy's {desc}; the policy is refused.", res, "result-mismatch",
+            bundle=B3, artifacts=ART)
+    for name, change, desc in [
+            ("no-recovery-keys", lambda p: p.pop("recoveryKeys"), "has no recoveryKeys, which is optional"),
+            ("no-revocation-data", lambda p: p.pop("revocationData"), "has no revocationData, which is optional: every TSA token is "
+             "`no-revocation-data`"),
+            ("revocations-missing", lambda p: p["revocationData"][0].pop("revocations"), "has a revocationData entry with no revocations, "
+             "which then holds none"),
+            ("revocations-not-list", lambda p: p["revocationData"][0].__setitem__("revocations", 5), "has a revocationData entry whose "
+             "revocations is a number, which then holds none"),
+            ("policy-oids-not-list", lambda p: p["timeRoots"][0].__setitem__("policyOids", 5), "lists TSA A's policyOids as a number, "
+             "which lists nothing, so TSA A's token is `wrong-policy`")]:
+        pol = copy.deepcopy(POLICY)
+        change(pol)
+        write("fixtures", f"verification-result-policy-{name}", fixture(
+            "verification-result", f"Design 10: the policy {desc}.", result_for(B3, pol), bundle=B3, artifacts=ART))
+    rv = json.loads((HERE / "fixtures/verification-result-revoked-one-unit.json").read_text())
+    pol = copy.deepcopy(rv["object"]["policy"])
+    for rd in pol["revocationData"]:
+        for rev in rd["revocations"]:
+            rev["reasonCode"] = "notAReason"
+    write("fixtures", "verification-result-revocation-reason-unknown", fixture(
+        "verification-result", "Design 6.7: a revocation whose reasonCode is not one RFC 3161 lets a token keep counts as one with no "
+        "reasonCode: the certificate is revoked for every token.", result_for(rv["fixture"]["bundle"], pol, artifacts=rv["fixture"]["artifacts"]),
+        bundle=rv["fixture"]["bundle"], artifacts=rv["fixture"]["artifacts"]))
+
+    # The registration statement (design 4).
+    for name, changes, code, desc in [
+            ("statement-no-predicate-type", {"predicateType": DELETE}, "predicate-type", "no predicateType"),
+            ("statement-no-nonce", {"predicate.nonce": DELETE}, "nonce-invalid", "no nonce"),
+            ("statement-no-implementation", {"predicate.implementation": DELETE}, "provenance-shape", "no implementation"),
+            ("statement-implementation-name-number", {"predicate.implementation.name": 1}, "provenance-shape", "an implementation name that is a number"),
+            ("statement-no-spec-commit", {"predicate.specCommit": DELETE}, "provenance-shape", "no specCommit"),
+            ("catalogue-no-scheme", {"predicate.catalogue.scheme": DELETE}, "catalogue-unsalted", "a catalogue with no scheme; the scheme is read first"),
+            ("catalogue-profile-not-object", {"predicate.catalogue.profile": 1}, "statement-shape", "a catalogue profile that is a number"),
+            ("ai-use-declared-object", {"predicate.claims.aiUse": {"declared": {}}}, "ai-use-shape", "an aiUse whose declared value is an object")]:
+        b, _ = three_roots(statement(**changes))
+        neg(name, "bundle", f"Design 4: the signed statement has {desc}.", b, code, artifacts=ART)
+    for name, changes, desc in [
+            ("content-kind-other", {"predicate.contentKind": "documentation"}, "a contentKind outside the four examples; contentKind is a "
+             "string the registrant chooses, and its value is not checked"),
+            ("claims-empty", {"predicate.claims": {}}, "an empty claims object, so no claimed creation time")]:
+        b, _ = three_roots(statement(**changes))
+        write("aux", f"bundle-{name}", fixture("bundle", f"bundle-three-roots with {desc}.", b))
+        rel = f"aux/bundle-{name}.json"
+        write("fixtures", f"verification-result-{name}", fixture("verification-result", f"Design 4: the statement has {desc}.",
+                                                                 result_for(rel), bundle=rel, artifacts=ART))
+
+    # Key events (design 8).
+    kb, st = key_event("retired")
+    k = copy.deepcopy(kb)
+    k["envelope"] = "x"
+    neg("key-event-envelope-not-object", "key-event", "Design 8: the key event's envelope is a string; envelope-shape, as in a "
+        "registration bundle (key-event-signatures is for a signature list of another length).", k, "envelope-shape")
+    for name, change, desc in [
+            ("key-event-statement-type", lambda st: st.__setitem__("_type", "x"), "a statement _type that is not in-toto's"),
+            ("key-event-subject-digest-not-object", lambda st: st["subject"][0].__setitem__("digest", 1), "a subject digest that is a number")]:
+        st2 = copy.deepcopy(st)
+        change(st2)
+        env, sigs = envelope(st2)
+        neg(name, "key-event", f"Design 8: the key event's statement has {desc}.",
+            bundle_of(env, [tsa(sigs[0], "a", "2026-11-25T00:00:00Z"), ots(sigs[0], "2026-11-25T01:00:00Z")]), "key-event-shape")
+    rot, rst = key_event("rotated", successorPublicKeyHex=NEXT[2].hex())
+    rst["predicate"]["successorPublicKeyHex"] = "zz"
+    env, sigs = envelope(rst)
+    neg("key-event-successor-not-hex", "key-event", "Design 8: a rotation whose successorPublicKeyHex is not hexadecimal.",
+        bundle_of(env, [tsa(sigs[0], "a", "2026-11-25T00:00:00Z"), ots(sigs[0], "2026-11-25T01:00:00Z")]), "key-event-shape")
+    # Witness bundles (design 6.2).
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    wpol = copy.deepcopy(POLICY)
+    wpol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+    wb = witness_bundle(C.sha(sig))
+    wb.pop("bundleVersion")
+    b = bundle_of(env, [tsa(sig), evidence("traceweave-witness", sig, "witness", {"bundle": wb})])
+    write("aux", "bundle-witness-no-bundle-version", fixture("bundle", "A witness bundle with no bundleVersion.", b))
+    rel = "aux/bundle-witness-no-bundle-version.json"
+    write("fixtures", "verification-result-witness-no-bundle-version", fixture(
+        "verification-result", "Design 6.2: a witness bundle's bundleVersion is not read, so one without it is read like any other.",
+        result_for(rel, wpol), bundle=rel, artifacts=ART))
+    for name, change, desc in [
+            ("witness-payload-not-base64", lambda w: w["envelope"].__setitem__("payload", "!!!"), "a witness payload that is not base64"),
+            ("witness-payload-type", lambda w: w["envelope"].__setitem__("payloadType", "text/plain"), "another witness payloadType"),
+            ("witness-subject-empty", None, "a witness statement with no subject"),
+            ("witness-time-evidence-not-list", lambda w: w.__setitem__("timeEvidence", 1), "a witness bundle whose timeEvidence is 1")]:
+        w = witness_bundle(C.sha(sig))
+        if change:
+            change(w)
+        else:
+            wst = json.loads(base64.b64decode(w["envelope"]["payload"]))
+            wst["subject"] = []
+            wenv, wsigs = envelope(wst, signers=((SEED_WITNESS, KEYID_W, WITNESS_PUB),))
+            w = bundle_of(wenv, [tsa(wsigs[0], "a", "2026-11-23T10:00:03Z")], keys=((SEED_WITNESS, KEYID_W, WITNESS_PUB),))
+        neg(name, "bundle", f"Design 6.2: {desc}; a fault inside a witness bundle is witness-shape.",
+            bundle_of(env, [tsa(sig), evidence("traceweave-witness", sig, "witness", {"bundle": w})]), "witness-shape", artifacts=ART)
+
+
+def build_witness_bounds():
+    """A witness's bound: from its own RFC 3161 evidence over the witness signature, never a renewal; the earliest
+    counted candidate; `placeholder` without a simulated result; otherwise the first candidate's own outcome."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    pol = copy.deepcopy(POLICY)
+    pol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+
+    def witness_with(evs_of):
+        wb = witness_bundle(C.sha(sig))
+        ws = base64.b64decode(wb["envelope"]["signatures"][0]["sig"])
+        wb["timeEvidence"] = evs_of(ws)
+        return evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+
+    def renewal_first(ws):
+        t = tsa(ws, "a", "2026-11-23T10:00:05Z")
+        r = tsa(ws, "b", "2026-11-23T10:00:01Z")
+        r["target"] = {"kind": "evidence-token", "evidenceIndex": 1, "sha256": C.sha(C.token_bytes(t))}
+        return [r, t]
+
+    def unlisted(ws):
+        e = tsa(ws, "a", "2026-11-23T10:00:03Z")
+        e["root"]["anchorSha256"] = "ab" * 32
+        return [e]
+
+    for name, evs_of, policy, simulated, desc in [
+            ("witness-not-simulated", lambda ws: [tsa(ws, "a", "2026-11-23T10:00:03Z")], pol, False,
+             "without a simulated result a witness that would count is `placeholder`, and gives no bound"),
+            ("witness-earliest-candidate", lambda ws: [tsa(ws, "a", "2026-11-23T10:00:07Z"), tsa(ws, "a", "2026-11-23T10:00:03Z")], pol, True,
+             "two RFC 3161 evidences over the witness signature, the later listed first; the earliest counted bound is the witness's"),
+            ("witness-renewal-not-candidate", renewal_first, pol, True,
+             "a renewal listed first in the witness bundle, earlier than the token it renews; a renewal is never a candidate, so the bound is "
+             "the token's"),
+            ("witness-unlisted-candidate", unlisted, pol, True,
+             "the witness bundle's only RFC 3161 evidence names a root the policy does not list; no candidate counts, and the witness has "
+             "that candidate's own outcome, `untrusted-root`"),
+    ]:
+        b = bundle_of(env, [tsa(sig), witness_with(evs_of)])
+        write("aux", f"bundle-{name}", fixture("bundle", f"Design 6.2: {desc}.", b))
+        rel = f"aux/bundle-{name}.json"
+        write("fixtures", f"verification-result-{name}", fixture("verification-result", f"Design 6.2, traceweave-witness: {desc}.",
+                                                                 result_for(rel, policy, simulated=simulated), bundle=rel, artifacts=ART))
+
+
+def build_key_event_fields():
+    """A key-event bundle's version is the fixed string; a repeated key in a registration statement is duplicate-key."""
+    kb, _ = key_event("retired")
+    for name, value, desc in [("key-event-bundle-version", "traceweave-registration-bundle-draft-4", "an earlier version string"),
+                              ("key-event-bundle-version-missing", None, "no bundleVersion")]:
+        k = copy.deepcopy(kb)
+        if value is None:
+            k.pop("bundleVersion")
+        else:
+            k["bundleVersion"] = value
+        write("negative", f"neg-{name}", fixture("key-event", f"A key-event bundle with {desc}; it must carry the fixed bundle version.",
+                                                 k, "envelope-shape"))
+    st = statement()
+    payload = C.jcs(st).replace(b'"predicate":{', b'"predicate":{"x":1,"x":1,', 1)
+    env = {"payloadType": C.PAYLOAD_TYPE, "payload": base64.b64encode(payload).decode(),
+           "signatures": [{"keyid": CREATOR[1], "sig": base64.b64encode(C.ed25519_sign(CREATOR[0], C.pae(C.PAYLOAD_TYPE, payload))).decode()}]}
+    three = json.loads((HERE / B3).read_text())["object"]
+    b = copy.deepcopy(three)
+    b["envelope"] = env
+    write("negative", "neg-statement-duplicate-key", fixture("bundle", "Design 10 step 1: the signed statement repeats a key; parsed "
+                                                             "strictly, it is duplicate-key.", b, "duplicate-key", artifacts=ART))
+
+
+def build_no_claimed_time():
+    """Design 10 step 11: a statement without claims.createdAt is `absent`, and nothing is compared."""
+    st = statement()
+    del st["predicate"]["claims"]
+    b, _ = three_roots(st)
+    write("aux", "bundle-no-claimed-time", fixture("bundle", "bundle-three-roots with a statement that carries no claims, so no "
+                                                   "claimed creation time.", b, artifacts=ART))
+    rel = "aux/bundle-no-claimed-time.json"
+    res = result_for(rel)
+    write("fixtures", "verification-result-no-claimed-time", fixture(
+        "verification-result", "Design 10 step 11: the statement has no claims.createdAt, so claimedCreatedAt is `absent` with value "
+        "and comparedWith null.", res, bundle=rel, artifacts=ART))
+    write("fixtures", "rendering-no-claimed-time", fixture(
+        "rendering", "Text for a registration without a claimed creation time: no \"Creation time claimed\" line.",
+        {"renderingVersion": C.RENDERING_VERSION, "result": "fixtures/verification-result-no-claimed-time.json",
+         "lines": render(res, bundle_rel=rel)}))
+
+
+def build_open_cap_before_expiry():
+    """Design 6.2 step 11: the 9999 cap is checked before the expiry check of step 10."""
+    rel = "aux/bundle-real-accuracy-past-9999.json"
+    obj = json.loads((HERE / rel).read_text())["object"]
+    ctx = C.check_bundle(obj, {0: ARTIFACT}, set())
+    expires = ctx["evidence"][0]["cert"][1]
+    later = C.fmt_time(C.RF.Instant(expires.timestamp() + 86400))
+    res = json.loads((HERE / "negative/neg-tsa-accuracy-past-9999.json").read_text())["object"]
+    res["policy"]["verificationTime"] = later
+    for rd in res["policy"]["revocationData"]:
+        rd["asOf"] = later
+    write("negative", "neg-tsa-accuracy-past-9999-expired", fixture(
+        "verification-result", "Design 6.2 step 11: the token's bound is one second past 9999-12-31T23:59:59Z and its TSA certificate has "
+        "expired at the verification time, with no renewal. The cap is checked first, so the verification is evidence-shape, not "
+        "expired-unrenewed; a valid result is claimed anyway.", res, "evidence-shape", bundle=rel, artifacts=ART))
+
+
+def build_open_renewal_cycles():
+    """Design 6.6: a renewal of itself is evidence-shape; renewals in a cycle never renew each other."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    expiring = ("2026-01-01T00:00:00Z", "2031-01-01T00:00:00Z")
+
+    def token(n, gen="2026-11-23T10:00:00Z"):
+        e = tsa(sig, "a", gen, cert=expiring)
+        e["token"] += f"-cycle-{n}"
+        return e
+
+    def renew(evs, i, j):
+        evs[i]["target"] = {"kind": "evidence-token", "evidenceIndex": j, "sha256": C.sha(C.token_bytes(evs[j]))}
+
+    evs = [tsa(sig, "b", cert=("2026-01-01T00:00:00Z", "2040-01-01T00:00:00Z")), token(1), token(2)]
+    renew(evs, 1, 2)
+    renew(evs, 2, 1)
+    b = bundle_of(env, evs)
+    write("aux", "bundle-renewal-cycle", fixture("bundle", "Evidence 1 renews evidence 2 and evidence 2 renews evidence 1; both TSA A "
+                                                 "certificates expire in 2031.", b))
+    rel = "aux/bundle-renewal-cycle.json"
+    write("fixtures", "verification-result-renewal-cycle", fixture(
+        "verification-result", "Design 6.6, V = 2032: two renewals that renew each other. Neither is renewed by the other, so both are "
+        "expired-unrenewed; only evidence 0 (TSA B) bounds the signature.",
+        result_for(rel, policy_with(verificationTime="2032-01-01T00:00:00Z")), bundle=rel, artifacts=ART))
+    evs = [tsa(sig, "b", cert=("2026-01-01T00:00:00Z", "2040-01-01T00:00:00Z")), token(1)]
+    renew(evs, 1, 1)
+    write("negative", "neg-renewal-of-itself", fixture("bundle", "Design 6.6: evidence 1 names its own token as the token it renews. "
+                                                       "A renewal must name another evidence, so this is evidence-shape.",
+                                                       bundle_of(env, evs), "evidence-shape", artifacts=ART))
+
+
+def build_open_witness_renewal():
+    """Design 6.6 inside a witness bundle: a renewal there renews a candidate whose TSA certificate has expired."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    long = ("2026-01-01T00:00:00Z", "2040-01-01T00:00:00Z")
+    pol = policy_with(verificationTime="2032-01-01T00:00:00Z")
+    pol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+    wb = witness_bundle(C.sha(sig))
+    ws = base64.b64decode(wb["envelope"]["signatures"][0]["sig"])
+    t = tsa(ws, "a", "2026-11-23T10:00:03Z")
+    r = tsa(C.token_bytes(t), "b", "2026-11-23T10:00:05Z", cert=long)
+    r["target"] = {"kind": "evidence-token", "evidenceIndex": 0, "sha256": C.sha(C.token_bytes(t))}
+    wb["timeEvidence"] = [t, r]
+    b = bundle_of(env, [tsa(sig, "b", cert=long), evidence("traceweave-witness", sig, "witness", {"bundle": wb})])
+    write("aux", "bundle-witness-renewed", fixture("bundle", "A witness whose RFC 3161 evidence (TSA A, certificate expiring in 2031) "
+                                                   "is renewed inside the witness bundle by a TSA B token.", b))
+    rel = "aux/bundle-witness-renewed.json"
+    write("fixtures", "verification-result-witness-renewed", fixture(
+        "verification-result", "Design 6.6 inside a witness bundle, V = 2032: the witness's candidate has expired but is renewed in "
+        "time by the renewal beside it, so the witness counts.", result_for(rel, pol), bundle=rel, artifacts=ART))
+
+
+def build_open_witness_groups():
+    """Design 6.3: a witness joins only the group of the candidate that gives its bound, and a witness that does not
+    count merges no groups."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    pol = copy.deepcopy(POLICY)
+    pol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+
+    def witness_with(evs_of):
+        wb = witness_bundle(C.sha(sig))
+        ws = base64.b64decode(wb["envelope"]["signatures"][0]["sig"])
+        wb["timeEvidence"] = evs_of(ws)
+        return evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+
+    two_tsas = witness_with(lambda ws: [tsa(ws, "b", "2026-11-23T10:00:07Z"), tsa(ws, "a", "2026-11-23T10:00:03Z")])
+    uncounted = witness_with(lambda ws: [tsa(ws, "a", "2032-01-01T00:00:00Z")])
+    on_b = witness_with(lambda ws: [tsa(ws, "b", "2026-11-23T10:00:05Z")])
+    for name, evs, desc in [
+            ("witness-chosen-group", [tsa(sig, "b"), two_tsas],
+             "a direct TSA B token and a witness with two counted candidates, TSA B (later, listed first) and TSA A (earlier). The "
+             "witness's bound is TSA A's, so it joins TSA A's group only, and with the direct token it is two sources: `quorum-met`"),
+            ("witness-uncounted-no-merge", [tsa(sig, "a"), uncounted, on_b],
+             "a direct TSA A token; a witness whose only candidate (TSA A, genTime outside its certificate) is `invalid`, so the witness "
+             "does not count; and a counted witness on TSA B under the same witness key. The uncounted witness merges no groups, so "
+             "there are two sources: `quorum-met`"),
+    ]:
+        rel = f"aux/bundle-{name}.json"
+        write("aux", f"bundle-{name}", fixture("bundle", f"Design 6.3: {desc}.", bundle_of(env, evs)))
+        write("fixtures", f"verification-result-{name}", fixture("verification-result", f"Design 6.3, traceweave-witness: {desc}.",
+                                                                 result_for(rel, pol), bundle=rel, artifacts=ART))
+
+
+def build_open_witness_faults():
+    """Design 6.2: a witness signature that does not verify, or a witness bundle with no time evidence, is witness-shape;
+    a witness with evidence but no candidate is invalid."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    pol = copy.deepcopy(POLICY)
+    pol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+
+    def broken(wb):
+        raw = bytearray(base64.b64decode(wb["envelope"]["signatures"][0]["sig"]))
+        raw[0] ^= 1
+        wb["envelope"]["signatures"][0]["sig"] = base64.b64encode(bytes(raw)).decode()
+
+    def witness_with(evs_of, presented=None, signed_by=sig, change=None):
+        wb = witness_bundle(C.sha(presented or signed_by))
+        if change:
+            change(wb)
+        ws = base64.b64decode(wb["envelope"]["signatures"][0]["sig"])
+        wb["timeEvidence"] = evs_of(ws)
+        return evidence("traceweave-witness", signed_by, "witness", {"bundle": wb})
+
+    bad = witness_with(lambda ws: [tsa(ws, "a", "2026-11-23T10:00:03Z")], change=broken)
+    neg = lambda name, desc, evs: write("negative", f"neg-{name}", fixture("bundle", f"Design 6.2: {desc}.", bundle_of(env, evs),
+                                                                         "witness-shape", artifacts=ART))
+    neg("witness-signature-invalid", "the witness statement's signature does not verify under the witness key; the bundle is refused "
+        "as witness-shape, not given the per-signature outcome signature-invalid", [tsa(sig), bad])
+
+    def nested(ws):
+        inner = witness_with(lambda ws2: [tsa(ws2, "a", "2026-11-23T10:00:03Z")], change=broken, signed_by=ws)
+        return [tsa(ws, "a", "2026-11-23T10:00:03Z"), inner]
+    neg("witness-nested-signature-invalid", "a witness bundle holds, after its own RFC 3161 evidence, a witness evidence whose statement "
+        "signature does not verify; that is witness-shape at any depth", [tsa(sig), witness_with(nested)])
+    neg("witness-no-evidence", "the witness bundle holds no time evidence at all", [tsa(sig), witness_with(lambda ws: [])])
+    write("negative", "neg-witness-bundle-not-object", fixture(
+        "bundle", "Design 6.2: a witness evidence whose bundle is a number; witness-shape, like any fault of the witness bundle.",
+        bundle_of(env, [tsa(sig), evidence("traceweave-witness", sig, "witness", {"bundle": 5})]), "witness-shape", artifacts=ART))
+    b = bundle_of(env, [tsa(sig), witness_with(lambda ws: [ots(ws)])])
+    rel = "aux/bundle-witness-no-candidate.json"
+    write("aux", "bundle-witness-no-candidate", fixture("bundle", "A witness whose bundle holds only an OpenTimestamps proof over the "
+                                                        "witness signature, so it has no candidate.", b))
+    write("fixtures", "verification-result-witness-no-candidate", fixture(
+        "verification-result", "Design 6.2, traceweave-witness: the witness bundle holds time evidence but no RFC 3161 evidence over "
+        "the witness signature, so the witness has no candidate and is `invalid`.", result_for(rel, pol), bundle=rel, artifacts=ART))
+
+
+def build_open_witness_line():
+    """Design 11: the "Witnessed:" line is required for each counted witness and must carry its caller and bound."""
+    ren = json.loads((HERE / "fixtures/rendering-agent.json").read_text())["object"]
+    line = next(x for x in ren["lines"] if x.startswith("Witnessed: "))
+    write("negative", "neg-rendering-witness-missing", fixture(
+        "rendering", "The rendering of a result with a counted witness leaves out its \"Witnessed:\" line.",
+        dict(ren, lines=[x for x in ren["lines"] if x != line]), "notice-missing"))
+    write("negative", "neg-rendering-witness-misattributed", fixture(
+        "rendering", "The \"Witnessed:\" line gives the direct TSA A token's bound instead of the witness's.",
+        dict(ren, lines=[x.replace("10:00:04Z", "10:00:01Z") if x == line else x for x in ren["lines"]]), "key-bound-misattributed",
+        ["notice-missing"]))
+    plain = json.loads((HERE / "fixtures/rendering.json").read_text())["object"]
+    lines = list(plain["lines"])
+    lines.insert(next(i for i, x in enumerate(lines) if x.startswith("Reference: ")), line)
+    write("negative", "neg-rendering-witness-without-witness", fixture(
+        "rendering", "A \"Witnessed:\" line in the rendering of a result that has no witness evidence.", dict(plain, lines=lines),
+        "key-bound-misattributed"))
+
+
+def build_open_key_event_invalid_signature():
+    """Design 10 step 3: a key event whose signature does not verify is invalid-signature, with no provedAt."""
+    st = {"_type": C.STATEMENT_TYPE, "subject": [{"name": "key", "digest": {"sha256": C.sha(CREATOR[2])}}],
+          "predicateType": C.KEY_EVENT_TYPE, "predicate": {"eventVersion": C.KEY_EVENT_VERSION, "keyid": CREATOR[1], "event": "retired"}}
+    env, sigs = envelope(st, signers=(CREATOR,))
+    bad = bytes([sigs[0][0] ^ 1]) + sigs[0][1:]
+    env["signatures"][0]["sig"] = base64.b64encode(bad).decode()
+    kb = bundle_of(env, [tsa(bad, "a", "2026-11-25T00:00:00Z"), ots(bad, "2026-11-25T01:00:00Z")], keys=(CREATOR,))
+    rel = "aux/key-event-retired-invalid-signature.json"
+    write("aux", "key-event-retired-invalid-signature", fixture("key-event", "A retirement of the creator key whose signature does not "
+                                                                "verify; its time evidence is over the signature as written.", kb))
+    write("fixtures", "verification-result-event-invalid-signature", fixture(
+        "verification-result", "Design 10 step 3: the key event's signature does not verify, so it is `invalid-signature` with "
+        "`provedAt` null, though its time evidence is well formed; the signer stays trusted.",
+        result_for(B3, events=[rel]), keyEvents=[rel], bundle=B3, artifacts=ART))
+
+
+def build_open_placeholder_expired():
+    """Design 10 step 9: `placeholder` replaces only an outcome that would count, so an expired placeholder is expired-unrenewed
+    without a simulated result too."""
+    write("fixtures", "verification-result-placeholder-expired-not-simulated", fixture(
+        "verification-result", "Design 10 step 9, V = 2032 and no simulated result: both TSA placeholders' certificates have expired "
+        "without renewal, so they are `expired-unrenewed`, not `placeholder`; the Bitcoin and log placeholders are `placeholder`.",
+        result_for(B3, policy_with(verificationTime="2032-01-01T00:00:00Z"), simulated=False), bundle=B3, artifacts=ART))
+
+
+def build_open_key_event_codes():
+    """Design 8: a fault in a key-event bundle has the code it would have in a registration bundle; a repeated key in the key
+    event's statement is duplicate-key. Design 6.2: rekorV2.logIndex is a required integer from 0 to 2^63 - 1."""
+    kb, st = key_event("retired")
+
+    def resign(k, payload):
+        k["envelope"]["payload"] = base64.b64encode(payload).decode()
+        sig = C.ed25519_sign(CREATOR[0], C.pae(C.PAYLOAD_TYPE, payload))
+        k["envelope"]["signatures"][0]["sig"] = base64.b64encode(sig).decode()
+        for e in k["timeEvidence"]:
+            e["target"]["sha256"] = C.sha(sig)
+        return k
+
+    neg = lambda name, desc, obj, code: write("negative", f"neg-{name}", fixture("key-event", f"Design 8: {desc}.", obj, code))
+    neg("key-event-statement-duplicate-key", "the key event's signed statement repeats a key (signed as written); a repeated key is "
+        "duplicate-key, in a key event's statement as in a registration statement",
+        resign(copy.deepcopy(kb), C.jcs(st).replace(b'"predicate":{', b'"predicate":{"event":"retired",', 1)), "duplicate-key")
+    k = copy.deepcopy(kb)
+    k["envelope"]["payload"] = "!!!"
+    neg("key-event-payload-base64", "the key event's payload is not base64; an envelope fault is envelope-shape, as in a registration "
+        "bundle", k, "envelope-shape")
+    k = copy.deepcopy(kb)
+    k["timeEvidence"][0]["type"] = "cosigned-checkpoint"
+    neg("key-event-evidence-type", "the key event's first evidence has a removed type; an evidence fault keeps its own code", k,
+        "evidence-shape")
+    k = copy.deepcopy(kb)
+    k["timeEvidence"][0]["target"]["sha256"] = "00" * 32
+    neg("key-event-evidence-wrong-target", "the key event's first evidence names another signature digest", k, "evidence-wrong-target")
+
+    three = json.loads((HERE / B3).read_text())["object"]
+    i = next(j for j, e in enumerate(three["timeEvidence"]) if e["type"] == "rekor-v2")
+    for name, value, desc in [("missing", None, "has no logIndex"), ("negative", -1, "has logIndex -1"),
+                              ("over-max", 2**63, "has logIndex 2^63"), ("string", "0", "has logIndex \"0\", a string")]:
+        b = copy.deepcopy(three)
+        if value is None:
+            del b["timeEvidence"][i]["rekorV2"]["logIndex"]
+        else:
+            b["timeEvidence"][i]["rekorV2"]["logIndex"] = value
+        write("negative", f"neg-rekor-log-index-{name}", fixture("bundle", f"Design 6.2: the rekor-v2 evidence {desc}; logIndex is a "
+                                                                 "required integer from 0 to 2^63 - 1.", b, "evidence-shape", artifacts=ART))
+    b = copy.deepcopy(three)
+    b["timeEvidence"][i]["rekorV2"] = 0
+    write("negative", "neg-rekor-body-not-object", fixture("bundle", "Design 6.2: the rekor-v2 evidence's rekorV2 is a number, not an "
+                                                           "object holding logIndex.", b, "evidence-shape", artifacts=ART))
+    k = copy.deepcopy(kb)
+    k["timeEvidence"][0]["target"]["sha256"] = "00" * 32
+    write("aux", "key-event-retired-wrong-target", fixture("key-event", "A retirement whose first evidence names another signature "
+                                                           "digest.", k))
+    vr = json.loads((HERE / "fixtures/verification-result.json").read_text())
+    write("negative", "neg-key-event-evidence-wrong-target-in-result", fixture(
+        "verification-result", "Design 8: the only fault is in the key event: its first evidence names another signature digest. The "
+        "verification reports the evidence's own code, evidence-wrong-target; a valid result is claimed anyway.", vr["object"],
+        "evidence-wrong-target", bundle=B3, artifacts=ART, keyEvents=["aux/key-event-retired-wrong-target.json"]))
+    b = copy.deepcopy(three)
+    b["timeEvidence"][i]["rekorV2"]["logIndex"] = 2**63 - 1
+    write("aux", "bundle-rekor-log-index-max", fixture("bundle", "bundle-three-roots with the rekor-v2 logIndex 2^63 - 1.", b))
+    rel = "aux/bundle-rekor-log-index-max.json"
+    write("fixtures", "verification-result-rekor-log-index-max", fixture(
+        "verification-result", "Design 6.2: rekorV2.logIndex 2^63 - 1, the largest accepted.", result_for(rel), bundle=rel, artifacts=ART))
+
+
+def build_open_simulated():
+    """Design 10: `simulated` is true only when a simulated result was asked for and placeholder evidence was read, in the bundle
+    or in a key-event bundle."""
+    real = json.loads((HERE / "fixtures/verification-result-real.json").read_text())
+    meta, res = real["fixture"], copy.deepcopy(real["object"])
+    res["simulated"] = True
+    write("negative", "neg-simulated-without-placeholder", fixture(
+        "verification-result", "Design 10: a result for a bundle with only real evidence claims `simulated: true`. With no placeholder "
+        "evidence read, the result is not simulated, even when one was asked for.", res, "result-mismatch",
+        bundle=meta["bundle"], artifacts=meta["artifacts"]))
+    pol = copy.deepcopy(res["policy"])
+    pol["timeRoots"] += [r for r in POLICY["timeRoots"] if r["kind"] in ("tsa-certificate-chain", "bitcoin-proof-of-work")]
+    pol["revocationData"] += copy.deepcopy(POLICY["revocationData"])
+    kb, _ = key_event("retired", gen="2026-11-25T00:00:00Z", block="2026-11-25T01:00:00Z")
+    write("aux", "key-event-retired-placeholder", fixture("key-event", "The creator retires its key; the event's time evidence is "
+                                                          "placeholder only.", kb))
+    evs = ["aux/key-event-retired-placeholder.json"]
+    write("fixtures", "verification-result-real-key-event-placeholder", fixture(
+        "verification-result", "Design 10: a bundle with only real evidence, and a key event whose evidence is placeholder only. "
+        "Placeholder evidence was read, so the result is simulated.",
+        result_for(meta["bundle"], pol, artifacts=meta["artifacts"], events=evs, simulated=True), keyEvents=evs,
+        bundle=meta["bundle"], artifacts=meta["artifacts"]))
+    # The same signed retirement twice: a copy with only a real proof (under a root the policy does not list) and the placeholder
+    # copy. Neither has a proved time, so the first copy is kept; the placeholder copy was still read.
+    bundle_real = json.loads((HERE / "fixtures/bundle-real.json").read_text())["object"]
+    ots_tok = base64.b64decode(bundle_real["timeEvidence"][1]["token"])
+    i = len(C.RF.OTS_MAGIC)
+    real_copy = copy.deepcopy(kb)
+    ev = real_evidence("opentimestamps", base64.b64decode(kb["envelope"]["signatures"][0]["sig"]), ots_tok[:i] + b"\x02" + ots_tok[i + 1:])
+    ev["root"]["anchorSha256"] = "ab" * 32
+    real_copy["timeEvidence"] = [ev]
+    write("aux", "key-event-retired-real-only", fixture("key-event", "The same signed retirement as key-event-retired-placeholder, whose "
+                                                        "only time evidence is a real proof under a root the policy does not list.", real_copy))
+    evs = ["aux/key-event-retired-real-only.json", "aux/key-event-retired-placeholder.json"]
+    write("fixtures", "verification-result-real-key-event-placeholder-copy", fixture(
+        "verification-result", "Design 10: a bundle with only real evidence, and one signed retirement supplied twice: first with only a real "
+        "proof under an unlisted root, then with placeholder evidence under roots the policy does not list. Neither copy has a proved "
+        "time, so they are one event; placeholder evidence was read, so the result is simulated.",
+        result_for(meta["bundle"], res["policy"], artifacts=meta["artifacts"], events=evs, simulated=True), keyEvents=evs,
+        bundle=meta["bundle"], artifacts=meta["artifacts"]))
+
+
+def build_open_extra_keys():
+    """Design 10 step 1: every object of a bundle, a key-event bundle and a policy is closed; an extra key has that object's code."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    real = json.loads((HERE / "fixtures/bundle-real.json").read_text())["object"]
+
+    def at(b, path):
+        o = b
+        for k in path:
+            o = o[k]
+        return o
+
+    for name, base, path, code, desc in [
+            ("bundle-extra-key", three, [], "envelope-shape", "the bundle"),
+            ("envelope-extra-key", three, ["envelope"], "envelope-shape", "the DSSE envelope"),
+            ("signature-extra-key", three, ["envelope", "signatures", 0], "envelope-shape", "a DSSE signature"),
+            ("verification-material-extra-key", three, ["verificationMaterial"], "envelope-shape", "verificationMaterial"),
+            ("evidence-extra-key", three, ["timeEvidence", 0], "evidence-shape", "a placeholder evidence"),
+            ("evidence-body-extra-key", three, ["timeEvidence", 0, "rfc3161"], "evidence-shape", "a placeholder evidence's rfc3161 body"),
+            ("target-extra-key", three, ["timeEvidence", 0, "target"], "evidence-shape", "an evidence's target"),
+            ("root-extra-key", three, ["timeEvidence", 0, "root"], "root-not-anchored", "an evidence's root (a producer-written label)"),
+            ("real-evidence-extra-key", real, ["timeEvidence", 0], "evidence-shape", "a real evidence"),
+            ("real-root-extra-key", real, ["timeEvidence", 0, "root"], "root-not-anchored", "a real evidence's root")]:
+        b = copy.deepcopy(base)
+        at(b, path)["label"] = "tsa-operator-a"
+        write("negative", f"neg-{name}", fixture("bundle", f"Design 10 step 1: {desc} has a key its shape does not list; every object is "
+                                                 "closed.", b, code, artifacts=ART))
+    for name, path, code, desc in [
+            ("public-key-extra-key", ["verificationMaterial", "publicKeys", 0], "envelope-shape", "a listed public key"),
+            ("signer-certificate-extra-key", ["timeEvidence", 0, "rfc3161", "signerCertificate"], "evidence-shape",
+             "a placeholder token's signerCertificate")]:
+        b = copy.deepcopy(three)
+        at(b, path)["label"] = "x"
+        write("negative", f"neg-{name}", fixture("bundle", f"Design 10 step 1: {desc} has a key its shape does not list.", b, code,
+                                                 artifacts=ART))
+    env_w, sigs_w = envelope(statement())
+    wb = witness_bundle(C.sha(sigs_w[0]))
+    wb["label"] = "x"
+    write("negative", "neg-witness-bundle-extra-key", fixture(
+        "bundle", "Design 10 step 1: a witness bundle has a key its shape does not list; witness-shape.",
+        bundle_of(env_w, [tsa(sigs_w[0]), evidence("traceweave-witness", sigs_w[0], "witness", {"bundle": wb})]), "witness-shape",
+        artifacts=ART))
+    kb, _ = key_event("retired")
+    kb["label"] = "x"
+    write("negative", "neg-key-event-extra-key", fixture("key-event", "Design 10 step 1: the key-event bundle has a key its shape does "
+                                                         "not list.", kb, "envelope-shape"))
+    vr = json.loads((HERE / "fixtures/verification-result.json").read_text())
+    for name, path, desc in [("policy-extra-key", [], "the policy"), ("policy-root-extra-key", ["timeRoots", 0], "a policy root"),
+                             ("policy-revocation-extra-key", ["revocationData", 0], "a policy revocationData entry")]:
+        res = copy.deepcopy(vr["object"])
+        at(res["policy"], path)["label"] = "x"
+        write("negative", f"neg-{name}", fixture("verification-result", f"Design 10: {desc} has a key its shape does not list; the "
+                                                 "policy is refused.", res, "result-mismatch", bundle=vr["fixture"]["bundle"],
+                                                 artifacts=vr["fixture"]["artifacts"]))
+
+
+def build_open_real_notice():
+    """Design 6.2: a real evidence's notice is any string, not interpreted; a notice that is not a string is evidence-shape."""
+    vr = json.loads((HERE / "fixtures/verification-result-real.json").read_text())
+    meta = vr["fixture"]
+    real = json.loads((HERE / meta["bundle"]).read_text())["object"]
+    b = copy.deepcopy(real)
+    b["timeEvidence"][0]["notice"] = "Issued by an example TSA."
+    write("aux", "bundle-real-notice-free", fixture("bundle", "bundle-real with another notice on its RFC 3161 evidence.", b))
+    rel = "aux/bundle-real-notice-free.json"
+    write("fixtures", "verification-result-real-notice-free", fixture(
+        "verification-result", "Design 6.2: a real evidence's notice is any string and is not interpreted, so the token is valid.",
+        result_for(rel, vr["object"]["policy"], artifacts=meta["artifacts"], simulated=False), bundle=rel, artifacts=meta["artifacts"]))
+    b = copy.deepcopy(real)
+    b["timeEvidence"][0]["notice"] = 1
+    write("negative", "neg-real-notice-not-string", fixture("bundle", "Design 6.2: a real evidence whose notice is a number.", b,
+                                                            "evidence-shape", artifacts=meta["artifacts"]))
+
+
+def build_open_witness_predicate():
+    """Design 19: every field of the witness predicate is checked by a verifier, as it is in an A2A task."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+
+    def with_pred(change):
+        wb = witness_bundle(C.sha(sig))
+        st = json.loads(base64.b64decode(wb["envelope"]["payload"]))
+        change(st["predicate"])
+        payload = C.jcs(st)
+        wb["envelope"]["payload"] = base64.b64encode(payload).decode()
+        ws = C.ed25519_sign(SEED_WITNESS, C.pae(C.PAYLOAD_TYPE, payload))
+        wb["envelope"]["signatures"][0]["sig"] = base64.b64encode(ws).decode()
+        wb["timeEvidence"] = [tsa(ws, "a", "2026-11-23T10:00:03Z")]
+        return evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+
+    def setter(k, v):
+        return lambda p: p.__setitem__(k, v)
+
+    for name, change, code, desc in [
+            ("version", setter("witnessVersion", "traceweave-witness-draft-0"), "witness-shape", "another witnessVersion"),
+            ("presented-kind", setter("presentedKind", "artifact-sha256"), "witness-shape", "a presentedKind other than the signature digest"),
+            ("received-at", setter("receivedAt", "2026-11-23 10:00:02"), "witness-shape", "a receivedAt that is not a time"),
+            ("received-at-bad-date", setter("receivedAt", "2026-02-31T00:00:00Z"), "witness-shape",
+             "a receivedAt in the time format that names no date, 31 February"),
+            ("received-at-missing", lambda p: p.pop("receivedAt"), "witness-shape", "no receivedAt"),
+            ("request-id-missing", lambda p: p.pop("requestMessageId"), "witness-shape", "no requestMessageId"),
+            ("request-id-number", setter("requestMessageId", 1), "witness-shape", "a requestMessageId that is a number"),
+            ("caller-extra-key", lambda p: p["caller"].__setitem__("email", "x"), "witness-shape", "a caller with an extra key"),
+            ("caller-empty-subject", lambda p: p["caller"].__setitem__("subject", ""), "witness-shape", "a caller with an empty subject"),
+            ("extra-key", setter("note", "x"), "witness-shape", "a predicate key the shape does not list"),
+            ("not-shown", setter("notShown", ["authorship"]), "notice-missing", "a notShown list without the five limits"),
+    ]:
+        write("negative", f"neg-witness-predicate-{name}", fixture("bundle", f"Design 19: the witness statement has {desc}.",
+                                                                   bundle_of(env, [tsa(sig), with_pred(change)]), code, artifacts=ART))
+
+    def with_statement(change):
+        wb = witness_bundle(C.sha(sig))
+        st = json.loads(base64.b64decode(wb["envelope"]["payload"]))
+        change(st)
+        wenv, wsigs = envelope(st, signers=((SEED_WITNESS, KEYID_W, WITNESS_PUB),))
+        wb = bundle_of(wenv, [tsa(wsigs[0], "a", "2026-11-23T10:00:03Z")], keys=((SEED_WITNESS, KEYID_W, WITNESS_PUB),))
+        return evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+
+    for name, change, desc in [("predicate-type", lambda st: st.__setitem__("predicateType", "x"), "another predicateType"),
+                               ("subject-digest-not-object", lambda st: st["subject"][0].__setitem__("digest", 1),
+                                "a subject digest that is a number; a malformed subject is witness-shape, not evidence-wrong-target"),
+                               ("subject-digest-not-hex", lambda st: st["subject"][0]["digest"].__setitem__("sha256", "x"),
+                                "a subject sha256 that is not 64 hexadecimal digits")]:
+        write("negative", f"neg-witness-{name}", fixture("bundle", f"Design 19: the witness statement has {desc}.",
+                                                         bundle_of(env, [tsa(sig), with_statement(change)]), "witness-shape", artifacts=ART))
+
+
+def build_open_root_not_object():
+    """Design 6.2: a root that is not an object identifies no anchor: root-not-anchored."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, value in [("string", "tsa-operator-a"), ("array", []), ("missing", None)]:
+        b = copy.deepcopy(three)
+        if value is None:
+            del b["timeEvidence"][0]["root"]
+        else:
+            b["timeEvidence"][0]["root"] = value
+        write("negative", f"neg-root-{name}", fixture("bundle", f"Design 6.2: an evidence's root is {dict(string='a string', array='an array', missing='missing')[name]}, "
+                                                      "not an object naming an anchor.", b, "root-not-anchored", artifacts=ART))
+
+
+def build_open_empty_type():
+    """Design 6.2: an evidence type outside the list, the empty string included, is evidence-shape."""
+    b = json.loads((HERE / B3).read_text())["object"]
+    b["timeEvidence"][3]["type"] = ""
+    write("negative", "neg-evidence-type-empty", fixture("bundle", "Design 6.2: an evidence whose type is the empty string.", b,
+                                                         "evidence-shape", artifacts=ART))
+
+
+def build_open_evidence_cap():
+    """Design 10 step 1: a bundle carries at most 256 time evidences, counting those in witness bundles."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    pol = copy.deepcopy(POLICY)
+    pol["timeRoots"].append({"anchorSha256": ANCHOR["witness"], "kind": "witness-service-key", "independenceGroup": "witness-a"})
+
+    def tokens(n):
+        out = []
+        for i in range(n):
+            e = tsa(sig, "a", "2026-11-23T10:00:00Z")
+            e["token"] += f"-copy-{i}"
+            out.append(e)
+        return out
+
+    wb = witness_bundle(C.sha(sig))
+    witness = evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+    b = bundle_of(env, tokens(254) + [witness])
+    write("aux", "bundle-256-time-evidences", fixture("bundle", "254 TSA A placeholders and a witness whose bundle holds one more: 256 "
+                                                      "time evidences in all.", b))
+    rel = "aux/bundle-256-time-evidences.json"
+    write("fixtures", "verification-result-256-time-evidences", fixture(
+        "verification-result", "Design 10 step 1: 256 time evidences, counting the one in the witness bundle, the most accepted.",
+        result_for(rel, pol), bundle=rel, artifacts=ART))
+    write("negative", "neg-257-time-evidences", fixture("bundle", "Design 10 step 1: 255 TSA A placeholders and a witness whose bundle "
+                                                        "holds one more: 257 time evidences in all.",
+                                                        bundle_of(env, tokens(255) + [witness]), "envelope-shape", artifacts=ART))
+
+
+def build_open_refusal_order():
+    """Design 10 step 1: which refusal is reported when an input has several faults: the policy, then the bundle (its
+    evidences in order, and within one evidence its target before its token), then the key events in order, then the late
+    refusals of design 6.2."""
+    three = json.loads((HERE / B3).read_text())["object"]
+
+    def shape_fault(b, i):
+        b["timeEvidence"][i]["target"]["signatureIndex"] = 5  # out of range: evidence-shape
+
+    def target_fault(b, i):
+        b["timeEvidence"][i]["target"]["sha256"] = "00" * 32  # evidence-wrong-target
+
+    for name, faults, code, desc in [
+            ("order-shape-then-wrong-target", [shape_fault, target_fault], "evidence-shape",
+             "evidence 0's signature index is out of range and evidence 1 names another signature digest; evidence 0 is reported"),
+            ("order-wrong-target-then-shape", [target_fault, shape_fault], "evidence-wrong-target",
+             "evidence 0 names another signature digest and evidence 1's signature index is out of range; evidence 0 is reported"),
+    ]:
+        b = copy.deepcopy(three)
+        for i, f in enumerate(faults):
+            f(b, i)
+        write("negative", f"neg-{name}", fixture("bundle", f"Design 10 step 1: {desc}.", b, code, artifacts=ART))
+    b = copy.deepcopy(three)
+    target_fault(b, 1)
+    b["timeEvidence"][1]["root"]["kind"] = "x"
+    write("negative", "neg-order-target-before-root", fixture(
+        "bundle", "Design 10 step 1: evidence 1 names another signature digest and its root names another kind; the target is "
+        "checked before the root, so only evidence-wrong-target is reported.", b, "evidence-wrong-target", artifacts=ART))
+    b = copy.deepcopy(three)
+    target_fault(b, 1)
+    b["timeEvidence"][1]["rfc3161"]["nonce"] = "00"
+    write("negative", "neg-order-target-before-token", fixture(
+        "bundle", "Design 10 step 1: evidence 1 names another signature digest and its nonce does not match its request; within one "
+        "evidence the target is checked first, so only evidence-wrong-target is reported.", b, "evidence-wrong-target", artifacts=ART))
+
+    b = json.loads((HERE / "aux/bundle-real-root-certificate-missing-imprint.json").read_text())["object"]
+    target_fault(b, 1)
+    write("negative", "neg-order-imprint-then-wrong-target", fixture(
+        "bundle", "Design 10 step 1: evidence 0 is a real token whose imprint has one byte flipped, and evidence 1 names another "
+        "signature digest; evidence 0 is refused first, so only tsa-imprint-mismatch is reported, not evidence 1's wrong target.", b,
+        "tsa-imprint-mismatch", artifacts=ART))
+
+    kb, st = key_event("retired")
+    k_env = copy.deepcopy(kb)
+    k_env["envelope"]["payload"] = "!!!"
+    write("aux", "key-event-payload-not-base64", fixture("key-event", "A retirement whose payload is not base64 (envelope-shape).", k_env))
+    k_tgt = copy.deepcopy(kb)
+    k_tgt["timeEvidence"][0]["target"]["sha256"] = "00" * 32
+    write("aux", "key-event-evidence-wrong-target", fixture("key-event", "A retirement whose first evidence names another signature "
+                                                            "digest (evidence-wrong-target).", k_tgt))
+    vr = json.loads((HERE / "fixtures/verification-result.json").read_text())
+    b = copy.deepcopy(three)
+    shape_fault(b, 1)
+    write("aux", "bundle-evidence-index-fault", fixture("bundle", "bundle-three-roots whose evidence 1 has an out-of-range signature "
+                                                        "index (evidence-shape).", b))
+    late = json.loads((HERE / "negative/neg-placeholder-bound-past-9999-simulated.json").read_text())
+    for name, bundle, events, res, code, desc in [
+            ("order-bundle-then-key-event", "aux/bundle-evidence-index-fault.json", ["aux/key-event-payload-not-base64.json"],
+             vr["object"], "result-mismatch", "the bundle's evidence 1 has an out-of-range signature index and the key event's payload "
+             "is not base64; the bundle is read first, so a verifier reports evidence-shape, and the checker, given a claimed result, "
+             "`result-mismatch`"),
+            ("order-key-event-then-late", late["fixture"]["bundle"], ["aux/key-event-evidence-wrong-target.json"], late["object"],
+             "evidence-wrong-target", "the bundle's only fault is a placeholder bound past 9999 (a late refusal) and the key event's "
+             "evidence names another signature digest; the late refusal comes after every key-event fault"),
+            ("order-key-event-envelope-then-late", late["fixture"]["bundle"], ["aux/key-event-payload-not-base64.json"], late["object"],
+             "envelope-shape", "the bundle's only fault is a placeholder bound past 9999 and the key event's payload is not base64; the "
+             "key event is reported"),
+    ]:
+        write("negative", f"neg-{name}", fixture("verification-result", f"Design 10 step 1: {desc}. A result is claimed anyway.", res, code,
+                                                 bundle=bundle, artifacts=ART, keyEvents=events))
+
+
+def build_open_placeholder_notice():
+    """Design 6.2: a placeholder notice that is missing or not a string is evidence-shape, like the token."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, change, desc in [("missing", lambda e: e.pop("notice"), "no notice"), ("not-string", lambda e: e.__setitem__("notice", 1),
+                                                                                     "a notice that is a number")]:
+        b = copy.deepcopy(three)
+        change(b["timeEvidence"][0])
+        write("negative", f"neg-placeholder-notice-{name}", fixture(
+            "bundle", f"Design 6.2: a placeholder evidence with {desc}. A field that is absent or of the wrong type is malformed "
+            "(evidence-shape), not mislabelled.", b, "evidence-shape", artifacts=ART))
+
+
+def build_open_policy_types():
+    """Design 10: the policy fields the verifiers read differently; each wrong one refuses the policy."""
+    vr = json.loads((HERE / "fixtures/verification-result.json").read_text())
+    real = json.loads((HERE / "fixtures/verification-result-real.json").read_text())
+    for base, name, change, desc in [
+            (vr, "root-kind-empty", lambda p: p["timeRoots"][0].__setitem__("kind", ""), "a root's kind is empty"),
+            (vr, "root-group-empty", lambda p: p["timeRoots"][0].__setitem__("independenceGroup", ""), "a root's independenceGroup is empty"),
+            (real, "root-certificate-not-string", lambda p: p["timeRoots"][0].__setitem__("rootCertificate", 1), "a root's rootCertificate is a number"),
+            (real, "header-file-not-string", lambda p: p["timeRoots"][1].__setitem__("headerFile", 1), "a root's headerFile is a number"),
+            (real, "header-file-empty", lambda p: p["timeRoots"][1].__setitem__("headerFile", ""), "a root's headerFile is empty"),
+            (vr, "revocation-data-not-list", lambda p: p.__setitem__("revocationData", {}), "revocationData is an object, not a list"),
+            (vr, "revocation-not-object", lambda p: p["revocationData"][0].__setitem__("revocations", [1]), "a revocation is a number")]:
+        res = copy.deepcopy(base["object"])
+        change(res["policy"])
+        write("negative", f"neg-policy-{name}", fixture("verification-result", f"Design 10: the policy's {desc}; the policy is refused.",
+                                                       res, "result-mismatch", bundle=base["fixture"]["bundle"], artifacts=base["fixture"]["artifacts"]))
+
+
+def build_open_time_evidence_list():
+    """Design 10 step 1: a bundle's timeEvidence that is missing or not a list is envelope-shape."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, change, desc in [("missing", lambda b: b.pop("timeEvidence"), "no timeEvidence"),
+                               ("not-list", lambda b: b.__setitem__("timeEvidence", {}), "a timeEvidence that is an object")]:
+        b = copy.deepcopy(three)
+        change(b)
+        write("negative", f"neg-time-evidence-{name}", fixture("bundle", f"Design 10 step 1: a bundle with {desc}; the bundle's own "
+                                                               "structure is envelope-shape.", b, "envelope-shape", artifacts=ART))
+
+
+def build_open_verification_material():
+    """Design 10 step 2: malformed verificationMaterial is envelope-shape in a bundle and witness-shape in a witness bundle."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, change, desc in [("verification-material-not-object", lambda b: b.__setitem__("verificationMaterial", []),
+                                "a verificationMaterial that is a list"),
+                               ("public-keys-not-list", lambda b: b["verificationMaterial"].__setitem__("publicKeys", {}),
+                                "a publicKeys that is an object")]:
+        b = copy.deepcopy(three)
+        change(b)
+        write("negative", f"neg-{name}", fixture("bundle", f"Design 10 step 2: a bundle with {desc}.", b, "envelope-shape", artifacts=ART))
+    env, sigs = envelope(statement())
+    wb = witness_bundle(C.sha(sigs[0]))
+    wa = witness_bundle(C.sha(sigs[0]))
+    wa["verificationMaterial"]["publicKeys"][0]["alg"] = "x"
+    write("negative", "neg-witness-public-key-alg", fixture(
+        "bundle", "Design 10 step 2: a witness bundle whose only key has alg \"x\"; a malformed listed key in a witness bundle is "
+        "witness-shape.", bundle_of(env, [tsa(sigs[0]), evidence("traceweave-witness", sigs[0], "witness", {"bundle": wa})]),
+        "witness-shape", artifacts=ART))
+    wb["verificationMaterial"]["publicKeys"] = {}
+    write("negative", "neg-witness-public-keys-not-list", fixture(
+        "bundle", "Design 6.2: a witness bundle whose publicKeys is an object; a fault inside a witness bundle is witness-shape.",
+        bundle_of(env, [tsa(sigs[0]), evidence("traceweave-witness", sigs[0], "witness", {"bundle": wb})]), "witness-shape", artifacts=ART))
+
+
+def build_open_certificate_digest():
+    """Design 6.2: a placeholder token's signerCertificate.sha256 is a required string."""
+    three = json.loads((HERE / B3).read_text())["object"]
+    for name, change, desc in [("missing", lambda c: c.pop("sha256"), "no sha256"), ("not-string", lambda c: c.__setitem__("sha256", 1),
+                                                                                    "a sha256 that is a number")]:
+        b = copy.deepcopy(three)
+        change(b["timeEvidence"][0]["rfc3161"]["signerCertificate"])
+        write("negative", f"neg-placeholder-certificate-sha256-{name}", fixture(
+            "bundle", f"Design 6.2: a placeholder RFC 3161 evidence whose signerCertificate has {desc}.", b, "evidence-shape", artifacts=ART))
+
+
+def build_open_statement_shape():
+    """Design 4: the registration statement's fields the verifiers read differently."""
+    for name, changes, code, desc in [
+            ("subject-name-missing", {"subject.0.name": DELETE}, "statement-shape", "a subject with no name"),
+            ("subject-name-number", {"subject.0.name": 1}, "statement-shape", "a subject name that is a number"),
+            ("content-kind-empty", {"predicate.contentKind": ""}, "statement-shape", "an empty contentKind"),
+            ("catalogue-profile-id-empty", {"predicate.catalogue.profile.id": ""}, "statement-shape", "an empty catalogue profile id"),
+            ("implementation-name-empty", {"predicate.implementation.name": ""}, "provenance-shape", "an empty implementation name"),
+            ("catalogue-not-object", {"predicate.catalogue": "sha256-salted-catalogue-v1"}, "statement-shape", "a catalogue that is a string"),
+            ("subject-extra-key", {"subject.0.note": "x"}, "statement-shape", "a subject with a key its shape does not list"),
+            ("possession-extra-key", {"predicate.possession.0.note": "x"}, "statement-shape", "a possession entry with an extra key"),
+            ("implementation-extra-key", {"predicate.implementation.note": "x"}, "provenance-shape", "an implementation with an extra key")]:
+        b, _ = three_roots(statement(**changes))
+        write("negative", f"neg-{name}", fixture("bundle", f"Design 4: the signed statement has {desc}.", b, code, artifacts=ART))
+
+
+def build_open_key_event_predicate():
+    """Design 8: a key event's predicate is closed; an event never carries another event's field."""
+    for name, extra, desc in [("key-event-predicate-extra-key", {"note": "x"}, "an extra key"),
+                              ("key-event-retired-with-successor", {"successorPublicKeyHex": NEXT[2].hex()},
+                               "successorPublicKeyHex, which belongs only to a rotation")]:
+        kst = {"_type": C.STATEMENT_TYPE, "subject": [{"name": "key", "digest": {"sha256": C.sha(CREATOR[2])}}],
+               "predicateType": C.KEY_EVENT_TYPE, "predicate": {"eventVersion": C.KEY_EVENT_VERSION, "keyid": CREATOR[1], "event": "retired", **extra}}
+        kenv, ksigs = envelope(kst)
+        write("negative", f"neg-{name}", fixture(
+            "key-event", f"Design 8 and 10 step 1: a signed retirement whose predicate carries {desc}. The key-event predicate is closed, "
+            "so the event is key-event-shape and is never applied.",
+            bundle_of(kenv, [tsa(ksigs[0], "a", "2026-11-25T00:00:00Z"), ots(ksigs[0], "2026-11-25T01:00:00Z")]), "key-event-shape"))
+
+
+def build_key_event_unlisted_root():
+    """Design 10 step 1: a real token or proof under a root the policy does not list is never read, in a key-event bundle as in
+    a registration bundle."""
+    real = json.loads((HERE / "fixtures/bundle-real.json").read_text())["object"]
+    ots_tok = base64.b64decode(real["timeEvidence"][1]["token"])
+    i = len(C.RF.OTS_MAGIC)
+    kb, _ = key_event("retired")
+    ev = real_evidence("opentimestamps", base64.b64decode(kb["envelope"]["signatures"][0]["sig"]), ots_tok[:i] + b"\x02" + ots_tok[i + 1:])
+    ev["root"]["anchorSha256"] = "ab" * 32
+    kb["timeEvidence"].append(ev)
+    rel = "aux/key-event-retired-real-unlisted-root.json"
+    write("aux", "key-event-retired-real-unlisted-root", fixture(
+        "key-event", "A retirement of the creator key with its two placeholders and a real proof with version 2, under a root the "
+        "policy does not list.", kb))
+    write("fixtures", "verification-result-key-event-real-unlisted-root-unread", fixture(
+        "verification-result", "Design 10 step 1: the key event's real proof is under a root the policy does not list, so it is "
+        "`untrusted-root` and never read, and version 2 (which would be evidence-shape) is not seen; the event is applied with the "
+        "placeholders' bound.", result_for(B3, events=[rel]), keyEvents=[rel], bundle=B3, artifacts=ART))
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
+    build_numbers()
+    build_times()
+    build_fields()
+    build_label_fields()
+    build_inputs_shared()
+    build_witness_bounds()
+    build_key_event_fields()
+    build_no_claimed_time()
+    build_open_cap_before_expiry()
+    build_open_renewal_cycles()
+    build_open_witness_renewal()
+    build_open_witness_groups()
+    build_open_witness_faults()
+    build_open_witness_line()
+    build_open_key_event_invalid_signature()
+    build_open_placeholder_expired()
+    build_open_key_event_codes()
+    build_open_simulated()
+    build_open_extra_keys()
+    build_open_real_notice()
+    build_open_witness_predicate()
+    build_open_root_not_object()
+    build_open_empty_type()
+    build_open_evidence_cap()
+    build_open_refusal_order()
+    build_open_placeholder_notice()
+    build_open_policy_types()
+    build_open_time_evidence_list()
+    build_open_verification_material()
+    build_open_certificate_digest()
+    build_open_statement_shape()
+    build_open_key_event_predicate()
+    build_key_event_unlisted_root()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

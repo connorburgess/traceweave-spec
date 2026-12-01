@@ -92,6 +92,7 @@ UNEXPECTED = []  # exceptions check_real_evidence turned into evidence-shape; em
 # Safety limits (design 10 step 1 and 6.3), as the Rust and Go verifiers enforce them.
 MAX_SAFE_INTEGER = 2 ** 53 - 1          # minConfirmations (from 1) and a checkpoint height (from 0)
 MAX_SIGNATURES_PER_ENVELOPE = 64        # more is envelope-shape
+MAX_TIME_EVIDENCES = 256                # per bundle, counting those in witness bundles; more is envelope-shape
 MAX_WITNESS_EVIDENCES = 64              # per bundle, counting those nested in witness bundles; more is witness-shape
 MAX_BUNDLE_BYTES = 16 << 20             # a bundle or key-event bundle file; more is input-too-large
 MAX_POLICY_BYTES = 1 << 20              # a policy file; more is input-too-large
@@ -104,12 +105,12 @@ EVIDENCE_OUTCOMES = {"valid", "invalid", "wrong-target", "pending", "untrusted-r
                      "placeholder", "placeholder-assumed-valid"}
 COUNTED = ("valid", "placeholder-assumed-valid")
 
-HEX64 = re.compile(r"^[0-9a-f]{64}$")
-HEX40 = re.compile(r"^[0-9a-f]{40}$")
-HEX16 = re.compile(r"^[0-9a-f]{16}$")
+HEX64 = re.compile(r"[0-9a-f]{64}\Z")
+HEX40 = re.compile(r"[0-9a-f]{40}\Z")
+HEX16 = re.compile(r"[0-9a-f]{16}\Z")
 OID = re.compile(r"^[0-2](\.(0|[1-9][0-9]*))+$")
 SUBJECT_NAME = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
-TIME = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z\Z")  # ASCII digits only, nothing after the Z
 SINGLE_VERDICT_KEYS = {"authentic", "isauthentic", "verdict", "overall", "overallresult", "verified"}
 AUTHORSHIP_KEYS = {"author", "authorship", "owner", "ownership", "creator", "original", "originality"}
 # Closed lists (design section 4.6).
@@ -225,7 +226,8 @@ def check_ai_use(ai, out):
     authorship = {k for k in ai if k.lower() in AUTHORSHIP_KEYS}
     if authorship:
         out.add("authorship-claim")
-    if "declared" not in ai or set(ai) - {"declared", "tool"} - authorship or ai["declared"] not in AI_USE:
+    if "declared" not in ai or set(ai) - {"declared", "tool"} - authorship or not isinstance(ai["declared"], str) \
+            or ai["declared"] not in AI_USE:
         out.add("ai-use-shape")
         return
     if "tool" in ai:
@@ -412,13 +414,15 @@ def strict_loads(text):
     def integer(digits):
         # An integer of more than JSON_INT_DIGITS digits is read as +-10^JSON_INT_DIGITS, which is past every range a
         # field allows, so it is refused like any out-of-range value; reading it exactly would take more than linear
-        # time (and Python refuses it).
+        # time (and Python refuses it). `-0` is kept apart from 0, as every number field refuses it.
+        if digits == "-0":
+            return NegativeZero()
         if len(digits) - digits.startswith("-") <= JSON_INT_DIGITS:
             return int(digits)
         return -JSON_INT_HUGE if digits.startswith("-") else JSON_INT_HUGE
 
     try:
-        return json.loads(text, object_pairs_hook=pairs, parse_constant=constant, parse_int=integer)
+        return json.loads(text, object_pairs_hook=pairs, parse_constant=constant, parse_int=integer, parse_float=NotInteger)
     except RecursionError:
         raise ValueError("JSON nested too deeply to read") from None
 
@@ -428,11 +432,35 @@ JSON_INT_HUGE = 10 ** JSON_INT_DIGITS
 JSON_MAX_DEPTH = 64  # as both verifiers: a bundle, policy, key event or statement nested deeper is not strict JSON
 
 
-def json_depth_ok(value):
-    """Whether a JSON value nests objects and arrays at most JSON_MAX_DEPTH deep, the top level counting as 1."""
+class NegativeZero(int):
+    """The JSON number `-0`: equal to 0, but refused by every number field (count)."""
+
+    def __new__(cls):
+        return super().__new__(cls, 0)
+
+    def __reduce__(self):  # so a copied document keeps -0
+        return (NegativeZero, ())
+
+
+class NotInteger(str):
+    """A JSON number with a fraction or an exponent, such as 1.0, 1e0 or 2.5, kept as its text. A document holding
+    one is not strict JSON (json_strict_ok)."""
+
+
+def count(value, lowest, highest):
+    """Whether a JSON value is a plain integer from `lowest` to `highest`: not a boolean, not `-0`, no fraction or
+    exponent. Every number field is read this way, as in both verifiers."""
+    return isinstance(value, int) and not isinstance(value, (bool, NegativeZero)) and lowest <= value <= highest
+
+
+def json_strict_ok(value):
+    """Whether a JSON value is strict JSON for a document: objects and arrays nested at most JSON_MAX_DEPTH deep, the
+    top level counting as 1, and no number with a fraction or an exponent."""
     stack = [(value, 1)]
     while stack:
         item, depth = stack.pop()
+        if isinstance(item, NotInteger):
+            return False
         if isinstance(item, (dict, list)):
             if depth > JSON_MAX_DEPTH:
                 return False
@@ -584,13 +612,16 @@ def shape(obj, spec, code, out):
 # ------------------------------------------------------------------ statements
 
 def check_statement(st, artifacts, out):
-    if not isinstance(st, dict) or set(st) != {"_type", "subject", "predicateType", "predicate"}:
+    if not isinstance(st, dict) or set(st) - {"_type", "subject", "predicateType", "predicate"}:
         out.add("statement-shape")
         return
-    if st["_type"] != STATEMENT_TYPE:
+    if st.get("_type") != STATEMENT_TYPE:
         out.add("statement-shape")
-    if st["predicateType"] != PREDICATE_TYPE:
-        out.add("predicate-type")
+    if st.get("predicateType") != PREDICATE_TYPE:
+        out.add("predicate-type")  # missing or another type (design 4.6)
+        return
+    if "subject" not in st or "predicate" not in st:
+        out.add("statement-shape")
         return
     subjects = st["subject"]
     if not isinstance(subjects, list) or not 1 <= len(subjects) <= 64:
@@ -598,11 +629,14 @@ def check_statement(st, artifacts, out):
         return
     seen = set()
     for s in subjects:
-        if not isinstance(s, dict) or set(s) != {"name", "digest"} or not isinstance(s["digest"], dict) \
-                or set(s["digest"]) != {"sha256"} or not HEX64.match(str(s["digest"]["sha256"])):
+        if not isinstance(s, dict) or "digest" not in s or set(s) - {"name", "digest"} or not isinstance(s["digest"], dict) \
+                or set(s["digest"]) != {"sha256"} or not isinstance(s["digest"]["sha256"], str) or not HEX64.fullmatch(s["digest"]["sha256"]):
             out.add("statement-shape")
             return
-        if not SUBJECT_NAME.match(str(s["name"])):
+        if not isinstance(s.get("name"), str):
+            out.add("statement-shape")  # design 4.1: a name that is missing or not a string is malformed
+            return
+        if not SUBJECT_NAME.match(s["name"]):
             out.add("subject-name")
         if s["digest"]["sha256"] in seen:
             out.add("statement-shape")
@@ -617,26 +651,28 @@ def check_statement(st, artifacts, out):
         if key in TIME_KEYS:
             out.add("time-in-statement")
     allowed = {"registrationVersion", "contentKind", "nonce", "possession", "catalogue", "implementation", "specCommit", "claims"}
-    required = {"registrationVersion", "contentKind", "nonce", "possession", "implementation", "specCommit"}
+    required = {"registrationVersion", "contentKind", "possession"}
     if not required <= set(pred) or set(pred) - allowed - FORBIDDEN_KEYS - TIME_KEYS:
         out.add("statement-shape")
         return
-    if pred["registrationVersion"] != REGISTRATION_VERSION or pred["contentKind"] not in ("text", "source-code", "image", "other"):
+    # contentKind is a string; its value is the registrant's description and is not checked (design 4.1).
+    if pred["registrationVersion"] != REGISTRATION_VERSION or not isinstance(pred["contentKind"], str) or not pred["contentKind"]:
         out.add("statement-shape")
-    nonce = pred["nonce"]
+    nonce = pred.get("nonce")
     if not isinstance(nonce, str) or not HEX64.fullmatch(nonce) or nonce == "0" * 64:
-        out.add("nonce-invalid")
+        out.add("nonce-invalid")  # missing, too
         nonce = None
-    impl = pred["implementation"]
-    if not isinstance(impl, dict) or set(impl) != {"name", "version", "commit"} or not HEX40.match(str(impl.get("commit"))) \
-            or not HEX40.match(str(pred["specCommit"])):
-        out.add("provenance-shape")
+    impl = pred.get("implementation")
+    if not isinstance(impl, dict) or set(impl) != {"name", "version", "commit"} or not isinstance(impl["name"], str) \
+            or not isinstance(impl["version"], str) or not impl["name"] or not impl["version"] or not isinstance(impl["commit"], str) or not HEX40.fullmatch(impl["commit"]) \
+            or not isinstance(pred.get("specCommit"), str) or not HEX40.fullmatch(pred["specCommit"]):
+        out.add("provenance-shape")  # missing, too
     poss = pred["possession"]
     if not isinstance(poss, list) or len(poss) != len(subjects):
         out.add("statement-shape")
         poss = []
     for i, entry in enumerate(poss):
-        if not isinstance(entry, dict) or set(entry) != {"subjectIndex", "scheme", "sha256"} or entry["subjectIndex"] != i \
+        if not isinstance(entry, dict) or set(entry) != {"subjectIndex", "scheme", "sha256"} or not count(entry["subjectIndex"], i, i) \
                 or entry["scheme"] != POSSESSION_SCHEME or not HEX64.match(str(entry["sha256"])):
             out.add("statement-shape")
             continue
@@ -644,13 +680,19 @@ def check_statement(st, artifacts, out):
             out.add("possession-mismatch")
     if "catalogue" in pred:
         cat = pred["catalogue"]
-        if not isinstance(cat, dict) or set(cat) != {"scheme", "sha256", "profile"} or not HEX64.match(str(cat.get("sha256"))):
+        prof = cat.get("profile") if isinstance(cat, dict) else None
+        if not isinstance(cat, dict):
             out.add("statement-shape")
-        elif cat["scheme"] != CATALOGUE_SCHEME:
-            out.add("catalogue-unsalted")
+        elif cat.get("scheme") != CATALOGUE_SCHEME:
+            out.add("catalogue-unsalted")  # the scheme is read first; missing, too
+        elif set(cat) != {"scheme", "sha256", "profile"} or not isinstance(cat["sha256"], str) or not HEX64.fullmatch(cat["sha256"]) \
+                or not isinstance(prof, dict) or set(prof) != {"configSha256", "id", "version"} \
+                or not isinstance(prof["configSha256"], str) or not HEX64.fullmatch(prof["configSha256"]) \
+                or not isinstance(prof["id"], str) or not isinstance(prof["version"], str) or not prof["id"] or not prof["version"]:
+            out.add("statement-shape")
     if "claims" in pred:
         claims = pred["claims"]
-        if not isinstance(claims, dict) or set(claims) - {"createdAt", "aiUse"} or not claims \
+        if not isinstance(claims, dict) or set(claims) - {"createdAt", "aiUse"} \
                 or ("createdAt" in claims and not is_time(claims["createdAt"])):
             out.add("statement-shape")
         elif "aiUse" in claims:
@@ -664,18 +706,19 @@ def check_statement(st, artifacts, out):
 
 def read_keys(material, out):
     keys = {}
-    entries = material.get("publicKeys") if isinstance(material, dict) else None
-    if not isinstance(entries, list) or not entries:
+    entries = material.get("publicKeys") if isinstance(material, dict) and set(material) == {"publicKeys"} else None
+    if not isinstance(entries, list):
         out.add("envelope-shape")
         return keys
     for k in entries:
-        if not isinstance(k, dict) or set(k) != {"keyid", "alg", "publicKeyHex"} or k["alg"] != "ed25519":
+        # Design 10 step 2: each entry is {keyid, alg: "ed25519", publicKeyHex: 64 lowercase hex digits}. The keyid is
+        # only a lookup hint, so one that is not the key's own hint names no signature's key (unknown-key); an empty
+        # list leaves every signature unknown-key. Both verifiers read keys this way.
+        if not isinstance(k, dict) or set(k) != {"keyid", "alg", "publicKeyHex"} or not isinstance(k["keyid"], str) \
+                or k["alg"] != "ed25519" or not isinstance(k["publicKeyHex"], str) or not HEX64.fullmatch(k["publicKeyHex"]):
             out.add("envelope-shape")
             continue
-        pub = bytes.fromhex(k["publicKeyHex"])
-        if keyid(pub) != k["keyid"]:
-            out.add("envelope-shape")
-        keys[k["keyid"]] = pub
+        keys.setdefault(k["keyid"], bytes.fromhex(k["publicKeyHex"]))
     return keys
 
 
@@ -692,8 +735,8 @@ def open_envelope(env, keys, out):
         return None
     sig_bytes, outcomes, kids, digests = [], [], [], []
     for s in sigs:
-        raw = b64d(s.get("sig")) if isinstance(s, dict) else None
-        if raw is None or set(s) - {"keyid", "sig"}:
+        raw = b64d(s.get("sig")) if isinstance(s, dict) and isinstance(s.get("sig"), str) else None
+        if raw is None or set(s) - {"keyid", "sig"} or not isinstance(s.get("keyid"), str):
             out.add("envelope-shape")
             return None
         sig_bytes.append(raw)
@@ -701,8 +744,7 @@ def open_envelope(env, keys, out):
         pub = keys.get(s.get("keyid"))
         digests.append(sha(pub) if pub else None)
         if pub is None:
-            outcomes.append("unknown-key")
-            out.add("signature-invalid")
+            outcomes.append("unknown-key")  # an outcome, not a fault: the signature keeps its bounds (design 10 step 10)
         elif ed25519_verify(pub, pae(PAYLOAD_TYPE, payload), raw):
             outcomes.append("valid")
         else:
@@ -714,13 +756,16 @@ def open_envelope(env, keys, out):
     try:
         st = strict_loads(payload.decode("utf-8"))
     except Dup:
+        out.discard("signature-invalid")  # signature-invalid is reported only when nothing else is wrong (both verifiers)
         out.add("duplicate-key")
         return None
     except (ValueError, UnicodeDecodeError):
+        out.discard("signature-invalid")
         out.add("statement-shape")
         return None
-    if not json_depth_ok(st):
-        out.add("statement-shape")  # not strict JSON: nested more than 64 levels deep
+    if not json_strict_ok(st):
+        out.discard("signature-invalid")
+        out.add("statement-shape")  # not strict JSON: nested more than 64 levels deep, or a fraction or exponent
         return None
     return payload, st, sig_bytes, outcomes, kids, digests
 
@@ -733,7 +778,7 @@ def token_bytes(ev):
     return str(ev.get("token")).encode("utf-8")
 
 
-def check_evidence(ev, sig_bytes, out, tokens=None, policy=None):
+def check_evidence(ev, sig_bytes, out, tokens=None, policy=None, own=None):
     """Structural, target and producer-obligation checks (design section 6). Returns a summary dict or None.
     With a policy, the evidences inside a witness bundle have their files read in turn (check_witness_bundle)."""
     base = {"evidenceVersion", "type", "placeholder", "notice", "target", "root", "token"}
@@ -742,50 +787,79 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None):
         out.add("evidence-shape")
         return None
     root_kind, body_key = EVIDENCE_TYPES[ev["type"]]
+    if not isinstance(ev.get("placeholder"), bool):
+        out.add("evidence-shape")
+        return None
+    if not isinstance(ev.get("token"), str):
+        out.add("evidence-shape")  # design 6.2: a token that is missing or not a string is malformed, not mislabelled
+        return None
+    if ev["placeholder"] and isinstance(ev.get("notice"), str) and not (
+            ev["notice"].startswith("PLACEHOLDER") and ev["token"].startswith("PLACEHOLDER")):
+        out.add("placeholder-unlabelled")  # labelled placeholder, but not one (a real token, for example)
+        return None
+    if not ev["placeholder"] and (ev["token"].startswith("PLACEHOLDER") or str(ev.get("notice")).startswith("PLACEHOLDER")):
+        out.add("placeholder-unlabelled")  # placeholder data labelled real
+        return None
     real = ev.get("placeholder") is False
     extra = set(ev) - base
     allowed_extra = ({"request"} if ev["type"] == "rfc3161" else set()) if real else {body_key, "statedTime"}
-    if not base <= set(ev) or extra - allowed_extra:
-        out.add("evidence-shape")
+    if not base - {"root"} <= set(ev) or extra - allowed_extra:
+        out.add("evidence-shape")  # a missing root is read with the root, after the target (root-not-anchored)
+        return None
+    if not isinstance(ev["notice"], str):
+        out.add("evidence-shape")  # design 6.2: a notice that is not a string is malformed, placeholder or real
         return None
     if real:
-        if ev["notice"] != REAL_NOTICE or ev["type"] not in ("rfc3161", "opentimestamps"):
+        # Design 6.2: a real evidence's notice is any string and is not interpreted (the vectors carry REAL_NOTICE).
+        if ev["type"] not in ("rfc3161", "opentimestamps"):
             out.add("placeholder-unlabelled")
-    elif ev["placeholder"] is not True or ev["notice"] != PLACEHOLDER_NOTICE or not str(ev["token"]).startswith("PLACEHOLDER"):
+    elif not isinstance(ev["notice"], str) or not ev["notice"].startswith("PLACEHOLDER"):
         out.add("placeholder-unlabelled")
-    tgt, root = ev["target"], ev["root"]
+    tgt, root = ev["target"], ev.get("root")
+    wrong_target = False
     if isinstance(tgt, dict) and tgt.get("kind") == "evidence-token" and ev["type"] == "rfc3161" and tokens is not None:
-        if set(tgt) != {"kind", "evidenceIndex", "sha256"} or not isinstance(tgt["evidenceIndex"], int) \
-                or not 0 <= tgt["evidenceIndex"] < len(tokens):
+        if set(tgt) != {"kind", "evidenceIndex", "sha256"} or not count(tgt["evidenceIndex"], 0, len(tokens) - 1) \
+                or tgt["evidenceIndex"] == own or not isinstance(tgt["sha256"], str) or not HEX64.fullmatch(tgt["sha256"]):
             out.add("evidence-shape")
             return None
         target = ("evidence", tgt["evidenceIndex"])
         if tokens[tgt["evidenceIndex"]] is None or sha(tokens[tgt["evidenceIndex"]]) != tgt["sha256"]:
             out.add("evidence-wrong-target")
+            wrong_target = True
     elif not isinstance(tgt, dict) or set(tgt) != {"kind", "signatureIndex", "sha256"} or tgt["kind"] != "dsse-signature" \
-            or not isinstance(tgt["signatureIndex"], int) or not 0 <= tgt["signatureIndex"] < len(sig_bytes):
+            or not count(tgt["signatureIndex"], 0, len(sig_bytes) - 1) \
+            or not isinstance(tgt["sha256"], str) or not HEX64.fullmatch(tgt["sha256"]):
         out.add("evidence-shape")
         return None
     else:
         target = ("sig", tgt["signatureIndex"])
         if sha(sig_bytes[tgt["signatureIndex"]]) != tgt["sha256"]:
             out.add("evidence-wrong-target")
+            wrong_target = True
+    if wrong_target:
+        return None  # design 10 step 1: within one evidence, the target is checked before its root, body, token or proof
+    if policy is not None:
+        read_needed_files([ev], policy)  # design 10 step 1: after the target, before the token or proof (PolicyFileError)
     if not isinstance(root, dict) or set(root) != {"kind", "anchorSha256"} or not HEX64.match(str(root.get("anchorSha256"))):
         out.add("root-not-anchored")
         return None
-    if root["kind"] != root_kind:
-        out.add("evidence-shape")
+    if not isinstance(root["kind"], str):
+        out.add("root-not-anchored")
         return None
-    s = {"type": ev["type"], "target": target, "anchors": [root["anchorSha256"]], "kind": root_kind, "pending": False,
+    # A root kind that is not the evidence type's names no root the policy can list for it: `untrusted-root`.
+    s = {"type": ev["type"], "target": target, "anchors": [root["anchorSha256"]], "kind": root["kind"], "pending": False,
          "time": None, "accuracy": None, "policyOid": None, "cert": None, "real": real, "inner": None}
     if "statedTime" in ev:
         out.add("log-time-claimed" if ev["type"] == "rekor-v2" else "evidence-shape")
         return None
     if real:
+        if policy is not None and PolicyView.of(policy).root(root["anchorSha256"], root["kind"]) is None:
+            return s  # design 10 step 1: no listed root, so its token or proof is never read (`untrusted-root`)
         return check_real_evidence(ev, tgt["sha256"], s, out)
     body = ev.get(body_key)
     if ev["type"] == "rekor-v2":
-        if not isinstance(body, dict) or set(body) - {"logIndex"}:
+        # Design 6.2: logIndex is required, an integer from 0 to 2^63 - 1 (a Rekor v2 log index is a signed 64-bit integer).
+        if not isinstance(body, dict) or set(body) != {"logIndex"} or not count(body["logIndex"], 0, 2**63 - 1):
             out.add("evidence-shape")
             return None
         return s
@@ -809,22 +883,23 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None):
         except ValueError:
             out.add("evidence-shape")  # not a valid date
             return None
-        seconds = block.timestamp() + int(OTS_MARGIN.total_seconds())
-        if seconds > MAX_NOT_AFTER:
-            out.add("evidence-shape")  # design 6.2 step 11: a bound past 9999-12-31T23:59:59Z
-            return None
-        s["time"] = RF.Instant(seconds)
+        s["time"] = RF.Instant(block.timestamp() + int(OTS_MARGIN.total_seconds()))  # a bound past 9999: _final
         return s
     req = {"genTime", "policyOid", "nonce", "requestNonce", "signerCertificate"}
+    # A placeholder's policyOid, nonces and certificate digest are strings compared as written; their form is not
+    # checked, as in both verifiers.
     if not req <= set(body) or set(body) - req - {"accuracySeconds"} or not TIME.match(str(body["genTime"])) \
-            or not OID.match(str(body["policyOid"])) or not HEX16.match(str(body["nonce"])) or not HEX16.match(str(body["requestNonce"])) \
-            or not isinstance(body.get("accuracySeconds", 0), int) or isinstance(body.get("accuracySeconds"), bool) \
-            or not 0 <= body.get("accuracySeconds", 0) <= MAX_SAFE_INTEGER or not isinstance(body["signerCertificate"], dict) \
+            or not all(isinstance(body[k], str) for k in ("policyOid", "nonce", "requestNonce")) \
+            or not isinstance(body["signerCertificate"], dict) \
             or set(body["signerCertificate"]) != {"notBefore", "notAfter", "sha256"} \
             or not all(TIME.match(str(body["signerCertificate"][k])) for k in ("notBefore", "notAfter")) \
-            or not HEX64.match(str(body["signerCertificate"]["sha256"])):
+            or not isinstance(body["signerCertificate"]["sha256"], str):
         out.add("evidence-shape")
         return None
+    if "accuracySeconds" in body and not count(body["accuracySeconds"], 0, MAX_SAFE_INTEGER):
+        # Refused as evidence-shape, but only after every other fault of the evidence list and of the key events,
+        # as both verifiers do; also on evidence whose accuracy is never used (outcomes_for, LateShape).
+        s["late"] = True
     if body["nonce"] != body["requestNonce"]:
         out.add("tsa-nonce-mismatch")
     try:
@@ -833,7 +908,7 @@ def check_evidence(ev, sig_bytes, out, tokens=None, policy=None):
     except ValueError:
         out.add("evidence-shape")  # not a valid date
         return None
-    s.update(time=gen, accuracy=body.get("accuracySeconds"), policyOid=body["policyOid"],
+    s.update(time=gen, accuracy=body.get("accuracySeconds") if not s.get("late") else None, policyOid=body["policyOid"],
              cert=(nb, na),
              pathCerts=[body["signerCertificate"]["sha256"]])
     return s
@@ -881,21 +956,33 @@ def check_real_evidence(ev, target_sha, s, out):
 
 def check_witness_evidence(body, target_sha, s, out, policy=None):
     """A hosted witness's statement as time evidence (S4): its bound comes from its own TSA token, so it
-    depends on two anchors: the witness key and that TSA."""
+    depends on two anchors: the witness key and the TSA of the candidate that gives the bound (set in _outcome)."""
     if set(body) != {"bundle"}:
         out.add("evidence-shape")
         return None
     inner_out = set()
     w = check_witness_bundle(body["bundle"], target_sha, inner_out, policy)
     out.update(inner_out)
-    if w is None or not w["inner"]:
-        return None
+    if w is None:
+        return None  # a witness with no candidate is still read: its outcome is invalid (_outcome)
     if w["keyDigest"] != s["anchors"][0]:
         out.add("evidence-shape")
         return None
     s["inner"] = w["inner"]
-    s["anchors"] = s["anchors"] + [e["anchors"][0] for e in w["inner"]]
+    s["all"], s["cand"] = w["all"], w["cand"]
+    s["late"] = w["late"]
     return s
+
+
+def evidence_count(evidences):
+    """Time evidences in a list, counting those in witness bundles at any depth."""
+    n = 0
+    for ev in evidences if isinstance(evidences, list) else []:
+        n += 1
+        if isinstance(ev, dict) and ev.get("type") == "traceweave-witness":
+            inner = ev.get("witness", {}).get("bundle", {}) if isinstance(ev.get("witness"), dict) else {}
+            n += evidence_count(inner.get("timeEvidence") if isinstance(inner, dict) else None)
+    return n
 
 
 def witness_count(evidences):
@@ -910,8 +997,8 @@ def witness_count(evidences):
 
 def check_bundle(bundle, artifacts, out, statement_check=None, policy=None):
     statement_check = statement_check or check_statement
-    if not json_depth_ok(bundle):
-        out.add("envelope-shape")  # not strict JSON: nested more than 64 levels deep
+    if not json_strict_ok(bundle):
+        out.add("envelope-shape")  # not strict JSON: nested more than 64 levels deep, or a fraction or exponent
         return None
     if not isinstance(bundle, dict) or set(bundle) != {"bundleVersion", "envelope", "verificationMaterial", "timeEvidence"} \
             or bundle["bundleVersion"] != BUNDLE_VERSION or not isinstance(bundle["timeEvidence"], list):
@@ -928,8 +1015,13 @@ def check_bundle(bundle, artifacts, out, statement_check=None, policy=None):
     if witness_count(bundle["timeEvidence"]) > MAX_WITNESS_EVIDENCES:
         out.add("witness-shape")
         return None
+    if evidence_count(bundle["timeEvidence"]) > MAX_TIME_EVIDENCES:
+        out.add("envelope-shape")  # design 10 step 1: at most 256 time evidences, nested ones included, after the witness count
+        return None
     tokens = [token_bytes(ev) for ev in bundle["timeEvidence"]]
     evidence = check_evidences(bundle["timeEvidence"], sig_bytes, out, tokens, None if policy is None else PolicyView.of(policy))
+    if out - {"signature-invalid", "subject-mismatch", "possession-mismatch"}:
+        out.discard("signature-invalid")  # design 10: a signature that does not verify is reported only when nothing else is
     return {"payload": payload, "statement": st, "sigs": sig_bytes, "sigOutcomes": sig_outcomes, "keyids": kids,
             "keyDigests": digests, "keys": keys, "evidence": evidence}
 
@@ -957,6 +1049,8 @@ class PolicyFileError(VerificationShape):
 
 
 def policy_file(rel, limit):
+    if not isinstance(rel, str) or not rel:
+        raise PolicyFileError(repr(rel))  # a file name that is not a non-empty string names no file that can be read
     try:
         return read_capped(HERE / str(rel), limit)
     except (OSError, TooLarge) as exc:
@@ -968,15 +1062,14 @@ NEEDED_FILE = {"rfc3161": ("rootCertificate", MAX_ROOT_CERTIFICATE_BYTES), "open
 
 def check_evidences(evidences, sig_bytes, out, tokens, policy):
     """Design 10 step 1: evidences are taken in order and the first one refused stops the run, in a bundle and
-    in a witness bundle alike. With a policy, each evidence's needed file is read as soon as its root is found,
-    before its token or proof (PolicyFileError propagates for a file; a token or proof refusal leaves its code in
-    `out`); a witness evidence's own evidences are read one at a time as they are reached."""
+    in a witness bundle alike. With a policy, each evidence's needed file is read in check_evidence after the
+    evidence's own fields (labels included) and its target, before its token or proof (PolicyFileError propagates
+    for a file; a token or proof refusal leaves its code in `out`); a witness evidence's own evidences are read one
+    at a time as they are reached."""
     summaries = []
     for ev in evidences:
-        if policy is not None:
-            read_needed_files([ev], policy)
         before = set(out)
-        summaries.append(check_evidence(ev, sig_bytes, out, tokens, policy))
+        summaries.append(check_evidence(ev, sig_bytes, out, tokens, policy, own=len(summaries)))
         if out - before:
             break
     return summaries
@@ -992,11 +1085,13 @@ def read_needed_files(evidences, policy):
             continue
         root = ev.get("root")
         if ev.get("placeholder") is not False or not isinstance(ev.get("type"), str) or ev["type"] not in NEEDED_FILE \
-                or not isinstance(root, dict):
-            continue
+                or not isinstance(root, dict) or root.get("kind") != EVIDENCE_TYPES[ev["type"]][0]:
+            continue  # a root of another kind names no policy root, so its file is never read (untrusted-root)
         r = view.root(root.get("anchorSha256"), EVIDENCE_TYPES[ev["type"]][0])
         key, limit = NEEDED_FILE[ev["type"]]
-        if r is not None and key in r:
+        if r is not None:
+            if key not in r:
+                raise PolicyFileError(f"the root names no {key}")  # design 10 step 1: as a file that cannot be read
             view.file(r[key], limit)
 
 
@@ -1040,7 +1135,8 @@ class PolicyView:
         """The first revocationData entry for this anchor, or None."""
         if self._revocation_data is None:
             self._revocation_data = {}
-            for rd in self.policy["revocationData"]:
+            rds = self.policy.get("revocationData", [])
+            for rd in rds if isinstance(rds, list) else []:
                 if _hashable(rd["anchorSha256"]):
                     self._revocation_data.setdefault(rd["anchorSha256"], rd)
         return self._revocation_data.get(anchor) if _hashable(anchor) else None
@@ -1050,7 +1146,7 @@ class PolicyView:
         index = self._by_cert.get(id(rd))
         if index is None:
             index = {}
-            for rev in rd["revocations"]:
+            for rev in rd["revocations"] if isinstance(rd.get("revocations"), list) else []:  # not a list: none
                 index.setdefault(rev["certificateSha256"], []).append(rev)
             self._by_cert[id(rd)] = index
         return index.get(certificate_sha256, [])
@@ -1059,8 +1155,8 @@ class PolicyView:
         """Design 6.2 step 7: whether a listed policy OID matches a real token's DER (each entry encoded once) or
         equals a placeholder's string."""
         listed = root.get("policyOids", [])
-        if not isinstance(listed, list):  # not specified; kept as a plain scan
-            return any(RF.encode_oid(p) == policy_der for p in listed) if policy_der is not None else policy_oid in listed
+        # Design 6.3: policyOids that is not a list lists nothing, and an entry that is not a string never matches.
+        listed = [p for p in listed if isinstance(p, str)] if isinstance(listed, list) else []
         if policy_der is not None:
             ders = self._ders.get(id(root))
             if ders is None:
@@ -1127,10 +1223,25 @@ def evidence_outcome(i, summaries, policy, simulated, memo=None):
     return result
 
 
-def _final(e, simulated, not_after):
+class LateShape(VerificationShape):
+    """evidence-shape found late, as both verifiers find it: a placeholder accuracySeconds that is not a count, or a
+    placeholder bound past 9999-12-31T23:59:59Z. It is reported only if no other fault of the evidence list or of the
+    key events is (expected_result)."""
+
+
+class KeyEventFirst(Exception):
+    """A key event's fault, already in `out`, is reported before a late evidence-shape (LateShape)."""
+
+
+def _final(e, simulated, not_after, memo=None):
     if e["real"]:
         return "valid", not_after
-    return ("placeholder-assumed-valid", not_after) if simulated else ("placeholder", None)
+    if not simulated:
+        return "placeholder", None
+    if memo is not None and not_after is not None and not_after.timestamp() > MAX_NOT_AFTER:
+        memo["_late"] = True  # design 6.2 step 11: a placeholder bound past 9999-12-31T23:59:59Z, refused late
+        return "placeholder-assumed-valid", None
+    return "placeholder-assumed-valid", not_after
 
 
 def _outcome(i, e, summaries, policy, simulated, memo):
@@ -1147,21 +1258,28 @@ def _outcome(i, e, summaries, policy, simulated, memo):
     if root is None:
         return "untrusted-root", None
     if e["type"] == "traceweave-witness":
-        inner = e["inner"]
-        sub = list(inner)
-        best = None
-        for j, ie in enumerate(sub):
-            o, t = _outcome(None, ie, sub, policy, simulated, {"_view": view})
+        inner_memo = {"_view": view}
+        outs = _evaluate(e["all"], policy, simulated, inner_memo)  # renewals inside the witness bundle apply (6.6)
+        if inner_memo.get("_late"):
+            memo["_late"] = True
+        best = first = None
+        for j in e["cand"]:
+            o, t = outs[j]
+            first = first or o
             if o in COUNTED and t is not None and (best is None or t < best[1]):
-                best = (o, t)
+                best = (o, t, sub_anchor(e["all"][j]))
         if best is None:
-            return "invalid", None
-        return _final(e, simulated, best[1])
+            # No candidate counts: the witness has the first candidate's own outcome, as both verifiers give it.
+            return (first or "invalid"), None
+        # Design 6.3: the witness joins the group of the candidate that gives its bound (the earliest, the first
+        # listed among equal bounds), and no other candidate's.
+        e["anchors"] = e["anchors"][:1] + [best[2]]
+        return _final(e, simulated, best[1], memo)
     if e["type"] == "opentimestamps":
         if not e["real"]:
-            return _final(e, simulated, e["time"])
+            return _final(e, simulated, e["time"], memo)
         if "headerFile" not in root:
-            return "unsupported", None
+            raise PolicyFileError("the root names no headerFile")  # design 10 step 1
         try:
             chain = view.chain(root["headerFile"])
         except RF.Bad:
@@ -1187,7 +1305,7 @@ def _outcome(i, e, summaries, policy, simulated, memo):
                 continue
             if chain.headers[height][36:68] != commitment or not chain.header_ok(height):
                 continue
-            if height > cp["height"] - root["minConfirmations"]:
+            if height > cp["height"] - root.get("minConfirmations", 1):
                 too_recent = True
                 continue
             qualifying.append(RF.header_time(chain.headers[height]) + OTS_MARGIN)
@@ -1195,7 +1313,7 @@ def _outcome(i, e, summaries, policy, simulated, memo):
             return "valid", min(qualifying)  # the earliest block time among the qualifying ones, not the lowest height
         return ("insufficient-confirmations" if too_recent else "invalid"), None
     if e["type"] == "rekor-v2":
-        return _final(e, simulated, None)
+        return _final(e, simulated, None, memo)
     # rfc3161, placeholder or real
     floor = e["exact"][0] if e["real"] else e["time"]
     data = view.revocation_data(e["anchors"][0])
@@ -1203,12 +1321,12 @@ def _outcome(i, e, summaries, policy, simulated, memo):
     def cert_revoked(sha256_hex):
         """Step 9 for one certificate: an entry naming it with no reasonCode or keyCompromise (RFC 3161 section 4
         items 1-2), or with a retained reason and revokedAt no later than genTime."""
-        return data is not None and any(rev["reasonCode"] not in RETAIN_REASONS or floor >= parse_time(rev["revokedAt"])
+        return data is not None and any(reason_of(rev) not in RETAIN_REASONS or floor >= parse_time(rev["revokedAt"])
                                         for rev in view.revocations(data, sha256_hex))
 
     if e["real"]:
         if "rootCertificate" not in root:
-            return "unsupported", None
+            raise PolicyFileError("the root names no rootCertificate")  # design 10 step 1
         try:
             root_cert = RF.Cert(view.file(root["rootCertificate"], MAX_ROOT_CERTIFICATE_BYTES))
         except RF.Bad:
@@ -1235,11 +1353,7 @@ def _outcome(i, e, summaries, policy, simulated, memo):
     # D5: an entry names one certificate (leaf or intermediate) by SHA-256 and applies only to paths through it.
     if any(cert_revoked(c) for c in e["pathCerts"]):
         return "revoked", None
-    accuracy = e["accuracy"] if e["accuracy"] is not None else root.get("accuracySeconds")
-    if not isinstance(accuracy, int) or isinstance(accuracy, bool) or accuracy < 0:
-        # A policy accuracySeconds that is not a non-negative integer is not specified, and the verifiers differ
-        # (one refuses the policy, one ignores the value); the reference ignores it.
-        accuracy = None
+    accuracy = e["accuracy"] if e["accuracy"] is not None else root.get("accuracySeconds")  # both checked when read
     if accuracy is None:
         return "unsupported", None
     # Step 11 (N1): notAfter = genTime + accuracy, rounded up to the whole second once, on the exact sum. It is
@@ -1249,7 +1363,7 @@ def _outcome(i, e, summaries, policy, simulated, memo):
         total = frac + (acc if acc is not None else accuracy)
         not_after = bound_time(whole.timestamp() + math.ceil(total))
     else:
-        not_after = bound_time(e["time"].timestamp() + accuracy)
+        not_after = RF.Instant(e["time"].timestamp() + accuracy)  # a placeholder bound past 9999 is refused late (_final)
     if parse_time(policy["verificationTime"]) > e["cert"][1]:
         # Renewal (design 6.6, RFC 4998 timestamp renewal): a valid token over this token's bytes,
         # bounded no later than the expiry of this token's TSA certificate.
@@ -1267,11 +1381,16 @@ def _outcome(i, e, summaries, policy, simulated, memo):
                 renewed = True
         if not renewed:
             return "expired-unrenewed", None
-    return _final(e, simulated, not_after)
+    return _final(e, simulated, not_after, memo)
+
+def sub_anchor(e):
+    return e["anchors"][0]
+
 
 def independence_classes(policy, counted):
-    """Union-find over the policy's independence groups (S4): an evidence that rests on several anchors
-    joins their groups, so two evidences sharing any group count once."""
+    """Union-find over the policy's independence groups (S4): a counted evidence that rests on several anchors
+    joins their groups, so two evidences sharing any group count once. Evidence that does not count never
+    merges groups (design 6.3)."""
     groups = {r["anchorSha256"]: r["independenceGroup"] for r in policy["timeRoots"]}
     parent = {}
 
@@ -1312,14 +1431,22 @@ RENEWAL_IN_PROGRESS = ("renewal-in-progress", None)  # never counted, never writ
 
 def outcomes_for(ctx, policy, simulated):
     """Every evidence's outcome. A renewal is evaluated before the evidence it renews, iteratively, so a chain of
-    renewals of any length needs no recursion. In a cycle of renewals (A renews B and B renews A, or A renews
-    itself) an evidence still being evaluated does not renew; the verifiers differ on such cycles."""
-    summaries = ctx["evidence"]
+    renewals of any length needs no recursion. A renewal of itself is evidence-shape when read. In a cycle of
+    renewals (A renews B and B renews A) an evidence still being evaluated does not renew, so no member of the
+    cycle is renewed by another (design 6.6)."""
+    memo = {}
+    result = _evaluate(ctx["evidence"], policy, simulated, memo)
+    if memo.get("_late") or any(e is not None and e.get("late") for e in ctx["evidence"]):
+        raise LateShape("a placeholder accuracy that is not a count, or a placeholder bound past 9999")
+    return result
+
+
+def _evaluate(summaries, policy, simulated, memo):
+    """Every outcome of one evidence list (a bundle's, or a witness bundle's), renewals first."""
     renewers = {}
     for j, other in enumerate(summaries):
         if other is not None and other["target"][0] == "evidence":
             renewers.setdefault(other["target"][1], []).append(j)
-    memo = {}
     for start in range(len(summaries)):
         if start in memo:
             continue
@@ -1349,32 +1476,44 @@ def load_events(event_paths, policy, simulated, out):
 def load_event_bundles(items, policy, simulated, out):
     """Items are (bundle object, file digest). Used by the fixtures and by the enumeration's loading sample."""
     evs = []
+    late = False
     for bundle, file_digest in items:
         sigs = bundle.get("envelope", {}).get("signatures") if isinstance(bundle, dict) and isinstance(bundle.get("envelope"), dict) else None
-        if not isinstance(sigs, list) or len(sigs) != 1:
+        if isinstance(sigs, list) and len(sigs) != 1:
             # F1: a key event carries exactly one signature. Envelope signatures are unsigned, so a
-            # prepended foreign signature must be a named rejection, never a silent re-attribution.
+            # prepended foreign signature must be a named rejection, never a silent re-attribution. An envelope or
+            # signatures field of the wrong type is envelope-shape, as in a registration bundle.
             out.add("key-event-signatures")
             continue
         inner = set()
-        ctx = check_bundle(bundle, {}, inner, statement_check=lambda st, a, o: check_key_event_statement(st, o))
+        ctx = key_event_bundle(bundle, inner, policy)
         if ctx is None or inner - {"signature-invalid"}:
-            out.add("key-event-shape")
+            out.update((inner - {"signature-invalid"}) or {"key-event-shape"})
             continue
         pred = ctx["statement"]["predicate"]
-        bound = signature_bounds(ctx["evidence"], outcomes_for(ctx, policy, simulated), policy, len(ctx["sigs"]))[0]
+        try:
+            bound = signature_bounds(ctx["evidence"], outcomes_for(ctx, policy, simulated), policy, len(ctx["sigs"]))[0]
+        except LateShape:
+            late = True  # reported after the other key events' faults
+            continue
         # Event identity: SHA-256 of payload and signature. Two signers of one statement are two events
         # (draft-5 enumeration finding); the same signed statement supplied twice is one event.
         evs.append({"hash": sha(ctx["payload"] + ctx["sigs"][0]), "file": file_digest,
                     "target": ctx["statement"]["subject"][0]["digest"]["sha256"], "signer": ctx["keyDigests"][0],
                     "event": pred["event"], "E": bound["quorum"], "sigok": ctx["sigOutcomes"][0] == "valid",
+                    "placeholder": any(e is not None and not e["real"] for e in ctx["evidence"]),
                     "claimed": parse_time(pred["compromisedNotBefore"]) if "compromisedNotBefore" in pred else None,
                     "successor": sha(bytes.fromhex(pred["successorPublicKeyHex"])) if "successorPublicKeyHex" in pred else None})
+    if late and not out - {"signature-invalid"}:
+        raise LateShape("a key event's evidence")
     merged = {}
     for e in evs:  # the same signed statement with several proofs: keep the earliest proved time
         cur = merged.get(e["hash"])
+        placeholder = e["placeholder"] or (cur is not None and cur["placeholder"])
         if cur is None or (e["E"] is not None and (cur["E"] is None or e["E"] < cur["E"])):
             merged[e["hash"]] = e
+        # Design 10: placeholder evidence read in any copy makes the result simulated, whichever copy is kept.
+        merged[e["hash"]]["placeholder"] = placeholder
     return list(merged.values())
 
 
@@ -1449,8 +1588,10 @@ def evaluate_events(evs, policy):
             o = "disputed"
         else:
             o = status.get(e["hash"], "ignored-unauthorized")
+        # Design 10 step 3: an event whose signature does not verify has no proved time; its evidence bounds bytes
+        # that no key signed.
         results.append({"eventSha256": e["hash"], "keySha256": e["target"], "event": e["event"], "outcome": o,
-                        "provedAt": fmt_time(e["E"])})
+                        "provedAt": fmt_time(e["E"]) if e["sigok"] else None})
     ok = [e for e in applied if e["hash"] not in disputed]
     return results, ok, applied
 
@@ -1461,7 +1602,7 @@ def signer_trust(digest, sig_outcome, bound, policy, ok_events, all_applied):
     b = bound["quorum"]  # S1: event decisions use the quorum bound only
     trusted_from = {k: None for k in policy["trustedKeys"]}
     trusted = set(policy["trustedKeys"])
-    for rk in policy.get("recoveryKeys", []):
+    for rk in policy.get("recoveryKeys", []):  # optional
         # A recovery key replaces a trusted key, and only for bounds from its own notBefore (RD18).
         if rk["recovers"] in trusted and rk["keySha256"] not in trusted_from:
             trusted_from[rk["keySha256"]] = parse_time(rk["notBefore"])
@@ -1504,20 +1645,33 @@ def ai_use_invalid(pred):
 def expected_result(ctx, artifacts, policy, simulated, bundle_sha, event_paths, out):
     st = ctx["statement"]
     pred = st["predicate"]
-    outs = outcomes_for(ctx, policy, simulated)
+    try:
+        outs = outcomes_for(ctx, policy, simulated)
+    except LateShape:
+        # Reported only if no key event is refused first, as both verifiers do.
+        load_events(event_paths, policy, simulated, out)
+        if out - {"subject-mismatch", "possession-mismatch", "signature-invalid"}:
+            raise KeyEventFirst() from None
+        raise
     view = PolicyView(policy)
     ev_out = []
     for i, (e, (o, t)) in enumerate(zip(ctx["evidence"], outs)):
         target = None if e is None else ({"signatureIndex": e["target"][1]} if e["target"][0] == "sig" else {"evidenceIndex": e["target"][1]})
-        rd = None if e is None else view.revocation_data(e["anchors"][0])
+        # The revocation data of the evidence's root: none when no listed root has its anchor and kind.
+        rd = None if e is None or view.root(e["anchors"][0], e["kind"]) is None else view.revocation_data(e["anchors"][0])
         ev_out.append({"index": i, "target": target, "type": e["type"] if e else None, "anchorSha256": e["anchors"][0] if e else None,
                        "outcome": o, "notAfter": fmt_time(t), "revocationDataAsOf": rd["asOf"] if rd and e["type"] == "rfc3161" else None})
     bounds = signature_bounds(ctx["evidence"], outs, policy, len(ctx["sigs"]))
-    ke_out, ok_events, all_applied = evaluate_events(load_events(event_paths, policy, simulated, out), policy)
+    loaded = load_events(event_paths, policy, simulated, out)
+    ke_out, ok_events, all_applied = evaluate_events(loaded, policy)
+    # Design 10: the result is simulated only when a simulated result was asked for and placeholder evidence was read,
+    # in the bundle (witnesses included) or in a key-event bundle.
+    simulated_out = bool(simulated) and (any(e is not None and not e["real"] for e in ctx["evidence"])
+                                         or any(e["placeholder"] for e in loaded))
     trust = [signer_trust(d, o, b, policy, ok_events, all_applied) for d, o, b in zip(ctx["keyDigests"], ctx["sigOutcomes"], bounds)]
     time = []
     for i, (kid, d, b) in enumerate(zip(ctx["keyids"], ctx["keyDigests"], bounds)):
-        valid_sig = ctx["sigOutcomes"][i] == "valid"
+        valid_sig = ctx["sigOutcomes"][i] in ("valid", "unknown-key")  # the evidence bounds the bytes, whoever signed them
         time.append({"signatureIndex": i, "keyid": kid, "keySha256": d,
                      "outcome": ("quorum-met" if b["quorum"] else ("below-quorum" if b["anyRoot"] else "none-valid")) if valid_sig else "none-valid",
                      "quorum": policy["quorum"], "distinctRoots": b["distinct"] if valid_sig else 0,
@@ -1528,7 +1682,7 @@ def expected_result(ctx, artifacts, policy, simulated, bundle_sha, event_paths, 
     created = pred.get("claims", {}).get("createdAt")
     declared = declared_ai_use(pred) if not ai_use_invalid(pred) else {"status": "not-declared"}
     if created is None:
-        status = "absent"
+        status, compared = "absent", None  # nothing claimed, so nothing is compared (both verifiers)
     elif compared is None:
         status = "not-compared"
     else:
@@ -1541,7 +1695,7 @@ def expected_result(ctx, artifacts, policy, simulated, bundle_sha, event_paths, 
                      ("match" if possession_digest(pred["nonce"], art) == pred["possession"][i]["sha256"] else "mismatch")})
     return {
         "resultVersion": RESULT_VERSION,
-        "simulated": simulated,
+        "simulated": simulated_out,
         "inputs": {"bundleSha256": bundle_sha, "artifacts": [{"subjectIndex": i, "sha256": artifact_sha256(io.BytesIO(a))} for i, a in sorted(artifacts.items())],
                    "keyEvents": sorted(sha((HERE / p).read_bytes()) for p in event_paths)},
         "policy": policy,
@@ -1568,7 +1722,17 @@ POLICY_KEYS = {"quorum", "timeRoots", "trustedKeys", "recoveryKeys", "revocation
 ROOT_KEYS = {"anchorSha256", "kind", "independenceGroup", "accuracySeconds", "policyOids", "rootCertificate", "headerFile", "minConfirmations", "checkpoint"}
 
 
+def reason_of(rev):
+    """A revocation's reasonCode; one that is not a string counts as no reasonCode (design 6.7)."""
+    rc = rev.get("reasonCode")
+    return rc if isinstance(rc, str) else None
+
+
 def check_policy(policy, out, simulated=False):
+    """Design 10 inputs: the policy, read field by field as both verifiers read it. A field of the wrong type, or a
+    required field that is missing, refuses the policy (`result-mismatch`). recoveryKeys and revocationData are
+    optional; within revocationData, revocations that is missing or not a list holds no revocations; policyOids that
+    is not a list lists nothing."""
     def valid_time(value):
         if not isinstance(value, str) or not TIME.fullmatch(value):
             return False
@@ -1578,43 +1742,60 @@ def check_policy(policy, out, simulated=False):
         except ValueError:
             return False
 
-    if not isinstance(policy, dict) or not json_depth_ok(policy):
-        out.add("result-mismatch")
+    def hex64(v):
+        return isinstance(v, str) and bool(HEX64.fullmatch(v))
+
+    def refuse(code="result-mismatch"):
+        out.add(code)
         return False
-    if "trustedKeyids" in policy or any(HEX16.match(str(k)) for k in policy.get("trustedKeys", [])):
-        out.add("key-identity-by-hint")  # B3: trust is by SHA-256 of the full key, never the 64-bit hint
-        return False
-    lb = policy.get("compromiseLookbackSeconds")
-    if set(policy) != POLICY_KEYS or not isinstance(policy["quorum"], int) or isinstance(policy["quorum"], bool) or not 1 <= policy["quorum"] <= MAX_SAFE_INTEGER \
-            or not all(HEX64.match(str(k)) for k in policy["trustedKeys"]) or not valid_time(policy["verificationTime"]) \
-            or not isinstance(lb, int) or isinstance(lb, bool) or not 0 <= lb < 2 ** 63 \
-            or not isinstance(policy["recoveryKeys"], list) \
-            or any(not isinstance(rk, dict) or set(rk) != {"keySha256", "recovers", "notBefore"} or not HEX64.match(str(rk["keySha256"]))
-                   or not HEX64.match(str(rk["recovers"])) or not valid_time(rk["notBefore"]) for rk in policy["recoveryKeys"]):
-        out.add("result-mismatch")
-        return False
+
+    if not isinstance(policy, dict) or not json_strict_ok(policy):
+        return refuse()
+    tk = policy.get("trustedKeys")
+    if "trustedKeyids" in policy or (isinstance(tk, list) and any(isinstance(k, str) and HEX16.fullmatch(k) for k in tk)):
+        return refuse("key-identity-by-hint")  # B3: trust is by SHA-256 of the full key, never the 64-bit hint
+    required = {"quorum", "timeRoots", "trustedKeys", "compromiseLookbackSeconds", "verificationTime"}
+    if not required <= set(policy) or set(policy) - POLICY_KEYS or not count(policy["quorum"], 1, MAX_SAFE_INTEGER) \
+            or not isinstance(tk, list) or not all(hex64(k) for k in tk) or not valid_time(policy["verificationTime"]) \
+            or not count(policy["compromiseLookbackSeconds"], 0, 2 ** 63 - 1) or not isinstance(policy["timeRoots"], list):
+        return refuse()
+    rks = policy.get("recoveryKeys", [])
+    if not isinstance(rks, list) or any(not isinstance(rk, dict) or set(rk) != {"keySha256", "recovers", "notBefore"}
+                                        or not hex64(rk["keySha256"]) or not hex64(rk["recovers"]) or not valid_time(rk["notBefore"])
+                                        for rk in rks):
+        return refuse()
     for r in policy["timeRoots"]:
-        if not isinstance(r, dict) or not {"anchorSha256", "kind", "independenceGroup"} <= set(r) or set(r) - ROOT_KEYS:
-            out.add("root-not-anchored" if isinstance(r, dict) and "id" in r else "result-mismatch")
-            return False
-        if not HEX64.match(str(r["anchorSha256"])):
-            out.add("root-not-anchored")
-            return False
-        # Historical explicitly simulated fixtures omit real chain material;
-        # a production policy must validate checkpoint/confirmations even without headerFile.
-        if r["kind"] == "bitcoin-proof-of-work" and (not simulated or "headerFile" in r):
-            mc, cp = r.get("minConfirmations"), r.get("checkpoint")
-            if not isinstance(mc, int) or isinstance(mc, bool) or not 1 <= mc <= MAX_SAFE_INTEGER or not isinstance(cp, dict) \
-                    or set(cp) != {"height", "headerSha256"} or not isinstance(cp["height"], int) or isinstance(cp["height"], bool) \
-                    or not 0 <= cp["height"] <= MAX_SAFE_INTEGER or not HEX64.match(str(cp["headerSha256"])):
-                out.add("result-mismatch")  # draft-4 review: minConfirmations and the checkpoint shape are validated; both at most 2^53 - 1
-                return False
-    for rd in policy["revocationData"]:
-        if set(rd) != {"anchorSha256", "source", "asOf", "revocations"} or not valid_time(rd["asOf"]) \
-                or any(set(rev) != {"certificateSha256", "revokedAt", "reasonCode"} or rev["reasonCode"] not in ALL_REASONS
-                       or not HEX64.match(str(rev["certificateSha256"])) or not valid_time(rev["revokedAt"]) for rev in rd["revocations"]):
-            out.add("result-mismatch")
-            return False
+        if not isinstance(r, dict) or not {"anchorSha256", "kind", "independenceGroup"} <= set(r) or set(r) - ROOT_KEYS \
+                or not hex64(r["anchorSha256"]) or not isinstance(r["kind"], str) or not isinstance(r["independenceGroup"], str) \
+                or not r["kind"] or not r["independenceGroup"]:
+            return refuse()  # design 10: kind and independenceGroup are non-empty strings
+        if "accuracySeconds" in r and not count(r["accuracySeconds"], 0, MAX_SAFE_INTEGER):
+            return refuse()
+        if "rootCertificate" in r and not isinstance(r["rootCertificate"], str):
+            return refuse()  # design 10: a file name is a string, and a headerFile a non-empty one
+        if "headerFile" in r and (not isinstance(r["headerFile"], str) or not r["headerFile"]):
+            return refuse()
+        # minConfirmations (1 if absent) and the checkpoint are optional; each is checked when present. Without a
+        # checkpoint a Bitcoin proof is `unsupported` (design 6.2).
+        mc, cp = r.get("minConfirmations", 1), r.get("checkpoint")
+        if not count(mc, 1, MAX_SAFE_INTEGER) or ("checkpoint" in r and (
+                not isinstance(cp, dict) or set(cp) != {"height", "headerSha256"} or not count(cp["height"], 0, MAX_SAFE_INTEGER)
+                or not hex64(cp["headerSha256"]))):
+            return refuse()  # both at most 2^53 - 1
+    rds = policy.get("revocationData", [])
+    if not isinstance(rds, list):
+        return refuse()  # design 10: revocationData is a list
+    for rd in rds:
+        if not isinstance(rd, dict) or not {"anchorSha256", "source", "asOf"} <= set(rd) \
+                or set(rd) - {"anchorSha256", "source", "asOf", "revocations"} or not hex64(rd["anchorSha256"]) \
+                or not isinstance(rd["source"], str) or not valid_time(rd["asOf"]):
+            return refuse()
+        for rev in rd["revocations"] if isinstance(rd.get("revocations"), list) else []:
+            # A revocation names one certificate; reasonCode is optional, and one that is not a string is no reasonCode.
+            if not isinstance(rev, dict) or not {"certificateSha256", "revokedAt"} <= set(rev) \
+                    or set(rev) - {"certificateSha256", "revokedAt", "reasonCode"} or not hex64(rev["certificateSha256"]) \
+                    or not valid_time(rev["revokedAt"]):
+                return refuse()
     return True
 
 
@@ -1648,6 +1829,8 @@ def check_result(res, meta, out):
     try:
         exp = expected_result(ctx, artifacts, res["policy"], res.get("simulated"), sha(bundle_path.read_bytes()),
                               meta.get("keyEvents", []), out)
+    except KeyEventFirst:
+        return
     except VerificationShape:  # a notAfter past 9999 (6.2 step 11); files were read in check_bundle
         out.add("evidence-shape")
         return
@@ -1705,6 +1888,9 @@ def check_link(link, meta, out):
         out.add("statement-digest")
     st = ctx["statement"]
     for entry in link["links"]:
+        if not count(entry.get("subjectIndex"), 0, len(st["subject"]) - 1):
+            out.add("subject-mismatch")  # not a count, `-0` included, or no such subject
+            continue
         pair = body["pairs"][entry["pair"]]
         subject = st["subject"][entry["subjectIndex"]]["digest"]["sha256"]
         if entry["role"] not in ("reference", "candidate") or not (pair[entry["role"]]["sha256"] == entry["sha256"] == subject):
@@ -1792,6 +1978,20 @@ def check_set(obj, meta, out):
         seen.add(nonce)
 
 
+def witness_lines(result, bundle):
+    """Design 11: one "Witnessed:" line per counted witness evidence, in evidence order, with the caller its statement
+    names and that evidence's bound."""
+    lines = []
+    for o in result["outcomes"]["timeEvidence"]:
+        if o.get("type") != "traceweave-witness" or o["outcome"] not in COUNTED or not o.get("notAfter"):
+            continue
+        wb = bundle["timeEvidence"][o["index"]]["witness"]["bundle"]
+        caller = json.loads(b64d(wb["envelope"]["payload"]))["predicate"]["caller"]["subject"]
+        lines.append(f"Witnessed: the caller {caller} presented the signature digest no later than {o['notAfter']}, "
+                     "according to the witness's time-stamp authority.")
+    return lines
+
+
 def check_rendering(ren, meta, out):
     """Allow-list of line templates (design section 11), checked against the result they render."""
     if not isinstance(ren, dict) or not {"renderingVersion", "result", "lines"} <= set(ren) <= {"renderingVersion", "result", "lines", "context"} \
@@ -1812,6 +2012,8 @@ def check_rendering(ren, meta, out):
         out.add("result-mismatch")
     claimed = result["outcomes"]["claimedCreatedAt"]["value"]
     bound_keys = set()
+    result_bundle = load_fixture(strict_loads((HERE / ren["result"]).read_text(encoding="utf-8"))["fixture"]["bundle"])
+    witnessed, shown_witnessed = witness_lines(result, result_bundle), set()
     declared = result["outcomes"].get("declaredAiUse")
     if not declared or declared.get("status") != "declared-not-checked":
         declared = None
@@ -1866,9 +2068,15 @@ def check_rendering(ren, meta, out):
                     out.add("reference-mismatch")
         elif kind == "claimed" and m.group(1) != claimed:
             out.add("result-mismatch")
+        elif kind == "witness":
+            if line not in witnessed:
+                out.add("key-bound-misattributed")  # no counted witness with this caller and bound
+            shown_witnessed.add(line)
     for kid, t in times.items():
         if t["notAfterAnyRoot"] and kid not in bound_keys:
             out.add("notice-missing")
+    if set(witnessed) - shown_witnessed:
+        out.add("notice-missing")  # every counted witness has its line
 
 
 # ------------------------------------------------------------------ key events
@@ -1878,8 +2086,11 @@ def check_key_event_statement(st, out):
     and must agree with it."""
     pred = st.get("predicate", {}) if isinstance(st, dict) else {}
     subj = st.get("subject") if isinstance(st, dict) else None
-    digest = subj[0].get("digest", {}).get("sha256") if isinstance(subj, list) and len(subj) == 1 and isinstance(subj[0], dict) else None
-    ok = (isinstance(st, dict) and st.get("predicateType") == KEY_EVENT_TYPE and isinstance(pred, dict)
+    dig = subj[0].get("digest") if isinstance(subj, list) and len(subj) == 1 and isinstance(subj[0], dict) else None
+    digest = dig.get("sha256") if isinstance(dig, dict) else None
+    succ = pred.get("successorPublicKeyHex", "absent") if isinstance(pred, dict) else "absent"
+    ok = (isinstance(st, dict) and st.get("_type") == STATEMENT_TYPE and st.get("predicateType") == KEY_EVENT_TYPE and isinstance(pred, dict)
+          and isinstance(digest, str) and (succ == "absent" or (isinstance(succ, str) and HEX64.fullmatch(succ)))
           and pred.get("eventVersion") == KEY_EVENT_VERSION and pred.get("event") in ("retired", "rotated", "compromised")
           and HEX64.match(str(digest)) and pred.get("keyid") == str(digest)[:16]
           and (pred.get("event") == "rotated") == ("successorPublicKeyHex" in pred)
@@ -1890,14 +2101,30 @@ def check_key_event_statement(st, out):
         out.add("key-event-shape")
 
 
+def key_event_bundle(bundle, out, policy=None):
+    """Design 8: a key-event bundle is read like a registration bundle, and a fault has the code it would have there
+    (envelope-shape, an evidence's own code, duplicate-key), except that a document that is not strict JSON and a
+    statement that is not a key event are key-event-shape. With a policy, a real token or proof under a root it does
+    not list is never read, as in a registration bundle (design 10 step 1). Returns the bundle context, or None with
+    codes in `out`."""
+    if not json_strict_ok(bundle):
+        out.add("key-event-shape")  # not strict JSON: nested too deep, or a fraction or exponent
+        return None
+    inner = set()
+    ctx = check_bundle(bundle, {}, inner, statement_check=lambda st, a, o: check_key_event_statement(st, o), policy=policy)
+    if "statement-shape" in inner:
+        inner.discard("statement-shape")
+        inner.add("key-event-shape")  # a payload that is not a strict JSON statement
+    out.update(inner)
+    return ctx
+
+
 def check_key_event(bundle, meta, out):
     sigs = bundle.get("envelope", {}).get("signatures") if isinstance(bundle, dict) and isinstance(bundle.get("envelope"), dict) else None
     if isinstance(sigs, list) and len(sigs) != 1:
         out.add("key-event-signatures")  # F1
         return
-    inner = set()
-    check_bundle(bundle, {}, inner, statement_check=lambda st, a, o: check_key_event_statement(st, o))
-    out.update(inner)
+    key_event_bundle(bundle, out)
 
 
 # ------------------------------------------------------------------ A2A and MCP (design section 19)
@@ -1989,11 +2216,30 @@ def check_request(req, meta, out):
 
 def check_witness_bundle(wb, presented, out, policy=None):
     """Returns {"keyDigest", "inner": [evidence summaries over the witness signature]} or None."""
-    if not isinstance(wb, dict) or set(wb) != {"bundleVersion", "envelope", "verificationMaterial", "timeEvidence"}:
+    # Design 6.2: a witness bundle's bundleVersion is not read (both verifiers), so it may be absent.
+    if not isinstance(wb, dict) or not {"envelope", "verificationMaterial", "timeEvidence"} <= set(wb) \
+            or set(wb) - {"bundleVersion", "envelope", "verificationMaterial", "timeEvidence"}:
         out.add("witness-shape")
         return None
-    keys = read_keys(wb["verificationMaterial"], out)
-    opened = open_envelope(wb["envelope"], keys, out)
+    key_out = set()
+    keys = read_keys(wb["verificationMaterial"], key_out)
+    if key_out:
+        out.add("witness-shape")  # design 10 step 2: a malformed key list or key in a witness bundle is witness-shape
+        return None
+    env_out = set()
+    opened = open_envelope(wb["envelope"], keys, env_out)
+    if env_out & {"envelope-shape", "statement-shape"}:
+        # A fault in the witness bundle's envelope or payload is witness-shape, not the registration's own code.
+        env_out -= {"envelope-shape", "statement-shape"}
+        env_out.add("witness-shape")
+        opened = None
+    elif opened is not None and any(o != "valid" for o in opened[3]):
+        # Design 6.2: a witness signature that is invalid or under an unknown key refuses the bundle. It is
+        # witness-shape, not the per-signature outcome signature-invalid of the registration's own envelope.
+        env_out.discard("signature-invalid")
+        env_out.add("witness-shape")
+        opened = None
+    out.update(env_out)
     if opened is None:
         return None
     _, st, sigs, _, _, digests = opened
@@ -2006,17 +2252,33 @@ def check_witness_bundle(wb, presented, out, policy=None):
             out.add("authorship-claim")
     allowed = {"witnessVersion", "presentedKind", "receivedAt", "caller", "requestMessageId", "notShown"}
     if set(pred) - allowed - {k for k in pred if k.lower() in AUTHORSHIP_KEYS} or pred.get("witnessVersion") != WITNESS_VERSION \
-            or pred.get("presentedKind") != "dsse-signature-sha256" or not TIME.match(str(pred.get("receivedAt"))) \
-            or not isinstance(pred.get("caller"), dict) or set(pred["caller"]) != {"scheme", "issuer", "subject"}:
-        out.add("witness-shape")
-    if pred.get("notShown") != NOT_SHOWN:
+            or pred.get("presentedKind") != "dsse-signature-sha256" or not is_time(pred.get("receivedAt")) \
+            or not isinstance(pred.get("caller"), dict) or set(pred["caller"]) != {"scheme", "issuer", "subject"} \
+            or not all(isinstance(v, str) and v for v in pred["caller"].values()) \
+            or not isinstance(pred.get("requestMessageId"), str) or not pred["requestMessageId"]:
+        out.add("witness-shape")  # design 19: every field is required; caller values and the request id are non-empty strings
+    if pred.get("notShown") != NOT_SHOWN and "witness-shape" not in out:
         out.add("notice-missing")
-    if st["subject"][0]["digest"]["sha256"] != presented:
+    subj = st.get("subject")
+    digest = subj[0].get("digest") if isinstance(subj, list) and len(subj) == 1 and isinstance(subj[0], dict) else None
+    if not (isinstance(subj, list) and len(subj) == 1 and isinstance(subj[0], dict)):
+        out.add("witness-shape")  # design 19: one subject, the presented digest
+        return None
+    if not isinstance(digest, dict) or not isinstance(digest.get("sha256"), str) or not HEX64.fullmatch(digest["sha256"]):
+        out.add("witness-shape")  # design 19: one subject, the presented digest (64 hex digits)
+        return None
+    if digest["sha256"] != presented:
         out.add("evidence-wrong-target")
+    if not isinstance(wb["timeEvidence"], list) or not wb["timeEvidence"]:
+        out.add("witness-shape")  # design 6.2: the witness bundle carries the witness's own time evidence
+        return None
     tokens = [token_bytes(ev) for ev in wb["timeEvidence"]]
     inner = check_evidences(wb["timeEvidence"], sigs, out, tokens, policy)
-    inner = [e for e in inner if e is not None and e["type"] == "rfc3161" and e["target"][0] == "sig"]
-    return {"keyDigest": digests[0], "inner": inner}
+    late = any(e is not None and e.get("late") for e in inner)
+    # The candidates are the RFC 3161 evidences over the witness signature; every evidence of the witness bundle,
+    # renewals included, is kept so that renewals apply inside it as in any bundle (design 6.6).
+    cand = [j for j, e in enumerate(inner) if e is not None and e["type"] == "rfc3161" and e["target"][0] == "sig"]
+    return {"keyDigest": digests[0], "inner": [inner[j] for j in cand], "all": inner, "cand": cand, "late": late}
 
 
 def check_task(task, meta, out):

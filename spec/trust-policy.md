@@ -69,13 +69,14 @@ A verifier policy is a local JSON configuration object with exact fields:
 ### Fail-closed policy checks
 
 A verifier MUST refuse the policy and abort verification before inspecting evidence if any of the following hold:
-1. **Strict JSON parsing fails:** duplicate object keys (including JSON-escaped collisions) or non-finite numbers (`NaN`, `Infinity`, `-Infinity`) are present.
-2. **Invalid `quorum`:** not an integer or `< 1` (recommended default: `2`).
-3. **Invalid `compromiseLookbackSeconds`:** not an integer or `< 0` (fixture default: `2592000`, i.e., 30 days; policy choice trading late-theft discovery against historical stability).
+1. **Strict JSON parsing fails:** duplicate object keys (including JSON-escaped collisions), non-finite numbers (`NaN`, `Infinity`, `-Infinity`), a number with a fraction or an exponent (`1.0`, `2e0`), or nesting deeper than 64 levels are present.
+2. **Invalid `quorum`:** not an integer from 1 to 2^53 − 1 (recommended default: `2`). `-0` is not an integer in any range here.
+3. **Invalid `compromiseLookbackSeconds`:** not an integer from 0 to 2^63 − 1 (fixture default: `2592000`, i.e., 30 days; policy choice trading late-theft discovery against historical stability).
 4. **Hint-based key lists:** `trustedKeys`, `recoveryKeys`, or any policy field identifies keys by 16-hex `keyid` hints or carries deprecated `trustedKeyids` (`key-identity-by-hint`).
 5. **Malformed `recoveryKeys`:** missing `keySha256`, `recovers`, or `notBefore`, non-64-hex key digests, or invalid RFC 3339 UTC `notBefore` timestamp.
-6. **Malformed `timeRoots`:** missing `anchorSha256`, `kind`, or `independenceGroup`; non-64-hex `anchorSha256`; or for `bitcoin-proof-of-work`, `minConfirmations` not an integer from 1 to 2^53 − 1, or a missing or malformed `checkpoint` (`height` an integer from 0 to 2^53 − 1, `headerSha256`).
-7. **Missing or invalid `verificationTime`:** not a valid RFC 3339 UTC timestamp (`YYYY-MM-DDTHH:MM:SSZ`).
+6. **Malformed `timeRoots`:** missing `anchorSha256`, `kind`, or `independenceGroup`; non-64-hex `anchorSha256`; an `accuracySeconds` that is not an integer from 0 to 2^53 − 1; or for `bitcoin-proof-of-work`, a `minConfirmations` that is not an integer from 1 to 2^53 − 1 (it is 1 when absent), or a malformed `checkpoint` (`height` an integer from 0 to 2^53 − 1, `headerSha256`). A Bitcoin root without a `checkpoint` is accepted, and a proof under it receives `unsupported` (§6 item 3).
+7. **Fields of the wrong type:** `timeRoots` or `trustedKeys` not a list; a root's `kind` or `independenceGroup` not a string; a `revocationData` entry that is not an object, or whose `anchorSha256` is not 64 hex digits, `source` not a string or `asOf` not a valid time. A root's `kind` and `independenceGroup` are non-empty, its `rootCertificate` a string and its `headerFile` a non-empty string; `revocationData` is a list and each revocation an object. `recoveryKeys` and `revocationData` are optional. A `revocationData` entry's `revocations` that is missing or not a list holds no revocations; a revocation's `reasonCode` is optional, and one that is not a string or not an RFC 3161 reason counts as none. A root's `policyOids` that is not a list lists nothing.
+8. **Missing or invalid `verificationTime`:** not exactly `YYYY-MM-DDTHH:MM:SSZ` in ASCII digits naming a valid date (no fraction, no offset, nothing after the `Z`).
 
 ## 3. Zero reliance on unverified hints
 
