@@ -25,6 +25,7 @@ from __future__ import annotations
 import base64
 import binascii
 import copy
+import gc
 import hashlib
 import importlib.util
 import io
@@ -33,6 +34,7 @@ import math
 import re
 import sys
 import time
+import tracemalloc
 from datetime import timedelta
 from fractions import Fraction
 from pathlib import Path
@@ -2098,6 +2100,39 @@ def check_file(path):
     return out, meta
 
 
+def _cpu_seconds(run, tries):
+    """The least CPU time this process spends in one of `tries` calls of run(), with the garbage collector paused.
+    Only this process's CPU time counts, so other work on the machine does not, and the least of several calls is
+    taken, so that preemption and cache noise do not either."""
+    enabled = gc.isenabled()
+    gc.disable()
+    try:
+        best = math.inf
+        for _ in range(tries):
+            started = time.process_time()
+            run()
+            best = min(best, time.process_time() - started)
+        return best
+    finally:
+        if enabled:
+            gc.enable()
+
+
+def _assert_linear(what, run, small, large, factor, ceiling, tries=5):
+    """Asserts that run(large), on an input `factor` times the size of `small`, takes less than 3 x factor times as
+    long as run(small): about factor times if the work is linear in the size, factor^2 times if it is quadratic. The
+    bound is a ratio of two times measured in the same run, so it does not depend on the machine's speed. run(small)
+    is timed best of `tries`, then run(large) until a call is under the bound, at most `tries` times. As a loose
+    backstop, run(large) must also take under `ceiling` CPU seconds. Returns the two times."""
+    small_time, large_time = _cpu_seconds(lambda: run(small), tries), math.inf
+    for _ in range(tries):
+        large_time = min(large_time, _cpu_seconds(lambda: run(large), 1))
+        if large_time < 3 * factor * small_time:
+            break
+    assert large_time < 3 * factor * small_time and large_time < ceiling, (what, factor, small_time, large_time)
+    return small_time, large_time
+
+
 def self_test():
     # RFC 8032 section 7.1, TEST 1 and TEST 2.
     seed = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
@@ -2117,23 +2152,35 @@ def self_test():
     subs, subs_missed, trans, trans_missed = reference_error_detection()
     assert subs_missed == 0, subs_missed
     assert text_reference("ab" * 32) == "tw1-NENTQAXBNENTQAXBNENTQAXBNE4"
-    # DER is read in time linear in its size, however deep it nests: about 3 MB of 600,000 nested SEQUENCEs is read
-    # in well under a second, and a request carrying them in an extension does not read them at all.
-    headers, length = [], 2
-    for _ in range(600000):
-        header = b"\x30" + RF._len(length)
-        headers.append(header)
-        length += len(header)
-    deep = b"".join(reversed(headers)) + b"\x05\x00"
-    assert len(deep) > 2_900_000
-    started = time.perf_counter()
-    RF.parse(deep)
-    assert time.perf_counter() - started < 1.0
+    # DER is read in time and memory linear in its size, however deep it nests: 16,000 nested SEQUENCEs (about 64 KB)
+    # take about 16 times the memory and time of 1,000, where a reader that copies each element's contents takes
+    # about 240 times the memory. A request carrying them in an extension does not read them at all: it takes under
+    # a tenth as long.
+    def nested(count):
+        headers, length = [], 2
+        for _ in range(count):
+            header = b"\x30" + RF._len(length)
+            headers.append(header)
+            length += len(header)
+        return b"".join(reversed(headers)) + b"\x05\x00"
+
+    def peak_bytes(data):
+        tracemalloc.start()
+        try:
+            RF.parse(data)
+            return tracemalloc.get_traced_memory()[1]
+        finally:
+            tracemalloc.stop()
+
+    shallow, deep = nested(1_000), nested(16_000)
+    shallow_peak, deep_peak = peak_bytes(shallow), peak_bytes(deep)
+    assert deep_peak < 3 * 16 * shallow_peak, ("nested DER memory", shallow_peak, deep_peak)
+    _, read_deep = _assert_linear("nested DER", RF.parse, shallow, deep, 16, ceiling=5.0)
     imprint = b"\x30\x31\x30\x0d\x06\x09\x60\x86\x48\x01\x65\x03\x04\x02\x01\x05\x00\x04\x20" + bytes(32)
     content = b"\x02\x01\x01" + imprint + b"\xa0" + RF._len(len(deep)) + deep
-    started = time.perf_counter()
-    RF.parse_request(b"\x30" + RF._len(len(content)) + content)
-    assert time.perf_counter() - started < 0.1
+    request = b"\x30" + RF._len(len(content)) + content
+    read_request = _cpu_seconds(lambda: RF.parse_request(request), 5)
+    assert read_request < read_deep / 10, ("request extension", read_request, read_deep)
     # Decimal numbers of any length (genTime fractions, OID arcs) never meet Python's int/str conversion limit.
     for n in (4300, 4301, 12345):
         digits = "1" * (n - 1) + "7"
@@ -2145,27 +2192,37 @@ def self_test():
         der = RF.encode_oid_any_length("2.999." + "9" * n)
         assert RF.oid(RF.Node(0x06, der)) == "der:" + der.hex()
     # Input whose cost grows faster than its size if read naively is read in linear time: a token whose TSTInfo.policy
-    # is one 400 KB arc (matched by its DER bytes, never written in decimal); an OID with such an arc, named by its
-    # bytes; a JSON integer of 5,000 digits, read as an out-of-range stand-in; and JSON nested 1,000,000 deep, which
-    # is read or refused as not strict JSON (ValueError), never a RecursionError.
+    # is one long arc (matched by its DER bytes, never written in decimal; 400 KB takes at most about 32 times as
+    # long as 12.5 KB, where decimal conversion takes hundreds of times as long), and an OID with such an arc, named by its
+    # bytes. A JSON integer of 5,000 digits is read as an out-of-range stand-in, and JSON nested 1,000,000 deep is
+    # read or refused as not strict JSON (ValueError), never a RecursionError.
     real_doc = strict_loads((HERE / "fixtures/bundle-real.json").read_text(encoding="utf-8"))["object"]
-    tree = RF.parse(b64d(real_doc["timeEvidence"][0]["token"]))
-    octets = tree[1][1][0][2][1][0]
-    tst = RF.parse(octets.value)
-    tst.children[1] = RF.Node(0x06, b"\x88\x37" + b"\x81" * 400_000 + b"\x01")
-    octets.value = RF.encode(tst)
-    started = time.perf_counter()
-    assert RF.parse_response(RF.encode(tree))["policyOid"] is None
-    assert RF.oid(tst[1]).startswith("der:883781")
+
+    def with_policy_arc(size):
+        tree = RF.parse(b64d(real_doc["timeEvidence"][0]["token"]))
+        octets = tree[1][1][0][2][1][0]
+        tst = RF.parse(octets.value)
+        tst.children[1] = RF.Node(0x06, b"\x88\x37" + b"\x81" * size + b"\x01")
+        octets.value = RF.encode(tst)
+        return RF.encode(tree), tst[1]
+
+    def read_policy(token):
+        der, policy = token
+        assert RF.parse_response(der)["policyOid"] is None
+        assert RF.oid(policy).startswith("der:883781")
+
+    _assert_linear("long policy arc", read_policy, with_policy_arc(12_500), with_policy_arc(400_000), 32, ceiling=5.0)
+    started = time.process_time()
     assert strict_loads('{"n": ' + "9" * 5000 + "}")["n"] == JSON_INT_HUGE
     try:
         strict_loads("[" * 1_000_000 + "]" * 1_000_000)
     except ValueError:
         pass
-    assert time.perf_counter() - started < 1.0
+    assert time.process_time() - started < 5.0
     # Path building (design 6.2 step 6): 30 decoys that all sign one another, none leading to the root, beside a
-    # signer whose own path fails. The search does not enter the decoys, so it ends at once. Signatures are
-    # simulated by name, so no private key is needed.
+    # signer whose own path fails. The search does not enter the decoys, so it ends at once: signature checks are
+    # counted, and a search that makes 2,000 is stopped there. Signatures are simulated by name, so no private key
+    # is needed.
     root_cert = RF.Cert((HERE / "real-format/test-root-ca.der").read_bytes())
     leaf = RF.parse_response(b64d(real_doc["timeEvidence"][0]["token"]))
     leaf_cert = RF.read_certs(leaf)[0]
@@ -2180,20 +2237,22 @@ def self_test():
 
     def by_name(child, issuer):
         calls[0] += 1
+        assert calls[0] < 2000, "the path search checks decoy signatures"
         return real_signed_by(child, issuer) if issuer is root_cert else child.issuer_der == issuer.subject_der
 
     RF.cert_signed_by = by_name
     try:
-        started = time.perf_counter()
+        started = time.process_time()
         try:
             RF.validate_path(leaf_cert, [leaf_cert, entry] + decoys, root_cert, RF.Instant(4102444800))  # 2100: no path is valid
         except RF.Bad:
             pass
-        assert time.perf_counter() - started < 1.0 and calls[0] < 2000
+        assert time.process_time() - started < 5.0
     finally:
         RF.cert_signed_by = real_signed_by
-    # Path building, timed: 31 same-named CA certificates with the costliest keys the RSA bounds allow (8,192 bits,
-    # exponent 2^32 - 1), none leading to the root. The search must not check their signatures against one another.
+    # Path building: 31 same-named CA certificates with the costliest keys the RSA bounds allow (8,192 bits, exponent
+    # 2^32 - 1), none leading to the root. The search must not check their signatures against one another: it makes
+    # fewer such checks than there are certificates (a search that checks every pair makes 961).
     dense = []
     for k in range(31):
         d = copy.copy(root_cert)
@@ -2205,32 +2264,38 @@ def self_test():
     dense_leaf = copy.copy(leaf_cert)
     dense_leaf.issuer_der = b"dense"
     dense_leaf.signature = bytes([1]) * 1024
+    dense_checks = [0]
 
     def dense_signed_by(child, issuer):  # the full 8,192-bit RSA computation, and every same-named link holds
         if issuer is root_cert:
             return real_signed_by(child, issuer)
+        dense_checks[0] += 1
+        assert dense_checks[0] < len(dense), "the path search checks signatures among the dense certificates"
         pow(int.from_bytes(child.signature, "big"), issuer.e, issuer.n)
         return child.issuer_der == issuer.subject_der
 
     RF.cert_signed_by = dense_signed_by
     try:
-        started = time.perf_counter()
+        started = time.process_time()
         try:
             RF.validate_path(dense_leaf, [dense_leaf] + dense, root_cert, leaf["genTime"])
             dense_result = "path"
         except RF.Bad as bad:
             dense_result = bad.code
-        elapsed = time.perf_counter() - started
+        elapsed = time.process_time() - started
     finally:
         RF.cert_signed_by = real_signed_by
-    assert dense_result == "path-invalid" and elapsed < 1.0, (dense_result, elapsed)
+    assert dense_result == "path-invalid" and elapsed < 5.0, (dense_result, elapsed)
     # Design 6.2 step 7: a listed policy OID has at most 1,024 characters, checked before anything is converted, so
-    # even a 1,000,000-digit entry is set aside at once.
+    # even a 1,000,000-digit entry is set aside without converting any of its arcs.
     assert RF.encode_oid("2.999." + "1" * 1018) is not None and RF.encode_oid("2.999." + "1" * 1019) is None
-    started = time.perf_counter()
-    assert RF.encode_oid("2.999." + "9" * 1_000_000) is None
-    assert time.perf_counter() - started < 0.1
-
+    real_decimal_to_int, conversions = RF.decimal_to_int, []
+    RF.decimal_to_int = lambda digits: conversions.append(len(digits)) or real_decimal_to_int(digits)
+    try:
+        assert RF.encode_oid("2.999." + "9" * 1_000_000) is None
+    finally:
+        RF.decimal_to_int = real_decimal_to_int
+    assert not conversions, ("listed policy OID converted before its length was checked", conversions)
 
 def reference_error_detection():
     """Exhaustive over 64 references: every single-character substitution and every adjacent transposition."""
