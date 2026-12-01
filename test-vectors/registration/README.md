@@ -819,6 +819,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-witness-predicate-extra-key` | `witness-shape` | Design 19: the witness statement has a predicate key the shape does not list. |
 | `neg-witness-predicate-not-shown` | `notice-missing` | Design 19: the witness statement has a notShown list without the five limits. |
 | `neg-witness-predicate-presented-kind` | `witness-shape` | Design 19: the witness statement has a presentedKind other than the signature digest. |
+| `neg-witness-predicate-received-at-bad-date` | `witness-shape` | Design 19: the witness statement has a receivedAt in the time format that names no date, 31 February. |
 | `neg-witness-predicate-received-at-missing` | `witness-shape` | Design 19: the witness statement has no receivedAt. |
 | `neg-witness-predicate-received-at` | `witness-shape` | Design 19: the witness statement has a receivedAt that is not a time. |
 | `neg-witness-predicate-request-id-missing` | `witness-shape` | Design 19: the witness statement has no requestMessageId. |

@@ -2252,7 +2252,7 @@ def check_witness_bundle(wb, presented, out, policy=None):
             out.add("authorship-claim")
     allowed = {"witnessVersion", "presentedKind", "receivedAt", "caller", "requestMessageId", "notShown"}
     if set(pred) - allowed - {k for k in pred if k.lower() in AUTHORSHIP_KEYS} or pred.get("witnessVersion") != WITNESS_VERSION \
-            or pred.get("presentedKind") != "dsse-signature-sha256" or not TIME.match(str(pred.get("receivedAt"))) \
+            or pred.get("presentedKind") != "dsse-signature-sha256" or not is_time(pred.get("receivedAt")) \
             or not isinstance(pred.get("caller"), dict) or set(pred["caller"]) != {"scheme", "issuer", "subject"} \
             or not all(isinstance(v, str) and v for v in pred["caller"].values()) \
             or not isinstance(pred.get("requestMessageId"), str) or not pred["requestMessageId"]:

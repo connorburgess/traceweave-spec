@@ -2977,6 +2977,8 @@ def build_open_witness_predicate():
             ("version", setter("witnessVersion", "traceweave-witness-draft-0"), "witness-shape", "another witnessVersion"),
             ("presented-kind", setter("presentedKind", "artifact-sha256"), "witness-shape", "a presentedKind other than the signature digest"),
             ("received-at", setter("receivedAt", "2026-11-23 10:00:02"), "witness-shape", "a receivedAt that is not a time"),
+            ("received-at-bad-date", setter("receivedAt", "2026-02-31T00:00:00Z"), "witness-shape",
+             "a receivedAt in the time format that names no date, 31 February"),
             ("received-at-missing", lambda p: p.pop("receivedAt"), "witness-shape", "no receivedAt"),
             ("request-id-missing", lambda p: p.pop("requestMessageId"), "witness-shape", "no requestMessageId"),
             ("request-id-number", setter("requestMessageId", 1), "witness-shape", "a requestMessageId that is a number"),
