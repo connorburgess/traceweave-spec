@@ -842,6 +842,7 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-witness-subject-empty` | `witness-shape` | Design 6.2: a witness statement with no subject; a fault inside a witness bundle is witness-shape. |
 | `neg-witness-text-only` | `content-on-wire` | Hosted request part restriction: witness-text-only. |
 | `neg-witness-time-evidence-not-list` | `witness-shape` | Design 6.2: a witness bundle whose timeEvidence is 1; a fault inside a witness bundle is witness-shape. |
+| `neg-witness-two-signatures` | `witness-shape` | Design 6.2: a witness bundle's envelope carries two valid signatures; a witness envelope carries exactly one, so this is witness-shape. |
 | `neg-witness-wrong-digest` | `evidence-wrong-target` | Presents the artifact digest instead of the signature digest. |
 | `neg-wrong-policy-accepted` | `result-mismatch` | A token whose policy OID the verifier does not accept, counted anyway. |
 

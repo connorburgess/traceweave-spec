@@ -2223,27 +2223,26 @@ def check_witness_bundle(wb, presented, out, policy=None, expected_anchor=None):
     if key_out:
         out.add("witness-shape")  # design 10 step 2: a malformed key list or key in a witness bundle is witness-shape
         return None
-    if expected_anchor is not None:
-        env = wb["envelope"]
-        if not isinstance(env, dict) or set(env) != {"payloadType", "payload", "signatures"} or env["payloadType"] != PAYLOAD_TYPE:
-            out.add("witness-shape")
-            return None
-        sigs = env["signatures"]
-        if b64d(env["payload"]) is None or not isinstance(sigs, list) or not 1 <= len(sigs) <= MAX_SIGNATURES_PER_ENVELOPE:
-            out.add("witness-shape")
-            return None
-        for s in sigs:
-            raw = b64d(s.get("sig")) if isinstance(s, dict) and isinstance(s.get("sig"), str) else None
-            if raw is None or set(s) - {"keyid", "sig"} or not isinstance(s.get("keyid"), str):
-                out.add("witness-shape")
-                return None
-        pub = keys.get(sigs[0]["keyid"])
-        if pub is None:
-            out.add("witness-shape")
-            return None
-        if sha(pub) != expected_anchor:
-            out.add("root-not-anchored")
-            return None
+    env = wb["envelope"]
+    if not isinstance(env, dict) or set(env) != {"payloadType", "payload", "signatures"} or env["payloadType"] != PAYLOAD_TYPE:
+        out.add("witness-shape")
+        return None
+    sigs = env["signatures"]
+    if b64d(env["payload"]) is None or not isinstance(sigs, list) or len(sigs) != 1:
+        out.add("witness-shape")  # design 6.2: a witness envelope carries exactly one signature
+        return None
+    s = sigs[0]
+    raw = b64d(s.get("sig")) if isinstance(s, dict) and isinstance(s.get("sig"), str) else None
+    if raw is None or set(s) - {"keyid", "sig"} or not isinstance(s.get("keyid"), str):
+        out.add("witness-shape")
+        return None
+    pub = keys.get(s["keyid"])
+    if pub is None:
+        out.add("witness-shape")
+        return None
+    if expected_anchor is not None and sha(pub) != expected_anchor:
+        out.add("root-not-anchored")
+        return None
     env_out = set()
     opened = open_envelope(wb["envelope"], keys, env_out)
     if env_out & {"envelope-shape", "statement-shape"}:

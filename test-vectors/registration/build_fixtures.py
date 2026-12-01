@@ -3299,6 +3299,25 @@ def build_open_witness_key_anchor():
         bundle_of(env, [tsa(sig), ev_bad]), "root-not-anchored", artifacts=ART))
 
 
+def build_open_witness_single_signature():
+    """Design 6.2 and 10 step 1: a witness bundle's envelope carries exactly one signature; zero or two or more is
+    witness-shape."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    pred = {"witnessVersion": C.WITNESS_VERSION, "presentedKind": "dsse-signature-sha256", "receivedAt": "2026-11-23T10:00:02Z",
+            "caller": {"scheme": "openIdConnect", "issuer": "https://issuer.example.invalid", "subject": "placeholder-subject-0001"},
+            "requestMessageId": "0f6c2a8e-illustrative-0001", "notShown": C.NOT_SHOWN}
+    st = {"_type": C.STATEMENT_TYPE, "subject": [{"name": "presented-digest", "digest": {"sha256": C.sha(sig)}}],
+          "predicateType": C.WITNESS_TYPE, "predicate": pred}
+    witness_signer = (SEED_WITNESS, KEYID_W, WITNESS_PUB)
+    wenv, wsigs = envelope(st, signers=(witness_signer, CO))
+    wb = bundle_of(wenv, [tsa(wsigs[0], "a", "2026-11-23T10:00:03Z")], keys=(witness_signer, CO))
+    ev = evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+    write("negative", "neg-witness-two-signatures", fixture(
+        "bundle", "Design 6.2: a witness bundle's envelope carries two valid signatures; a witness envelope carries exactly one, "
+        "so this is witness-shape.", bundle_of(env, [tsa(sig), ev]), "witness-shape", artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3336,5 +3355,6 @@ if __name__ == "__main__":
     build_open_key_event_predicate()
     build_key_event_unlisted_root()
     build_open_witness_key_anchor()
+    build_open_witness_single_signature()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")
