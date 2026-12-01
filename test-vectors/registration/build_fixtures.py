@@ -2634,10 +2634,33 @@ def build_open_renewal_cycles():
     write("aux", "bundle-renewal-cycle", fixture("bundle", "Evidence 1 renews evidence 2 and evidence 2 renews evidence 1; both TSA A "
                                                  "certificates expire in 2031.", b))
     rel = "aux/bundle-renewal-cycle.json"
+    pol_2032 = policy_with(verificationTime="2032-01-01T00:00:00Z")
     write("fixtures", "verification-result-renewal-cycle", fixture(
         "verification-result", "Design 6.6, V = 2032: two renewals that renew each other. Neither is renewed by the other, so both are "
         "expired-unrenewed; only evidence 0 (TSA B) bounds the signature.",
-        result_for(rel, policy_with(verificationTime="2032-01-01T00:00:00Z")), bundle=rel, artifacts=ART))
+        result_for(rel, pol_2032), bundle=rel, artifacts=ART))
+    long_a = ("2026-01-01T00:00:00Z", "2040-01-01T00:00:00Z")
+    for suffix, target_idx, other_idx, label_name in [
+        ("outside-renews-second", 2, 1, "second"),
+        ("outside-renews-first", 1, 2, "first"),
+    ]:
+        evs_case = copy.deepcopy(evs)
+        outside = tsa(sig, "a", "2026-11-23T10:00:00Z", cert=long_a)
+        outside["token"] += "-cycle-1-outside"
+        evs_case.append(outside)
+        renew(evs_case, 3, target_idx)
+        bundle_name = f"bundle-renewal-cycle-{suffix}"
+        rel_case = f"aux/{bundle_name}.json"
+        write("aux", bundle_name, fixture(
+            "bundle",
+            f"Evidence 1 and evidence 2 renew each other (TSA A certificates expiring in 2031); evidence 3 (certificate expiring in 2040) "
+            f"renews evidence {target_idx} from outside the cycle.",
+            bundle_of(env, evs_case)))
+        write("fixtures", f"verification-result-renewal-cycle-{suffix}", fixture(
+            "verification-result",
+            f"Design 6.6, V = 2032: evidence 3 renews the {label_name} member (evidence {target_idx}) of the 2-cycle from outside; "
+            f"evidence {target_idx} counts, while evidence {other_idx} is renewed only inside the cycle and stays expired-unrenewed.",
+            result_for(rel_case, pol_2032), bundle=rel_case, artifacts=ART))
     evs = [tsa(sig, "b", cert=("2026-01-01T00:00:00Z", "2040-01-01T00:00:00Z")), token(1)]
     renew(evs, 1, 1)
     write("negative", "neg-renewal-of-itself", fixture("bundle", "Design 6.6: evidence 1 names its own token as the token it renews. "

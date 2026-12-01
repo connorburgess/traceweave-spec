@@ -175,6 +175,8 @@ A fixture registers nothing and proves nothing.
 | `fixtures/verification-result-recovery-key.json` | verification-result | RD18: after the thief's rotation is disputed, the owner's recovery key, listed in the policy from 2026-11-29, is trusted for later bounds. |
 | `fixtures/verification-result-rekor-log-index-max.json` | verification-result | Design 6.2: rekorV2.logIndex 2^63 - 1, the largest accepted. |
 | `fixtures/verification-result-renewal-cycle.json` | verification-result | Design 6.6, V = 2032: two renewals that renew each other. Neither is renewed by the other, so both are expired-unrenewed; only evidence 0 (TSA B) bounds the signature. |
+| `fixtures/verification-result-renewal-cycle-outside-renews-first.json` | verification-result | Design 6.6, V = 2032: evidence 3 renews the first member (evidence 1) of the 2-cycle from outside; evidence 1 counts, while evidence 2 is renewed only inside the cycle and stays expired-unrenewed. |
+| `fixtures/verification-result-renewal-cycle-outside-renews-second.json` | verification-result | Design 6.6, V = 2032: evidence 3 renews the second member (evidence 2) of the 2-cycle from outside; evidence 2 counts, while evidence 1 is renewed only inside the cycle and stays expired-unrenewed. |
 | `fixtures/verification-result-renewed.json` | verification-result | Verified in 2032: TSA A's token survives its certificate's expiry through the 2030 renewal; TSA B's does not. |
 | `fixtures/verification-result-retired-and-rotated-same-time.json` | verification-result | D1: a retirement and a rotation of one key at the same proved time are both `disputed`; no trust flows. |
 | `fixtures/verification-result-retired-then-rotated.json` | verification-result | D1: after the retirement, the old key's later rotation is `ignored-superseded`; the thief's key stays untrusted. |
@@ -260,6 +262,8 @@ A fixture registers nothing and proves nothing.
 | `aux/bundle-real-wrong-target-root-certificate-missing.json` | bundle | Design 10 step 1: evidence 0 names another signature digest, and the root certificate file it would need does not exist. |
 | `aux/bundle-rekor-log-index-max.json` | bundle | bundle-three-roots with the rekor-v2 logIndex 2^63 - 1. |
 | `aux/bundle-renewal-cycle.json` | bundle | Evidence 1 renews evidence 2 and evidence 2 renews evidence 1; both TSA A certificates expire in 2031. |
+| `aux/bundle-renewal-cycle-outside-renews-first.json` | bundle | Evidence 1 and evidence 2 renew each other (TSA A certificates expiring in 2031); evidence 3 (certificate expiring in 2040) renews evidence 1 from outside the cycle. |
+| `aux/bundle-renewal-cycle-outside-renews-second.json` | bundle | Evidence 1 and evidence 2 renew each other (TSA A certificates expiring in 2031); evidence 3 (certificate expiring in 2040) renews evidence 2 from outside the cycle. |
 | `aux/bundle-root-kind-other.json` | bundle | Evidence 0, an RFC 3161 placeholder, names root kind log-key. |
 | `aux/bundle-same-anchor.json` | bundle | Two TSA tokens under one trust anchor. |
 | `aux/bundle-second-successor-late.json` | bundle | A registration signed by the second successor, 2026-12-15. |
