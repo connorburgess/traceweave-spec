@@ -3271,6 +3271,34 @@ def build_key_event_unlisted_root():
         "`untrusted-root` and never read, and version 2 (which would be evidence-shape) is not seen; the event is applied with the "
         "placeholders' bound.", result_for(B3, events=[rel]), keyEvents=[rel], bundle=B3, artifacts=ART))
 
+
+def build_open_witness_key_anchor():
+    """Design 6.2: a witness evidence whose root.anchorSha256 differs from the witness public key's SHA-256 is
+    root-not-anchored, checked before verifying the witness signature or reading the witness statement."""
+    env, sigs = envelope(statement())
+    sig = sigs[0]
+    pred = {"witnessVersion": C.WITNESS_VERSION, "presentedKind": "dsse-signature-sha256", "receivedAt": "2026-11-23T10:00:02Z",
+            "caller": {"scheme": "openIdConnect", "issuer": "https://issuer.example.invalid", "subject": "placeholder-subject-0001"},
+            "requestMessageId": "0f6c2a8e-illustrative-0001", "notShown": C.NOT_SHOWN}
+    st = {"_type": C.STATEMENT_TYPE, "subject": [{"name": "presented-digest", "digest": {"sha256": C.sha(sig)}}],
+          "predicateType": C.WITNESS_TYPE, "predicate": pred}
+    wenv, wsigs = envelope(st, signers=(CO,))
+    wb = bundle_of(wenv, [tsa(wsigs[0], "a", "2026-11-23T10:00:03Z")], keys=(CO,))
+    ev = evidence("traceweave-witness", sig, "witness", {"bundle": wb})
+    write("negative", "neg-witness-key-not-anchored", fixture(
+        "bundle", "Design 6.2: a witness bundle signed by another key than the evidence's root.anchorSha256; refused as root-not-anchored.",
+        bundle_of(env, [tsa(sig), ev]), "root-not-anchored", artifacts=ART))
+    wb_bad = copy.deepcopy(wb)
+    raw = bytearray(base64.b64decode(wb_bad["envelope"]["signatures"][0]["sig"]))
+    raw[0] ^= 1
+    wb_bad["envelope"]["signatures"][0]["sig"] = base64.b64encode(bytes(raw)).decode()
+    ev_bad = evidence("traceweave-witness", sig, "witness", {"bundle": wb_bad})
+    write("negative", "neg-witness-key-not-anchored-before-signature", fixture(
+        "bundle", "Design 6.2: a witness bundle whose key differs from root.anchorSha256 and whose witness signature is invalid; "
+        "root-not-anchored is checked before verifying the witness signature.",
+        bundle_of(env, [tsa(sig), ev_bad]), "root-not-anchored", artifacts=ART))
+
+
 if __name__ == "__main__":
     build()
     build_agent_checker_negatives()
@@ -3307,5 +3335,6 @@ if __name__ == "__main__":
     build_open_statement_shape()
     build_open_key_event_predicate()
     build_key_event_unlisted_root()
+    build_open_witness_key_anchor()
     counts = {f: len(list((HERE / f).glob("*.json"))) for f in ("fixtures", "negative", "aux")}
     print("built", counts["fixtures"], "positive,", counts["negative"], "negative and", counts["aux"], "auxiliary fixtures")

@@ -813,6 +813,8 @@ The A2A fixtures are **not validated against a published A2A schema** (none is c
 | `neg-witness-empty-parts` | `a2a-shape` | Hosted request part restriction: witness-empty-parts. |
 | `neg-witness-extra-text` | `content-on-wire` | Hosted request part restriction: witness-extra-text. |
 | `neg-witness-extra-url` | `content-on-wire` | Hosted request part restriction: witness-extra-url. |
+| `neg-witness-key-not-anchored-before-signature` | `root-not-anchored` | Design 6.2: a witness bundle whose key differs from root.anchorSha256 and whose witness signature is invalid; root-not-anchored is checked before verifying the witness signature. |
+| `neg-witness-key-not-anchored` | `root-not-anchored` | Design 6.2: a witness bundle signed by another key than the evidence's root.anchorSha256; refused as root-not-anchored. |
 | `neg-witness-mixed-part` | `a2a-shape` | Hosted request part restriction: witness-mixed-part. |
 | `neg-witness-nested-signature-invalid` | `witness-shape` | Design 6.2: a witness bundle holds, after its own RFC 3161 evidence, a witness evidence whose statement signature does not verify; that is witness-shape at any depth. |
 | `neg-witness-no-evidence` | `witness-shape` | Design 6.2: the witness bundle holds no time evidence at all. |
