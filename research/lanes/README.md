@@ -30,4 +30,4 @@ Current assignments are by gate ID in the [work queue](../work-queue.md) and the
 
 ## Lane 16
 
-[Binary and compiled artifacts](16-binary-evidence-review.md): a draft primary-source review for BIN.1, covering whether source marks survive compilation and how binary similarity has been measured. It sets out options for BIN.2 and decides nothing. Its non-author [audit](16-report-audit.md) lists the fixes needed before BIN.1 can close.
+[Binary and compiled artifacts](16-binary-evidence-review.md): a draft primary-source review for BIN.1, covering whether source marks survive compilation and how binary similarity has been measured. It sets out options for BIN.2 and decides nothing. Its non-author [audit and re-check](16-report-audit.md) found that BIN.1 can close on the revised text.
