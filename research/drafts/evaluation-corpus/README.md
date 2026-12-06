@@ -12,6 +12,7 @@ These files accompany the [evaluation protocol](../evaluation-protocol.md) (`m3-
 | `manifest.schema.json` | JSON Schema 2020-12 for the manifest. It uses only the keywords `verify_manifest.py` interprets |
 | `verify_manifest.py` | Checker, Python standard library only, no network |
 | `IMPLEMENTING.md` | Implementer brief: every harness script in order, with inputs, outputs, protocol section and pass/fail observable |
+| `manifest-proposal-ts-py.json`, `verify_manifest_ts_py.py`, `ts-py-proposal.md` | TypeScript and Python candidates for TS.4 and PY.4 (2026-12-06): not approved, not acquired; see below |
 
 ## Checking
 
@@ -91,3 +92,7 @@ The protocol moved to `m3-eval-draft-9` (pair completeness for batched compariso
 ## Draft-10
 
 The protocol moved to `m3-eval-draft-10` (byte form of the pair-id digest). The manifest, schema and checker are unchanged.
+
+## TypeScript and Python candidates (2026-12-06)
+
+A separate candidate manifest for the TypeScript and Python splits of roadmap gates TS.4 and PY.4, built by the same selection, licence, group and split rules: 24 TypeScript and 24 Python repositories, pool snapshots and walks retrieved 2026-12-06, provisional split digest `d2d14810…4e18a9a`. Acquisition is **not** approved; the 2026-11-23 approval covers the Go/Rust manifest only. The eligible-path, content and dependency rules for the two languages, and the `microsoft` and `python` development-exposed owners, are proposals that the protocol (`m3-eval-draft-10`, Go and Rust only) does not yet contain. Details, differences from Go/Rust and open questions: [ts-py-proposal.md](ts-py-proposal.md). The Go/Rust manifest, schema and checker are unchanged; `verify_manifest_ts_py.py` reruns the same checks on the TypeScript and Python keys.
