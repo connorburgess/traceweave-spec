@@ -218,3 +218,26 @@ Settled since the first version of this note: the reviewer's §2.1 statement was
 
 1. Ruling 18: this certification treats "108" as a derived miscount inside the §2.5 class. If you hold that it is outside the class, a `struct-keyed-draft-4` revision must be merged before M3's held-out run starts; afterwards it would make STRUCT exploratory.
 2. Ruling 21 replaces the author's estimator with one closer to M3 §5.5. The harness needs the changes listed as F3 before step 5.
+
+## Ruling 25 (third round, 2026-12-06)
+
+**What was reviewed.** Ruling 25 as the harness author proposed it in `research/README.md` on `struct-keyed-harness` at commit `80ea5f2`, and its code at that commit: `eval/skh/heldout.py` (arm `m3-research`, results under `eval/results/baseline-recompute/research-path/`) and `eval/skh/verdict.py` (the KEYED checks: `counts.json` byte-identical to M3's, run by the research binaries whose build identity `freeze.json` records, search set equal to M3's by `searchId`). I built and ran nothing.
+
+**Exposure status.** As for the earlier rounds: the M3 job running at the time of this commit is `eval/tune.py` (step 9), started 2026-12-06 09:44 local time; no held-out run process exists, and I have read no M3 held-out output.
+
+**Proposal.** Step 9 also runs M3's frozen configuration on the research binaries; its `counts.json` must equal M3's byte for byte; the KEYED decision script treats a missing or different research-path run as an error (exit 2). The author proposes it as a ruling because "it adds an error condition that the text does not list".
+
+**Is it inside the class?** §2.5 excludes changes to "the decision conditions", and the error list belongs to the decision rules (§4.6 "Outcomes and exit codes", applied to KEYED by §5.5). I hold that the ruling adds no new condition, for three reasons.
+1. The error is already listed. §4.6's errors include "a baseline recompute that does not reproduce M3's committed `counts.json`", and §5.5 applies §4.6's errors to KEYED. The research-path run is a baseline recompute in exactly that sense: M3's frozen configuration rerun on the held-out cases and searches. H4 requires a recompute but does not name the build; R20 chose M3's stamped binaries for the required one, and this ruling adds a second recompute on the research build that falls under the same error.
+2. It checks a premise the text states rather than adding one. §5.1 says "All arms use M3's frozen extraction and comparison configuration" and K2 is "M3's extraction unchanged", so K1 and K2 may differ from K0 only in the hash or the subset. §4.1 says S1 is fingerprinted and compared "with M3's own machinery. Only the front end changes, so a difference in outcome is attributable to the feature stream." R20 left that premise to a diff in the §8 rerun; this run checks it mechanically on the held-out data.
+3. It cannot change a verdict. A failure gives exit 2 (no verdict) until the build is fixed and the step rerun; it can never turn met into negative-result or back, and it changes no figure.
+
+**Verdict: (b), inside the class, ruled differently in scope.** I certify the run and the KEYED check as proposed, and extend the check to STRUCT. §4.1 rests S1's attribution on the same premise as §5.1 rests K1's: S1 also runs on the research build, and a difference between the research build's catalogue or comparison code and M3's would be read as an effect of the front end. The run is shared (step 9), so the extension costs one read in `eval/struct1/verdict.py`, not another held-out run.
+
+**Also required.** §2.2 says "Held-out uses are counted": the report lists every system evaluated on the held-out set. The research-path run is one more use, by the same frozen configuration on a second build, and must be listed with the others.
+
+**Harness follow-up (F4).** `verdict.py` applies the research-path checks to KEYED only (the KEYED arm checks, lines 320–330 at `80ea5f2`); apply the same checks in the STRUCT decision, and add the research-path run to the report's list of held-out uses.
+
+## Open question for the owner, third round
+
+1. None needs an answer. If you prefer the author's narrower scope (KEYED only), that is also a reading the text admits; STRUCT would then rely on the §8 rerun's diff (R20) for the same premise.
