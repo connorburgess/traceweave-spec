@@ -1,0 +1,52 @@
+{
+ "mode": "vectors",
+ "elapsedSeconds": 8.8,
+ "totals": {
+  "inputs": 30,
+  "rustGoHashEqual": 240,
+  "rustGoHashCompared": 240,
+  "rustGoQualityEqual": 30,
+  "refHashEqualRust": 238,
+  "refHashEqualGo": 238,
+  "refHashCompared": 240,
+  "refQualityEqualRust": 30,
+  "refQualityEqualGo": 30,
+  "refQualityCompared": 30,
+  "bytesSha256EqualRecorded": 0,
+  "bytesSha256Compared": 0
+ },
+ "mismatches": [
+  {
+   "id": "reg-test-input/labelme-subset/q0003.jpg",
+   "variant": "rot180",
+   "pair": "rust-ref",
+   "bits": 2,
+   "quality": 3,
+   "refQuality": 3
+  },
+  {
+   "id": "reg-test-input/labelme-subset/q0003.jpg",
+   "variant": "rot180",
+   "pair": "go-ref",
+   "bits": 2,
+   "quality": 3,
+   "refQuality": 3
+  },
+  {
+   "id": "reg-test-input/labelme-subset/q0003.jpg",
+   "variant": "flipm",
+   "pair": "rust-ref",
+   "bits": 2,
+   "quality": 3,
+   "refQuality": 3
+  },
+  {
+   "id": "reg-test-input/labelme-subset/q0003.jpg",
+   "variant": "flipm",
+   "pair": "go-ref",
+   "bits": 2,
+   "quality": 3,
+   "refQuality": 3
+  }
+ ]
+}

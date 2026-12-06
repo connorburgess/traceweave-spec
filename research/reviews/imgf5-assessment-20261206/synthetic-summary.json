@@ -1,0 +1,52 @@
+{
+ "mode": "synthetic",
+ "elapsedSeconds": 89.1,
+ "totals": {
+  "inputs": 1400,
+  "rustGoHashEqual": 11200,
+  "rustGoHashCompared": 11200,
+  "rustGoQualityEqual": 1400,
+  "refHashEqualRust": 10240,
+  "refHashEqualGo": 10240,
+  "refHashCompared": 10242,
+  "refQualityEqualRust": 1400,
+  "refQualityEqualGo": 1400,
+  "refQualityCompared": 1400,
+  "bytesSha256EqualRecorded": 1400,
+  "bytesSha256Compared": 1400
+ },
+ "mismatches": [
+  {
+   "id": "s0000089.jpeg30",
+   "variant": "flipx",
+   "pair": "rust-ref",
+   "bits": 2,
+   "quality": 69,
+   "refQuality": 69
+  },
+  {
+   "id": "s0000089.jpeg30",
+   "variant": "flipx",
+   "pair": "go-ref",
+   "bits": 2,
+   "quality": 69,
+   "refQuality": 69
+  },
+  {
+   "id": "s0000089.jpeg30",
+   "variant": "rot270",
+   "pair": "rust-ref",
+   "bits": 2,
+   "quality": 69,
+   "refQuality": 69
+  },
+  {
+   "id": "s0000089.jpeg30",
+   "variant": "rot270",
+   "pair": "go-ref",
+   "bits": 2,
+   "quality": 69,
+   "refQuality": 69
+  }
+ ]
+}
