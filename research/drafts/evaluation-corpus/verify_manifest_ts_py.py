@@ -14,7 +14,8 @@ split rule and digest, totals, status) with only the language-specific values re
 - languages TypeScript and Python instead of Go and Rust (pool, walk and query keys, entry language, id prefix);
 - manifestVersion traceweave-m3-corpus-manifest-ts-py-draft-1 and protocolVersion m3-eval-draft-10;
 - selection.eligiblePathRules, the proposed path rules, pinned to the exact text in PATH_RULES below;
-- dependencyEdges.declaredIn: package.json, pyproject.toml, setup.cfg, setup.py or requirements.txt;
+- dependencyEdges.declaredIn: the file name package.json, pyproject.toml, setup.cfg or requirements*.txt (the files the
+  proposed dependency rule reads; setup.py is not read);
 - the topics ignored when labelling same-domain searches.
 The development-exposed owners microsoft and python are checked as required exclusions in addition to the
 Go/Rust ones. One check is added (E-QUERY): each query string must equal the one derived from queryBounds, and
@@ -60,8 +61,8 @@ def adapted_schema(base):
     for key, ref in (("pools", "#/$defs/pool"), ("walks", "#/$defs/walk")):
         p[key]["required"] = list(LANGUAGES)
         p[key]["properties"] = {lang: {"$ref": ref} for lang in LANGUAGES}
-    p["dependencyEdges"]["items"]["properties"]["declaredIn"]["enum"] = [
-        "package.json", "pyproject.toml", "setup.cfg", "setup.py", "requirements.txt"]
+    p["dependencyEdges"]["items"]["properties"]["declaredIn"] = {
+        "type": "string", "pattern": r"^(package\.json|pyproject\.toml|setup\.cfg|requirements[^/]*\.txt)$"}
     s["$defs"]["language"]["enum"] = list(LANGUAGES)
     s["$defs"]["entry"]["properties"]["id"]["pattern"] = "^(typescript|python)-[a-z0-9.-]+$"
     return s
@@ -139,6 +140,8 @@ def mutations(m):
     yield mut("Go pool key", "E-SCHEMA", lambda b: b["pools"].update(Go=b["pools"].pop("Python")))
     yield mut("declaredIn go.mod", "E-SCHEMA",
               lambda b: b["dependencyEdges"].append({"from": "a/b", "to": "c/d", "declaredIn": "go.mod"}))
+    yield mut("declaredIn setup.py", "E-SCHEMA",
+              lambda b: b["dependencyEdges"].append({"from": "a/b", "to": "c/d", "declaredIn": "setup.py"}))
     yield mut("entry language Go", "E-SCHEMA", lambda b: entry(b).update(language="Go"))
     yield mut("two accepted entries dependency-linked", "E-DEPENDENCY-LINKED", edge)
     yield mut("rejected verdict turned into acceptance", "E-WALK", accept_rejected)

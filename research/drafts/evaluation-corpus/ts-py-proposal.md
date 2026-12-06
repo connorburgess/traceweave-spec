@@ -15,10 +15,10 @@ INVALID E-SCHEMA: $.manifestVersion: must equal 'traceweave-m3-corpus-manifest-d
 $ python3 -I research/drafts/evaluation-corpus/verify_manifest_ts_py.py
 VALID: 48 entries; split digest d2d1481012969a565d3020d3dcd4a0be2238c0fbf4b1f4da72cbfe8be4e18a9a; 132 held-out negative searches; 21 labelled same-domain   (exit 0)
 $ python3 -I research/drafts/evaluation-corpus/verify_manifest_ts_py.py --self-test
-self-test: manifest valid; 21 broken copies rejected with the expected code; 0 failures   (exit 0)
+self-test: manifest valid; 22 broken copies rejected with the expected code; 0 failures   (exit 0)
 ```
 
-The unchanged checker rejects the file at its first schema constant: its schema and its walk, split and totals loops fix the languages to Go and Rust. The adapter reruns every check of `verify_manifest.py` on the TypeScript and Python keys. Its `--self-test` builds 21 broken copies on the TypeScript and Python keys, one rule broken in each (exclusions, pinned path rules, query and bounds, schema keys, dependency edge, walk, split, licence, group, pool, totals, status), and requires each to be rejected with its expected code. The `--self-test` of `verify_manifest.py` builds Go/Rust mutations and is not run on this file. The Go/Rust manifest still passes the unchanged checker (exit 0, digest `146acfc2…69dce3`).
+The unchanged checker rejects the file at its first schema constant: its schema and its walk, split and totals loops fix the languages to Go and Rust. The adapter reruns every check of `verify_manifest.py` on the TypeScript and Python keys. Its `--self-test` builds 22 broken copies on the TypeScript and Python keys, one rule broken in each (exclusions, pinned path rules, query and bounds, schema keys, dependency edge, walk, split, licence, group, pool, totals, status), and requires each to be rejected with its expected code. The `--self-test` of `verify_manifest.py` builds Go/Rust mutations and is not run on this file. The Go/Rust manifest still passes the unchanged checker (exit 0, digest `146acfc2…69dce3`).
 
 ## Measured
 
@@ -82,6 +82,6 @@ Independent [review](../../reviews/tspy-corpus-proposal-review.md) of `b02bbae`,
 | F3: dependency files have no directory scope | Fixed: "outside excluded directories", as Go/Rust, with the tables and file forms enumerated; applied to `peft`/`flash-attention` (item 5) |
 | F4: leaving out `.js`/`.mjs`/`.cjs` narrows TS.4 | Owner decision; reviewer's view added under "What remains open" |
 | F5: `symlinkCount` convention ambiguous | Fixed: whole-tree count stated, 2 of 22 on eligible paths (Measured) |
-| F6: adapter has no self-test; path rules not pinned | Fixed: `--self-test` with 21 TypeScript/Python mutations; `eligiblePathRules` pinned by `const` to the text in the adapter; new `E-QUERY` check ties the query strings to `queryBounds` and the bounds to `snapshotDate` |
+| F6: adapter has no self-test; path rules not pinned | Fixed: `--self-test` with 22 TypeScript/Python mutations; `eligiblePathRules` pinned by `const` to the text in the adapter; new `E-QUERY` check ties the query strings to `queryBounds` and the bounds to `snapshotDate` |
 | F7: `MetaCubeX/mihomo` pinned head predates the push bound | Flagged under "What the mechanical rule admits"; not resolved, since a rule change is a protocol decision |
 | F8: method differences equivalent; same-domain label informational | No change |
