@@ -1,14 +1,14 @@
 # RES.2 protocol: resolver leakage and abuse on synthetic catalogues
 
-Protocol version: `res2-leak-draft-3`. Status: **draft for review, 2026-12-06. Not frozen, not run.** No generator has been written, no synthetic corpus generated, no metric computed. Roadmap gate **RES.2** ([roadmap](../../ROADMAP.md#later-profiles-and-sequence)): "The adversary query model and the leakage metric are named and committed before running; then measured on synthetic catalogues with denominators". Input: the [resolver threat model](resolver-threat-model.md) @ `9f50798` (RES.1 met; [review and confirmation pass](../reviews/resolver-threat-model-review.md)), whose §4 lists what this protocol must freeze.
+Protocol version: `res2-leak-draft-3`. Status: **frozen 2026-12-06 by the commit that fills in the digest below; not run.** Reviewed by a non-author with a confirmation pass ([review](../reviews/resolver-leakage-protocol-review.md)); owner decisions recorded in [§13](#13-decisions-that-need-the-owner) (§9 steps 1–3 done). No generator has been written, no synthetic corpus generated, no metric computed. The harness is built next on synthetic data only, and the run happens after the M3 evaluation frees the machine (D5). Roadmap gate **RES.2** ([roadmap](../../ROADMAP.md#later-profiles-and-sequence)): "The adversary query model and the leakage metric are named and committed before running; then measured on synthetic catalogues with denominators". Input: the [resolver threat model](resolver-threat-model.md) @ `9f50798` (RES.1 met; [review and confirmation pass](../reviews/resolver-threat-model-review.md)), whose §4 lists what this protocol must freeze.
 
-Protocol digest (SHA-256, self-excluding): `0000000000000000000000000000000000000000000000000000000000000000` (all zeros: **not frozen**). The protocol is frozen by the spec-repository commit that fills in this digest, after independent review of this draft and after the owner decisions of [§13](#13-decisions-that-need-the-owner). The digest is the SHA-256 of this file's bytes with those 64 hex digits replaced by 64 zeros, the rule of the [M3 evaluation protocol](evaluation-protocol.md); the harness repeats it and refuses to run if this file's digest differs.
+Protocol digest (SHA-256, self-excluding): `a0c85f843590f031f0ba06ba7bbe2e4eeaeab9acd352bf3455d91bfbcc6d6ec0` (**frozen**). The protocol is frozen by the spec-repository commit that fills in this digest, after independent review of this draft and after the owner decisions of [§13](#13-decisions-that-need-the-owner). The digest is the SHA-256 of this file's bytes with those 64 hex digits replaced by 64 zeros, the rule of the [M3 evaluation protocol](evaluation-protocol.md); the harness repeats it and refuses to run if this file's digest differs.
 
 This is a research protocol. It changes nothing in `spec/`, `schemas/`, `profiles/` or `test-vectors/`, and nothing in it is normative. It does not specify, authorize or operate a resolver: every query surface below is **simulated by the harness** over synthetic data. RES.1–RES.3 do not authorize a public resolver, a hosted operator (SK.5) or public logging (RD3) ([threat model §4 item 3](resolver-threat-model.md#4-pre-registration-summary-for-res2)).
 
-**Changes from `res2-leak-draft-2`** (commit `e64a045`), answering the confirmation pass in §7 of the same review (branch `res2-protocol-review`, commit `c87509e`, findings C1–C6): §0 now records that `H-bucket` V4 fails at `b` ≤ 16 and V1 fails at `b` ≥ 20 before any data, so the expected verdict is negative-result, and D1 says so (C1); the `M-MD-2` baseline probe is padded to 64 tokens (C2); the active adversary's channel order is fixed (C3); wording and citation fixes (C4–C6); D9 records the reviewer's reason. Rows, controls, limits and corpus are unchanged.
+**Changes from `res2-leak-draft-2`** (commit `e64a045`), answering the confirmation pass in [§7 of the same review](../reviews/resolver-leakage-protocol-review.md#7-confirmation-pass-e64a045) (commit `c87509e`, findings C1–C6): §0 now records that `H-bucket` V4 fails at `b` ≤ 16 and V1 fails at `b` ≥ 20 before any data, so the expected verdict is negative-result, and D1 says so (C1); the `M-MD-2` baseline probe is padded to 64 tokens (C2); the active adversary's channel order is fixed (C3); wording and citation fixes (C4–C6); D9 records the reviewer's reason. Rows, controls, limits and corpus are unchanged.
 
-**Changes from `res2-leak-draft-1`** (commit `5ef94a6`), answering the independent review `research/reviews/resolver-leakage-protocol-review.md` (branch `res2-protocol-review`, commit `cc0eae5`, findings B1–B5, S1–S13, N1–N9; dispositions in [§15](#15-review-dispositions)):
+**Changes from `res2-leak-draft-1`** (commit `5ef94a6`), answering the [independent review](../reviews/resolver-leakage-protocol-review.md) (commit `cc0eae5`, findings B1–B5, S1–S13, N1–N9; dispositions in [§15](#15-review-dispositions)):
 - every (surface, row) outcome fixed by definition is listed in §0; rows fixed by definition leave the verdict (passes become harness checks, fails become context); the verdict now rests on rows not fixed by the surface definitions alone (B1; draft-3 shows the drafted sizes fix them by arithmetic);
 - each budget row has a **positive control**: an unhardened surface on which the same adversary must exceed the budget, otherwise the run is an error (B2);
 - `H-bucket` gets a per-request prefix cap `P_max` and a per-caller request budget `Q_b`, and its catalogue-inference row is measured against an **active** adversary (B3);
@@ -359,6 +359,17 @@ Pair comparisons dominate. Per (profile, configuration), against a 2,000-file in
 
 ## 13. Decisions that need the owner
 
+**Decided 2026-12-06 by the owner:** "Run anyway, build harness". That is, freeze as drafted with the recommended option of each decision below, build the harness now on synthetic data only, and run it after M3 frees the machine. The options and recommendations below are kept as history; each ends with its decision.
+- **D1:** (a) budgeted verdict, run anyway, knowing the expected verdict is negative-result by arithmetic.
+- **D2:** Option B: V1 unique × 20 ≤ N; V2 median |A_f| ≥ 20 files; V4 inverted × 100 ≤ |H_index|, recorded as owner policy.
+- **D3:** every in-scope profile must be met; `b*` per profile; `py-tokens` out of this version.
+- **D4:** (a) `H-oracle` measured, outside the verdict.
+- **D5:** on this machine after the M3 evaluation job ends, never alongside it; no remote CI. The run budget is set from the §10.1 pilot estimate and recorded in the pre-tune record before any `tune` data. V8's key-event rows are not scoped out, so the §6.6 rule stands: `not-measurable` is an error.
+- **D6:** generator assumptions as drafted (§4.2), pinned by the pre-tune record.
+- **D7:** a verdict row whose positive control does not fail its line is an error, not a pass.
+- **D8:** (a) commit-ID seed for the `*-confirm` namespaces, first freeze record binds; no network read.
+- **D9:** (a) `P_max` = 4,096 and `Q_b` = 100 fixed in this text.
+
 - **D1. Answer form.** The expected verdict under (a) is **negative-result, decided by arithmetic before any data** (§0): at every tuned `b`, V4 equals its control or V1 fails by occupancy. (a) **Budgeted verdict as in §8, run anyway (recommended, with the reviewer):** the run is cheap for the verdict rows (no comparisons), and it closes RES.2 honestly as negative-result with measured denominators and confirmed controls, rather than by argument alone. (b) Descriptive: RES.2 met once every metric is measured with denominators, no pass lines; negative-result then means only "could not be measured". (c) Redesign before freezing for a surface with a real path to met, for example coverage limited below one at a small `b`; that leaves an honest client able to check only a few files, and needs a new draft and review.
 - **D2. Verdict-row values.** Options with what the drafted sample can show (N = 2,000 files; |H_index| several hundred thousand per channel):
 
@@ -388,7 +399,7 @@ Pair comparisons dominate. Per (profile, configuration), against a 2,000-file in
 
 ## 15. Review dispositions
 
-Findings of the independent review `research/reviews/resolver-leakage-protocol-review.md` (branch `res2-protocol-review`) of `res2-leak-draft-1` (commit `5ef94a6`; review commit `cc0eae5`).
+Findings of the [independent review](../reviews/resolver-leakage-protocol-review.md) of `res2-leak-draft-1` (commit `5ef94a6`; review commit `cc0eae5`).
 
 | Finding | Disposition | Where |
 | --- | --- | --- |
