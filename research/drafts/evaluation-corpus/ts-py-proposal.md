@@ -73,7 +73,7 @@ One lookup on 2026-12-06, read-only GETs through `gh api` (authenticated): two s
 
 ## Review dispositions
 
-Independent review: `research/reviews/tspy-corpus-proposal-review.md` on branch `tspy-corpus-review` at `8b9e674` (not on this branch). It reproduced both pools and all 72 fact-bearing walk positions (pinned heads, trees, licence files and path counts) and found the frozen files byte-identical.
+Independent [review](../../reviews/tspy-corpus-proposal-review.md) of `b02bbae`, at `8b9e674`. It reproduced both pools and all 72 fact-bearing walk positions (pinned heads, trees, licence files and path counts) and found the frozen files byte-identical.
 
 | Finding | Disposition |
 | --- | --- |
