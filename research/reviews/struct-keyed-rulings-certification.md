@@ -149,3 +149,70 @@ The proposal's reasoning, that the two repositories share no history and so "bet
 1. Ruling 1: does "Yes, pinned & named only" cover `streaming-iterator` 0.1.9, a crate the protocol does not name but the named `tree-sitter` 0.27.2 pin declares? It is already fetched and locked by checksum.
 
 Settled since the first version of this note: the reviewer's §2.1 statement was confirmed in pull request #10 (ruling 10), and ruling 11 stands as certified here, with the author's version recorded as the alternative.
+
+## Rulings 18–24 (second round, 2026-12-06)
+
+**What was reviewed.** Rulings 18–24 as the harness author proposed them in `research/README.md` on `struct-keyed-harness` at commit `4216f5d`, and the code they describe at that commit (`eval/skh/tuning.py`, `eval/skh/heldout.py`, `eval/skh/stage.py`, `eval/skh/gates.py`, `research/go/keyed1/keyed1.go`). I built and ran nothing. I also checked that commit `e7bc513` applies R11 (`gates.rulings_bound`, `only_other_study`) and R16 (`s2.py` now treats every status other than `ok` as `not-compared`), so findings F1 and F2 above are addressed.
+
+**Exposure status.** As for the first round: the M3 job running at the time of this commit is `eval/tune.py` (step 9), started 2026-12-06 09:44 local time, and no held-out run process exists. I have read no M3 held-out output.
+
+| # | Topic | Verdict |
+| --- | --- | --- |
+| 18 | "108 configurations" against 6 × 5 × 4 = 120 | (a) certified: inside the class |
+| 19 | K2 suppression catalogue by relabelling M3's | (a) certified |
+| 20 | Binaries per arm | (a) certified |
+| 21 | S1 pilot timing and the 24-hour estimate | **(b) ruled differently**: 95th-percentile and match-heavy times, as M3 §5.5 |
+| 22 | Short-stream counts over every eligible tuning file | (a) certified |
+| 23 | S2 detection and alarm | (a) certified |
+| 24 | Results layout; clean tree apart from the study's own result directory; baseline recompute gate | (a) certified |
+
+### 18. "108 configurations"
+
+**The contradiction.** §4.3's S1 grid is 3 `k` × 2 `window` × 3 `minRegionDistinctHashes` × 4 *T* = 72, which the text states. Its pre-declared rule says that if the conservative configuration alarms in more than half the fold-S searches of either language, "`minRegionDistinctHashes` 8 and 12 are added (108 configurations)". Five values give 3 × 2 × 5 × 4 = 120. The figure 108 is 72 × 1.5, the factor of M3's own rule (M3 §5.3 and §5.5: 192 configurations, 288 if the rule fires, because 4 values become 6); here 3 values become 5, a factor of 5/3. No partition of the added configurations gives 108 from a rule the text states.
+
+**Checked.** `eval/skh/tuning.py` `s1_pilot` evaluates the trigger as written (`alarmedByMinRegion` at `k` 23, `window` 17, `minRegionDistinctHashes` 6, *T* none, alarms × 2 > searches, either language), takes `S1_MINS_EXTENDED` when it fires, and records `gridBranch` = settings × values × 4.
+
+**Verdict: (a), inside the class.** §2.5 excludes "any change to ... the grids". The grid is defined by its values: the table of §4.3 and the rule naming 8 and 12. Applying the named values changes none of them; the parenthetical count is derived from them and is the only part that disagrees. The text admits one executable reading, 120. Taking the count instead would need 12 of the 48 added configurations dropped by a rule the text does not give, which would be the grid change §2.5 excludes. This is the same kind of choice as resolving an ambiguity: the frozen text says two things, and only one of them can be carried out.
+
+**If the owner holds it outside the class.** The remedy would be a protocol revision (`struct-keyed-draft-4`, corrected count, new digest) merged by the owner before the exposure point, and a harness that binds the new digest. That is still possible now, because M3's held-out run has not started; after it starts, a revision makes STRUCT exploratory (§2.4). The question only matters if the rule fires in the S1 pilot; if it does not, the grid stays at 72 and the count is never used.
+
+### 19. K2 suppression by relabelling
+
+**Checked.** `keyed1.K2Relabel` validates the input as a shipped `go-tokens` or `rust2024-tokens` catalogue with the shipped hash, replaces the hash identifier, recomputes `configSha256` from the canonical configuration bytes, applies the subset filter only without `-unfiltered`, and revalidates the result in research mode.
+
+**Verdict: (a).** §5.1 asks for a rebuild "from M3's frozen fold-S suppression artifacts (the same kept snippets and fallback files) under the K2 configuration bytes ..., **without** the subset filter", and says "Hash values are unchanged". K2's extraction is M3's, and a catalogue built from records is a function of those records and the configuration bytes (catalogue-report §3). A rebuild therefore yields the same artifacts, fingerprints and hashes as M3's frozen catalogue, with the K2 configuration; relabelling produces those bytes directly. The digest recorded in `eval/keyed1/freeze.json` binds the result either way.
+
+### 20. Binaries per arm
+
+**Verdict: (a).** §5.1 defines K0 as M3's results and the baseline recompute, which by §2.2 reruns "under M3's frozen configuration"; running it with M3's stamped binaries is the most direct reading. S1, K1 and K2 need the research identifiers, which only the research build accepts (§4.1, §5.1 validator relaxations, H6). `stage.binaries_identity` records the binaries' SHA-256. **Note:** the §8 rerun's check that the research build's shipped packages equal M3's frozen implementation commit "apart from the research-mode change" should be a scripted diff over the shipped package paths, with the allowed differences listed by file (the README's research-mode files in `go/catalogue/` and `crates/tw-catalogue/`), so that it needs no judgement.
+
+### 21. S1 pilot timing and the estimate
+
+**Proposal.** Per-pair time is each setting's total fold-S wall time divided by its compared file pairs (a mean). Tuning: (fold-E search pairs + tuning positive cases) × that time × (1 + configurations / 50). Held-out at the slowest kept setting: (held-out search pairs × 1.1 + 6 × held-out eligible files × 1.02) × that time.
+
+**Checked.** `tuning.s1_pilot` times each setting's full fold-S outcome count; the timing therefore includes catalogue builds, both implementations, process starts and the direct checks the engine runs, which is right. The held-out pair counts come from the committed split and eligibility records, not from held-out output.
+
+**Verdict: (b), inside the class, ruled differently.** §4.3 says the pilot and budget are "As M3 §5.5 for the 6 (`k`, `window`) settings". The author's reason for departing, that "M3's estimator is specific to its token front end", does not hold for the terms that matter: M3 §5.5 prices each setting at the **95th percentile** of per-pair time, prices positives at a **match-heavy** per-pair time from self-comparisons on fold S (ruling O8), includes both implementations and the 1-in-50 direct checks (ruling B5), and uses the slowest setting for held-out. None of these depends on the front end, and S1's pilot can measure them. A mean understates per-pair time, and estimates err low: M3's draft-6 estimate was 25 to 48 times too low because it mispriced the direct checks (ruling B5). Because the estimate decides whether `window` 17 and `k` 16 are removed, it decides the grid, and it should follow the text as closely as the measurements allow. My ruling, in the R21 row: the per-pair time is the 95th percentile, over a setting's fold-S searches, of each search's seconds per pair; positives are charged at a match-heavy time measured as M3 §5.5; the held-out positive count is scaled from the tuning cases by the ratio of eligible files, in place of the unexplained factor 6 per file. Reduction order and exit 2 are unchanged.
+
+**Harness follow-up (F3).** `tuning.s1_pilot` needs per-search timings (it keeps only per-setting totals), the fold-S self-comparison timing for positives, and the scaled held-out case count, before step 5 runs.
+
+### 22. Short-stream counts
+
+**Checked.** `s1_pilot` counts, for every repository of the tuning split (both folds), the eligible files whose S1 stream (from `s1-stream`, both implementations) is shorter than each grid `k`, recording the fold. The stream does not depend on `k` or `window`, so one configuration serves all `k`.
+
+**Verdict: (a).** §4.3 says "eligible tuning files" without a fold, and §1 asks for counts per language, grid `k`, split and repository.
+
+### 23. S2 detection and alarm
+
+**Verdict: (a).** §4.2 defines S2 over M3's lexical function units and normalized values, which are in M3's own extraction records; reading them at M3's frozen configuration bytes keeps R16's `insufficient-tokens` rule tied to M3's `k`, as M3 §1 is. Detection on the ground-truth pair and alarm as anything other than `no-match` are M3 §1.
+
+### 24. Results layout, clean tree and the baseline gate
+
+**Checked.** `gates.clean(repo, allow)` accepts changes only under the given prefix, called with the study's result directory plus `/` (`heldout_gate`, `allow_results`) or `eval/results/baseline-recompute/` (`baseline_gate`). `baseline_gate` requires M3's first held-out result commit as an ancestor of HEAD and the unchanged frozen protocol.
+
+**Verdict: (a).** H3 says the work tree must be clean, while H2 and R12 need every arm in the study's first result commit, so a run must be able to leave its own outputs uncommitted until that commit. M3 met the same conflict the same way ("The held-out runner and counts script accept uncommitted files under `eval/results/heldout/` only", ruling A18); the exception here is equally narrow. For the baseline recompute, H3 speaks of "every STRUCT or KEYED command" and §3 gives step 9 one dependency, step 8. Reading the recompute as M3's frozen system, gated on M3's first held-out result commit only, is admitted: it chooses nothing, its `counts.json` must reproduce M3's byte for byte (H4), and by the time it can run, M3's own held-out results are already committed. The other reading, requiring both studies' freezes first, would let one study's failure to freeze block the other.
+
+## Open questions for the owner, second round
+
+1. Ruling 18: this certification treats "108" as a derived miscount inside the §2.5 class. If you hold that it is outside the class, a `struct-keyed-draft-4` revision must be merged before M3's held-out run starts; afterwards it would make STRUCT exploratory.
+2. Ruling 21 replaces the author's estimator with one closer to M3 §5.5. The harness needs the changes listed as F3 before step 5.
