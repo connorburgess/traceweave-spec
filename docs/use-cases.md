@@ -18,13 +18,15 @@ Each capability carries a verification plan: what is checked, by which gate, wha
 
 Execution key: **Today** = runs now with existing files. **Needs X** = depends on unbuilt pieces. Two commands run today (rerun 2026-11-22): `.venv/bin/python tools/validate.py` (exit 0, prints PASS) and `.venv/bin/python -m unittest discover -s tests` (6 tests, OK). Both check formats, commitment, DSSE framing and contract rejections only. The validate output itself says no signature, timestamp, detector or rights claim was verified. No detector exists, so no similarity or mark-detection plan runs today.
 
+Updated 2026-12-06: the **Today** lines below are reconciled with the gate statuses in the [roadmap](../ROADMAP.md). Where a gate is met, the line names it; the evidence is the roadmap's citation for that gate, not a rerun here. The reference extractor, matcher and verifiers live in the separate implementation repository. M3 has produced no held-out result, so no detection rate or false-alarm rate is measured.
+
 ### UC-1 verification plan
 
 - **Checked:** reported spans are the matched-k-gram spans of the contract (§5.5: half-open UTF-8 byte offsets, a lower bound on the copied extent, never widened); control cases return their frozen expected outcome codes; fragment containment and whole-file similarity are separate fields.
 - **By:** the frozen manifest of M2.2 (exact; formatted fragment in large host; rename/shadowing; Unicode/repeated minima/tiny file) and M2.3 control classes, run through the walkthrough under `scripts/offline` (M2.1). Hand-derived vectors (M2.6) give, per case, the expected matched-k-gram spans, containment, similarity and outcome code.
 - **Pass:** for every M2.2 case the reported spans equal the hand-derived matched-k-gram spans and lie within the expected source range (N/N). For every M2.3 control case the report's outcome code equals the code frozen in the manifest before the run (N/N); where the frozen code is `match` the control is a counted false alarm, not an error. Each class appears with candidate count and denominator. Two runs give an identical canonical report body (M2.4). Containment and similarity diverge in the large-host fixture (M2.5). Unsupported or malformed input returns the specified error code in both implementations (M1.6).
 - **Fail:** any span that differs from the hand-derived spans or exceeds the source range; any control whose code differs from its frozen code (including a control that matches when `no-match` was frozen, and the reverse); a missing class; a report that differs between runs.
-- **Today:** only the format layer (`validate`). **Needs** M1 profile, extractor, comparator, `scripts/offline`.
+- **Today:** M1.1–M1.6 and M2.1–M2.6 are met: the frozen profiles, two implementations and the offline synthetic walkthrough exist. **Needs** M3.4 for any rate on real code.
 - **Unverifiable:** absence of reuse; heavy rewrites; the false-alarm rate on real code until M3.4. The frozen control codes are hand-derived expectations, not thresholds. Copied extent beyond the matched k-grams.
 
 ### UC-2 verification plan
@@ -33,7 +35,7 @@ Execution key: **Today** = runs now with existing files. **Needs X** = depends o
 - **By:** M2.7 (origin and dependency record schema; fixtures for own-origin, vendored with archived licence-text digest, and historical permitted copy; no rights-verdict field), the boilerplate/vendor control class (M2.3), the example-matrix rows "Common boilerplate/vendor region" and "Historical permitted copy" in [implementation-patterns.md](implementation-patterns.md#example-matrix), and the licence fields in the corpus manifest (M3.1). M2.7 now links by a separate review-packet record that cites the report `bodySha256` and a region key (reference id, candidate id, mode, first seed); a key absent from the referenced body fails its semantic check. Only regions listed in the body can be linked (see §5.5 of the contract).
 - **Pass:** `validate` accepts the 3 fixtures and rejects 1 fixture per required field (counts, exit code); every region key in a packet resolves to exactly 1 region in the report whose `bodySha256` it cites; neither the report schema nor the packet schema has a rights-verdict field (a fixture adding one fails `validate`).
 - **Fail:** an unresolved or ambiguous region key, a mismatched `bodySha256`, or an accepted rights field.
-- **Today:** nothing. **Needs** the M2.7 schema and fixtures, I2.
+- **Today:** M2.3 and M2.7 are met (review-packet schema, fixtures and CLI). **Needs** M3.1 for the corpus licence fields.
 - **Unverifiable:** legal status; whether a later licence change affects earlier expression; completeness of archived notices; whether the origin records are true.
 
 ### UC-3 verification plan
@@ -42,7 +44,7 @@ Execution key: **Today** = runs now with existing files. **Needs X** = depends o
 - **By:** [commitment.json](../test-vectors/commitment.json) through `validate` and `tests/test_contract.py` (`test_commitment_detects_changed_openings`, `test_commitment_rejects_wrong_nonce_length`). Independent Go/Rust reproduction is M4.2. Design review is M4.6. Timestamp handling is the M4.5 decision.
 - **Pass:** unchanged synthetic opening accepted; each changed opening rejected; two independent implementations reproduce the vectors (M4.2).
 - **Fail:** any accepted changed opening or a digest mismatch.
-- **Today:** yes, for the Python reference (command above). **Needs** M4.2 (see its status in the [roadmap](../ROADMAP.md#gate-tables-m0m5)) and M4.6.
+- **Today:** yes, for the Python reference (command above). M4.2, M4.5 and M4.6 are met (see the [roadmap](../ROADMAP.md#gate-tables-m0m5)).
 - **Unverifiable:** ownership, earlier existence, trusted time. Opening reveals the whole catalogue (a design limit, not testable away). Atomic-write behaviour under interruption is covered by M2.8 (3 fault-injection points); the keys part waits for M4.
 
 ### UC-4 verification plan
@@ -51,7 +53,7 @@ Execution key: **Today** = runs now with existing files. **Needs X** = depends o
 - **By:** M4.3 negative vectors (tampered payload/type/signature, untrusted key, malformed or duplicate-key payload, subject mismatch, each with a distinct reason code). M4.4 runs two strict parsers over them. M4.1 covers Go/Rust DSSE interop. M4.5 covers the in-toto adapter fixtures and trust policy. Optional comparison rerun uses M2.1.
 - **Pass:** identical bytes and reason codes across both implementations on every M4.3 vector; a valid signature from an untrusted key never satisfies trust; a changed subject fails the digest verdict while the signature verdict is unaffected.
 - **Fail:** a collapsed single verdict, a shared or missing reason code, or implementation disagreement.
-- **Today:** PAE framing and ambiguous-JSON rejection only (command above). **Needs** M4.3 fixtures, a verifier, M4.4.
+- **Today:** M4.1 and M4.3–M4.5 are met: the negative vectors are promoted and checked by `validate`, and the two strict verifiers agree on them (see the [roadmap](../ROADMAP.md#gate-tables-m0m5)). M2.1 is met for the optional comparison rerun.
 - **Unverifiable:** truth of a signed assertion; comparison when private reference material is absent; timestamp authority trust (unless the M4.5 decision adopts the adapter).
 
 ### UC-5 verification plan
@@ -60,7 +62,7 @@ Execution key: **Today** = runs now with existing files. **Needs X** = depends o
 - **By:** the M3 protocol. Corpus manifest and split (M3.1, M3.2), threshold/config freeze as git ancestors of the first held-out result (M3.3), report (M3.4), independent rerun (M3.5), verdict against the budget (M3.6). Budget and unit: M3.0.
 - **Pass:** M3.4 figures all carry denominators; M3.5 counts are identical on the rerun; and M3.6 is computed, not chosen: false alarms per repository search at the frozen configuration are at or below the number recorded in M3.0. The M3.0 budget is **freeze first**; no recall floor is invented here, and recall is reported without a pass line.
 - **Fail:** any figure without a denominator; a freeze commit that is not an ancestor; counts that differ on rerun; or false alarms above the M3.0 budget, which M3.6 records as negative-result. The last is a fail of usefulness, and the report stays valid evidence.
-- **Today:** nothing. **Needs** M1, M2, a licensed corpus.
+- **Today:** M3.0 is met (budget 1 in 20 per repository search), and M1 and M2 are met. The M3 run on the approved Go/Rust corpus is in progress; M3.1–M3.6 are open and nothing is measured on held-out data ([work queue](../research/work-queue.md)). **Needs** M3.1–M3.6.
 - **Unverifiable:** universal resilience; results outside the tested profile, corpus and pipeline. Behaviour validity of rewritten code is assessed independently.
 
 ## Primary use case: embed now, recognize later
@@ -180,7 +182,7 @@ Expected misses: deep crop, rotation, flip for some schemes, heavy recompression
 - **By:** TXT.1 (profile), TXT.2 (hand-derived vectors), TXT.3 (two-implementation agreement), TXT.4 (stage 1 on repository prose), TXT.6 (stage 2, owner-gated download), TXT.7 (recorded limits).
 - **Pass:** each implementation's output equals the TXT.2 expected bytes on every vector (differing vectors: 0). In TXT.4, the count of reported spans that differ from the original bytes of the matched tokens is 0, and the count of transformed positives that keep a folded run of at least `k+w-1` tokens but share 0 fingerprints is 0. Negatives are reported as matches/110. TXT.7 has 0 uncited limits.
 - **Fail:** any differing vector; any span mismatch; any such zero-fingerprint positive (TXT.4 is then recorded as negative-result); a limit without a cited count or source.
-- **Today:** nothing; no text profile or extractor exists. **Needs** TXT.1–TXT.3 and the implementation repository's `scripts/offline`.
+- **Today:** TXT.1–TXT.3 are met for frozen stage-1 `text-plain`, TXT.7 is met, and TXT.4 closed as negative-result. **Needs** TXT.0 (this wording), TXT.5 (the owner-gated download) and TXT.6.
 - **Unverifiable:** absence of reuse; paraphrase or translation detection (expected misses); authorship or permission; rates beyond what the sample size supports.
 
 ## Outside the first release

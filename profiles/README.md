@@ -10,7 +10,7 @@ The shared core handles exact subjects, private commitments, extraction configur
 | [Text](text.md) | `text-plain` frozen; `text-markdown` draft | Open decisions are listed in the profile; translations and paraphrases remain research only |
 | Image | Research only | Decoding, orientation, crops, resizing, composites, near-identical independent images |
 | Audio | Research only ([scoping note](../research/lanes/15-audio-video-scoping.md)) | Decoding, sample rate, channel mixing, alignment, short excerpts, pitch/speed changes |
-| Binary | Research only | Architecture, compiler, packing, sections, relocation, shared runtime code |
+| Binary | Research only; [BIN.1 review](../research/lanes/16-binary-evidence-review.md) met, profile choice open (BIN.2) | Architecture, compiler, packing, sections, relocation, shared runtime code |
 
 Text normalization can erase distinguishing information. Image pHash is not a general crop/derivative detector. Chromaprint is designed for near-identical audio, not every audio-provenance problem. TLSH thresholds depend on the task and cannot independently assert compilation lineage. [Chromaprint](https://github.com/acoustid/chromaprint), [TLSH](https://github.com/trendmicro/tlsh).
 

@@ -26,8 +26,8 @@ See the [coordinator reconciliation](../fragment-policy-checkpoint.md), [Go frag
 
 ## Assignments
 
-Current assignments are by gate ID in the [work queue](../work-queue.md) and the [roadmap](../../ROADMAP.md). The implementation repository holds the I1 extractors on local branches; a differential test is in progress and I2 is next. A lane finishing is a progress record, not a closed gate.
+Current assignments are by gate ID in the [work queue](../work-queue.md) and the [roadmap](../../ROADMAP.md); the roadmap's implementation track status records I1 and I2 as exited for core gates. A lane finishing is a progress record, not a closed gate.
 
 ## Lane 16
 
-[Binary and compiled artifacts](16-binary-evidence-review.md): a draft primary-source review for BIN.1, covering whether source marks survive compilation and how binary similarity has been measured. It sets out options for BIN.2 and decides nothing. Its non-author [audit and re-check](16-report-audit.md) found that BIN.1 can close on the revised text.
+[Binary and compiled artifacts](16-binary-evidence-review.md): the primary-source review for BIN.1 (BIN.1 met 2026-12-06), covering whether source marks survive compilation and how binary similarity has been measured. It sets out options for BIN.2 and decides nothing. Its non-author [audit and re-check](16-report-audit.md) found that BIN.1 can close on the revised text.
