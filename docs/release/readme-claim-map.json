@@ -505,7 +505,7 @@
           "quote": "On this evidence, IMGF.5 can be recorded as **met**, if the record names its scope and build."
         }
       ],
-      "rationale": "The integrated recount combines the scoped IMGF.1 closure with IMG.5, TS.1/TS.2 and TXT.1/TXT.2: 31 of 55 proposed met, TXT.4/TXT.8 negative-result and 22 open. IMG.5 uses the reviewed draft-schema route; TS and TXT closures cover only frozen stage-1 ts-tokens and text-plain, with documented text result-rejection pairing. TSX/Markdown remain deferred. IMGF.1 adopts research arithmetic without normative promotion or universal equivalence. SK.3 adds reviewed local-first design evidence only; I1–I4 are unresolved and C1 remains a nonblocking clarification. It grants no SK.4 conformance, SK.5 hosting, owner defaults or namespace publication. WEB.3 adds only accepted bounded catalogue/body/replay fixture evidence at Shelf 99a1a8b; the independent final addendum closes the synthetic drop/download gap. Fingerprint9/9 core plus1/1 drop, Compare17/17 and Replay20 expected checks (13 reproduced/seven correct mismatches) plusnine invalid refusals remain distinct. WEB.4 adds bounded accepted testing-page/current-input operation evidence at Shelf c0c34cc: six demos/three both-mode misses/two controls; eight body/sixteen catalogue comparisons; six operation outputs/thirty refusals; seven browser steps are distinct. Lexical/structural refusals and no universal semantic/compiler/evasion/unrelatedness guarantee remain. WEB.5 is proposed source-level met at exact Shelf4e092c8, on independent acceptance of2345included current records with0unsupported/unresolved. Website historical evidence is retained separately; no current whole-domain/runtime/privacy certification follows. Proposal is pending independent retention/scope review. WEB.6 and broader native chooser/AT/privacy/performance claims remain open. BIN.1 (2026-12-06) adds a primary-source review only, closed on its non-author audit and re-check: 32 of 55 met, 2 negative-result, 21 open. No binary profile is adopted; BIN.2 remains an open owner decision."
+      "rationale": "The integrated recount combines the scoped IMGF.1 closure with IMG.5, TS.1/TS.2 and TXT.1/TXT.2: 31 of 55 proposed met, TXT.4/TXT.8 negative-result and 22 open. IMG.5 uses the reviewed draft-schema route; TS and TXT closures cover only frozen stage-1 ts-tokens and text-plain, with documented text result-rejection pairing. TSX/Markdown remain deferred. IMGF.1 adopts research arithmetic without normative promotion or universal equivalence. SK.3 adds reviewed local-first design evidence only; I1–I4 are unresolved and C1 remains a nonblocking clarification. It grants no SK.4 conformance, SK.5 hosting, owner defaults or namespace publication. WEB.3 adds only accepted bounded catalogue/body/replay fixture evidence at Shelf 99a1a8b; the independent final addendum closes the synthetic drop/download gap. Fingerprint9/9 core plus1/1 drop, Compare17/17 and Replay20 expected checks (13 reproduced/seven correct mismatches) plusnine invalid refusals remain distinct. WEB.4 adds bounded accepted testing-page/current-input operation evidence at Shelf c0c34cc: six demos/three both-mode misses/two controls; eight body/sixteen catalogue comparisons; six operation outputs/thirty refusals; seven browser steps are distinct. Lexical/structural refusals and no universal semantic/compiler/evasion/unrelatedness guarantee remain. WEB.5 is proposed source-level met at exact Shelf4e092c8, on independent acceptance of2345included current records with0unsupported/unresolved. Website historical evidence is retained separately; no current whole-domain/runtime/privacy certification follows. Proposal was pending independent retention/scope review at that date; it was accepted on 2026-11-27 (independent retention/scope disposition, published 84e30dc). WEB.6 and broader native chooser/AT/privacy/performance claims remain open. BIN.1 (2026-12-06) adds a primary-source review only, closed on its non-author audit and re-check: 32 of 55 met, 2 negative-result, 21 open. No binary profile is adopted; BIN.2 remains an open owner decision. IMGF.5 (2026-12-06) is met on one host with its build named, on the author run and independent recheck: 33 of 55 met, 2 negative-result, 20 open. Cross-host agreement is not tested, and which arithmetic is normative for IMGF.2's exact clause remains open."
     },
     {
       "id": "README-008",
@@ -1036,7 +1036,7 @@
     },
     {
       "id": "README-036",
-      "sentence": "| Still images | `IMGF` / `IMG` | Research only | Synthetic PDQ/ISCC contract check (`IMGF.2`–`IMGF.4`); image marks are finding-aid only (`IMG.0`–`IMG.4`) |",
+      "sentence": "| Still images | `IMGF` / `IMG` | Research only | Synthetic PDQ/ISCC contract check (`IMGF.2`–`IMGF.4`); C++, Rust & Go PDQ agree on one host (`IMGF.5`); image marks are finding-aid only (`IMG.0`–`IMG.4`) |",
       "evidence": [
         {
           "kind": "decision",
@@ -1047,6 +1047,16 @@
           "kind": "review",
           "path": "research/reviews/media-c2pa-av-review.md",
           "quote": "### 2.1 `IMG.5`: image-mark finding-aid record"
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "Met on one host (Apple M5 Pro, macOS 26.4, arm64): ThreatExchange C++ PDQ at `9f627fb1…`"
+        },
+        {
+          "kind": "review",
+          "path": "research/reviews/imgf5-recheck-20261206.md",
+          "quote": "On this evidence, IMGF.5 can be recorded as **met**, if the record names its scope and build."
         }
       ],
       "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun in this lane."
