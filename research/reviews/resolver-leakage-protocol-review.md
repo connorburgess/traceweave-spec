@@ -207,3 +207,100 @@ Line references are to the draft at `5ef94a6`.
 | `.venv/bin/python tools/check_hygiene.py` | **PASS**: no home-directory paths, thread identifiers or AI-attribution trailers |
 
 No generator, harness, benchmark or test suite was run, per the no-heavy-local-runs rule. The only computation was the arithmetic quoted in B1, B2, S5, S11 and N1.
+
+---
+
+## 7. Confirmation pass (`e64a045`)
+
+Re-checked 2026-12-06 against commit `e64a045` on branch `res2-protocol` (`res2-leak-draft-2`), reading the whole revised file and its [§15 dispositions](../drafts/resolver-leakage-protocol.md#15-review-dispositions). Line references in this section are to the draft at `e64a045`. I did not edit the draft. As before, nothing was generated or run; the arithmetic is shown.
+
+**Verdict: `not ready to freeze`, one text change away.** The revision answers every finding, and 26 of the 27 are resolved. One is partly resolved: §0 says that `H-bucket` "has a path to met" (L39), but at the drafted sizes it does not. For every `b` in the tuning grid, either V4 equals its own positive control (by definition) or V1 fails (by occupancy arithmetic) (C1). The fix is a text change to §0 and an informed owner decision under D1; no redesign is required. A defect in the `M-MD-2` trial under `H-oracle` (C2) is should-fix under D4 (a) and blocking under D4 (b). Once C1 is fixed, the draft is ready to freeze subject to the owner decisions of §13.
+
+### 7.1 Status of each finding
+
+| Finding | Status | Reason |
+| --- | --- | --- |
+| **B1** surfaces fail by construction | **Partly** | §0 now lists every (surface, row) outcome fixed by definition (L25–37). Fixed passes move to harness checks and fixed fails to context, and the verdict rests on `H-bucket` V1, V2, V4 and on V8 (§8.2). But the table marks `H-bucket` V4 and V1 as "data" at every `b`, and both are decided before any data at the drafted parameters: C1 |
+| **B2** vacuous passes, no positive controls | Resolved | Every verdict row has a control that must fail its line, else exit 2 (§8.1, L274–281). V6 is split into guessable and all targets (L204). V7a is parameterised by seeds and moved to context (L243). V3 is a harness check with exact counts (L220). §0's question now names fixed lower-bound adversaries (L19). C2 affects V6g only under D4 (b) |
+| **B3** no `H-bucket` request limit | Resolved | `P_max` = 4,096 and `Q_b` = 100 (L96). V4 uses the active `M-CI-1a` (L194, L226). I checked the coverage bound: 409,600 against 2 · 2^20 = 2,097,152 gives 0.195, and against 2 · 2^24 gives 0.0122. One ordering gap remains: C3 |
+| **B4** `confirm` computable early | Resolved | `*-confirm` seeds include `F` (L117–123), the first freeze record binds (L123), and §11 items 1–2 check it. The residual risk of choosing among freeze commits is stated (L355) and offered as D8 (b) |
+| **B5** generator free after freeze | Resolved | The pre-tune record at step 4 pins the generator, tables, lists, templates and key derivation before any `tune` byte (L305). It is an error if `tune` came from another generator (L291). The `S-keyed` construction is in the text (L80) |
+| **S1** membership ground truth | Resolved | Negatives, padded-probe negatives and `pad` k-grams are checked absent from the index (L232–233). `neg-*` has no vendor modules, and `pad` has no pool, common words or vendor (L146–148) |
+| **S2** λ for text | Resolved | `K`, `G` and targets are λ; padding is 64 − 2λ = 48 or 34; joins and re-extraction checks are stated (L233–234). See C2 for the extension trial's baseline probe |
+| **S3** channel, own hashes, `b*` scope | Resolved | Requests carry (channel, prefix) pairs (L96), `R_f` excludes `f`'s own hashes (L196), and `b*` is per profile (L266) |
+| **S4** `M-AB-1b`, global cap | Resolved | Context only (L244). Mechanism (c) is listed as not measured (L58) |
+| **S5** V3 and the interval check | Resolved | V3 is a harness check (L35, L220), errors take precedence (L291), and TP = \|{v < Q}\| exactly (L220) |
+| **S6** reproducibility | Resolved | Committed integer tables are authoritative (L125), retry ids are `<id>\|retry<r>` (L127), and lists are generated or committed with nothing downloaded (L150) |
+| **S7** limit values | Resolved | The M3.0 justification is withdrawn (L368). Each verdict row states its harm (L276–279), and other values are labelled policy or derived. I checked `P_max`'s derivation: 2 · 4,092 / 5 = 1,636.8 per channel and 2 · 2,993 / 9 = 665.1 (L283). D2 gives options |
+| **S8** V8 classes and codes | Resolved | I checked the codes against the specs. `unsupported-config` for `k` 17, `window` 129 and `maxInputBytes` 8,388,609 ([extraction §10](../../spec/extraction.md#10-configuration-record) step 5). `input-too-large` at offset 0, with shipped `maxInputBytes` 1,048,576. `malformed-catalogue` for depth 65 and a duplicate `catalogueVersion` ([contract §3.6](../../spec/catalogue-report.md#36-validation-by-a-consumer) step 1). `key-event-signatures` ([registration record §8](../../spec/registration-record.md#8-key-identity-rotation-compromise-and-revocation-f3-b1b3-s1)). The citation for the comparison-configuration row needs one correction: C5 |
+| **S9** `S-keyed` | Resolved | Two callers are simulated (L80). See C6 for a note on the key derivation |
+| **S10** `M-QL-2` linking | Resolved | Single linkage over consecutive gaps; the co-occurrence variant is attributed to `A-op` (L216) |
+| **S11** cost model | Resolved | Cost per job, a pilot, an owner-set budget, a reduction order that never touches verdict rows, abort rules, and batching under the pair-completeness rule (L318, L325–333). I re-checked 24,000 probes × 2,000 = 4.8 × 10⁷ pairs and 135,424 × 400 + 400 × 65,536 ≈ 8.0 × 10⁷ hashes |
+| **S12** scope departures | Resolved | `py-tokens` is out with a reason the [Python profile](../../profiles/python.md) supports: zero-width layout tokens and empty-span k-grams. The `ts-tokens` inclusion and the new generator are stated (L48–51) |
+| **S13** probe sentence | Resolved | Exact ids and draw order (L230–231) |
+| **N1** Clopper–Pearson | Resolved | 0.0833 (L296) |
+| **N2** V3, V8 per profile | Resolved | V3 is a harness check, and V8 is evaluated once (L288) |
+| **N3** unmeasured vectors | Resolved | Listed (L58) |
+| **N4** informed crowding | Resolved | Worded as expected, with the caveat (L244) |
+| **N5** `q`, `"ql"` | Resolved | `q` per channel, up to `q · \|X\|` pairs; `ql` is an id (L140, L182) |
+| **N6** size-estimator channel | Resolved | Exact channel (L199) |
+| **N7** Sybil | Resolved | L59, L354 |
+| **N8** expected outcome and bias | Resolved in form | The prior is stated and does not enter the rule (L39). Its content is C1 |
+| **N9** no downloads | Resolved | L150; remote CI flagged in D5 (L371) |
+
+### 7.2 Problems in the revision
+
+**C1 (blocking). `H-bucket` has no path to `met` at the drafted sizes; §0 says it does.**
+- **Where:** §0 table rows `H-bucket` V1, V2 and V4 (L33–34) and "Expected verdict" (L39); §2.2 (L96); §6.3 (L226); §8.1 V4 control (L278).
+- **V4 equals its control at every `b` ≤ 16.** At `b` = 16 there are 2 · 2^16 = 131,072 (channel, prefix) pairs for code and 3 · 2^16 = 196,608 for text, both below `Q_b · P_max` = 409,600. The active adversary sends the prefix of every `Dict_D` hash in turn (L226), so within budget it sends every distinct dictionary prefix. Every correctly inverted index hash is a dictionary hash, so its bucket is returned. Then U ∩ correctly inverted = all correctly inverted index hashes, and `M-CI-1a` = `M-CI-1` on `S-full`, which is V4's control (L278). By D7 the control must fail the line, otherwise the run is an error. So at `b` ∈ {8, 12, 16}, V4 fails in every run that is not an error. That is fixed by definition, not by data.
+- **V1 fails at `b` ∈ {20, 24} by occupancy.** Take the smallest index file: 64 tokens, 60 k-grams, about 2 · 60 / 5 = 24 fingerprints per channel, so 48 (channel, prefix) pairs at q = all. Take the most favourable other file: 4,096 tokens, about 1,637 fingerprints per channel. That file has a fingerprint with a given 20-bit prefix in a given channel with probability 1 − e^(−1,637/2^20) ≈ 0.00156. Covering all 48 pairs, treating prefixes as independent, has probability about 0.00156^48 ≈ 10^−135; over 2,000 files, the expected number of covering files is still below 10^−131. At `b` = 24 it is smaller again, and at `b` = 16 it is about 10^−77. So every index file is unique unless its whole fingerprint set comes from content shared with other files: a single-unit file that is a `pool` idiom, or content shared through `vendor` modules. Such files are a few percent at the drafted composition (L146), far from the 95% that V1 needs.
+- **Together:** at every `b` in {8, 12, 16, 20, 24}, for every profile, at least one of V1 and V4 fails. The verdict is `negative-result` or error before any data. The authors' prior (L39) says the same thing in words; the table should say it as a result. This is B1 again in a narrower form: the rows are data-dependent only in the sense that the counts will be computed.
+- **Why it matters.** D1 (a) is recommended because "the verdict has data-dependent paths to both met and negative-result" (L359). At these sizes the path to met does not exist. A frozen protocol should not rest on that claim.
+- **Fix (text only).** (1) In the §0 table, mark `H-bucket` V4 at `b` ≤ 16 as **fail if informative (equals its control)** and V1 at `b` ≥ 20 as **fail by occupancy**, with the two computations above. (2) Rewrite "Expected verdict" (L39) to state that at the drafted N, `Q_b` and `P_max`, the expected verdict is `negative-result`, decided by arithmetic. The run's value is then that it records V1, V2 and V4 with denominators, and confirms the controls, at low cost: these rows need no comparisons (L330). (3) Amend D1 so the owner chooses knowingly: (a) run anyway to record the measured `negative-result` (my recommendation: it closes RES.2 honestly with evidence, cheaply); or (b) a redesign that has a real path, which would need a different surface (for example coverage limited below one at a small `b`, which leaves an honest client able to check only a few files). The protocol must not claim a path it does not have.
+- The independence approximation ignores correlation between files; the correlation that exists (shared pool and vendor content) is the exception the bullet above already names.
+
+**C2 (should-fix; blocking if D4 (b) is chosen). The `H-oracle` extension baseline probe is always `rejected`.**
+- **Where:** §6.4 `M-MD-2` trial (L238); §8.2 V6g under D4 (b) (L290).
+- The probe is `pad` (64 − λ − 1) ‖ λ known tokens ‖ candidate = 64 tokens. "The same probe without the candidate" has 63 tokens, below `minQueryTokens` = 64 (L89), so it is `rejected`, never `no-match`. The confirmation rule "gives `match` and the same probe without the candidate gave `no-match`" can therefore never fire. Every `H-oracle` trial fails with "no candidate confirms", whatever the surface does. Under D4 (b), V6g would then pass vacuously while its `S-raw` control, which has no length floor, fails. That is exactly the case D7 is meant to catch, but D7 tests only the control, not the hardened arm.
+- **Fix:** build the baseline as `pad` (64 − λ) ‖ λ known tokens, one more pad token in place of the candidate, so both probes are 64 tokens; state in the §0 table that `rejected` is impossible for every `M-MD-2` probe.
+
+**C3 (should-fix). The active adversary's order across channels is unstated.**
+- **Where:** §6.3 (L226).
+- It "lists the hashes of `Dict_D` … per channel in descending dictionary frequency … and sends them in that order". At `b` = 20 or 24 the budget covers less than all prefixes. Sending all `exact` prefixes before any `normalized` ones, or interleaving them, gives a different `U` and a different V4. With 10⁶ dictionary hashes per channel, one channel alone can exhaust 409,600 pairs.
+- **Fix:** fix the interleaving: round-robin over channels in the profile's channel order, or a single list merged by frequency, ties by channel order then hash input bytes.
+
+**C4 (note). The §0 label for `H-bucket` V5 and V6 is wrong.**
+- **Where:** L32.
+- The row says "pass of no meaning". With TPR = 1 (the row's own argument), Adv = 1 − FPR, which fails V5 unless FPR ≥ 0.95, and with S1's ground truth FPR is 0 under the "at least 1" rule. The role (context) is right; the outcome should read "fail by function (Adv = 1 under the at-least-1 rule), no meaning".
+
+**C5 (note). Citation for the comparison-configuration row of §6.6.**
+- **Where:** L257.
+- The expected code `unsupported-comparison-config` is right, but the source is [contract §4](../../spec/catalogue-report.md#4-comparison-configuration) validation steps 2–3 (strict JSON with duplicate keys rejected; exactly seven top-level keys, which a depth-65 configuration cannot have), not "§3.6 step 1 (applied to §4)".
+
+**C6 (note). `R_K` is derived from a public string.**
+- **Where:** L80.
+- `R_K = SHA-256("tw-res2-relkey|" || ns)` can be computed by anyone who reads the protocol, including for `confirm`, because it does not include `F`. The simulation defines the third party as not holding it, so no figure changes. Add one sentence saying that the key's secrecy is assumed by the simulation, not provided by the derivation.
+
+### 7.3 Owner decisions at `e64a045`
+
+| Decision | Draft's recommendation | This review |
+| --- | --- | --- |
+| D1 | (a) budgeted verdict | **Agree, after C1.** The owner should choose (a) knowing that the expected verdict is `negative-result` by arithmetic, and that the run records it with denominators |
+| D2 | Option B (≤ 1/20, ≥ 20 files, ≤ 1/100) | **No objection.** Each value now carries its harm, and the options table shows what the sample resolves. Under C1 no option changes the expected verdict: V4 equals its control at `b` ≤ 16 under every V4 option, and V1 fails at `b` ≥ 20 under every V1 option |
+| D3 | all profiles; `b*` per profile; `py-tokens` out | **Agree** |
+| D4 | (a) `H-oracle` measured, outside the verdict | **Agree.** If (b) is chosen, C2 must be fixed first |
+| D5 | owner's call after the pilot; key-event scoping | **Agree** |
+| D6 | generator as drafted | **Agree**, with the pre-tune record now pinning the content |
+| D7 | controls; a failed control is an error | **Agree.** Consider also requiring that the hardened arm's probes be well-formed for that surface (C2's case) |
+| D8 | (a) commit-ID seed, first freeze binds | **Agree with (a)**; the residual risk is stated |
+| D9 | (a) `P_max`, `Q_b` fixed | **Agree with (a).** Making `Q_b` a tuned value (b) would let tuning move the coverage bound, the very quantity C1 shows decides V4 |
+
+### 7.4 Freeze verdict
+
+**Not ready to freeze as written.** C1 needs a text change to §0 and to D1. C3 and C5 are one-line fixes, and C2 needs a one-line fix (mandatory if D4 (b) is chosen). After those changes, **ready to freeze subject to the owner decisions of §13**; no further confirmation pass is needed for them unless the author changes anything beyond those lines.
+
+| Command (this commit) | Outcome |
+| --- | --- |
+| `.venv/bin/python tools/validate.py` (main checkout's existing virtual environment; nothing installed) | **PASS** |
+| `.venv/bin/python tools/validate.py --links-all` | **PASS** |
+| `.venv/bin/python tools/check_hygiene.py` | **PASS** |
