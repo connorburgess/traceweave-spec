@@ -112,7 +112,7 @@ These filenames describe a proposed example; these three files and the detector 
 
 ## UC-7: recognize a marked image
 
-**Status: accepted 2026-11-23.** The owner approved opening the image embedded-mark study on 2026-11-23 and delegated routine decisions to the coordinator. Under that delegation, the coordinator accepted this wording, which was reviewed as a draft in `research/drafts/image-mark-use-case.md`. Roadmap gate IMG.0. The weight download was approved subject to the licence check in [lane 12](../research/lanes/12-image-mark-licences.md), which cleared it.
+**Status: accepted 2026-11-23.** The owner approved opening the image embedded-mark study on 2026-11-23 and delegated routine decisions. Under that delegation, this wording, reviewed as a draft in `research/drafts/image-mark-use-case.md`, was accepted (decision recorded outside this repository). Roadmap gate IMG.0. The weight download was approved subject to the licence check in [lane 12](../research/lanes/12-image-mark-licences.md), which cleared it.
 
 **UC-7 — Recognize a marked image.** A creator marks still images that they may modify. They keep the original, the marked artifact digest, the mark profile and a private catalogue, and publish the marked image. Later, they check a candidate image they can read locally; the check never uploads the candidate.
 - **Workflow.** Keep a private key and a local catalogue. For each image, derive a payload from the key and a catalogue entry id, embed it with a pinned mark profile, refuse outputs below the quality floor, and publish. Later, decode a local candidate's raw bits and test them against the catalogue's expected payloads.
