@@ -80,3 +80,39 @@ O1–O5 are stated as options, not chosen, and their costs are fair. O4 names th
 - All 13 ledger sources were re-opened, and 2 of the 5 unread sources were read (PLDI 2004 and ASIACCS 2015), along with 1 new source (NDSS 2018). Temporary copies stay outside the repository and are not committed.
 - No build, benchmark, download of corpora, tools or models, or installation took place.
 - The draft was not edited. ROADMAP gate statuses are unchanged.
+
+## Re-check (def2e67)
+
+Made 2026-12-06 by the same non-author auditor. It covers [the revised draft](16-binary-evidence-review.md) at commit `def2e67` on branch `bin1-review`, read from that branch; this branch still holds the `6222b35` text. Every changed number or quote was re-opened against the source text: the same temporary `pdftotext` extractions as above, plus SoftMark page 6 read as a page image. As before, nothing was built, installed or downloaded beyond public papers in a temporary directory, and the draft was not edited.
+
+**Verdict: BIN.1 can close on `def2e67`.** All four blocking findings and all six should-fix findings are resolved, and both BIN.2 wording points are applied. The two notes that were not applied are a reasonable choice. The re-check found two new minor points (N1, N2), and neither blocks closure. Closing the gate is a status change for the coordinator or owner; this re-check does not change ROADMAP.
+
+### Findings
+
+| # | Status | Basis for the re-check |
+| --- | --- | --- |
+| B1 | **Resolved** | Item 2 and the C1 row now quote §5.4 verbatim, attribute 46%∼61% to IMF-SIM and Asm2Vec only, state that relative versus absolute is not given, and report the seven-tool Fig. 8 drop separately against O0, marked approximate. The quote matches the author manuscript, p. 11. |
+| B2 | **Resolved** | S1 Table 3 XM: GMN with BoW 0.86 / 0.53 / 0.45 and GMN with no features 0.87 / 0.43 / 0.33 match. S1 Table 5 XM: GNN with IR Recall@1 0.56, and CodeCMR/BinaryAI 0.98 / 0.86 / 0.83 match. The "does not align with the re-implementation efforts we performed" caveat is verbatim. S4 Table 5 averages match: jTrans 0.693 / 0.625, Asm2Vec 0.370 / 0.320, SAFE 0.386 / 0.305, Gemini Recall@1 0.159; the O0,O3 pair is 0.499. "Best re-implemented model" and "best baseline (Asm2Vec)" are now correct. |
+| B3 | **Resolved** | M4 checked against the author PDF. The code re-writer quote and "re-compiled" sit under §3.7 Implementation. Gadgets in libc.so.6 and kernel32.dll appear in §3.3. SPECint-2006 subject programs on Windows 7 are in §4. The xenocode, UPX and LLVM-optimizer result and its quote are in §4.3, with no table. The library-replacement weakness is §5.3 ("a potential weakness … library replacement attack"). Item 1 is restated as the audit asked. |
+| B4 | **Resolved** | A1 checked against arXiv:1512.08546v3 (header "arXiv:1512.08546v3 [cs.CR] 18 Dec 2017", "To appear at" NDSS 2018). Table III gives 96 / 93 / 89 / 89%. The same-compiler quote is verbatim from "Code Compilation". Hex-Rays and radare2 are both used. The inference is narrowed to the SYN carriers. |
+| F1 | **Resolved** | The 0.77 vs 0.79 wrong-pair result and "pass the test cases shipped with our dataset" (§5.1) are both verbatim. |
+| F2 | **Resolved** | The M3 row now describes compile-time CCR metadata, embedding by function reordering (Fig. 2), the private ledger, and the "such as bzip2, mcf, and specrand" exclusion with no count. The draft cites the §4.3.3 "undisclosed" sentence from this audit's page-image reading. This re-check re-read page 6 as an image: "Note that the ledger should remain undisclosed so that adversaries cannot acquire it." It is confirmed. |
+| F3 | **Resolved** | The IDA F1 figure is qualified as one tool, one corpus and an interested author, in both the M3 row and "Tools". |
+| F4 | **Resolved** | The P1 introduction and Table 2 inconsistency is stated, and Table 2 is followed. JPEG missed matches are attributed to BAT. The Java cause is unused-code removal. The FreeType quote is complete, including "5 matches". |
+| F5 | **Resolved** | The M1 ledger now says it is a technical report, not peer reviewed, and quotes the §1 goal. M5 carries the PLDI 2004 §1 pointer-topology sentence, which is verbatim. The M5 author list matches the paper header. |
+| F6 | **Resolved** | The confidence line is updated. M4 and M5 have moved to read. Three sources remain unread. |
+| Notes | **Resolved** (two not applied, accepted) | Applied: S1's own critique quoted, S2 same-options negatives, S4 averages and who ran the baselines, BinDiff "roughly". Not applied: S2's O-LLVM AUC 0.95 and the M2 "weaker evidence" quote. Neither changes a conclusion, and the disposition table says so. The M2 row's "97.8% of pairs" is left as it was; it remains a minor paraphrase of "97.8005% of all class files". |
+| BIN.2 wording 1 | **Resolved** | A1 is cited under the options as recovery among known candidates with a known compiler setting, not evidence of origin. |
+| BIN.2 wording 2 | **Resolved** | "Out of reach" now names the SYN carriers and gives M4 as a run-time payload tied to one build. O1–O5 are otherwise unchanged and still stated fairly. |
+| Missed sources | **Resolved** as disclosed gaps | Rosenblum 2011, the disassembly studies and reproducibility measurements are listed as not read, with the reason that they bear on costing O2 and O4, not on any stated conclusion. That is accurate. |
+
+### New points introduced by the revision
+
+- **N1 (note).** The Not-read entry for Dalla Preda & Ianni calls the paper "Paywalled, and deliberately not pursued." In this audit the publisher page served a bot challenge and no open copy was found. That the paper is paywalled was not established. "Publisher page not reachable by automated fetch; no open copy found" would be exact. Whether to obtain the paper is an owner question, and the draft correctly keeps it as the most direct open lead.
+- **N2 (note).** The draft links to `16-report-audit.md`, which exists only on this branch. `tools/validate.py` passes on `def2e67` because its default link check does not cover `research/lanes/`, but `--links-all` would fail until both branches are merged. The draft discloses this. This branch should be merged together with `bin1-review` or before it.
+
+### Checks run
+
+- Re-opened the sources behind every changed number or quote: C1 §5.1 and §5.4; S1 Tables 3 and 5 and the Kim et al. note; S4 Table 5; P1 §1 and §5.2; M3 Fig. 2, §6 and page 6; M4 §3.3, §3.7, §4, §4.3 and §5.3; M5 header, §1 and §5.2; A1 header, Table III and "Code Compilation".
+- The three new URLs (arXiv v3, the Wayback PLDI 2004 copy and the author ROP PDF) returned HTTP 200 on 2026-12-06.
+- `tools/validate.py` passed on `def2e67` (default checks).
