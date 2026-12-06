@@ -174,3 +174,64 @@ These were checked and need no change:
 | Q5 | Scheduling | Wait for M3 to finish. This matches the standing no-heavy-local-runs rule. Nothing here is urgent except the freeze itself. |
 | Q6 | STRUCT gain 0.05 | Reasonable as a stated judgement, provided it is paired with B2's unit-level test. Using the same 0.05 as the KEYED recall margin (S5) keeps the two gates consistent. |
 | Q7 | KEYED framing | Cost (non-inferiority), but relative to K0, as in S5, not the absolute budget. Deciding on E would need a pre-declared benefit threshold on a single, narrow attacker model (§10 "E is narrow"). Keep E as a reported result. |
+
+## Confirmation pass (2bf00ee)
+
+Checked 2026-12-06: `struct-keyed-draft-2` at `2bf00ee` (branch `struct-keyed-protocol`), against the findings above and the draft's own dispositions table (§12). Read only; no M3 run data was read. The draft's statement about M3 harness code at `81b3250` (S1 below) was not re-verified, because that code is outside this review's scope.
+
+**Verdict: ready to freeze. No blocking finding remains.** Two new should-fix items (C1, C2) are one-line text changes and should go in before the digest is filled in. Both could, if necessary, be handled afterwards as §2.5 rulings, since each resolves a contract incompatibility or an ambiguity without changing an arm or a decision condition. The freeze still needs the owner's answers to Q6–Q8 (§3 step 2), and it must now come before M3's held-out run **starts** (C3).
+
+### Findings of the first pass
+
+| ID | Status | Reason |
+| --- | --- | --- |
+| B1 | **Resolved** | Exposure is the earliest of: the held-out run's start in `identity.json`, the first held-out result commit, or anyone in the study reading M3 held-out output (§2.1). The run's start is stricter than the end time this review proposed, and correct, because logs exist while the run is going. The freezing commit must carry a statement (§2.1 rule 2), a missing statement counts as failing, and the scripts exit 4 `exploratory` (§2.1, §4.6, H9). The timestamp limit is stated (§2.1, §10). |
+| B2 | **Resolved** | Exact one-sided sign test over units, failing when *U*₊ + *U*₋ = 0. Cells are language × transformation × bucket with unit kinds merged; identity cases are included; the full-data cell set is kept in leave-one-out; N is checked against M3's (§4.6). One wording gap is new: C2. |
+| B3 | **Resolved; pins verified** | Every pin matches public metadata (spot-check below). The Go implementation compiles the pinned C sources itself, the freeze script checks the crate sources byte for byte against the pinned commits, and the parse options are stated (§4.1). That the pins build and load together is not yet tested (Q9). |
+| S1 | **Resolved** | The baseline recompute is a required step (step 9, H4), with byte-identical `counts.json` and a named per-case file that both decision rules read. |
+| S2 | **Resolved** | §2.5 sets a bounded ruling class, a dated table, non-author certification and an exposure flag in the report. Parser pins are outside the class. |
+| S3 | **Partly** | Configuration bytes, key identifiers in the `hash` value and the validator relaxations are all given. The identifiers match extraction §10 rule 4's `[a-z0-9.-]+`. The K2 change, however, introduces C1. |
+| S4 | **Resolved** | §1, §4.3, §4.5, §4.6. |
+| S5 | **Resolved as default, owner to confirm** | `A_K1 ≤ A_K0 + 1` and recall loss ≤ 0.05, for each key (§5.5). The absolute option and its consequence are kept as Q7 (b), and the alarm slack is Q8. |
+| S6 | **Resolved** | Deduplication with counts, E-rand's \|*F*(public)\| and index order, case ids, record file and fields (§5.2). |
+| S7, S8, S9 | **Resolved** | §0, §4.6, §10; §4.6; §4.3, §5.1. |
+| N1–N5 | **Adopted** | As in §12 of the draft. The Dolos deviations and citation now match what was read at the pinned commit. |
+
+### B3 pin spot-check
+
+Read on 2026-12-06 with `git ls-remote` (isolated git environment), the crates.io API, and a few hundred bytes of each file header. Nothing was downloaded or built.
+- `tree-sitter` tag `v0.27.2` → `3fb7be49145acfb07e33b61ed5689e2b6771b2e9`, a lightweight tag and the newest tag. `lib/include/tree_sitter/api.h` there has `TREE_SITTER_LANGUAGE_VERSION 15` and `TREE_SITTER_MIN_COMPATIBLE_LANGUAGE_VERSION 13`.
+- `tree-sitter-go` `v0.25.0` → tag object `6048bfc6e5238eaf062c2221bd934489c39fbb61`, which peels to `1547678a9da59885853f5f5cc8a99cc203fa2e2c`. `src/parser.c` there has `LANGUAGE_VERSION 15`, and `src/scanner.c` is absent (HTTP 404).
+- `tree-sitter-rust` `v0.24.2` → `77a3747266f4d621d0757825e6b11edcbf991ca5`, a lightweight tag. `src/parser.c` has `LANGUAGE_VERSION 15`, and `src/scanner.c` is present.
+- `go-tree-sitter`: the newest tag is `v0.24.0` → `5432ade78ad6bde797bcdaa272a5953eaba83971`, as the draft says.
+- crates.io:
+  - `tree-sitter` 0.27.2 (MIT, 2026-11-07, not yanked) records trusted-publishing source commit `3fb7be49…`, the runtime pin, and depends on `tree-sitter-language ^0.1.9`.
+  - `tree-sitter-language` 0.1.9 (MIT, not yanked) was published from tree-sitter commit `10eb5ac119eec9cb4267a8e035066473983f5f3a`, not the runtime pin. It only supplies the language-pointer type, and the draft does not claim otherwise.
+  - `tree-sitter-go` 0.25.0 (MIT, 2025-08-29) and `tree-sitter-rust` 0.24.2 (MIT, 2026-03-27) are not yanked, but record **no source commit**. Only their dev-dependencies name `tree-sitter ^0.25`.
+  - So, for the grammars, the freeze script's byte comparison of the crate C sources with the pinned commits (§4.1) is the only link between crate and commit. It is required as written, and it must not be weakened in a §2.5 ruling.
+
+### New problems
+
+**C1 (should-fix). K2 comparisons would all be rejected (§5.1 K2).**
+- *Problem.* K2 catalogues carry the `hash` value `sha256-first8-u64be.keyed1-subset-p<p>-test-1`, but "M3's frozen suppression catalogue … applies unchanged". That catalogue's `configSha256` is M3's. Catalogue-report §5.1 step 7 checks the suppression catalogue's configuration digest against the reference's, so every K2 comparison returns a rejected body (`config-mismatch`, side `suppression`). That is an alarm in every negative search and a miss in every case.
+- *Fix.* Rebuild the suppression catalogue once per rate from M3's fold-S suppression artifacts, under the K2 configuration bytes and **without** the subset filter. Hash values are unchanged, so commonness per hash value (§5.2) is unchanged. Record its digest in the KEYED freeze, and say that K2's comparison configuration carries that digest. (K1 already rebuilds per key, and S1 has its own catalogue, so neither has this problem.)
+
+**C2 (should-fix). The unit id can be parsed two ways (§4.6 "Unit").**
+- *Problem.* "A case id with its final `-<transformation>` suffix removed". Three transformation names contain a hyphen: `comments-strip`, `comments-add` and `split-mix`. A script that cuts at the last hyphen makes `…-s3-comments` a separate unit, which splits a real unit, and §8 check 3 asks for no such judgement.
+- *Fix.* Define the unit id as the case-id prefix `<lang>-<namespace>-<kind>-<bucket>-s<slot>`, the case id up to and including the slot. The same id serves E's "applicable E units" (§5.4).
+
+**C3 (note). The deadline moved earlier, and the owner is now on the critical path.**
+- With exposure at the M3 held-out run's start, the freeze must precede that start, not the result commit about a day later.
+- §3 step 2 also requires the owner's answers to Q6–Q8 before the freeze.
+- Whether the evaluation job currently running on this machine is M3's tuning or already its held-out run is not visible to this review. The coordinator should confirm it before the freeze. If the held-out run has started, §2.4 applies whatever is done next.
+- If the owner cannot answer Q6–Q8 in time, the draft's defaults are the natural freeze text. Whether they may stand without an answer is the owner's decision, so it should be asked together with Q6–Q8.
+
+**C4 (note). Spans and exit codes.**
+- The S1 k-gram span is now [start of the first token, end of the last), not min/max. That is equivalent, because offsets never decrease in pre-order (first pass, check 4).
+- Exit code 4 is new relative to M3 §12. The report and any closure recount should list it beside 0/3/2.
+
+### Owner decisions (draft-2 §11)
+
+My views on Q1–Q7 are unchanged from the table above, and draft-2 quotes them correctly. On the two new questions:
+- **Q8 (alarm slack):** one search, as drafted. It is the smallest slack that random variation between hash functions does not consume, and at a 6-alarm line it does not hide a cost of two searches.
+- **Q9 (load test before the freeze):** (b) only if the Q3 approval and the test fit before M3's held-out run starts. Otherwise (a). A failed load test after exposure costs a revision under §2.4, and that risk is stated.
