@@ -218,3 +218,30 @@ Settled since the first version of this note: the reviewer's §2.1 statement was
 
 1. Ruling 18: this certification treats "108" as a derived miscount inside the §2.5 class. If you hold that it is outside the class, a `struct-keyed-draft-4` revision must be merged before M3's held-out run starts; afterwards it would make STRUCT exploratory.
 2. Ruling 21 replaces the author's estimator with one closer to M3 §5.5. The harness needs the changes listed as F3 before step 5.
+
+## Ruling 25 (third round, 2026-12-06)
+
+**What was reviewed.** Ruling 25 in its final text, `research/README.md` row 25 on `struct-keyed-harness` at commit `c9a78a4`, and the code at that commit: `eval/skh/heldout.py` (arm `m3-research`, results under `eval/results/baseline-recompute/research-path/`), `eval/skh/verdict.py` (research-path checks: `counts.json` byte-identical to M3's, run complete, research build identity, search set equal to M3's by `searchId`) and `eval/skh/freeze.py` (the build identity recorded as `researchBinaries`; the rulings a study's code depends on required at freeze). An earlier text at `80ea5f2` covered KEYED only; a first version of this section extended it to STRUCT and, after the pull request's review, proposed one run per frozen build. The author's final text covers both studies with one shared build, and that text is what is certified here. I built and ran nothing.
+
+**Exposure status.** As for the earlier rounds: the M3 job running at the time of this commit is `eval/tune.py` (step 9), started 2026-12-06 09:44 local time; no held-out run process exists, and I have read no M3 held-out output.
+
+**The ruling.** Step 9 also runs M3's frozen configuration on the research binaries. Its `counts.json` must equal M3's byte for byte, and it is committed with the baseline recompute in the first commit touching `eval/results/baseline-recompute/`. Both decision scripts read it there and give exit 2 if it is missing, differs from M3's, is incomplete, was run by a research build other than the one the study's `freeze.json` records, or covers another search set. So both studies must freeze the same research build, the one the research-path run used. Both studies' freezes require R25, certified, in the rulings they bind.
+
+**Is it inside the class?** §2.5 excludes changes to "the decision conditions", and the error list belongs to the decision rules (§4.6 "Outcomes and exit codes", applied to KEYED by §5.5). The author calls it an added error condition. I hold that it is inside the class, for three reasons.
+1. The error is already listed. §4.6's errors include "a baseline recompute that does not reproduce M3's committed `counts.json`", and §5.5 applies §4.6's errors to KEYED. The research-path run is a baseline recompute in exactly that sense: M3's frozen configuration rerun on the held-out cases and searches. H4 requires a recompute without naming the build; R20 chose M3's stamped binaries for the required one, and R25 adds a second recompute on the research build that falls under the same error. The other errors it names (incomplete run, wrong search set, wrong build) are the checks §4.6 already makes of every run (an aborted run, N different from M3's, a failed freeze check).
+2. It checks a premise the text states rather than adding one. §0 asks whether S1, "compared by the same seed-merge comparison", detects more; §4.1 says S1 is compared "with M3's own machinery. Only the front end changes, so a difference in outcome is attributable to the feature stream"; §5.1 says "All arms use M3's frozen extraction and comparison configuration" and K2 is "M3's extraction unchanged". R20 left that premise to a diff in the §8 rerun; R25 checks it on the held-out data before any verdict.
+3. It cannot change a verdict. A failure gives exit 2 (no verdict); it never turns met into negative-result or back, and it changes no figure.
+
+**Verdict: (a), certified as written.**
+
+**The cost of one shared build.** Because `freeze.json` never changes after it is committed (H1), a study that froze a research build other than the one the research-path run used could never reach a verdict (exit 2 with no remedy short of §2.4). The research-path run is in the first baseline-recompute commit, so in practice both studies must freeze, on the same research build, before step 9 is committed, and the harness must not change the research binaries between the two freezes. This is a constraint on the order of work, not on any method; it is compatible with §3 (steps 6 and 7 come before steps 10 and 11, and nothing stops them preceding step 9).
+
+**Also required.** §2.2 says "Held-out uses are counted". The research-path run is one more use, by the same frozen configuration on a second build, and the report must list it with the others.
+
+**Harness follow-ups.**
+- **F4.** At `c9a78a4` only the README changed: `verdict.py` reads the research-path baseline in the KEYED path only (lines 320–330). The STRUCT decision must make the same checks before either study freezes, as R25 now says.
+- **F5.** `freeze.py write` records `researchBinaries` but does not compare it with the other study's freeze, if one exists. To keep the shared-build requirement from becoming a permanent exit 2, the second freeze should refuse a build identity different from the first study's, and step 9 should refuse to run the research path on a build different from any study freeze already committed.
+
+## Open question for the owner, third round
+
+None needs an answer. R25 requires both studies to freeze the same research build before step 9 is committed. If that order cannot be kept, R25 needs revisiting before either freeze, not after.
