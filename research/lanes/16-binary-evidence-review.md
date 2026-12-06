@@ -145,7 +145,7 @@ Each of these was tried or named and was not read. Not reading a source is not e
 - **Could not be fetched:**
   - C. Collberg, C. Thomborson, POPL 1999 (404 at every host tried).
   - G. Myles, C. Collberg, k-gram birthmarks, SAC 2005 (403/404; the audit found only a third-party host of unknown provenance).
-  - M. Dalla Preda, M. Ianni, *Exploiting number theory for dynamic software watermarking*, J. Computer Virology and Hacking Techniques 20(1):41–51 (Springer s11416-023-00489-8; records disagree on 2023 or 2024). It is described only in a search snippet, as a dynamic watermark extractable after compilation. Paywalled, and deliberately not pursued. **It remains the most direct open lead on Question 1**, and its description is unverified.
+  - M. Dalla Preda, M. Ianni, *Exploiting number theory for dynamic software watermarking*, J. Computer Virology and Hacking Techniques 20(1):41–51 (Springer s11416-023-00489-8; records disagree on 2023 or 2024). It is described only in a search snippet, as a dynamic watermark extractable after compilation. The publisher page blocked automated fetching (a login redirect in the first draft, a bot challenge in the audit), and no open copy was found. It was deliberately not pursued further. **It remains the most direct open lead on Question 1**, and its description is unverified.
   - The first draft could not fetch Collberg et al., PLDI 2004 or Ma et al., ASIACCS 2015. Both have now been read (M5, M4).
 - **Not attempted or not reached:**
   - Xmark (Ma et al., IEEE TIFS 2019, doi:10.1109/TIFS.2019.2908071); the audit found no open copy.
