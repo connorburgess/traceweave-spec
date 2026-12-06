@@ -1,12 +1,13 @@
 """IMGF.5 small agreement check: Rust vs Go tw-pdq-bridge on identical decoded RGB frames.
 
-usage: agree.py vectors|synthetic EXPDIR DATADIR RUSTBIN GOBIN OUTJSONL
+usage: agree.py vectors|synthetic EXPDIR DATADIR RUSTBIN GOBIN OUTJSONL [CPPBIN]
 EXPDIR = research/experiments/image-fingerprint in the spec worktree (twimg, vectors, results).
 Each frame is written to both bridges in lockstep; one JSONL record per input.
 """
 import hashlib, json, os, struct, subprocess, sys, time
 
 mode, EXP, DATA, RUST, GO, OUT = sys.argv[1:7]
+CPP = sys.argv[7] if len(sys.argv) > 7 else None
 sys.path.insert(0, EXP)
 import numpy as np  # noqa: E402
 from twimg import generator, transforms  # noqa: E402
@@ -25,7 +26,8 @@ def frame(rgb):
     return b"TWRGB1\0\0" + struct.pack("<II", w, h) + np.ascontiguousarray(rgb, np.uint8).tobytes()
 
 
-procs = {k: subprocess.Popen([b], stdin=subprocess.PIPE, stdout=subprocess.PIPE) for k, b in (("rust", RUST), ("go", GO))}
+BINS = (("rust", RUST), ("go", GO)) + ((("cpp", CPP),) if CPP else ())
+procs = {k: subprocess.Popen([b], stdin=subprocess.PIPE, stdout=subprocess.PIPE) for k, b in BINS}
 
 
 def run(rgb):
@@ -84,11 +86,23 @@ tot = {"inputs": 0, "rustGoHashEqual": 0, "rustGoHashCompared": 0, "rustGoQualit
        "refHashEqualRust": 0, "refHashEqualGo": 0, "refHashCompared": 0,
        "refQualityEqualRust": 0, "refQualityEqualGo": 0, "refQualityCompared": 0,
        "bytesSha256EqualRecorded": 0, "bytesSha256Compared": 0}
+if CPP:
+    tot.update({"cppRustHashEqual": 0, "cppGoHashEqual": 0, "cppRustQualityEqual": 0, "cppGoQualityEqual": 0,
+                "refHashEqualCpp": 0, "refQualityEqualCpp": 0})
 mism = []
 with open(OUT, "w") as out:
     for iid, data, rgb, ref, recsha in inputs():
         r = run(rgb)
-        rec = {"id": iid, "w": int(rgb.shape[1]), "h": int(rgb.shape[0]), "rust": r["rust"], "go": r["go"], "ref": ref}
+        rec = {"id": iid, "w": int(rgb.shape[1]), "h": int(rgb.shape[0]), **r, "ref": ref}
+        if CPP:
+            for k in ("rust", "go"):
+                tot["cpp%sQualityEqual" % k.capitalize()] += r["cpp"]["quality"] == r[k]["quality"]
+                for nm in NAMES:
+                    a, b = r["cpp"]["hashes"][nm], r[k]["hashes"][nm]
+                    if a == b:
+                        tot["cpp%sHashEqual" % k.capitalize()] += 1
+                    else:
+                        mism.append({"id": iid, "variant": nm, "pair": "cpp-" + k, "bits": hd(a, b), "qualityCpp": r["cpp"]["quality"], "quality": r[k]["quality"]})
         tot["inputs"] += 1
         if recsha is not None:
             tot["bytesSha256Compared"] += 1
@@ -105,10 +119,12 @@ with open(OUT, "w") as out:
             tot["refQualityCompared"] += 1
             tot["refQualityEqualRust"] += r["rust"]["quality"] == ref["quality"]
             tot["refQualityEqualGo"] += r["go"]["quality"] == ref["quality"]
+            if CPP:
+                tot["refQualityEqualCpp"] += r["cpp"]["quality"] == ref["quality"]
         if ref["hashes"]:
             for nm, hx in ref["hashes"].items():
                 tot["refHashCompared"] += 1
-                for k in ("rust", "go"):
+                for k in ("rust", "go") + (("cpp",) if CPP else ()):
                     if r[k]["hashes"][nm] == hx:
                         tot["refHashEqual" + k.capitalize()] += 1
                     else:

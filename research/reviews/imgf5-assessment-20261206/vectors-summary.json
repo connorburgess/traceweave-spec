@@ -1,6 +1,6 @@
 {
  "mode": "vectors",
- "elapsedSeconds": 8.8,
+ "elapsedSeconds": 2.3,
  "totals": {
   "inputs": 30,
   "rustGoHashEqual": 240,
@@ -13,7 +13,13 @@
   "refQualityEqualGo": 30,
   "refQualityCompared": 30,
   "bytesSha256EqualRecorded": 0,
-  "bytesSha256Compared": 0
+  "bytesSha256Compared": 0,
+  "cppRustHashEqual": 240,
+  "cppGoHashEqual": 240,
+  "cppRustQualityEqual": 30,
+  "cppGoQualityEqual": 30,
+  "refHashEqualCpp": 238,
+  "refQualityEqualCpp": 30
  },
  "mismatches": [
   {
@@ -34,6 +40,14 @@
   },
   {
    "id": "reg-test-input/labelme-subset/q0003.jpg",
+   "variant": "rot180",
+   "pair": "cpp-ref",
+   "bits": 2,
+   "quality": 3,
+   "refQuality": 3
+  },
+  {
+   "id": "reg-test-input/labelme-subset/q0003.jpg",
    "variant": "flipm",
    "pair": "rust-ref",
    "bits": 2,
@@ -44,6 +58,14 @@
    "id": "reg-test-input/labelme-subset/q0003.jpg",
    "variant": "flipm",
    "pair": "go-ref",
+   "bits": 2,
+   "quality": 3,
+   "refQuality": 3
+  },
+  {
+   "id": "reg-test-input/labelme-subset/q0003.jpg",
+   "variant": "flipm",
+   "pair": "cpp-ref",
    "bits": 2,
    "quality": 3,
    "refQuality": 3

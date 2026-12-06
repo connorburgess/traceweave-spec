@@ -1,0 +1,245 @@
+{
+ "cases": [
+  {
+   "id": "black",
+   "quality": [
+    0,
+    0,
+    0
+   ],
+   "bitsRustVsCpp": {
+    "orig": 0,
+    "rot90": 0,
+    "rot180": 0,
+    "rot270": 0,
+    "flipx": 0,
+    "flipy": 0,
+    "flipp": 0,
+    "flipm": 0
+   },
+   "bitsGoVsCpp": {
+    "orig": 0,
+    "rot90": 0,
+    "rot180": 0,
+    "rot270": 0,
+    "flipx": 0,
+    "flipy": 0,
+    "flipp": 0,
+    "flipm": 0
+   },
+   "bitsRustVsPort": {
+    "orig": 0,
+    "rot90": 0,
+    "rot180": 0,
+    "rot270": 0,
+    "flipx": 0,
+    "flipy": 0,
+    "flipp": 0,
+    "flipm": 0
+   }
+  },
+  {
+   "id": "constant127",
+   "quality": [
+    0,
+    0,
+    0
+   ],
+   "bitsRustVsCpp": {
+    "orig": 141,
+    "rot90": 133,
+    "rot180": 125,
+    "rot270": 132,
+    "flipx": 132,
+    "flipy": 133,
+    "flipp": 141,
+    "flipm": 125
+   },
+   "bitsGoVsCpp": {
+    "orig": 141,
+    "rot90": 133,
+    "rot180": 125,
+    "rot270": 132,
+    "flipx": 132,
+    "flipy": 133,
+    "flipp": 141,
+    "flipm": 125
+   },
+   "bitsRustVsPort": {
+    "orig": 119,
+    "rot90": 124,
+    "rot180": 127,
+    "rot270": 124,
+    "flipx": 124,
+    "flipy": 124,
+    "flipp": 119,
+    "flipm": 127
+   }
+  },
+  {
+   "id": "low-contrast",
+   "quality": [
+    11,
+    11,
+    11
+   ],
+   "bitsRustVsCpp": {
+    "orig": 62,
+    "rot90": 62,
+    "rot180": 72,
+    "rot270": 70,
+    "flipx": 70,
+    "flipy": 62,
+    "flipp": 62,
+    "flipm": 72
+   },
+   "bitsGoVsCpp": {
+    "orig": 62,
+    "rot90": 62,
+    "rot180": 72,
+    "rot270": 70,
+    "flipx": 70,
+    "flipy": 62,
+    "flipp": 62,
+    "flipm": 72
+   },
+   "bitsRustVsPort": {
+    "orig": 62,
+    "rot90": 64,
+    "rot180": 82,
+    "rot270": 62,
+    "flipx": 62,
+    "flipy": 64,
+    "flipp": 62,
+    "flipm": 82
+   }
+  },
+  {
+   "id": "asymmetric",
+   "quality": [
+    100,
+    100,
+    100
+   ],
+   "bitsRustVsCpp": {
+    "orig": 0,
+    "rot90": 0,
+    "rot180": 0,
+    "rot270": 0,
+    "flipx": 0,
+    "flipy": 0,
+    "flipp": 0,
+    "flipm": 0
+   },
+   "bitsGoVsCpp": {
+    "orig": 0,
+    "rot90": 0,
+    "rot180": 0,
+    "rot270": 0,
+    "flipx": 0,
+    "flipy": 0,
+    "flipp": 0,
+    "flipm": 0
+   },
+   "bitsRustVsPort": {
+    "orig": 0,
+    "rot90": 0,
+    "rot180": 0,
+    "rot270": 0,
+    "flipx": 0,
+    "flipy": 0,
+    "flipp": 0,
+    "flipm": 0
+   }
+  },
+  {
+   "id": "wide",
+   "quality": [
+    100,
+    100,
+    100
+   ],
+   "bitsRustVsCpp": {
+    "orig": 0,
+    "rot90": 0,
+    "rot180": 0,
+    "rot270": 0,
+    "flipx": 0,
+    "flipy": 0,
+    "flipp": 0,
+    "flipm": 0
+   },
+   "bitsGoVsCpp": {
+    "orig": 0,
+    "rot90": 0,
+    "rot180": 0,
+    "rot270": 0,
+    "flipx": 0,
+    "flipy": 0,
+    "flipp": 0,
+    "flipm": 0
+   },
+   "bitsRustVsPort": {
+    "orig": 0,
+    "rot90": 0,
+    "rot180": 0,
+    "rot270": 0,
+    "flipx": 0,
+    "flipy": 0,
+    "flipp": 0,
+    "flipm": 0
+   }
+  },
+  {
+   "id": "tall",
+   "quality": [
+    100,
+    100,
+    100
+   ],
+   "bitsRustVsCpp": {
+    "orig": 0,
+    "rot90": 0,
+    "rot180": 0,
+    "rot270": 0,
+    "flipx": 0,
+    "flipy": 0,
+    "flipp": 0,
+    "flipm": 0
+   },
+   "bitsGoVsCpp": {
+    "orig": 0,
+    "rot90": 0,
+    "rot180": 0,
+    "rot270": 0,
+    "flipx": 0,
+    "flipy": 0,
+    "flipp": 0,
+    "flipm": 0
+   },
+   "bitsRustVsPort": {
+    "orig": 0,
+    "rot90": 0,
+    "rot180": 0,
+    "rot270": 0,
+    "flipx": 0,
+    "flipy": 0,
+    "flipp": 0,
+    "flipm": 0
+   }
+  }
+ ],
+ "totals": {
+  "inputs": 6,
+  "variants": 48,
+  "rustGoHashEqual": 48,
+  "rustGoQualityEqual": 6,
+  "frameSha256EqualRecorded": 6,
+  "rustCppHashEqual": 32,
+  "goCppHashEqual": 32,
+  "rustCppQualityEqual": 6,
+  "goCppQualityEqual": 6,
+  "rustPortHashEqual": 32,
+  "goPortHashEqual": 32
+ }
+}
