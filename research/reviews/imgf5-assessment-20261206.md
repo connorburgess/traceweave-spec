@@ -2,6 +2,8 @@
 
 Author-run assessment on one host. Not reviewed. It does not close IMGF.5 and changes no gate status in [ROADMAP.md](../../ROADMAP.md). An independent recheck is the next step.
 
+Publication note: the published commits of this note are path-scrubbed rewrites of the local commits the [recheck](imgf5-recheck-20261206.md) examined. The rewrites are `36cf63a` → `4c55c1a` and `22a21de` → `a6a2024`; before a rebase onto `roadmap-v2`, `22a21de` was `789faa5`. Only local paths, a user name, a thread id and coordination wording were replaced, by placeholders such as `<impl worktree>`, `<spec checkout>`, `<main spec checkout>`, `<build dir>` and `<thread storage>`. [build-cpp.sh](imgf5-assessment-20261206/build-cpp.sh) now reads its build directory from `BUILD_DIR` instead of a hard-coded path. Counts, the scripts' comparison and hashing logic, and every digest are unchanged.
+
 ## Summary of measured counts
 
 Identical decoded RGB frames were fed to three bridges. "C++" is ThreatExchange PDQ at `9f627fb1d6d2a4a26c9b5ee1d6ca5e5ccc8e06a2`, built with `-std=c++11 -O2 -fno-fast-math -ffp-contract=off`.
@@ -63,7 +65,7 @@ The committed [bridge.cpp](../experiments/pdq-cpp-feasibility/bridge.cpp) does *
 
 Source SHA-256: `1809dd99dc9cdb478ef22ec3909d8e401bef40bb4e44904f17290caaa25646b6`.
 
-Builds use Apple clang 21.0.0 (clang-2100.1.1.101) under `nice -n 19` via [build-cpp.sh](imgf5-assessment-20261206/build-cpp.sh), which links the four upstream `.cpp` files above:
+Builds use Apple clang 21.0.0 (clang-2100.1.1.101) under `nice -n 19` via [build-cpp.sh](imgf5-assessment-20261206/build-cpp.sh) (`BUILD_DIR=<build dir> build-cpp.sh OUT FLAGS...`), which links the four upstream `.cpp` files above:
 
 | Build | Flags | Binary SHA-256 |
 | --- | --- | --- |

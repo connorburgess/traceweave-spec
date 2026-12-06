@@ -1,6 +1,8 @@
 # IMGF.5 independent recheck, 2026-12-06
 
-Recheck of [imgf5-assessment-20261206.md](imgf5-assessment-20261206.md) (spec commit `789faa5`) by a lane that did not do that work. Same host as the author. This note changes no gate status in [ROADMAP.md](../../ROADMAP.md).
+Recheck of [imgf5-assessment-20261206.md](imgf5-assessment-20261206.md) (spec commit `789faa5`, published as `a6a2024`) by a lane that did not do that work. Same host as the author. This note changes no gate status in [ROADMAP.md](../../ROADMAP.md).
+
+Publication note: the published commits are path-scrubbed rewrites of the local commits this recheck examined and wrote. The author's `789faa5` (later `22a21de`) is published as `a6a2024`, and this note's `91070c2` (later `827639f`) as `e1a09fb`. Only local paths were replaced, by placeholders such as `<recheck build dir>`, `<recheck impl worktree>` and `<main spec checkout>`. Counts, the scripts' logic and every digest are unchanged.
 
 ## Result
 
@@ -100,7 +102,7 @@ So, on the vectors, contraction decides the result and the optimisation level do
 
 On this evidence, IMGF.5 can be recorded as **met**, if the record names its scope and build. Suggested wording:
 
-> Met on one host (Apple M5 Pro, macOS 26.4, arm64): ThreatExchange C++ PDQ at `9f627fb1…`, built with Apple clang 21.0.0 (clang-2100.1.1.101) `-std=c++11 -O2 -fno-fast-math -ffp-contract=off`, Rust `tw-pdq` (rustc 1.97.1, release) and Go `pdq` (go1.27.3), at implementation `3f8db38`. They produce identical hashes and quality on 240/240 and 30/30 IMGF.2 vector values and 11,200/11,200 and 1,400/1,400 synthetic values, on identical decoded RGB. The decisive C++ flag is `-ffp-contract=off`. With the upstream Makefile flags (contraction on), C++ differs on 2/240 and 2/11,200 hashes. Cross-host and cross-architecture: not tested. Author run `789faa5`; recheck `<this commit>`.
+> Met on one host (Apple M5 Pro, macOS 26.4, arm64): ThreatExchange C++ PDQ at `9f627fb1…`, built with Apple clang 21.0.0 (clang-2100.1.1.101) `-std=c++11 -O2 -fno-fast-math -ffp-contract=off`, Rust `tw-pdq` (rustc 1.97.1, release) and Go `pdq` (go1.27.3), at implementation `3f8db38`. They produce identical hashes and quality on 240/240 and 30/30 IMGF.2 vector values and 11,200/11,200 and 1,400/1,400 synthetic values, on identical decoded RGB. The decisive C++ flag is `-ffp-contract=off`. With the upstream Makefile flags (contraction on), C++ differs on 2/240 and 2/11,200 hashes. Cross-host and cross-architecture: not tested. Author run `a6a2024`; recheck `e1a09fb`.
 
 The gate text is met as written: three implementations, one of them a ThreatExchange C++ build, agree exactly on both named input sets. Without the flags in the wording, "met" would overstate the result, because the vendor's own default build does not agree.
 
