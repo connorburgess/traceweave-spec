@@ -1,10 +1,12 @@
 # STRUCT.1 and KEYED.1 protocol: structural matching and keyed selection on the M3 corpus
 
-Protocol version: `struct-keyed-draft-3`. Status: **draft for review; not frozen; not run** (2026-12-06). Roadmap gates STRUCT.1 and KEYED.1 ([roadmap](../../ROADMAP.md), "Later matching methods"). Both are R gates: each closes as met or negative-result, and this draft closes neither.
+Protocol version: `struct-keyed-draft-3`. Status: **frozen; not run** (2026-12-06), by the commit that fills in the digest below, with the owner's decisions of §11. Roadmap gates STRUCT.1 and KEYED.1 ([roadmap](../../ROADMAP.md), "Later matching methods"). Both are R gates: each closes as met or negative-result, and this protocol closes neither.
 
-Protocol digest (SHA-256, self-excluding): `0000000000000000000000000000000000000000000000000000000000000000` (all zeros: **not frozen**). It is computed as for the M3 protocol: the SHA-256 of this file's bytes with these 64 hex digits replaced by 64 zeros. The commit that fills it in freezes this file. §2.1 says when that must happen and what that commit must state.
+Protocol digest (SHA-256, self-excluding): `77086b2677a0bc7d3d45103cb63206d61196a7b1e957b1f27b30fd3e60e9380a` (**frozen** 2026-12-06). It is computed as for the M3 protocol: the SHA-256 of this file's bytes with these 64 hex digits replaced by 64 zeros. The commit that fills it in freezes this file. §2.1 says when that must happen and what that commit must state.
 
 This is a research protocol. It changes nothing in `spec/`, `schemas/`, `profiles/` or `test-vectors/`, and no gate status. It builds on the frozen [M3 evaluation protocol](evaluation-protocol.md) `m3-eval-draft-10` (digest `1dbc75fd626021dcc1145e2f1bab2af830aa40bc4016b15e33469bc3eebfea64`, frozen at spec commit `43471fe`), cited below as "M3 §n". Where this draft says "as M3 §n", that section applies unchanged with the substitutions named. Both studies are the follow-ups M3 §18 lists ("Bag-of-tokens second method", "Keyed fingerprints"); M3 §18 says each "needs its own protocol amendment or gate before it runs". This is that document.
+
+**At the freeze** (after the confirmation pass, 2026-12-06): no method, grid, rule or decision condition changed. Only these changed: the status line, the owner's decisions recorded in §11 (and the matching words in §5.5 and §12), the freeze record of §2.1, links to the review now that it is in this repository, and the digest.
 
 **Changes from `struct-keyed-draft-2`** (commit `2bf00ee`), from the review's confirmation pass (commit `242fa82`, "ready to freeze, no blocking findings"):
 - K2 compares against a suppression catalogue rebuilt per rate under the K2 configuration bytes, so its comparisons are not rejected as a configuration mismatch (C1, §5.1);
@@ -12,7 +14,7 @@ This is a research protocol. It changes nothing in `spec/`, `schemas/`, `profile
 - exit 4 (`exploratory`) is listed beside 0, 3 and 2 wherever exit codes are given (C4, §4.6, §5.5, H9);
 - the exposure status as of 2026-12-06 is recorded (C3, §2.1); the review's views on Q8 and Q9 are added (§11).
 
-**Changes from `struct-keyed-draft-1`** (commit `ee08a1f`), from the non-author review `research/reviews/struct-keyed-protocol-review.md` (commit `d16d1bf`, on branch `struct-keyed-protocol-review`); each finding is mapped in [§12](#12-review-dispositions):
+**Changes from `struct-keyed-draft-1`** (commit `ee08a1f`), from the non-author review [struct-keyed-protocol-review.md](../reviews/struct-keyed-protocol-review.md) (commit `d16d1bf`, on branch `struct-keyed-protocol-review`); each finding is mapped in [§12](#12-review-dispositions):
 - exposure is the earliest of M3's held-out run start, its first held-out result commit, or anyone in the study reading M3 held-out output; the freezing commit carries a statement, and the decision scripts check the order mechanically (B1, §2.1, §2.4);
 - the STRUCT significance test is an exact sign test over units, with cells, identity cases, the leave-one-out cell set and N pinned (B2, §4.6);
 - the Tree-sitter runtime, both grammars and both bindings are pinned here by commit and version, with the parse options (B3, §4.1);
@@ -57,6 +59,11 @@ Item 1 is stricter than the review asked (it proposed the run's end time): no he
 3. **Per-study freeze before the study's own held-out run.** Each study commits its own freeze file (§7, H1) in the implementation repository before its first held-out step, with the ancestry checks of M3 §8 restated for its paths (H2).
 
 **Mechanical check.** The STRUCT and KEYED decision scripts (§4.6, §5.5) read the committer time of the spec commit that froze this file and the start time in M3's committed `identity.json`. If the freeze is not strictly earlier, they print `exploratory (§2.4)` and exit 4 (§4.6). A positive statement under rule 2 is also required; its absence from the freezing commit message is the same outcome.
+
+**Freeze record (rule 2), 2026-12-06.**
+- *Coordinator:* "As of the freeze, M3's held-out run (RUNBOOK step 12) has not started; the running job is step 9 tuning; M3 run HEAD 81b3250; no author, reviewer, coordinator or owner has read M3 held-out output."
+- *Author (the lane that drafted this protocol):* I have read no M3 held-out output. From the M3 implementation repository I read only harness code at `81b3250` (`eval/heldout-run.py`, `eval/counts.py`; §2.2) and commit messages; no results, logs or progress output.
+- *Reviewer:* to be confirmed by the reviewer in the conversation of the pull request that merges this freeze, in the same terms.
 
 **What this cannot prove.** The spec and implementation repositories are separate, so git ancestry cannot show that the freezing commit came before M3's run. The check compares two recorded timestamps, which M3 §8 does not accept as proof of order ("Timestamps are never consulted"); together with the statement it makes the decision mechanical, not certain. The report states this limit. Q2 (§11) asks whether the owner wants an independent timestamp as well.
 
@@ -310,9 +317,9 @@ Held-out negative searches and positive cases as §2.2, run under K1 (×3 keys) 
 | Information gain to the attacker | units detected under E-rand and not E-pub; and the reverse | applicable E units | language |
 | Protection from the key | units detected under E-key-blind-*i* and not E-pub; and the reverse | applicable E units | per key; language |
 
-### 5.5 Decision rule (written before any data; default pending Q7)
+### 5.5 Decision rule (written before any data; Q7 decided)
 
-KEYED.1 asks whether keyed selection is usable at the M3 budget **relative to the unkeyed baseline**. The rule below is the draft default (option A of Q7, §11); the owner's choice of Q7 is written here before the freeze.
+KEYED.1 asks whether keyed selection is usable at the M3 budget **relative to the unkeyed baseline**. The rule below is option (a) of Q7, which the owner chose on 2026-12-06 (§11), with one search of alarm slack (Q8).
 
 KEYED.1 is **met** when, for **each** of the three K1 keys:
 1. **Alarms not worse:** `A_K1 ≤ A_K0 + 1`;
@@ -367,62 +374,73 @@ Nothing has been measured; the pilot replaces these figures. Baseline recompute 
 - **E is narrow.** One edit rule, one budget, one attacker model, on verbatim units. It is not an evasion budget, and a negative E result does not show keying is useless against other attackers.
 - **Small corpus.** All of M3 §11 and §15 applies: about 24 repositories' worth of independent information on false alarms.
 
-## 11. Decisions that need the owner
+## 11. Owner decisions
 
-Each is the owner's. The review's view is quoted from the review (`research/reviews/struct-keyed-protocol-review.md`); "Author" is mine. Q6–Q8 change text and are needed before the freeze; the others can wait for the step that needs them. Because the freeze must precede M3's held-out run start (§2.1), the owner is on the critical path: the review (C3) suggests asking, together with Q6–Q8, whether the drafted defaults may stand as the freeze text if no answer comes in time. That too is the owner's decision.
+**Decision (owner, 2026-12-06):** "Yes, use recommendations", in reply to the coordinator's request to freeze `struct-keyed-draft-3` with the reviewers' recommended answers to Q1–Q9 (relayed by the coordinator). Each question below records the option thereby decided. The options and views are kept as history.
+
+Each was the owner's. The review's view is quoted from the review ([struct-keyed-protocol-review.md](../reviews/struct-keyed-protocol-review.md)); "Author" is mine. Q6–Q8 change text and are needed before the freeze; the others can wait for the step that needs them. Because the freeze must precede M3's held-out run start (§2.1), the owner is on the critical path: the review (C3) suggests asking, together with Q6–Q8, whether the drafted defaults may stand as the freeze text if no answer comes in time. That too is the owner's decision.
 
 **Q1. Fresh confirmation set if §2.4 triggers.**
 - (a) Leave the affected gate open with exploratory results; decide on acquisition only if it happens.
 - (b) Approve now, in advance, acquiring 12 accepted repositories per language from the continued walk, with its own manifest approval.
 - Review: (a). Author: (a); nothing is lost by deciding later, and the trigger may never fire.
+- **Decided (2026-12-06): (a): no fresh confirmation set now; acquisition is decided only if §2.4 triggers.**
 
 **Q2. Proof of order between freeze and exposure.**
 - (a) The §2.1 statement plus the mechanical timestamp check, with the limit stated.
 - (b) (a) plus an independent timestamp of the freezing commit's digest (an external service, so owner-gated).
 - (c) (a) plus a pin commit in the implementation repository before M3's run.
 - Review: (a); (c) conflicts with M3's clean-tree rule (A18). Author: (a), or (b) if the owner already uses a timestamp service for M4 records; not (c).
+- **Decided (2026-12-06): (a): the §2.1 statement and the mechanical timestamp check, with the limit stated; no independent timestamp.**
 
 **Q3. Tree-sitter downloads.**
 - (a) Approve downloading exactly the §4.1 pins, at step 3.
 - (b) Defer.
 - Review: (a), only for the exact commits in §4.1. Author: (a), at step 3; nothing is needed before the freeze.
+- **Decided (2026-12-06): (a): downloading exactly the §4.1 pins is approved, at step 3.**
 
 **Q4. Semantic matching.**
 - (a) Keep this protocol structural-only with the closure wording of §4.6; pre-register a learned-embedding arm separately if wanted (model download, owner approval).
 - (b) Split the roadmap row into structural and semantic gates.
 - (c) Add an embedding arm to this protocol before the freeze.
 - Review: (a), and ask about (b). Author: (a) now; (b) is a roadmap change for the owner; (c) would delay the freeze past the likely exposure point.
+- **Decided (2026-12-06): (a): structural only, with the §4.6 closure wording; no semantic arm in this protocol.**
 
 **Q5. Scheduling.**
 - (a) All STRUCT and KEYED runs wait for M3 to finish.
 - (b) Allow tuning-only steps (5–7) alongside M3.
 - Review: (a), per the no-heavy-local-runs rule. Author: (a).
+- **Decided (2026-12-06): (a): all STRUCT and KEYED runs wait for M3 to finish.**
 
 **Q6. STRUCT gain line.**
 - (a) Δ*r* ≥ 0.05 (draft).
 - (b) A different value, or no gain line (significance and leave-one-out only).
 - Review: 0.05 is reasonable as a stated judgement with the unit-level test. Author: (a).
+- **Decided (2026-12-06): (a): Δ*r* ≥ 0.05, with the unit-level sign test.**
 
 **Q7. KEYED decision framing.**
 - (a) Cost, relative to K0 (draft default, §5.5): `A_K1 ≤ A_K0 + 1` and recall loss ≤ 0.05, for each key.
 - (b) Cost, absolute: each key within `1/20` and recall loss ≤ 0.05; then KEYED.1 cannot be met when M3.6 is negative-result, and §5.5 must say so.
 - (c) Benefit: decide on E (E-key-blind above E-pub by a pre-declared margin, to be written before the freeze).
 - Review: (a); (c) would rest on one narrow attacker model. Author: (a).
+- **Decided (2026-12-06): (a): cost relative to K0 (§5.5).**
 
 **Q8. Alarm slack in Q7 (a)** (new).
 - (a) One search (`A_K0 + 1`, draft).
 - (b) Zero (`A_K1 ≤ A_K0`).
 - (c) Two.
 - Review: one search, as drafted: "the smallest slack that random variation between hash functions does not consume, and at a 6-alarm line it does not hide a cost of two searches" (confirmation pass). Author: (a); zero would fail on chance variation between hash functions alone, and two would hide a real cost at a 6-alarm budget line.
+- **Decided (2026-12-06): (a): one search of slack (`A_K1 ≤ A_K0 + 1`).**
 
 **Q9. Load test of the parser pins before the freeze** (new).
 - (a) Freeze without a build; an incompatible pin found later forces a revision, which after exposure triggers §2.4.
 - (b) Approve the Q3 download now and run a load test on synthetic input only (a few seconds, no corpus) before the freeze.
 - Review: "(b) only if the Q3 approval and the test fit before M3's held-out run starts. Otherwise (a)." (confirmation pass). Author: the same. The ABI numbers match on paper (§4.1).
+- **Decided (2026-12-06): (a): freeze without a load test. The recommendation was (b) only if the test fitted before M3's held-out run; it did not, because no download preceded the freeze. An incompatible pin found later needs a protocol revision, which after exposure triggers §2.4.**
 
 ## 12. Review dispositions
 
-Review: `research/reviews/struct-keyed-protocol-review.md`, commit `d16d1bf`, of draft-1 at `ee08a1f`. First-pass changes are in draft-2 (`2bf00ee`); confirmation-pass changes (C1–C4) are in draft-3.
+Review: [struct-keyed-protocol-review.md](../reviews/struct-keyed-protocol-review.md), commit `d16d1bf`, of draft-1 at `ee08a1f`. First-pass changes are in draft-2 (`2bf00ee`); confirmation-pass changes (C1–C4) are in draft-3.
 
 | ID | Finding | Disposition |
 | --- | --- | --- |
@@ -433,7 +451,7 @@ Review: `research/reviews/struct-keyed-protocol-review.md`, commit `d16d1bf`, of
 | S2 | No route for post-freeze harness rulings | **Fixed** (§2.5): bounded ruling class, dated table, non-author certification, listed in the report with exposure status; anything outside triggers §2.4 |
 | S3 | Research profiles and identifiers fail contract validation; bytes not given | **Fixed** (§4.1, §5.1, H6): S1, K1 and K2 configuration bytes given; K1 hash identifier carries the key index so keys never compare silently; K2 applied as a catalogue-build filter; validator relaxations listed (contract, `k` ≤ 23, zero-width tokens, hash identifier, K2 gap checks), keyed to research ids only |
 | S4 | Short S1 streams give deterministic `not-compared` alarms | **Fixed** (§1, §4.3, §4.5, §4.6): alarms counted as their own reason; short-stream file counts in the pilot and beside the verdict; files not excluded |
-| S5 | KEYED verdict depends on M3's result; margin inside noise | **Fixed as draft default, owner to confirm** (§5.5, Q7, Q8): relative to K0, `A_K1 ≤ A_K0 + 1` and recall loss ≤ 0.05; absolute budget verdict reported; the absolute option kept in Q7 (b) with its consequence stated |
+| S5 | KEYED verdict depends on M3's result; margin inside noise | **Fixed; owner decided 2026-12-06** (§5.5, Q7 (a), Q8 (a)): relative to K0, `A_K1 ≤ A_K0 + 1` and recall loss ≤ 0.05; absolute budget verdict reported; the absolute option kept in Q7 (b) with its consequence stated |
 | S6 | E edit rule not fully pinned | **Fixed** (§5.2): deduplication with counts; E-rand uses |*F*(public)| and ascending real-token indices; case ids, record file and fields named; counts per condition reported |
 | S7 | Gate name says "semantic" | **Fixed** (§0, §4.6, §10): verdict worded "for structural matching (S1); semantic matching not tested"; splitting the row is Q4 (b). No roadmap status changed |
 | S8 | Shared parser should limit the claim | **Fixed** (§4.6): limit printed beside the verdict |
@@ -454,7 +472,7 @@ Review: `research/reviews/struct-keyed-protocol-review.md`, commit `d16d1bf`, of
 - M3 harness code (not output), implementation repository `m3-eval-run` at `81b3250`: `eval/heldout-run.py` (docstring: per-case results under `$TRACEWEAVE_EVAL_DIR/derived/heldout/`), `eval/counts.py` (per-cell counts).
 - Contracts: [extraction](../../spec/extraction.md) §6–§8, §10, OD-11, OD-21; [catalogue and report](../../spec/catalogue-report.md) §2b, §3.6, §5.
 - Prior project decisions: [lane 11 audit](../lanes/11-report-audit.md) (G2, P5, E1, T3, item 6, sources D, J, S); [resolver threat model](resolver-threat-model.md) §3.3–§3.4, §4; [docs/evaluation.md](../../docs/evaluation.md); [profiles/code.md](../../profiles/code.md); [code-embedding decision](../../docs/decisions/code-embedding-decision.md); [implementation plan](../../docs/implementation-repo-plan.md) ("Parsers come in only for STRUCT.1").
-- Review: `research/reviews/struct-keyed-protocol-review.md` (commit `d16d1bf`, branch `struct-keyed-protocol-review`; given as a path, not a link, because that file is not on this branch).
+- Review: [struct-keyed-protocol-review.md](../reviews/struct-keyed-protocol-review.md) (commit `d16d1bf`, branch `struct-keyed-protocol-review`).
 - Dolos at [`e236c4463f5c4c205d71c730caf196ce7c550822`](https://github.com/dodona-edu/dolos/tree/e236c4463f5c4c205d71c730caf196ce7c550822): `lib/src/lib/tokenizer/codeTokenizer.ts` (stream), `lib/src/lib/options.ts` (`defaultKgramLength = 23`, `defaultKgramsInWindow = 17`), `CITATION.cff`, read 2026-12-06. Preferred citation there: *Discovering and exploring cases of educational source code plagiarism with Dolos*, SoftwareX, 2024, [doi:10.1016/j.softx.2024.101755](https://doi.org/10.1016/j.softx.2024.101755). Also listed: Maertens et al., *Dolos: Language-agnostic plagiarism detection in source code*, Journal of Computer Assisted Learning, [doi:10.1111/jcal.12662](https://doi.org/10.1111/jcal.12662) (volume and pages not verified; the publisher page refused automated reading).
 - Tree-sitter: [tree-sitter.github.io](https://tree-sitter.github.io/tree-sitter/); pins and their sources in §4.1.
 - Schleimer, Wilkerson, Aiken, *Winnowing*, SIGMOD 2003, [PDF](https://theory.stanford.edu/~aiken/publications/papers/sigmod03.pdf): locality guarantee for any hash function.
