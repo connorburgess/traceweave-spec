@@ -202,7 +202,7 @@ To export ISCC, the profile would have to compute 256-bit Image-Codes (iscc-core
 
 From C1 16.3.7.4, C3 4.2.8 and the list README (C4):
 
-1. **A namespace the project owns.** `alg` must begin with an Internet domain name of the entity, reversed (C1 8.2.1). The project owns `traceweave.org` (registered 2026-11-23, as relayed by the coordinator; not independently checked here), so the namespace `org.traceweave` meets this item. Every `org.traceweave.*` label and `alg` in this draft is a proposed identifier, not registered anywhere (D3).
+1. **A namespace the project owns.** `alg` must begin with an Internet domain name of the entity, reversed (C1 8.2.1). The project owns `traceweave.org` (registered 2026-11-23, as recorded outside this repository; not independently checked here), so the namespace `org.traceweave` meets this item. Every `org.traceweave.*` label and `alg` in this draft is a proposed identifier, not registered anywhere (D3).
 2. **An entry** with `identifier` (assigned on entry), `alg`, `type` `fingerprint`, either `decodedMediaTypes` (`image` or `text`) or `encodedMediaTypes` (for example `text/x-go`), and `entryMetadata` with `description`, `dateEntered`, a **contact email**, and an `informationalUrl` that resolves to documentation of the algorithm and the byte format of `value`. `softBindingResolutionApis` is optional, and any URL in it must resolve.
 3. **One entry per algorithm version.** `identifier`, `alg` and `type` never change afterwards. A profile, configuration or threshold change would be a new entry.
 4. **A pull request** by someone affiliated with the algorithm's owner, or by a maintainer of the open-source algorithm or its fork. The C2PA Technical Working Group approves it under its own process and may remove entries.

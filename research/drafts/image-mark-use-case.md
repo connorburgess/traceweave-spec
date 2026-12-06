@@ -1,6 +1,6 @@
 # Proposed UC-7: recognize a marked image
 
-**Status: proposed, awaiting the owner's acceptance of this wording (roadmap gate IMG.0).** It follows the style of UC-6 and UC-8 in [use cases](../../docs/use-cases.md). It is a draft in `research/`. It changes nothing in `docs/`, and it is not counted in the capability index until the owner accepts it and the coordinator moves it. The weight download that IMG.0 also names was approved on 2026-11-23, subject to the licence check in [lane 12](../lanes/12-image-mark-licences.md), which cleared it.
+**Status: proposed, awaiting the owner's acceptance of this wording (roadmap gate IMG.0).** It follows the style of UC-6 and UC-8 in [use cases](../../docs/use-cases.md). It is a draft in `research/`. It changes nothing in `docs/`, and it is not counted in the capability index until the owner accepts it and it is moved there. The weight download that IMG.0 also names was approved on 2026-11-23, subject to the licence check in [lane 12](../lanes/12-image-mark-licences.md), which cleared it.
 
 | Case | Person and question | Inputs and workflow | Useful result | Important limit | Verification plan |
 | --- | --- | --- | --- | --- | --- |

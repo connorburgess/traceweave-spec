@@ -1,6 +1,6 @@
 # WEB.6 prospective timing decision, 2026-11-27
 
-The owner explicitly approved the coordinator's concrete question: adopt the prospective WEB.6 timing amendment and use the reviewed targets to **prepare a baseline test protocol**. Recorded as relayed by the coordinator on 2026-11-27. The approved basis is exact proposal `50237f26360290102f60ff293c81d91aaef774ad`, independently confirmed by [focused rereview](../../research/reviews/web6-budget-proposal-rereview-50237f2.md) `36b7ee51de05f1973ca382ab59dc47967056538e`, following [initial review](../../research/reviews/web6-budget-proposal-review-a2f867d.md) `82899da2554c16a7ff90c60d3ba0750fb9e69e2b`. R1/R2 are closed as proposal-design findings, not implementation findings.
+The owner explicitly approved a concrete question: adopt the prospective WEB.6 timing amendment and use the reviewed targets to **prepare a baseline test protocol**. Owner decision of 2026-11-27, recorded outside this repository. The approved basis is exact proposal `50237f26360290102f60ff293c81d91aaef774ad`, independently confirmed by [focused rereview](../../research/reviews/web6-budget-proposal-rereview-50237f2.md) `36b7ee51de05f1973ca382ab59dc47967056538e`, following [initial review](../../research/reviews/web6-budget-proposal-review-a2f867d.md) `82899da2554c16a7ff90c60d3ba0750fb9e69e2b`. R1/R2 are closed as proposal-design findings, not implementation findings.
 
 ## Decision and precise scope
 
