@@ -1036,7 +1036,7 @@
     },
     {
       "id": "README-036",
-      "sentence": "| Still images | `IMGF` / `IMG` | Research only | Synthetic PDQ/ISCC contract check (`IMGF.2`–`IMGF.4`); C++, Rust & Go PDQ agree on one host (`IMGF.5`); image marks are finding-aid only (`IMG.0`–`IMG.4`) |",
+      "sentence": "| Still images | `IMGF` / `IMG` | Research only | Synthetic PDQ/ISCC contract check (`IMGF.2`–`IMGF.4`); C++ (built with `-ffp-contract=off`), Rust & Go PDQ agree on one host (`IMGF.5`); image marks are finding-aid only (`IMG.0`–`IMG.4`) |",
       "evidence": [
         {
           "kind": "decision",
@@ -1052,6 +1052,11 @@
           "kind": "decision",
           "path": "ROADMAP.md",
           "quote": "Met on one host (Apple M5 Pro, macOS 26.4, arm64): ThreatExchange C++ PDQ at `9f627fb1…`"
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "The decisive C++ flag is `-ffp-contract=off`."
         },
         {
           "kind": "review",
