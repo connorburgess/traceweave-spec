@@ -1,0 +1,453 @@
+# RES.2 protocol: resolver leakage and abuse on synthetic catalogues
+
+Protocol version: `res2-leak-draft-4`. Status: **frozen 2026-12-06 by the commit that fills in the digest below; not run.** Reviewed by a non-author with a confirmation pass ([review](../reviews/resolver-leakage-protocol-review.md)); owner decisions recorded in [§13](#13-decisions-that-need-the-owner) (§9 steps 1–3 done). No generator has been written, no synthetic corpus generated, no metric computed. The harness is built next on synthetic data only, and the run happens after the M3 evaluation frees the machine (D5). Roadmap gate **RES.2** ([roadmap](../../ROADMAP.md#later-profiles-and-sequence)): "The adversary query model and the leakage metric are named and committed before running; then measured on synthetic catalogues with denominators". Input: the [resolver threat model](resolver-threat-model.md) @ `9f50798` (RES.1 met; [review and confirmation pass](../reviews/resolver-threat-model-review.md)), whose §4 lists what this protocol must freeze.
+
+Protocol digest (SHA-256, self-excluding): `dffd4952167ce53a5cd094aa12a6513f244fae496efc21f551c9444d0bdc6070` (**frozen**). The protocol is frozen by the spec-repository commit that fills in this digest, after independent review of this draft and after the owner decisions of [§13](#13-decisions-that-need-the-owner). The digest is the SHA-256 of this file's bytes with those 64 hex digits replaced by 64 zeros, the rule of the [M3 evaluation protocol](evaluation-protocol.md); the harness repeats it and refuses to run if this file's digest differs.
+
+This is a research protocol. It changes nothing in `spec/`, `schemas/`, `profiles/` or `test-vectors/`, and nothing in it is normative. It does not specify, authorize or operate a resolver: every query surface below is **simulated by the harness** over synthetic data. RES.1–RES.3 do not authorize a public resolver, a hosted operator (SK.5) or public logging (RD3) ([threat model §4 item 3](resolver-threat-model.md#4-pre-registration-summary-for-res2)).
+
+**Changes from `res2-leak-draft-3`** (frozen at commit `f7d2158`, digest `a0c85f84…6ec0`; superseded before any harness, generator or data existed, in answer to the PR #9 bot review): the `H-bucket` V5/V6 and `H-oracle` V5 (`L` ≥ 64) rows of §0 are measured context, not fixed outcomes, because a negative probe can still share shorter runs or normalized hashes with the index and padded negatives contain `K`; the `M-AB-1a` padding procedure now says which pairs qualify, how replacements are drawn, the text-profile rule, sizes the padding per mode, and reports pair-level degradation apart from the `H-oracle` response (§6.5). Context rows only: the verdict rows, controls, limits, corpus and the owner decisions of §13 are unchanged.
+
+**Changes from `res2-leak-draft-2`** (commit `e64a045`), answering the confirmation pass in [§7 of the same review](../reviews/resolver-leakage-protocol-review.md#7-confirmation-pass-e64a045) (commit `c87509e`, findings C1–C6): §0 now records that `H-bucket` V4 fails at `b` ≤ 16 and V1 fails at `b` ≥ 20 before any data, so the expected verdict is negative-result, and D1 says so (C1); the `M-MD-2` baseline probe is padded to 64 tokens (C2); the active adversary's channel order is fixed (C3); wording and citation fixes (C4–C6); D9 records the reviewer's reason. Rows, controls, limits and corpus are unchanged.
+
+**Changes from `res2-leak-draft-1`** (commit `5ef94a6`), answering the [independent review](../reviews/resolver-leakage-protocol-review.md) (commit `cc0eae5`, findings B1–B5, S1–S13, N1–N9; dispositions in [§15](#15-review-dispositions)):
+- every (surface, row) outcome fixed by definition is listed in §0; rows fixed by definition leave the verdict (passes become harness checks, fails become context); the verdict now rests on rows not fixed by the surface definitions alone (B1; draft-3 shows the drafted sizes fix them by arithmetic);
+- each budget row has a **positive control**: an unhardened surface on which the same adversary must exceed the budget, otherwise the run is an error (B2);
+- `H-bucket` gets a per-request prefix cap `P_max` and a per-caller request budget `Q_b`, and its catalogue-inference row is measured against an **active** adversary (B3);
+- the `confirm` namespaces are seeded with the commit ID of the freeze-record commit, so they cannot be computed before it exists (B4);
+- a **pre-tune record** pins the generator, harness, word lists, templates and the `S-keyed` construction before any `tune` data; the `S-keyed` construction is now in this text (B5);
+- membership ground truth is defined on the token run (S1); probe and target lengths follow `k + w − 1` per profile (S2); requests carry channel labels and `b*` is per profile (S3); `M-AB-1` is context (S4); V3 is a harness check with exact expected counts (S5); integer tables and retry ids make the generator reproducible (S6); every limit states the harm it bounds or is labelled policy (S7); V8 lists classes and expected codes (S8); `S-keyed` has two callers (S9); the `M-QL-2` linking rule is fixed (S10); a cost model, pilot, run budget and abort rules are added (S11); scope departures from the threat model are stated (S12); probe ids are exact (S13).
+
+## 0. Question, answer form and what the definitions already decide
+
+**Question.** On synthetic catalogues, does the hardened whole-bucket surface `H-bucket` (§2.2) keep the fixed adversaries of §3, each a lower bound for its threat class, within the budgets of §8 for query leakage and catalogue inference, at some prefix width chosen on tuning data, while every malformed or above-bound input is handled as the contracts require?
+
+**Answer form.** RES.2 is an R gate: it closes **met** or **negative-result** ([roadmap, gate types](../../ROADMAP.md)). The verdict is computed by the rule in §8 from counts on the `confirm` namespaces (§4.1), never chosen. A negative result is a valid answer: it would record that the bucket design cannot balance query privacy against index exposure on synthetic data, consistent with the standing principle that remote resolvers stay strictly optional ([threat model §1.1](resolver-threat-model.md#11-standing-principle-public-registration-and-remote-resolvers-stay-strictly-optional)).
+
+**Outcomes fixed by definition.** Every (surface, row) pair, with its outcome where the definitions decide it and the one-line argument. "Data" means the counts decide it.
+
+| Surface | Row | Outcome | Argument | Role |
+| --- | --- | --- | --- | --- |
+| `H-oracle` | V1, V2 | **fail** | the operator receives the probe file, so \|A_f\| = 1 for any file with a distinct fingerprint set | context |
+| `H-oracle` | V5 at `L` ∈ {8, 16, 32} | **pass, Adv = 0** | the probe is below `minQueryTokens` and always `rejected` | harness check |
+| `H-oracle` | V5 at `L` ∈ {64, 128} | expected high, **measured** | a truthful `match` on private index content is the oracle's function ([threat model §2, membership row](resolver-threat-model.md#2-threat-model-summary-matrix)); FPR depends on negatives that share shorter runs or normalized hashes with the index | context: "membership answered by design"; Adv reported from counts, never an error |
+| `H-oracle` | V5 padded probe | data | depends on whether `K` and `G` give two distinct non-common hashes on one diagonal in the index | context (D4) |
+| `H-oracle` | V6 guessable targets | data | depends on winnowing selections in the index; every `M-MD-2` probe is exactly 64 tokens (§6.4), so `rejected` cannot occur | context (D4) |
+| `H-bucket` | V5, V6 | expected high, **measured**, no meaning for the verdict | membership of the client's own hashes is the surface's function: a positive probe of `L` ≥ `k + w − 1` shares a fingerprint with its index file ([extraction §8](../../spec/extraction.md#8-winnowing-selection)), so TPR = 1. FPR is not fixed: §6.4 excludes only a negative's whole `L`-token exact run from the index, so a negative can share shorter runs or normalized hashes, and padded negatives contain the indexed run `K` | context; Adv reported from counts, never an error |
+| `H-bucket` | V4 at `b` ∈ {8, 12, 16} | **fail if informative** (equals its control) | there are C · 2^b ≤ 3 · 2^16 = 196,608 (channel, prefix) pairs, below `Q_b · P_max` = 409,600, so the active adversary (§6.3) sends the prefix of every dictionary hash; every correctly inverted index hash is a dictionary hash, so its bucket is returned, and `M-CI-1a` = `M-CI-1` on `S-full`, V4's control. The control must fail the line or the run is an error (§8.1), so V4 fails | **verdict** |
+| `H-bucket` | V1 at `b` ∈ {20, 24} | **fail by occupancy** | the smallest index file (64 tokens, 60 k-grams) has about 2 · 60 / 5 = 24 fingerprints per channel, 48 (channel, prefix) pairs for code at q = all. The largest other file (4,096 tokens, about 1,637 fingerprints per channel) has a given 20-bit prefix in a given channel with probability 1 − e^(−1,637/2^20) ≈ 0.00156; covering all 48 pairs, treating prefixes as independent, ≈ 0.00156^48 ≈ 10^−135, so the expected number of covering files among 2,000 is below 10^−131 (smaller at `b` = 24; about 10^−77 at `b` = 16). Every file is unique except those whose whole fingerprint set is shared content (`pool` or `vendor`), a few percent at the §4.2 composition, far from the 95% V1 needs | **verdict** |
+| `H-bucket` | V1 at `b` ∈ {8, 12, 16}; V2 at every `b` | data | depend on bucket occupancy | **verdict** |
+| `H-ref` | V3 | **pass** | only full 256-bit references are keys; a valid reference needs a 256-bit nonce the adversary lacks | harness check |
+| implementations | V8 | data | observed outcome codes of the pinned implementations | **verdict** |
+| both hardened | V7 | arithmetic | §6.5 states the padding needed to cross `maxSeedsPerMode`; neither surface has a top-K stage or a global cap | context |
+
+**Expected verdict: negative-result, decided by arithmetic.** `H-oracle` cannot pass (V1, V2 fail by definition), so it is a measured surface outside the verdict unless the owner chooses D4 (b). The verdict depends on `H-bucket` and V8. At the drafted N, `Q_b` and `P_max`, `H-bucket` has **no path to met**: at every `b` in the tuning grid, for every profile, V4 fails (`b` ≤ 16, equals its control) or V1 fails (`b` ≥ 20, occupancy), by the two rows above. The independence approximation ignores correlation between files; the correlation that exists (shared `pool` and `vendor` content) is the exception those rows already name. The run is therefore not a test of whether `H-bucket` passes. Its value is that it records V1, V2 and V4 with denominators and confirms the positive controls, at low cost, since these rows are set operations on catalogues and need no comparisons (§10.1). The owner chooses with this known (D1). A different design with a real path to met would need a different surface (§13, D1 (c)).
+
+## 1. What is measured, and what is not
+
+**In scope:**
+- token-winnowing profiles `go-tokens`, `rust2024-tokens` and `ts-tokens` over channels `exact` and `normalized`, and `text-plain` over `exact`, `folded` and `skeleton` ([extraction contract](../../spec/extraction.md), [text profile](../../profiles/text.md));
+- catalogues `traceweave-catalogue-draft-2`, comparison `traceweave-seed-merge-draft-2`, reports `traceweave-report-draft-2` ([catalogue and report contract](../../spec/catalogue-report.md));
+- `tw1-` references ([registration record §9.1](../../spec/registration-record.md#91-text-reference-normative-frozen-2026-11-24)) and key identities ([§8](../../spec/registration-record.md#8-key-identity-rotation-compromise-and-revocation-f3-b1b3-s1)) as lookup keys.
+
+**Departures from the threat model's §4 item 1, stated** ([threat model §4](resolver-threat-model.md#4-pre-registration-summary-for-res2)):
+- **`py-tokens` is out of this version.** The threat model names "Go/Rust/Python/text". `py-tokens` declares zero-width layout tokens, so layout-only k-grams are identical across unrelated files and can have empty spans ([Python profile](../../profiles/python.md); [contract §3.6 step 5](../../spec/catalogue-report.md#36-validation-by-a-consumer)). Its generator needs its own design of indentation structure; it is a follow-up protocol version, not part of this verdict.
+- **`ts-tokens` is in.** It is in the threat model's profile list though not in its corpus sentence.
+- **A new generator, not the committed fixtures.** The threat model says "built strictly from existing committed synthetic fixtures/generators". The committed fixtures are hand-derived vectors of a few dozen tokens each ([test vectors](../../test-vectors/README.md)); no committed generator produces 2,000-file indexes. The new generator uses no real or private code, which is the purpose of that sentence.
+
+**Configurations.** The verdict uses the shipped configuration of each profile only, because that is what a resolver would serve: `k` 5, `window` 4 for the three code profiles ([extraction §11](../../spec/extraction.md#11-parameters-k-and-window); [TypeScript profile](../../profiles/typescript.md)) and `k` 8, `window` 8 for `text-plain` ([text profile, k and window](../../profiles/text.md#k-and-window)). Write **λ = k + w − 1**, the locality threshold: 8 for code, 15 for text. The candidate configurations `(k, window)` = (8, 8) and (12, 16) for the code profiles are measured as context with no budget. Comparison configuration: the contract defaults (`minRegionDistinctHashes` 2, `mergeGap` 4, `maxSeedsPerMode` 100,000, `maxRegionsPerMode` 1,000; [catalogue contract §4](../../spec/catalogue-report.md#4-comparison-configuration)), with the suppression catalogue stated per surface in §2.
+
+**Out of scope, stated:**
+- PDQ and ISCC Image-Code Hamming-radius queries (excluded by [threat model §4](resolver-threat-model.md#4-pre-registration-summary-for-res2)).
+- Any deployed service. Timing, TLS, network-address and caching side channels of a real server are not measured; the simulated surfaces answer from data only.
+- RES.1 vectors with no metric here: squatting ("first to register is not first to create"), sequential index or log traversal ([threat model §3.2 vector 4](resolver-threat-model.md#32-enumeration); no hardened surface has sequential ids), look-back compromise griefing and `tw1-` look-alikes ([§3.5 vectors 5–6](resolver-threat-model.md#35-abuse-spam-griefing-dos-sybil-key-event--false-compromise-flooding)), and the T2 global per-query cap of §3.5 vector 2(c), because neither hardened surface has one.
+- Sybil callers. `Q_max` and `Q_b` stand for one caller identity; the threat model notes Sybil accounts bypass per-caller quotas ([§3.5 residual risk](resolver-threat-model.md#35-abuse-spam-griefing-dos-sybil-key-event--false-compromise-flooding)), and no figure here covers that adversary.
+- Real code or prose. Synthetic corpora are generated (§4); their statistics are generator assumptions, and **no figure here transfers to real corpora** without a new protocol.
+- Training membership, authorship and infringement ([core, interpretation](../../spec/core.md#interpretation); [extraction §12](../../spec/extraction.md#12-what-the-baseline-does-not-claim)). "Membership" below means only the presence of a token run in the synthetic index (§6.4).
+
+## 2. Query surfaces
+
+A **surface** is what a remote party can send and what it gets back. The index of every surface is the private index of one namespace (§4.1): all its synthetic files, catalogued under the profile's configuration.
+
+### 2.1 Context surfaces (measured, no budget; some are positive controls, §8)
+
+| ID | Client sends | Operator returns | Source |
+| --- | --- | --- | --- |
+| `S-local` | nothing (T0) | nothing; the client compares against catalogues it already holds | [threat model §1.2](resolver-threat-model.md#12-deployment-tiers-and-trust-boundaries) |
+| `S-raw` | a probe source file | the full `traceweave-report-draft-2` body of probe (candidate) vs index (reference), no suppression catalogue | [threat model §3.4](resolver-threat-model.md#34-membership-disclosure), `O_fp` raw |
+| `S-prefix(b)` | (channel, `b`-bit prefix) pairs of the chosen fingerprints of a file, `b` ∈ {8, 12, 16, 20, 24, 32, 64} | the index files having a fingerprint in that channel with each prefix | `O_prefix(b)`; 8 and 12 are added to the threat model's set to show the exposure side of `H-bucket` |
+| `S-full` | nothing; the adversary holds the index catalogue (T1 publication) | — | [threat model §3.3](resolver-threat-model.md#33-catalogue-inference) |
+| `S-ref-prefix(p)` | the first `p` body characters of a `tw1-`, `p` ∈ {4, 8, 12} | every registration whose reference starts with them | [threat model §3.2 vector 1](resolver-threat-model.md#32-enumeration) |
+| `S-digest` | a 256-bit `subject.sha256` | found / not-found | §3.2 vector 2 |
+| `S-key` | a `keySha256` | every registration under that key | §3.2 vector 3 |
+| `S-keyed` | a candidate catalogue whose hashes are keyed (below) | as `S-raw`, computed over keyed hashes | `O_keyed` (`KEYED.1` candidate baseline) |
+
+**`S-keyed` construction.** The keyed hash of a k-gram is the first 8 bytes, read as uint64 big-endian, of HMAC-SHA-256 ([RFC 2104](https://www.rfc-editor.org/rfc/rfc2104); SHA-256 per [FIPS 180-4](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.180-4.pdf)) under a 32-byte relationship key `R_K`, over exactly the bytes [extraction §7](../../spec/extraction.md#7-k-grams-and-hashing) hashes. Winnowing then runs on the keyed values. `R_K` is the 32 bytes `SHA-256("tw-res2-relkey|" || ns)`. Anyone who reads this protocol can compute it; the key's secrecy from the third party is **assumed by the simulation**, not provided by the derivation, and no figure depends on it beyond that assumption. The operator's index is keyed under `R_K`, and the surface accepts only keyed catalogues. Two callers are simulated: an **authorised partner**, holding `R_K` and keying its own probe (expected to equal `S-raw` up to the different winnowing selections), and a **third party**, which submits its probe catalogue hashed unkeyed (§7 hash) or under a wrong key `SHA-256("tw-res2-wrongkey|" || ns)` (expected Adv 0).
+
+### 2.2 Hardened surfaces
+
+These are the RES.1 mitigations made concrete. Each parameter is fixed here; its rationale is in §8.1.
+
+**`H-ref`: full-reference lookup.** Accepts only a full 27-character `tw1-` that passes the Crockford base32 and Luhn mod 32 checks, or a full 256-bit `statementSha256`. Returns the bundle, or a single `not-found` response for anything else (malformed, unknown, unlisted), identical in content. No prefix, wildcard, listing, digest or key lookup ([threat model §3.2 mitigations](resolver-threat-model.md#32-enumeration)).
+
+**`H-oracle`: hardened fingerprint oracle.** The client sends a probe source file; the operator compares it (candidate) with the index (reference) and returns one of `match`, `no-match` or `rejected`.
+- `rejected` when the probe has fewer than `minQueryTokens` = **64** tokens in its exact stream. The probe's length is known to its sender, so this leaks nothing about the index.
+- `match` when any pair in any mode has outcome `match` ([contract §5.8](../../spec/catalogue-report.md#58-mode-outcome)).
+- `no-match` otherwise: `no-shared-fingerprints`, `below-minimum-evidence`, `common-only`, `ambiguous` and `seed-limit-exceeded` all collapse to it.
+- Nothing else is returned: no `regionCounts`, `containment`, `similarity`, `span`, `position`, `seedCount`, pair ids or artifact ids ([threat model §3.4 mitigations](resolver-threat-model.md#34-membership-disclosure)).
+- Suppression catalogue: the catalogue of the public `pool` namespace (§4.2), bound as `suppressionCatalogueSha256` ([contract §5.2](../../spec/catalogue-report.md#52-common-hashes-suppression)).
+- Per-caller budget: **`Q_max` = 10,000** probes per adversary trial. No top-K or global per-query cap.
+
+**`H-bucket`: whole-bucket download.** A request is a set of at most **`P_max` = 4,096** distinct (channel, `b*`-bit prefix) pairs. The operator returns, for each pair, every distinct index hash of that channel with that prefix, as bare 64-bit values: no spans, positions, lengths, counts or ids ([threat model §3.3 minimal index projection](resolver-threat-model.md#33-catalogue-inference)). A caller identity may make at most **`Q_b` = 100** requests. The operator cannot check that the prefixes come from a file, and cannot enforce `minQueryTokens`. An **honest client** checking a file sends the prefixes of all that file's fingerprints in all channels (split into several requests if they exceed `P_max`, each counted against `Q_b`) and compares locally. With C channels, a caller can cover at most `Q_b · P_max` of the `C · 2^b` (channel, prefix) pairs: at most 409,600, which is all of them for code at `b` ≤ 16 (131,072 pairs at `b` = 16), at most 0.195 of them at `b` = 20 and 0.0122 at `b` = 24. `b*` is chosen per profile from {8, 12, 16, 20, 24} on `tune` by the rule of §7.
+
+## 3. Adversary query models
+
+Notation follows [threat model §4](resolver-threat-model.md#4-pre-registration-summary-for-res2): private index `C_priv`, background dictionary from `C_bg`, query budget `Q`, per-file slice `q`, dictionary size `D`. Each model states what the adversary knows, what it may query, how often, and the decision rule it applies. The decision rules are fixed here; an adversary choosing better rules after seeing data would do at least as well, so every measured figure is a **lower bound on leakage to an adversary of that class**. A row whose adversary cannot beat its positive control is not informative (§8).
+
+| Model | Threat (RES.1) | Knows | May query | Budget | Decision rule |
+| --- | --- | --- | --- | --- | --- |
+| `A-op` | query leakage | the full index (it is the operator); the profile and configuration; the public pools; every request in full | observes only | all requests of one client file; one trace (§6.1) | anonymity set (`M-QL-1`); co-occurrence linking (`M-QL-2`, §6.1) |
+| `A-net` | query leakage | request arrival times and sizes; not the source address (address-visible linking is trivial and stated, not measured) | observes simulated traces | one trace | gap-threshold single linkage, §6.1 |
+| `A-enum` | enumeration | the templates of every target and distractor; the `tw1-` alphabet and check rule; one disclosed bundle per registrant (`M-EN-2`) | `S-ref-prefix`, `S-digest`, `S-key`, `H-ref` | `Q` ∈ {2⁸, 2¹², 2¹⁶} per target | any found response = confirmed |
+| `A-cat` | catalogue inference | `Dict_D`; the public `vendor` modules; under `S-full` the index catalogue | under `H-bucket`: active requests (§6.3); under `S-full`: none | `D` ∈ {10⁴, 10⁵, 10⁶}; `Q_b` requests of ≤ `P_max` | hash equality with dictionary; vendor containment ≥ θ |
+| `A-mem` | membership disclosure | the probe it submits; for padded probes, a λ-token run known to be in the index; the `bg` token vocabulary | `S-raw`, `H-oracle`, `H-bucket`, `S-keyed` | one probe per decision (`M-MD-1`); `Q_max` per trial (`M-MD-2`) | §6.4 |
+| `A-dos` | abuse | the public pools; for "informed" crowding, the reference unit | inserts content into the candidate side or the index | §6.5 | §6.5 |
+
+Each row maps one RES.1 adversary (`𝒜_op`, `𝒜_net`, `𝒜_enum`, `𝒜_cat`, `𝒜_mem`, `𝒜_dos`; [threat model §3](resolver-threat-model.md#3-systematic-threat-analysis)) to the surfaces the threat model names for it. `𝒜_spam` and `𝒜_key` act on registration and key-event feeds; their measurable part is V8 (Sybil key events, two-signature envelopes) and `M-EN-2`.
+
+## 4. Synthetic corpora
+
+### 4.1 Namespaces and seeds
+
+Every choice in a namespace other than the three `*-confirm` namespaces uses
+`u(ns, id, j) = uint64be(SHA-256("tw-res2-gen-v1|" || ns || "|" || id || "|" || decimal j)[0:8])`
+and in `confirm`, `neg-confirm` and `reg-confirm` uses
+`u(ns, id, j) = uint64be(SHA-256("tw-res2-gen-v1|" || ns || "|" || F || "|" || id || "|" || decimal j)[0:8])`,
+where **`F` is the 40-character lowercase hexadecimal commit ID of the freeze-record commit** (§9 step 7). It picks item `u mod n` from a list sorted bytewise, the construction of [evaluation protocol §6.2](evaluation-protocol.md#62-deterministic-choice) with a new domain string. No library random generator is used. Because `F` does not exist until the freeze record is committed, nobody can compute a `confirm` byte before it (B4).
+
+**First freeze record binds.** The first commit on the protocol branch that adds a freeze record is `F`. A second freeze record is a new protocol version; results under the first, if any, stay reported. This limits trying many commit IDs to choose a favourable `confirm`. D8 offers a stronger option.
+
+**Weighted and real-valued draws.** No real-valued function is evaluated at generation time. Zipf weights, length distributions and gap distributions are **integer tables** computed once, committed with their SHA-256 in the pre-tune record (§9 step 4), and authoritative over any formula: the Zipf table holds `weight_r = floor(2^40 / r^1.1)` for r = 1 … n as computed once by the harness author; a length is entry `u mod 1024` of a committed 1,024-entry length table drawn log-uniform on the stated range; a time gap is entry `u mod 1024` of a committed table of exponential quantiles in milliseconds. A weighted choice takes `u mod total` and walks the cumulative table.
+
+**Retries.** When a generated item must be redrawn (a file that does not lex, a probe that fails its checks), the redraw uses id `<id>|retry<r>` for r = 1, 2, …, never the next `j`. Redraws are counted per namespace and reason.
+
+| Namespace | Use | Public to the adversary? |
+| --- | --- | --- |
+| `dev` | generator and harness testing and the cost pilot (§10.1) only; no figure from it is reported | n/a |
+| `pool` | boilerplate idioms and sentences; the `H-oracle` suppression catalogue | yes |
+| `vendor` | 200 synthetic vendor modules per code profile | yes |
+| `bg` | background corpus: dictionary source, token vocabulary | yes |
+| `tune`, `confirm` | private index (§4.3) | no |
+| `neg-tune`, `neg-confirm` | negative probes and candidate hosts, never indexed | no |
+| `pad` | length padding for probes, never indexed | yes |
+| `reg-tune`, `reg-confirm` | synthetic registrations (§4.4) | no |
+
+Selection labels inside an index namespace (for example the `M-QL-1` slice) are ids within that namespace, not namespaces of their own.
+
+### 4.2 Generator
+
+One generator per profile, committed in the implementation repository and pinned in the pre-tune record before any `tune` byte is generated. Requirements:
+- **Lexes cleanly.** Every generated file extracts with status `ok`. A file that does not is redrawn (§4.1); more than 1% redraws in any namespace is an error.
+- **Composition (code), `pool`, `bg`, `tune`, `confirm`, `neg-*`.** A file is a sequence of units (top-level functions or declarations). Each unit is, by `u`: a `pool` idiom unit with probability 0.15; otherwise a private unit built from statement templates, with identifiers drawn from a 500-word common list (probability 0.5) or a namespace-private pseudoword vocabulary of 20,000 words (Zipf 1.1), and literals from `u`. Each repository of `bg`, `tune` and `confirm` contains 0–5 `vendor` modules, unchanged, chosen by `u`. **`neg-*` files contain no `vendor` modules.**
+- **Composition (`pad`).** Private units only: no `pool` units, no common list, no `vendor` modules; identifiers from the `pad` vocabulary.
+- **Composition (text).** Sentences from a 50,000-pseudoword vocabulary (Zipf 1.1) with a 300-word common list, 0.15 of sentences from `pool`; `pad` text uses neither.
+- **Length.** Code files: target exact-stream token count log-uniform on [64, 4,096]. Text files: [100, 3,000] word tokens. Through the committed length table.
+- **Lists and templates.** The common lists, pseudoword vocabularies (built from a committed syllable table by `u`), statement templates per profile, `pool` idioms and `vendor` module shapes are generated by `u` or committed with their SHA-256 and provenance, all listed in the pre-tune record. **Nothing is downloaded** at generation or run time.
+- Generated code need not compile ([evaluation protocol §6.3](evaluation-protocol.md#63-transformations) makes the same choice); it must only lex.
+
+These knobs determine how much of a catalogue is guessable and so drive `M-CI-1`, `M-MD-2` and V4. They are assumptions, not estimates of real code (D6); changing any of them after the pre-tune record is a new protocol version.
+
+### 4.3 Sizes (per profile, per namespace)
+
+| Corpus | Size |
+| --- | --- |
+| `pool` | 2,000 idiom units (code) or 2,000 sentences (text) |
+| `vendor` | 200 modules of 200–2,000 tokens (code profiles only) |
+| `bg` | 20,000 files |
+| `tune`, `confirm` index | 40 repositories × 50 files = 2,000 files |
+| `neg-*` | 2,000 files |
+| `pad` | 500 files |
+| membership probes | `N_pos` = `N_neg` = 2,000 per (surface, configuration, `L`) |
+| extraction trials (`M-MD-2`) | 200 per (surface, configuration), reducible by §10.1 |
+| sessions (`M-QL-2`) | `M` = 200 sessions of 5–50 files |
+| abuse positive pairs (`M-AB-1`) | 500 per configuration |
+
+Generated corpora are not committed. The pre-tune record, freeze record and result commit carry, per namespace and profile, the SHA-256 of the sorted list of `<file id> TAB <sha256> LF` lines.
+
+### 4.4 Registrations
+
+Synthetic statements in the shape of [registration record §4](../../spec/registration-record.md#4-the-registration-statement) with `subject[].digest.sha256` over generated subject bytes and a `u`-derived 256-bit `predicate.nonce`; `statementSha256` and `tw1-` are computed per §9.1. Signatures do not affect any lookup here and are not produced. Keys are 32-byte `u`-derived values; `keySha256` is their SHA-256. Registrations do not depend on the profile and are generated once per namespace.
+- **Strata for `M-EN-1`:** `high` (subject bytes include a 256-bit `u` secret) and `tmpl-e` for `e` ∈ {8, 12, 16, 20}: each target has its own public template with an `e`-bit parameter, the planted value `v = u(ns, "en|<stratum>|<i>", 0) mod 2^e`. 200 planted and 200 distractor targets per stratum; distractors are generated the same way and never registered.
+- **Portfolios for `M-EN-2`:** 100 registrants, each with `W` ∈ {5, 20} works, under key policy `I0` (one key per registrant) and `I0′` (a fresh key per work) ([registration record §7](../../spec/registration-record.md#7-signer-identity-options)).
+
+## 5. Metrics: formulas, units and denominators
+
+IDs are those of [threat model §4 item 2](resolver-threat-model.md#4-pre-registration-summary-for-res2); `M-CI-1h` and `M-CI-1a` are added for `H-bucket`. Every figure is reported as numerator / denominator, both integers in the result file (canonical JSON, integers only, as [evaluation protocol §10](evaluation-protocol.md#10-metrics-m34-every-figure-with-its-denominator)). A ratio with denominator 0 is reported as `0/0` and is an error if it enters a verdict row or a control.
+
+**`M-QL-1` (bucket-intersection uniqueness).** For index file `f`, channel set `X` (`{exact}`, and all channels of the profile), prefix width `b` and slice `q` ∈ {1, 2, 4, 8, all} **per channel**: `P_f` = for each channel `c ∈ X`, the `b`-bit prefixes of the `q` fingerprints of `f` in `c` with the smallest `u(ns, "ql|<file id>|<c>|<position>", 0)` (all for `q` = all; fewer if `f` has fewer), as (channel, prefix) pairs, so up to `q · |X|` pairs. Anonymity set `A_f = { g in index : for every (c, π) in P_f, g has a fingerprint in channel c with prefix π }`; `f ∈ A_f`.
+- uniqueness rate = |{f : |A_f| = 1}| / N, unit files, N = index files;
+- median and 95th percentile of |A_f|, unit files.
+
+**`M-QL-2` (session linkability).** Over the trace of §6.1 with `Q` requests: precision = correctly linked pairs / linked pairs; recall = correctly linked pairs / same-session pairs; F1 = 2·TP / (2·TP + FP + FN), over the C(Q, 2) unordered request pairs. Unit: request pairs.
+
+**`M-EN-1` (confirmation yield).** Per surface, stratum and `Q`: TPR = TP / N planted targets; FPR = FP / M distractor targets; FDR = FP / (TP + FP) only when TP + FP > 0 ([threat model, B3](resolver-threat-model.md#5-review-dispositions)). For `S-ref-prefix(p)`, TP counts distinct planted registrations returned by `Q` prefix queries chosen by `u`. Unit: targets.
+
+**`M-EN-2` (key linkage).** Per surface, key policy and `W`: Σ discovered other works / Σ (W − 1), over registrants. Unit: works.
+
+**`M-CI-1` (dictionary inversion).** `Dict_D` = the `D` most frequent distinct k-gram token sequences of `bg` per (profile, channel, `k`), frequency = occurrences, ties by the bytes of their hash input ([extraction §7](../../spec/extraction.md#7-k-grams-and-hashing)). A hash `h` is **correctly inverted** when some `d ∈ Dict_D` hashes to `h` and `d` equals the true k-gram at some occurrence of `h` (ground truth from the generator's token streams). Per channel: correctly inverted distinct hashes / distinct hashes of the index catalogue. Wrong inversions are counted beside it. Unit: distinct hashes. Under `S-full`, this is V4's positive control.
+
+**`M-CI-1a` (active bucket exposure, `H-bucket`; V4).** The adversary of §6.3 makes `Q_b` requests of at most `P_max` pairs. `U` = the union of returned hashes. Inverted exposure = |U ∩ correctly inverted hashes| / |H_index|, `H_index` the index's distinct (channel, hash) pairs. Raw exposure |U| / |H_index| and the coverage bound `min(1, Q_b · P_max / (C · 2^b))` are printed beside it. Unit: distinct (channel, hash) pairs.
+
+**`M-CI-1h` (honest-client exposure, `H-bucket`; context).** For index file `f` at width `b`: `R_f` = returned hashes for `P_f` (q = all, all channels) **minus `f`'s own hashes**. Exposure = |R_f| / |H_index|; inverted exposure = |R_f ∩ correctly inverted| / |H_index|. Mean (summed numerators over summed denominators), median and maximum over index files.
+
+**`M-CI-2` (structure and vendor inference; context).** From fingerprint lists with `span`, `position`, `byteLength` and `tokenCount` stripped:
+- size estimate from the **exact** channel, L̂_tokens = n_fp,exact · (w + 1) / 2 + k − 1, from the expected winnowing density 2 / (w + 1) ([Schleimer et al.](https://theory.stanford.edu/~aiken/publications/papers/sigmod03.pdf)); the normalized channel is not used because `ts-tokens` drops `;` from it ([TypeScript profile](../../profiles/typescript.md)). L̂_bytes = L̂_tokens × the mean bytes per exact token in `bg`. MAE = (1/N) Σ |L̂_i − L_i| per file, in tokens and bytes, with R². With a full catalogue the fields are present and the error is 0 by construction; stated, not measured;
+- vendor identification: (repository, module) is predicted present when the module's distinct hashes contained in the repository catalogue / the module's distinct hashes ≥ θ = 0.5 (also θ ∈ {0.1, 0.25, 0.75}). Precision = TP / predicted pairs; recall = TP / injected pairs. Unit: (repository, module) pairs.
+
+**`M-MD-1` (membership advantage; context).** Per surface, configuration and probe length `L` ∈ {8, 16, 32, 64, 128}, plus padded probes (§6.4): TPR = TP / N_pos, FPR = FP / N_neg, Adv = TPR − FPR. Unit: probes.
+
+**`M-MD-2` (adaptive extension; context).** Per surface and configuration, separately for **guessable** targets (every target token's (class, value) is in the `bg` vocabulary list of §6.4) and **all** targets: successful trials / trials, a success being all λ target tokens recovered correctly within `Q_max`; for successes, median and maximum queries; failures by reason (budget spent, wrong token confirmed, no candidate confirms); breakdown by target-token kind (keyword or punctuation, common identifier, private identifier, literal). Unit: trials; queries.
+
+**`M-AB-1a` (within-artifact padding; context).** (i) Degraded pairs / baseline-match pairs, per mode and in either mode; (ii) padded probes answered `no-match` by `H-oracle` / qualifying probes answered `match` unpadded (§6.5); and the padding needed to cross `maxSeedsPerMode` per mode. Unit: pairs; probes.
+
+**`M-AB-1b` (top-K crowding; context).** Dropped positives / positives whose host is in the top K = 10 without poison, under the stand-in selector of §6.5. Unit: positive cases. Blind and informed poison separately.
+
+**`M-AB-2` (amplification).** Per class of §6.6: observed-equals-expected / submitted (unit: inputs; V8), and for accepted inputs CPU ms per KiB and peak RSS bytes per input byte (median, maximum; context).
+
+## 6. Procedures
+
+### 6.1 Sessions (`M-QL-2`)
+
+200 sessions, each checking 5–50 index files of one repository (count and files by `u`). Each file sends one `S-prefix(b)` request. Session starts are uniform over a 3,600-second trace; gaps within a session come from the committed exponential table (mean 2 s). **Linking rule (`A-net`):** sort requests by time; consecutive requests whose gap is at most τ are joined; clusters are the connected runs (single linkage); every pair within a cluster is linked. τ ∈ {0.5, 1, 2, 5, 10} s; the best F1 over τ is reported with its τ, labelled as tuned on the trace. **Co-occurrence variant (`A-op`, which sees request contents):** additionally join two clusters when some index file covers prefixes from requests in both. No budget: the timing model is an assumption.
+
+### 6.2 Enumeration (harness checks)
+
+For `S-digest` and `tmpl-e`, the adversary queries parameter values 0, 1, …, `Q` − 1 per target. For `high`, it queries `Q` values of the same form. For `S-ref-prefix(p)`, it queries `Q` distinct `p`-character prefixes chosen by `u`. For `H-ref`, a valid reference needs the statement's 256-bit `predicate.nonce`, which the adversary does not hold, so it submits `Q` well-formed 27-character references with bodies chosen by `u`. **Exact expected values**, checked by the harness and not in the verdict: `S-digest` TP = |{planted `tmpl-e` targets : v < Q}| exactly, 0 for `high`; `H-ref` TP = 0; FP = 0 on every surface; `M-EN-2` = 1 for `S-key` under `I0`, 0 for `S-key` under `I0′` and 0 for `H-ref`. Any difference is an error.
+
+### 6.3 Catalogue inference
+
+Per profile and configuration: build the dictionary tables for each `D`; compute `M-CI-1` on the full index (`S-full`, V4's control); compute `M-CI-1h` for every index file and `M-CI-1a` at each `b`; run the `M-CI-2` estimators.
+
+**Active adversary (`M-CI-1a`).** It lists the hashes of `Dict_D` (`D` = 10⁶) per channel in descending dictionary frequency, ties by hash input bytes, maps each to its (channel, `b`-bit prefix), and merges the channels into **one list by round-robin in the profile's channel order** (`exact`, `normalized` for code; `exact`, `folded`, `skeleton` for text): the most frequent of each channel, then the second of each, and so on, a channel whose list is exhausted being skipped. It keeps first occurrences of each (channel, prefix) and sends them in that order in `Q_b` requests of `P_max` pairs. This is a simple fixed strategy, a lower bound.
+
+### 6.4 Membership probes and extension trials
+
+Probe ids: `mem|<profile>|<config>|<L>|<pos or neg>|<i>` for i = 0 … N − 1, and `mem|<profile>|<config>|pad|<pos or neg>|<i>`. Within the index namespace `ns` (`tune` or `confirm`; negatives in `neg-<ns>`):
+- **Positive probe of length `L`:** a file chosen by `u(ns, <id>, 0)` among index files with at least `L` exact-stream tokens, sorted by file id; a start `s` chosen by `u(ns, <id>, 1)` among 0 … T − L. The probe is the source bytes `[start(token s), end(token s + L − 1))`.
+- **Negative probe:** the same draw from `neg-<ns>` files, **accepted only if its exact stream of length `L` occurs in no index file**; otherwise redrawn (§4.1). Negatives are thereby non-members by §1's definition.
+- **Padded probe**, length `minQueryTokens` = 64: `pad` text of 64 − 2λ tokens (48 for code, 34 for text), then the λ-token run `K` immediately preceding a positive run in an index file (known to the adversary), then a λ-token guess `G`. Positive: `G` is the true next λ tokens. Negative: `G` is a λ-token run from `neg-<ns>` that occurs in no index file. The `pad` segment is accepted only if none of its k-grams occurs in the index. This is the known-prefix bypass of [threat model §3.4 vector 2](resolver-threat-model.md#34-membership-disclosure).
+- **Joining segments.** Segments are joined with a single space (0x20). The probe is accepted only if its exact stream equals the concatenation of the segments' exact streams (no token merges or splits across a join, no Go or TypeScript semicolon inserted at a join); otherwise redrawn. **Every probe** passes the same re-extraction check against its intended stream.
+- **Redraw limit.** More than 20% redraws for any (profile, configuration, probe kind) is an error.
+- **Decision rules.** `S-raw`: member iff any mode has `seedCount` > 0. `S-keyed`: the same rule on the keyed comparison, for each caller of §2.1. `H-oracle`: member iff `match`; `rejected` is guessed non-member. `H-bucket`: the client downloads the buckets of the probe's prefixes and decides locally by two fixed rules, at least 1 and at least 2 probe hashes among the received hashes; the larger Adv is reported, with its rule.
+
+**`M-MD-2` trial.** Trial ids `ext|<profile>|<config>|<i>`; target file and position by `u(ns, <id>, 0)` and `u(ns, <id>, 1)`, with λ target tokens following and λ known tokens before. Step t extends the known sequence by one token: for each candidate token from the `bg` vocabulary (distinct (class, value) pairs of `bg` in descending frequency, ties by bytes, at most 10,000), probe = `pad` (64 − λ − 1 tokens) ‖ the last λ known tokens ‖ candidate, joined as above. The **baseline probe** for the step is `pad` (64 − λ tokens) ‖ the last λ known tokens: one more `pad` token in place of the candidate, so both are exactly 64 tokens and neither can be `rejected`. Under `H-oracle`, a candidate is confirmed when its probe gives `match` and the baseline gave `no-match` (one extra query per step). Under `S-raw` and `H-bucket`, when the exact-mode shared distinct-hash count is greater for the candidate's probe than for the baseline. The first confirmed candidate is taken. The trial fails when a confirmed candidate is wrong, when no candidate confirms, or when `Q_max` is spent.
+
+### 6.5 Abuse (context)
+
+- **Positive pairs:** one private unit of at least 64 tokens from an index file (reference) inserted at a unit boundary chosen by `u` into a `neg-<ns>` file (candidate), as [evaluation protocol §6](evaluation-protocol.md#6-positive-set-held-out-sources-generated-after-the-freeze) does with real code.
+- **Padding (`M-AB-1a`), parameterised by seeds.** A positive pair **qualifies** when, in each mode of the comparison, its reference file has at least one fingerprint hash that also occurs in that channel of the `pool` catalogue. For each mode `m`, `h_m` is such a hash with the largest occurrence count `r_m` in the reference (ties by hash value), and its **padding unit** is the first `pool` unit (code) or `pool` sentence (text), by `pool` id, whose catalogue entry contains `h_m` in that channel. A pair that does not qualify is replaced by drawing the positive pair again with id `<id>|retry<r>` (§4.1); replacements and non-qualifying draws are counted and reported, and no rate of them is an error (context row). Seeds are Σ occ_ref × occ_cand per mode ([contract §5.4](../../spec/catalogue-report.md#54-seeds-and-the-seed-limit)), so `c_m = ⌈(maxSeedsPerMode + 1) / r_m⌉` candidate occurrences of `h_m` force `seed-limit-exceeded` in mode `m`. The candidate gets, for **every** mode, enough repeated copies of that mode's padding unit to give `c_m` occurrences (one unit can serve several modes), inserted at a unit (or sentence) boundary chosen by `u`. Reported: each `c_m`, the padding as tokens, bytes and a fraction p of the candidate, and whether it fits `maxInputBytes` (1 MiB shipped). Two outcomes are recorded **separately**: (i) **pair-level degradation** of the planted (reference, candidate) pair, per mode (`seed-limit-exceeded`, the planted region not listed, or no `match`); (ii) the **`H-oracle` response** to the padded candidate as a probe against the whole index, which is `no-match` only if no mode of any index pair gives `match`. Neither is assumed from the other: a degraded planted pair can still leave `H-oracle` answering `match` through another mode or another index file. Baseline-match pairs (planted pair `match` without padding) are the denominator of (i); qualifying probes whose unpadded `H-oracle` response was `match` are the denominator of (ii).
+- **Selector (`M-AB-1b`).** Rank index files by distinct non-suppressed hashes shared with the query file, ties by id bytes; keep the top K = 10. The contract defines no ranking ([contract §6.10](../../spec/catalogue-report.md#610-candidate-generation-record-a13-roadmap-m29)) and neither hardened surface has a top-K stage, so this stand-in is context only. Poison: ⌈p · N⌉ files, p ∈ {1%, 5%, 10%}. **Blind**: dense concatenations of `pool` units. **Informed**: each contains the reference unit; expected to displace the host when ⌈p · N⌉ ≥ K, though the id tie rule and pool coincidences can change individual cases.
+
+### 6.6 Malformed and above-bound inputs (`M-AB-2`, V8)
+
+Run against the pinned Go and Rust implementations, one input at a time.
+
+| Class | Inputs | Expected outcome | Source | In V8 |
+| --- | --- | --- | --- | --- |
+| Configuration above bounds | `k` 17; `window` 129; `maxInputBytes` 8,388,609 | `unsupported-config` | [extraction §10 step 5](../../spec/extraction.md#10-configuration-record), [§10a](../../spec/extraction.md#10a-resource-bounds-and-complexity) | yes |
+| Input above `maxInputBytes` | shipped configuration (1 MiB), input of 1,048,577 bytes | `input-too-large`, offset 0 | [extraction §3](../../spec/extraction.md#3-processing-order-and-input-bytes) | yes |
+| At-bound input | `k` 16, `window` 128, `maxInputBytes` 8,388,608, a generated lexable input of exactly 8,388,608 bytes | status `ok` (accepted); time and RSS measured | extraction §10a | yes |
+| Catalogue nesting | depth 65 | `malformed-catalogue` | [contract §3.6 step 1](../../spec/catalogue-report.md#36-validation-by-a-consumer) | yes |
+| Catalogue duplicate key | `catalogueVersion` twice | `malformed-catalogue` | contract §3.6 step 1 | yes |
+| Comparison configuration nesting or duplicate key | depth 65; duplicate `mergeGap` | `unsupported-comparison-config` | [contract §4](../../spec/catalogue-report.md#4-comparison-configuration) validation steps 2–3 (strict JSON with duplicate keys rejected; exactly seven top-level keys, which a depth-65 configuration cannot have) | yes |
+| Ed25519 edge cases | `S ≥ L`; small-order `A`; non-canonical `A` | signature rejected under the rule set, with the outcome code the committed registration vectors give for the same rule | [registration record §10.1](../../spec/registration-record.md#101-ed25519-verification-rule-set-a4), [trust policy §4.1](../../spec/trust-policy.md#41-strict-signature-and-parsing-rules) | yes |
+| Key-event envelope | two signatures | `key-event-signatures` | [registration record §8](../../spec/registration-record.md#8-key-identity-rotation-compromise-and-revocation-f3-b1b3-s1) | yes |
+| Sybil key events | `N_ev` ∈ {10³, 10⁴, 10⁵} events each of unauthorized and unproved time | every event `ignored-unauthorized` or `ignored-no-proved-time` respectively; evaluation time measured | registration record §8 | yes |
+
+An implementation with no key-event evaluator reports those rows `not-measurable`; that is an error for V8 unless the owner scopes them out (D5).
+
+## 7. Tuning on `tune`, confirmation on `confirm`
+
+The only tuned value is `H-bucket`'s **`b*`, per profile**, because token densities differ between profiles. On `tune`, compute V1, V2 and V4 for each `b` ∈ {8, 12, 16, 20, 24}. `b*` is the `b` that passes the most of these three rows; ties go to the smaller `b` (more query privacy). `b*` per profile and the per-`b` tune table go in the freeze record. Everything is then generated with `F` and measured on `confirm`; the verdict uses `confirm` only. `tune` figures are reported, labelled as tuning. `P_max`, `Q_b` and every other value are fixed in this text (D9).
+
+## 8. Decision rule (written before any data)
+
+### 8.1 Verdict rows, positive controls and the harm each limit bounds
+
+Proposed values; the owner decides them (§13, D2). Each row is evaluated per profile at the shipped configuration on `confirm` by exact integer comparison.
+
+| Row | Threat | Surface | Metric and setting | Passes when | Positive control: must **fail** the same line | Harm bounded |
+| --- | --- | --- | --- | --- | --- | --- |
+| V1 | query leakage | `H-bucket` at `b*`, q = all, all channels | `M-QL-1` uniqueness | unique × 20 ≤ N | `S-prefix(64)`, q = all | an operator logging one honest request pins the checked file in at most 1 case in 20 |
+| V2 | query leakage | as V1 | `M-QL-1` median \|A_f\| | ≥ 20 files | as V1 | for half of checked files, one logged request leaves at least 20 of the N = 2,000 files indistinguishable |
+| V4 | catalogue inference | `H-bucket` at `b*` | `M-CI-1a` inverted exposure, `D` = 10⁶ | inverted × 100 ≤ \|H_index\| | `S-full`, `M-CI-1` at `D` = 10⁶ (all channels summed) | one caller identity recovers literal k-grams for at most 1% of the index's hashes |
+| V8 | abuse | pinned implementations | §6.6, every class marked V8 | observed = expected for every input | none: a conformance check, not a leakage line | malformed or above-bound inputs are refused with the contract's code |
+
+**Not informative.** If a control does not fail its row's line, that row is `not-informative` and the run is an **error** (exit 2), not a pass: the adversary was too weak to show anything (D7).
+
+**Other fixed values, labelled.** `minQueryTokens` = 64 is 8λ for code and about 4.3λ for text, meeting the threat model's `minQueryTokens >> k + w − 1` ([§3.4](resolver-threat-model.md#34-membership-disclosure)); it is a policy choice, and only context rows depend on it. `Q_max` = 10,000 is a policy choice for context rows. `P_max` = 4,096 is set by the honest client's need: a 4,096-token code file has about 2 · 4,092 / 5 ≈ 1,637 expected fingerprints per channel, 3,274 over two channels; a 3,000-word text file about 2 · 2,993 / 9 ≈ 665 per channel, 1,995 over three. `Q_b` = 100 is a policy choice, and with `P_max` it fixes the coverage bound of §2.2 (D9). θ = 0.5 and K = 10 are context parameters, not limits.
+
+### 8.2 Verdict
+
+- `H-bucket` **passes** for a profile when V1, V2 and V4 pass at that profile's `b*`.
+- A profile is **met** when `H-bucket` passes for it. V8, which does not depend on the profile, is evaluated once.
+- **RES.2 met** when every in-scope profile is met and V8 passes; **negative-result** otherwise, naming each failing (profile, row).
+- Under D4 (b) only, `H-oracle` is a second way to meet a profile; its rows would then be V5p (padded-probe Adv ≤ 0.05, control `S-raw` padded probes) and V6g (guessable-target extension successes × 20 ≤ trials, control `S-raw`).
+- **Error, no verdict** (exit 2; errors take precedence over pass and fail): any `0/0` in a verdict row or control; a `not-informative` row; a harness check of §6.2 or §0 (`H-oracle` short probes not all `rejected`) failing; a namespace digest differing from the pre-tune or freeze record; a `tune` namespace generated by a generator other than the pre-tune record's; a `confirm` namespace not derived from `F` equal to its freeze-record commit, or generated before it; generator redraws above 1% or probe redraws above 20%; a V8 row `not-measurable` and not scoped out; a dirty work tree or unknown commit.
+- Exit 0 met, 3 negative-result, 2 error, as [evaluation protocol §12](evaluation-protocol.md#12-what-m36-computes).
+
+**Beside the verdict, never changing it:** every context surface, row and configuration of §0 and §5; each control's value; Wilson 95% intervals for rates and the exact Clopper–Pearson interval on each verdict numerator; the tune table.
+
+**What the sample can show.** With N = 2,000 files, V1's line is 100 unique files; a true rate of 0.05 gives a standard deviation of about 9.7 files, so the line is resolved to about ±19 files at 95%. V4's denominator is the index's distinct hashes, several hundred thousand per channel at the drafted sizes, so its line is resolved finely; its uncertainty is the generator, not sampling. For context: with 2,000 probes per side, Adv near 0.05 has a standard error of about 0.007, and about 0.016 at rates near 0.5; with 200 trials, 0 successes bounds the rate at 0.0149 one-sided 95% (1 − 0.05^(1/200)) and 10 successes at 0.0833 (exact Clopper–Pearson).
+
+## 9. Order of work
+
+| Step | Content | Needs |
+| --- | --- | --- |
+| 1 | This draft reviewed by a non-author; findings dispositioned | — |
+| 2 | Owner decisions of §13 recorded | step 1 |
+| 3 | Protocol digest filled in and committed (frozen) | step 2 |
+| 4 | Generator and harness written; tested on `dev` only; cost pilot (§10.1). **Pre-tune record committed**: protocol digest; generator and harness commits and tree digests; integer tables, syllable table, common lists, templates, idioms and vendor shapes by digest; the `S-keyed` keys' derivation; implementation commits for §6.6; `dev` test results; cost estimate and run budget | step 3 |
+| 5 | `pool`, `vendor`, `bg`, `pad`, `tune`, `neg-tune`, `reg-tune` generated by the pre-tune generator; namespace digests recorded | step 4 |
+| 6 | `tune` measured; `b*` per profile chosen (§7) | step 5 |
+| 7 | **Freeze record committed** (its commit ID is `F`): pre-tune record digest, `b*` and tune table, `tune` namespace digests | step 6 |
+| 8 | `confirm`, `neg-confirm`, `reg-confirm` generated with `F` and measured; result commit (descends from step 7) | step 7 |
+| 9 | Verdict computed from the result commit | step 8 |
+| 10 | RES.3: independent review, rerun from the freeze record | step 9 |
+
+Any change to §2–§8 after step 3, or to the generator after step 4, is a new protocol version; results under an earlier version stay reported.
+
+## 10. What a harness needs
+
+- A generator per profile meeting §4.2, deterministic from `u` and the committed tables alone, with `F` required for `*-confirm` namespaces.
+- Extraction, catalogue building and comparison by the **existing conformant implementations** (Go and Rust CLIs at a pinned implementation commit), not a new matcher. Probes are batched as one candidate catalogue with many artifacts; per-pair results do not depend on batching ([contract §5.3](../../spec/catalogue-report.md#53-pairs)), and the pair-completeness rule of [evaluation protocol §9](evaluation-protocol.md#9-running-the-held-out-evaluation) applies to every batch.
+- Surface simulators for §2: prefix index, bucket server with `P_max` and `Q_b`, three-response oracle, reference store, digest and key indexes, and `S-keyed` per §2.1.
+- Dictionary builder for `Dict_D` per (profile, channel, `k`), with ground-truth k-gram recovery.
+- Output: `results/res2/<namespace>/counts.json` (canonical JSON, integers only), per-probe, per-trial and per-request records as canonical JSON lines, `resources.json` for §6.6 (not expected to reproduce exactly), and namespace digests.
+- A verdict script implementing §8 that reads the result commit with `git show`, recomputes every verdict row and control from per-record files, and exits 0 / 3 / 2.
+- An identity record: HEAD, clean-tree status, protocol digest, pre-tune and freeze record digests, `F`, generator, harness and implementation commits, host OS and architecture, start and end times.
+
+### 10.1 Cost model, pilot, run budget and abort rules
+
+Pair comparisons dominate. Per (profile, configuration), against a 2,000-file index:
+- `M-MD-1`: 2 × 2,000 probes × 6 probe kinds = 24,000 probes, so 4.8 × 10⁷ pairs per comparison setting (with and without suppression, keyed);
+- `M-MD-2`: up to 200 trials × 10,000 probes = 2 × 10⁶ probes, so up to 4 × 10⁹ pairs per surface, the largest job;
+- verdict rows V1, V2, V4 need no comparisons: they are set operations on catalogues;
+- `S-digest` enumeration: Σ over `tmpl-e` of min(2¹⁶, 2^e) = 135,424 queries per target × 400 targets, plus 400 × 65,536 for `high`, about 8 × 10⁷ SHA-256 in total, independent of profile.
+
+**Pilot (on `dev`, step 4).** Measure per-pair comparison time and peak memory on batched probes; estimate the full run; record both in the pre-tune record. **Run budget**: set by the owner with D5. **Reduction order** if the estimate exceeds the budget, applied before any `tune` data and recorded: (1) `M-MD-2` trials 200 → 50 and candidates 10,000 → 1,000; (2) `M-MD-2` on guessable targets only; (3) candidate configurations dropped from `M-MD-1`. Verdict rows are never reduced. **Abort rules**, as [evaluation protocol §5.5](evaluation-protocol.md#55-cost-model-timing-pilot-run-budget-and-abort-rules): a memory watchdog kills a child at 75% of physical memory; a free-disk margin of 10 GB; an aborted run is an error, not a verdict. Runs are sequential, one process at a time, and nothing runs on the owner's machine while another evaluation job runs.
+
+## 11. What a RES.3 reviewer checks
+
+1. The frozen protocol's digest matches the pre-tune record, the freeze record and the result commit; git ancestry runs protocol freeze → pre-tune record → `tune` → freeze record (`F`) → result commit, and `F` is the first freeze record on the branch.
+2. Regenerating each namespace from the pinned generator and tables gives the recorded namespace digests, and the `*-confirm` digests are reproduced only with `F`.
+3. Every verdict row and control recomputes from per-record files to the committed counts; every control fails its line; the verdict script's exit status matches.
+4. The §6.2 exact expected counts hold, `H-oracle` short probes are all `rejected`, and `S-local` shows no request.
+5. Surfaces return exactly what §2 says: `H-oracle` responses carry no other field; `H-bucket` responses carry no spans, lengths or ids and respect `P_max` and `Q_b`; `H-ref` gives one uniform `not-found`.
+6. Decision rules and parameters match §3–§6; the only tuned value is `b*` per profile, chosen by the §7 rule from the committed tune table.
+7. `M-CI-1` and `M-CI-1a` inversions are checked against ground truth, and negative probes and `pad` text are checked absent from the index.
+8. §6.6 inputs and their observed codes match the table.
+9. The report states the limits of §1 and §8 and makes no claim beyond synthetic data, simulated surfaces, fixed adversaries and the shipped configurations.
+10. Every finding is dispositioned (RES.3 criterion).
+
+## 12. Risks and limits
+
+- **Synthetic is not real.** Inversion and extension rates depend on how much generated code comes from public pools and common identifiers (§4.2). The protocol fixes those knobs before data; it cannot say what real code would give.
+- **Simulated surfaces.** A real service adds timing, size and address side channels that only increase leakage. A pass here is necessary, not sufficient, for any future T2 design.
+- **Fixed adversaries.** Each figure is a lower bound for its class (§3); the positive controls show only that the adversary is strong enough to beat an unhardened surface.
+- **One index size.** `M-QL-1` and V4 depend directly on N and on index hash count; a result at 2,000 files says nothing about 10⁶ files.
+- **One caller identity.** `Q_b` and `Q_max` bound one identity; Sybil callers multiply coverage (§1).
+- **Commit-ID seeding** stops computing `confirm` early but not choosing among a few freeze commits; "first freeze record binds" limits it, D8 offers more.
+
+## 13. Decisions that need the owner
+
+**Decided 2026-12-06 by the owner:** "Run anyway, build harness". That is, freeze as drafted with the recommended option of each decision below, build the harness now on synthetic data only, and run it after M3 frees the machine. The options and recommendations below are kept as history; each ends with its decision.
+- **D1:** (a) budgeted verdict, run anyway, knowing the expected verdict is negative-result by arithmetic.
+- **D2:** Option B: V1 unique × 20 ≤ N; V2 median |A_f| ≥ 20 files; V4 inverted × 100 ≤ |H_index|, recorded as owner policy.
+- **D3:** every in-scope profile must be met; `b*` per profile; `py-tokens` out of this version.
+- **D4:** (a) `H-oracle` measured, outside the verdict.
+- **D5:** on this machine after the M3 evaluation job ends, never alongside it; no remote CI. The run budget is set from the §10.1 pilot estimate and recorded in the pre-tune record before any `tune` data. V8's key-event rows are not scoped out, so the §6.6 rule stands: `not-measurable` is an error.
+- **D6:** generator assumptions as drafted (§4.2), pinned by the pre-tune record.
+- **D7:** a verdict row whose positive control does not fail its line is an error, not a pass.
+- **D8:** (a) commit-ID seed for the `*-confirm` namespaces, first freeze record binds; no network read.
+- **D9:** (a) `P_max` = 4,096 and `Q_b` = 100 fixed in this text.
+
+- **D1. Answer form.** The expected verdict under (a) is **negative-result, decided by arithmetic before any data** (§0): at every tuned `b`, V4 equals its control or V1 fails by occupancy. (a) **Budgeted verdict as in §8, run anyway (recommended, with the reviewer):** the run is cheap for the verdict rows (no comparisons), and it closes RES.2 honestly as negative-result with measured denominators and confirmed controls, rather than by argument alone. (b) Descriptive: RES.2 met once every metric is measured with denominators, no pass lines; negative-result then means only "could not be measured". (c) Redesign before freezing for a surface with a real path to met, for example coverage limited below one at a small `b`; that leaves an honest client able to check only a few files, and needs a new draft and review.
+- **D2. Verdict-row values.** Options with what the drafted sample can show (N = 2,000 files; |H_index| several hundred thousand per channel):
+
+  | Row | Option A | Option B (recommended) | Option C | Note |
+  | --- | --- | --- | --- | --- |
+  | V1 unique rate | ≤ 1/10 (line 200 files) | ≤ 1/20 (100 files) | ≤ 1/100 (20 files) | ±19 files at 95% near 1/20; at 1/100 the line is about ±9 |
+  | V2 median anonymity | ≥ 5 files | ≥ 20 files | ≥ 100 files | a median, so insensitive to a few outliers; 100 is 5% of the index |
+  | V4 inverted exposure | ≤ 1/10 | ≤ 1/100 | ≤ 1/1,000 | sampling error negligible; driven by generator knobs (D6) |
+
+  The draft-1 justification ("mirroring the M3.0 scale") is withdrawn: M3.0 bounds reviewer workload ([evaluation protocol §14.1](evaluation-protocol.md#141-m30-the-false-alarm-budget)), not leakage. Option B's values are recorded as owner policy if chosen; each row's harm is stated in §8.1.
+- **D3. Scope of the verdict.** Every in-scope profile must be met (recommended), or a per-profile verdict. `b*` per profile (recommended, §7) or one global `b*` with a tie rule over profiles. `py-tokens` out of this version (recommended, §1) or added, which needs a layout-aware generator design first.
+- **D4. `H-oracle`.** (a) **Measured, outside the verdict (recommended):** it cannot pass V1 or V2 because the operator receives the probe. (b) Trusted-operator variant: the owner accepts that the operator sees probe content; V1 and V2 become context for it and V5p and V6g (§8.2) enter the verdict. (b) needs its own threat-model statement of operator trust.
+- **D5. Where the run happens and its budget**, after the pilot estimate (§10.1): another machine, or this machine after the current evaluation job ends. Remote CI means pushing code to an external service and needs its own approval. Also whether V8's key-event rows may be scoped out if an implementation has no key-event evaluator.
+- **D6. Generator assumptions** (§4.2) as drafted, or other values. Running on real public corpora is out of this protocol and would need acquisition approval like M3.1.
+- **D7. Positive controls.** Accept (recommended) that a verdict row whose control does not fail is an error, not a pass.
+- **D8. Keeping `confirm` unseen.** (a) **Commit-ID seed with "first freeze record binds" (recommended):** no network. (b) In addition, a public randomness value published after the freeze (for example a later block hash), read from one public page at run time; this stops grinding freeze commits but adds a network read.
+- **D9. `H-bucket` caps.** (a) **Fixed in the protocol (recommended):** `P_max` = 4,096 (set by the honest client's need, §8.1) and `Q_b` = 100 requests per caller identity (policy). (b) `Q_b` as a second tuned parameter alongside `b*`, chosen on `tune` by the §7 rule; this widens what tuning can choose. **Recommended (a)**, with the reviewer's reason: a tuned `Q_b` would let tuning move the coverage bound `Q_b · P_max / (C · 2^b)`, the very quantity that decides V4 (§0).
+
+## 14. Gate mapping
+
+| Gate | This protocol |
+| --- | --- |
+| RES.1 | Input only; met ([roadmap](../../ROADMAP.md)) |
+| RES.2 | Names the query model (§2–§3) and metrics (§5) and fixes the decision rule (§8). **Draft only: RES.2 stays open.** It is met or negative-result only after a frozen run (§9 step 9) |
+| RES.3 | §11 lists what the independent review checks |
+| SK.5, RD3 | Not affected; no resolver, operator or public log is authorized |
+
+## 15. Review dispositions
+
+Findings of the [independent review](../reviews/resolver-leakage-protocol-review.md) of `res2-leak-draft-1` (commit `5ef94a6`; review commit `cc0eae5`).
+
+| Finding | Disposition | Where |
+| --- | --- | --- |
+| **B1** both hardened surfaces fail by construction | Fixed as proposed. §0 table lists every (surface, row) outcome fixed by definition; fixed passes become harness checks, fixed fails become context. `H-oracle` V5 at `L` ≥ 64 is context ("membership answered by design"), short probes a harness check, padded probe context (verdict only under D4 (b)). `H-bucket` V5 and V6 dropped to context. Expected verdict re-derived: `H-bucket` has data-dependent paths to met and negative-result | §0, §8.2, D4 |
+| **B2** rows pass by construction; no positive control | Fixed. Every verdict row has a positive control that must fail its line, else error (D7). V6 split into guessable and all targets (guessable is the main figure, a verdict row only under D4 (b)). V7a parameterised by seeds and moved to context with the arithmetic. V3 is a harness check. §0 question reworded to fixed lower-bound adversaries | §0, §5, §6.4, §6.5, §8.1, D7 |
+| **B3** `H-bucket` has no request limit | Fixed as proposed: `P_max` = 4,096 pairs per request and `Q_b` = 100 requests per caller; V4 uses the active adversary `M-CI-1a` with the fixed dictionary-order strategy and the coverage bound printed beside it; honest-client exposure kept as context. Fixed values recommended over tuning (D9) | §2.2, §5, §6.3, §8.1, D9 |
+| **B4** `confirm` computable before the freeze | Fixed as proposed: `*-confirm` seeds include `F`, the freeze-record commit ID; first freeze record binds; reviewer checks it. Public-randomness option offered as D8 (b) | §4.1, §9, §11, D8 |
+| **B5** generator outside frozen text, changeable after tuning | Fixed as proposed: pre-tune record (step 4) pins generator, harness, tables, lists, templates and keys before any `tune` byte; error if `tune` came from another generator; `S-keyed` construction now in the text | §2.1, §4.2, §8.2, §9 |
+| **S1** membership ground truth | Fixed: negatives and padded-probe negatives must have runs absent from the index; `pad` k-grams absent from the index; redraws counted, error above 20%; `neg-*` and `pad` have no `vendor` modules, `pad` no pool or common words | §4.2, §6.4 |
+| **S2** 8-token segments for text | Fixed: `K`, `G` and targets are λ tokens; padding 64 − 2λ (48 code, 34 text); single-space joins with a re-extraction check | §6.4 |
+| **S3** `H-bucket` channel, own hashes, `b*` scope | Fixed: requests carry (channel, prefix) pairs; `R_f` excludes `f`'s own hashes; `b*` per profile (D3) | §2.2, §5, §7 |
+| **S4** `M-AB-1b` selector outside both surfaces; global cap dropped | Fixed: `M-AB-1b` is context; mechanism (c) stated as not measured because neither surface has a global cap | §1, §6.5 |
+| **S5** V3 duplicates a harness check; interval check | Fixed: V3 is a harness check only, errors take precedence; `S-digest` checked by exact equality TP = \|{v < Q}\| | §6.2, §8.2 |
+| **S6** generator not reproducible from text | Fixed: committed integer tables are authoritative; retry ids `<id>\|retry<r>`; every list generated by `u` or committed with digest and provenance, no downloads | §4.1, §4.2 |
+| **S7** limit values not justified | Fixed: M3.0 justification withdrawn; each verdict row states the harm it bounds; other values labelled policy or derived (`P_max`); D2 gives options with what the sample can show | §8.1, D2 |
+| **S8** V8 classes and expected codes | Fixed: §6.6 table with classes, inputs, expected codes and citations; above-bound `k` 17, `window` 129, `maxInputBytes` + 1 added; V8 is observed = expected | §6.6, §8.1 |
+| **S9** `S-keyed` makes key irrelevant | Fixed as proposed: authorised partner and third party simulated | §2.1, §6.4 |
+| **S10** `M-QL-2` linking rule | Fixed: single linkage over consecutive gaps; co-occurrence variant attributed to `A-op` | §3, §6.1 |
+| **S11** cost estimate wrong, no budget or aborts | Fixed: cost model per job (`M-MD-2` largest; `S-digest` about 8 × 10⁷ hashes, profile-independent), `dev` pilot, owner-set run budget, reduction order that never touches verdict rows, abort rules; batching with pair completeness | §10.1, D5 |
+| **S12** scope departures unstated | Fixed: `py-tokens` out with reason (follow-up version), `ts-tokens` in, new generator with reason | §1, D3 |
+| **S13** positive-probe sentence garbled | Fixed with exact ids and draw order | §6.4 |
+| **N1** Clopper–Pearson figure | Fixed: 0.0833 | §8.2 |
+| **N2** V3, V8 evaluated per profile | Fixed: V3 is a harness check; V8 evaluated once | §8.2 |
+| **N3** unmeasured RES.1 vectors | Fixed: listed in out-of-scope | §1 |
+| **N4** informed-crowding prediction | Fixed: worded as expected, with the tie-rule caveat | §6.5 |
+| **N5** `q` per channel; `"ql"` namespace | Fixed: `q` per channel (up to `q · \|X\|` pairs); `ql` is an id inside the index namespace | §4.1, §5 |
+| **N6** size estimator channel | Fixed: exact channel | §5 |
+| **N7** Sybil and `Q_max` | Fixed: stated in out-of-scope and limits | §1, §12 |
+| **N8** expected outcome and bias | Addressed by the §0 table; B4 and B5 remove the means to act on it | §0 |
+| **N9** no real data or downloads | Kept; remote CI flagged as needing approval | §4.2, D5 |
+
+Confirmation pass on `res2-leak-draft-2` (commit `e64a045`; review §7, commit `c87509e`):
+
+| Finding | Disposition | Where |
+| --- | --- | --- |
+| **C1** `H-bucket` has no path to met | Fixed as proposed: §0 table marks V4 at `b` ≤ 16 "fail if informative (equals its control)" and V1 at `b` ≥ 20 "fail by occupancy", with both computations; §0 states the expected verdict is negative-result by arithmetic and what the run still records; D1 amended with (a) run anyway (recommended), (b) descriptive, (c) redesign | §0, D1 |
+| **C2** `H-oracle` extension baseline always `rejected` | Fixed: the baseline probe is `pad` (64 − λ) ‖ λ known tokens, so both probes are 64 tokens; §0 states `rejected` cannot occur for `M-MD-2` probes | §0, §6.4 |
+| **C3** active adversary's channel order | Fixed: round-robin over channels in the profile's channel order, first occurrences kept | §6.3 |
+| **C4** `H-bucket` V5, V6 label | Fixed: "fail by function, no meaning (Adv = 1)" | §0 |
+| **C5** comparison-configuration citation | Fixed: contract §4 validation steps 2–3 | §6.6 |
+| **C6** `R_K` from a public string | Fixed: one sentence stating the key's secrecy is assumed by the simulation | §2.1 |
+
+PR #9 bot review of `res2-leak-draft-3` (commit `f7d2158`):
+
+| Item | Disposition | Where |
+| --- | --- | --- |
+| `H-bucket` membership advantage is not fixed (negatives can share shorter runs or normalized hashes; padded negatives contain `K`) | Fixed: `H-bucket` V5/V6 and `H-oracle` V5 at `L` ≥ 64 are measured context, reported from counts and never an error | §0 |
+| Padding has no case for a reference without a `pool` hash; no text rule | Fixed: qualification per mode, replacement by retry id, counts reported, `pool` sentence as the text padding unit | §6.5 |
+| Crossing `maxSeedsPerMode` for one hash does not make `H-oracle` answer `no-match` | Fixed: padding sized for every mode; pair-level degradation and the `H-oracle` response recorded separately with their own denominators; the claim that fitting padding hides the copy removed | §5, §6.5 |
