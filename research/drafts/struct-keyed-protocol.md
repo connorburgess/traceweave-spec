@@ -1,10 +1,16 @@
 # STRUCT.1 and KEYED.1 protocol: structural matching and keyed selection on the M3 corpus
 
-Protocol version: `struct-keyed-draft-2`. Status: **draft for review; not frozen; not run** (2026-12-06). Roadmap gates STRUCT.1 and KEYED.1 ([roadmap](../../ROADMAP.md), "Later matching methods"). Both are R gates: each closes as met or negative-result, and this draft closes neither.
+Protocol version: `struct-keyed-draft-3`. Status: **draft for review; not frozen; not run** (2026-12-06). Roadmap gates STRUCT.1 and KEYED.1 ([roadmap](../../ROADMAP.md), "Later matching methods"). Both are R gates: each closes as met or negative-result, and this draft closes neither.
 
 Protocol digest (SHA-256, self-excluding): `0000000000000000000000000000000000000000000000000000000000000000` (all zeros: **not frozen**). It is computed as for the M3 protocol: the SHA-256 of this file's bytes with these 64 hex digits replaced by 64 zeros. The commit that fills it in freezes this file. §2.1 says when that must happen and what that commit must state.
 
 This is a research protocol. It changes nothing in `spec/`, `schemas/`, `profiles/` or `test-vectors/`, and no gate status. It builds on the frozen [M3 evaluation protocol](evaluation-protocol.md) `m3-eval-draft-10` (digest `1dbc75fd626021dcc1145e2f1bab2af830aa40bc4016b15e33469bc3eebfea64`, frozen at spec commit `43471fe`), cited below as "M3 §n". Where this draft says "as M3 §n", that section applies unchanged with the substitutions named. Both studies are the follow-ups M3 §18 lists ("Bag-of-tokens second method", "Keyed fingerprints"); M3 §18 says each "needs its own protocol amendment or gate before it runs". This is that document.
+
+**Changes from `struct-keyed-draft-2`** (commit `2bf00ee`), from the review's confirmation pass (commit `242fa82`, "ready to freeze, no blocking findings"):
+- K2 compares against a suppression catalogue rebuilt per rate under the K2 configuration bytes, so its comparisons are not rejected as a configuration mismatch (C1, §5.1);
+- the unit id is the case-id prefix up to and including `-s<slot>` (C2, §4.6);
+- exit 4 (`exploratory`) is listed beside 0, 3 and 2 wherever exit codes are given (C4, §4.6, §5.5, H9);
+- the exposure status as of 2026-12-06 is recorded (C3, §2.1); the review's views on Q8 and Q9 are added (§11).
 
 **Changes from `struct-keyed-draft-1`** (commit `ee08a1f`), from the non-author review `research/reviews/struct-keyed-protocol-review.md` (commit `d16d1bf`, on branch `struct-keyed-protocol-review`); each finding is mapped in [§12](#12-review-dispositions):
 - exposure is the earliest of M3's held-out run start, its first held-out result commit, or anyone in the study reading M3 held-out output; the freezing commit carries a statement, and the decision scripts check the order mechanically (B1, §2.1, §2.4);
@@ -36,7 +42,7 @@ Eligibility (M3 §3.4) is **not** redefined. Every study uses exactly the M3 eli
 
 ### 2.1 Order relative to M3
 
-M3's held-out run has not started at the time of writing; when it does, its held-out data must not be read by anything defined here before M3 has finished with it.
+**Status on 2026-12-06 (coordinator-verified, review C3):** the evaluation job then running was M3 Step 9 (tuning, `eval/tune.py`), not the held-out run; M3's held-out run (runbook Step 12, `heldout-run`) had not started, and the coordinator was holding its launch until the owner decides on freezing this protocol. M3 held-out exposure (below) had therefore not occurred as of 2026-12-06. When the held-out run starts, its held-out data must not be read by anything defined here before M3 has finished with it, and this file must already be frozen (rule 2).
 
 **Exposure.** The **exposure point** is the earliest of:
 1. the start time of M3's held-out run, as recorded in `eval/results/heldout/identity.json` (M3 §8 records "start and end times");
@@ -225,7 +231,7 @@ The baseline's union of modes is `exact` or `normalized`; S1's is `structure` al
 - **Cell:** language × transformation × bucket, with unit kinds merged, as M3 §5.4 (ruling A28). Rust `fmt` and `compound` cells include identity cases (the denominator is "generated", M3 §10).
 - **Cell set *C*:** every cell with at least 10 generated held-out cases, fixed on the full data.
 - ***r*:** for a method, the mean over *C* of detected / generated in each cell. Δ*r* = *r*S1 − *r*baseline.
-- **Unit:** a case id with its final `-<transformation>` suffix removed (M3 §6.2 case-id form). For each unit, *d* = (its generated cases detected by S1) − (its generated cases detected by the baseline). *U*₊ = units with *d* > 0; *U*₋ = units with *d* < 0.
+- **Unit:** the unit id is the case-id prefix `<lang>-<namespace>-<kind>-<bucket>-s<slot>`, that is, the case id up to and including `-s<slot>` (M3 §6.2 case-id form). Cutting at the last hyphen is wrong, because `comments-strip`, `comments-add` and `split-mix` contain hyphens. The same unit id is used for E's applicable units (§5.4), applied to the source case id. For each unit, *d* = (its generated cases detected by S1) − (its generated cases detected by the baseline). *U*₊ = units with *d* > 0; *U*₋ = units with *d* < 0.
 
 STRUCT.1 is **met for structural matching (S1); semantic matching not tested** when all four hold:
 1. **Budget:** `A_S1 × 20 ≤ N`, the M3.6 rule applied to S1, with N recomputed and equal to M3's N.
@@ -235,7 +241,7 @@ STRUCT.1 is **met for structural matching (S1); semantic matching not tested** w
 
 Otherwise STRUCT.1 is **negative-result for structural matching (S1); semantic matching not tested**: at the M3 budget, S1 is not shown to detect more than the token baseline.
 
-**Outcomes and exit codes.** Exit 0 met, 3 negative-result, 2 error, **4 exploratory** (§2.1 mechanical check or missing statement; §2.4). Errors, as M3 §12: pair-completeness, symmetry or caching differences; a failed freeze or ancestry check (H2); a parser pin that differs from §4.1; exclusions above M3's §3.4 bound; an aborted run; N different from M3's N; a baseline recompute that does not reproduce M3's committed `counts.json`.
+**Outcomes and exit codes.** Exit **0 met, 3 negative-result, 2 error, 4 exploratory**. Exit 4 is new relative to M3 §12; the report and any gate closure recount list it beside 0, 3 and 2. Exit 4 applies when the §2.1 mechanical check fails, the §2.1 statement is missing, or §2.4 applies. Errors, as M3 §12: pair-completeness, symmetry or caching differences; a failed freeze or ancestry check (H2); a parser pin that differs from §4.1; exclusions above M3's §3.4 bound; an aborted run; N different from M3's N; a baseline recompute that does not reproduce M3's committed `counts.json`.
 
 The verdict does **not** depend on M3.6. If the baseline itself exceeds the budget, S1 can still meet STRUCT.1 by satisfying 1–4; the report then says that only S1 is within budget.
 
@@ -259,7 +265,7 @@ All arms use M3's frozen extraction and comparison configuration (`k`, `window`,
 
 **K2, keyed subset of unkeyed fingerprints.** M3's extraction unchanged; then, as a research filter applied when a catalogue is built from extraction records, a fingerprint with hash *x* is kept iff the first 8 bytes of HMAC-SHA-256(*K*, `LP("traceweave/keyed1-subset/draft-1") || uint64be(x)`), as an unsigned big-endian integer, are ≡ 0 mod *p*. `LP` is extraction §7's length prefix. Rates *p* ∈ {2, 4}.
 - **Configuration bytes** recorded in the subset catalogue: M3's frozen bytes with the `hash` value replaced by `sha256-first8-u64be.keyed1-subset-p<p>-test-1`, so full and subset catalogues never compare silently. Validator relaxations, under these identifiers only: the `hash` check, and catalogue-report §3.6 step 6's window-gap checks on consecutive fingerprint positions.
-- **Suppression.** M3's frozen suppression catalogue (full, unsubsetted) applies unchanged; common-hash membership is per hash value (catalogue-report §5.2).
+- **Suppression.** M3's frozen suppression catalogue cannot be used directly: its `configSha256` is M3's, so catalogue-report §5.1 step 7 would reject every K2 comparison (`config-mismatch`, side `suppression`). Instead, once per rate *p*, the suppression catalogue is rebuilt from M3's frozen fold-S suppression artifacts (the same kept snippets and fallback files) under the K2 configuration bytes for that rate, **without** the subset filter. Hash values are unchanged, so which hash values are common (catalogue-report §5.2) is unchanged. Each rebuilt catalogue's digest is recorded in `eval/keyed1/freeze.json`, and K2's comparison configuration carries it as `suppressionCatalogueSha256`.
 - **Symmetry and monotonicity.** The rule depends only on the hash value, so equal hashes are kept or dropped together on both sides and the comparison stays symmetric. Dropping fingerprints can only lower a region's evidence or split it, never create a reportable region, so **alarms can only fall or stay**. Recall usually falls, but can rise where dropping seeds resolves an `ambiguous` or `seed-limit-exceeded` abstention into a `match`; such cases are counted.
 - **What K2 measures.** The effect of keyed sampling **at a configuration tuned for full density**: at `mergeGap` = `window`, keeping 1 in *p* fingerprints widens typical gaps about *p*-fold, so regions split and detection is expected to fall substantially, largely through the merge rule. Stated in advance.
 
@@ -312,7 +318,7 @@ KEYED.1 is **met** when, for **each** of the three K1 keys:
 1. **Alarms not worse:** `A_K1 ≤ A_K0 + 1`;
 2. **Recall not materially worse:** *r*K0 − *r*K1 ≤ **0.05**, over the cell set *C* of §4.6.
 
-Otherwise it is **negative-result**. Each arm's absolute budget verdict (`A × 20 ≤ N`), the one-sided unit-level sign test for a recall **loss** (§4.6 form, *U*₋ against *U*₊), K2 and E are reported beside the verdict and do not change it. Inputs, the §2.1 check, errors and exit codes are as §4.6, plus these errors: a key that is not the §5.1 derivation, or a K1 run whose recorded hash identifier is not that of §5.1.
+Otherwise it is **negative-result**. Each arm's absolute budget verdict (`A × 20 ≤ N`), the one-sided unit-level sign test for a recall **loss** (§4.6 form, *U*₋ against *U*₊), K2 and E are reported beside the verdict and do not change it. Inputs, the §2.1 check, errors and exit codes (0 met, 3 negative-result, 2 error, 4 exploratory) are as §4.6, plus these errors: a key that is not the §5.1 derivation, or a K1 run whose recorded hash identifier is not that of §5.1.
 
 **Reading the outcomes.** Met means keying the hash costs nothing material at this budget on this corpus, relative to the unkeyed hash; it does not by itself show that keying helps. Whether it helps is the E result: if E-pub detection is well below E-rand and E-key-blind recovers it, knowing the selection helps an evader and the key takes that help away.
 
@@ -327,7 +333,7 @@ Otherwise it is **negative-result**. Each arm's absolute budget verdict (`A × 2
 
 ## 7. Harness requirements
 
-- **H1. Freeze files.** `eval/struct1/freeze.json` and `eval/keyed1/freeze.json`, each holding: this protocol's digest and the spec commit holding it; M3's `freeze.json` digest, manifest and split digests; the implementation commit; for STRUCT every §4.1 pin, the S1 and S2 configuration bytes and digests, the suppression catalogue digests, the pilot record digest and the tuning-table digest (same commit); for KEYED the key indices and hash identifiers, the subset rates, and each per-key suppression catalogue digest; the alarm labellers; the §2.5 ruling table's digest at freeze time. Nothing in a freeze file changes after it is committed.
+- **H1. Freeze files.** `eval/struct1/freeze.json` and `eval/keyed1/freeze.json`, each holding: this protocol's digest and the spec commit holding it; M3's `freeze.json` digest, manifest and split digests; the implementation commit; for STRUCT every §4.1 pin, the S1 and S2 configuration bytes and digests, the suppression catalogue digests, the pilot record digest and the tuning-table digest (same commit); for KEYED the key indices and hash identifiers, the subset rates, each per-key K1 suppression catalogue digest and each per-rate K2 suppression catalogue digest (§5.1); the alarm labellers; the §2.5 ruling table's digest at freeze time. Nothing in a freeze file changes after it is committed.
 - **H2. Ancestry, restated.** M3 §8's commands with `eval/results/struct1` (or `keyed1`) and the study's freeze file, plus: M3's first held-out result commit is an ancestor of the study's first result commit, and `git diff --quiet` between them over M3's `eval/freeze.json`, `eval/splits.tsv`, `eval/manifest.json`, `eval/acquisition.json` and `eval/results/heldout/`. All exit 0.
 - **H3. Held-out refusal.** Every STRUCT or KEYED command that can read a held-out file refuses unless HEAD descends from both M3's first held-out result commit and the study's freeze commit, the work tree is clean, and the protocol digest matches.
 - **H4. Baseline recompute (required).** Step 9 (§2.2, §3): rerun the baseline on the held-out cases and searches under M3's frozen configuration; regenerated `counts.json` byte-identical to M3's committed one (exit 2 otherwise); per-case flags committed in `eval/results/struct1/baseline-cases-<language>.jsonl`, which KEYED also reads.
@@ -335,7 +341,7 @@ Otherwise it is **negative-result**. Each arm's absolute budget verdict (`A × 2
 - **H6. Fixed identifiers.** The domain strings, profile names, contract name, hash identifiers, key-derivation string and subset string of §4.1 and §5.1 are constants in the code, not configuration. The validator relaxations of §4.1 and §5.1 are keyed to those identifiers and to nothing else; a test shows each shipped profile still rejects what it rejected.
 - **H7. Checks as M3.** Pair completeness, symmetry, caching and seed-sharing checks with M3's moduli and id strings, check-count verification, abort rules, memory watchdog and free-space margin, all as M3 §5.5 and §9.
 - **H8. Synthetic tests before any corpus run.** Hand-derived S1 streams and spans for at least 3 small Go and 3 small Rust files (including a comment, an `ERROR` node and a nested function); HMAC checked against RFC 4231 test vectors, then the three test keys' K1 hashes for one hand-chosen k-gram; a K2 symmetry test; an E-case generator test with hand-derived edit positions for one unit, including a deduplicated index.
-- **H9. Exposure check.** Both decision scripts implement §2.1's mechanical check and exit 4 when it fails.
+- **H9. Exposure check.** Both decision scripts implement §2.1's mechanical check and exit 4 (`exploratory`) when it fails; their full exit set is 0 met, 3 negative-result, 2 error, 4 exploratory.
 
 ## 8. Independent review checks
 
@@ -363,7 +369,7 @@ Nothing has been measured; the pilot replaces these figures. Baseline recompute 
 
 ## 11. Decisions that need the owner
 
-Each is the owner's. The review's view is quoted from the review (`research/reviews/struct-keyed-protocol-review.md`); "Author" is mine. Q6–Q8 change text and are needed before the freeze; the others can wait for the step that needs them.
+Each is the owner's. The review's view is quoted from the review (`research/reviews/struct-keyed-protocol-review.md`); "Author" is mine. Q6–Q8 change text and are needed before the freeze; the others can wait for the step that needs them. Because the freeze must precede M3's held-out run start (§2.1), the owner is on the critical path: the review (C3) suggests asking, together with Q6–Q8, whether the drafted defaults may stand as the freeze text if no answer comes in time. That too is the owner's decision.
 
 **Q1. Fresh confirmation set if §2.4 triggers.**
 - (a) Leave the affected gate open with exploratory results; decide on acquisition only if it happens.
@@ -407,16 +413,16 @@ Each is the owner's. The review's view is quoted from the review (`research/revi
 - (a) One search (`A_K0 + 1`, draft).
 - (b) Zero (`A_K1 ≤ A_K0`).
 - (c) Two.
-- Review: proposed one (S5). Author: (a); zero would fail on chance variation between hash functions alone, and two would hide a real cost at a 6-alarm budget line.
+- Review: one search, as drafted: "the smallest slack that random variation between hash functions does not consume, and at a 6-alarm line it does not hide a cost of two searches" (confirmation pass). Author: (a); zero would fail on chance variation between hash functions alone, and two would hide a real cost at a 6-alarm budget line.
 
 **Q9. Load test of the parser pins before the freeze** (new).
 - (a) Freeze without a build; an incompatible pin found later forces a revision, which after exposure triggers §2.4.
 - (b) Approve the Q3 download now and run a load test on synthetic input only (a few seconds, no corpus) before the freeze.
-- Review: not raised. Author: (b) if it can happen before M3's held-out run starts; otherwise (a). The ABI numbers match on paper (§4.1).
+- Review: "(b) only if the Q3 approval and the test fit before M3's held-out run starts. Otherwise (a)." (confirmation pass). Author: the same. The ABI numbers match on paper (§4.1).
 
 ## 12. Review dispositions
 
-Review: `research/reviews/struct-keyed-protocol-review.md`, commit `d16d1bf`, of draft-1 at `ee08a1f`. All changes are in this commit (draft-2).
+Review: `research/reviews/struct-keyed-protocol-review.md`, commit `d16d1bf`, of draft-1 at `ee08a1f`. First-pass changes are in draft-2 (`2bf00ee`); confirmation-pass changes (C1–C4) are in draft-3.
 
 | ID | Finding | Disposition |
 | --- | --- | --- |
@@ -437,6 +443,10 @@ Review: `research/reviews/struct-keyed-protocol-review.md`, commit `d16d1bf`, of
 | N3 | S2 and partial units; files with no qualifying unit | **Adopted** (§4.2): `no-match` stated; weakness stated in advance |
 | N4 | Dolos deviations and citation | **Adopted** (§4.1, §13): `)` span and byte offsets listed as deviations; 40-hex commit in §4.1; preferred citation (SoftwareX 2024) added beside the JCAL article |
 | N5 | H2→H5; grid-fit refusal; SCANOSS client licence | **Adopted** (§4.4, §4.3, §0) |
+| C1 | K2 comparisons rejected: M3's suppression catalogue has M3's `configSha256` | **Fixed** (§5.1, H1): suppression catalogue rebuilt once per rate from M3's fold-S suppression artifacts under the K2 configuration bytes, without the subset filter; digest in the KEYED freeze and in K2's comparison configuration |
+| C2 | Unit id ambiguous for hyphenated transformation names | **Fixed** (§4.6): unit id = case-id prefix up to and including `-s<slot>`; also used for E units |
+| C3 | Deadline is the held-out run's start; owner on the critical path | **Recorded** (§2.1, §11): coordinator-verified that the running job is M3 Step 9 (tuning), Step 12 (held-out run) not started and held pending the freeze decision; no exposure as of 2026-12-06; asking whether defaults may stand added to §11 |
+| C4 | Span wording; exit 4 new relative to M3 | **Fixed** (§4.6, §5.5, H9): exit 4 listed beside 0/3/2 everywhere exit codes appear. Span wording kept as [first token start, last token end), equivalent in pre-order, as the review notes |
 
 ## 13. Sources
 
