@@ -150,112 +150,112 @@
       "text": "| :--- | :--- |"
     },
     {
-      "line": 72,
+      "line": 74,
       "reason": "heading",
       "text": "## Specification index"
     },
     {
-      "line": 74,
+      "line": 76,
       "reason": "heading",
       "text": "### Core and registration"
     },
     {
-      "line": 76,
+      "line": 78,
       "reason": "table-header",
       "text": "| Document | Purpose |"
     },
     {
-      "line": 77,
+      "line": 79,
       "reason": "table-header",
       "text": "| :--- | :--- |"
     },
     {
-      "line": 86,
+      "line": 88,
       "reason": "heading",
       "text": "### Extraction and profiles"
     },
     {
-      "line": 88,
+      "line": 90,
       "reason": "table-header",
       "text": "| Document | Purpose |"
     },
     {
-      "line": 89,
+      "line": 91,
       "reason": "table-header",
       "text": "| :--- | :--- |"
     },
     {
-      "line": 98,
+      "line": 100,
       "reason": "heading",
       "text": "### Schemas, vectors and examples"
     },
     {
-      "line": 100,
+      "line": 102,
       "reason": "table-header",
       "text": "| Document | Purpose |"
     },
     {
-      "line": 101,
+      "line": 103,
       "reason": "table-header",
       "text": "| :--- | :--- |"
     },
     {
-      "line": 106,
+      "line": 108,
       "reason": "heading",
       "text": "### Background"
     },
     {
-      "line": 108,
+      "line": 110,
       "reason": "table-header",
       "text": "| Document | Purpose |"
     },
     {
-      "line": 109,
+      "line": 111,
       "reason": "table-header",
       "text": "| :--- | :--- |"
     },
     {
-      "line": 117,
+      "line": 119,
       "reason": "heading",
       "text": "## Check this repository locally"
     },
     {
-      "line": 121,
+      "line": 123,
       "reason": "code-block",
       "text": "```sh"
     },
     {
-      "line": 122,
+      "line": 124,
       "reason": "code-block",
       "text": "python3 -m venv .venv"
     },
     {
-      "line": 123,
+      "line": 125,
       "reason": "code-block",
       "text": ".venv/bin/python -m pip install -r requirements-dev.txt"
     },
     {
-      "line": 124,
+      "line": 126,
       "reason": "code-block",
       "text": ".venv/bin/python tools/validate.py"
     },
     {
-      "line": 125,
+      "line": 127,
       "reason": "code-block",
       "text": ".venv/bin/python tools/validate.py --links-all"
     },
     {
-      "line": 126,
+      "line": 128,
       "reason": "code-block",
       "text": ".venv/bin/python -m unittest discover -s tests -v"
     },
     {
-      "line": 127,
+      "line": 129,
       "reason": "code-block",
       "text": "```"
     },
     {
-      "line": 131,
+      "line": 133,
       "reason": "heading",
       "text": "## License and contributing"
     }
@@ -443,14 +443,19 @@
       "sentence": "**Extract locally:** A versioned profile tokenizes source bytes into deterministic k-gram fingerprints and original UTF-8 byte spans, pinned by `configSha256`.",
       "evidence": [
         {
-          "kind": "review",
-          "path": "research/reviews/core-gates-m1-m2-review.md",
-          "quote": "## 3. M1.1: the registration item map"
+          "kind": "decision",
+          "path": "spec/extraction.md",
+          "quote": "## 7. k-grams and hashing"
         },
         {
-          "kind": "review",
-          "path": "research/reviews/core-gates-m1-m2-review.md",
-          "quote": "## 1. Byte identity (both sides, independent)"
+          "kind": "decision",
+          "path": "spec/extraction.md",
+          "quote": "For a stream of n tokens there are `m = max(0, n − k + 1)` k-grams."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/extraction.md",
+          "quote": "**Bytes.** The configuration is identified by its exact bytes, and core requires `configSha256` over them."
         }
       ],
       "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun for this map."
@@ -485,6 +490,16 @@
           "kind": "review",
           "path": "docs/reviews/initial-draft-review.md",
           "quote": "- **Winnowing is conflated with MinHash (§4.1).** The profile switches between rolling hashes and BLAKE3 without specifying the conversion. Tie-breaking, hash encodings, grammar versions, scope normalization and parser failure behavior are missing. Whole-file Jaccard hides extracted fragments in large hosts. Require a deterministic profile and local containment/alignment.\n- **Unvalidated robustness labels (§§1, 5).** Passive fingerprints do not generically survive refactoring or compression. Whitespace can be syntactic, and docstrings are not always comments. Exact AST hashes do not survive arbitrary loop inversion. Remove “100%,” categorical survival, and mathematical-impossibility claims without explicit assumptions and evaluations.\n- **Modality descriptions need correction (§4).** The image recipe excludes the DC coefficient from 64 coefficients but still calls the result 64 bits. Chromaprint is conflated with a peak-constellation design and assigned an unsupported universal BER. TLSH digest size/encoding and hard distance thresholds need a versioned definition and empirical support. Treat each as a separate research profile. [Chromaprint](https://github.com/acoustid/chromaprint), [TLSH](https://github.com/trendmicro/tlsh).\n- **Abstention rules conflict (§§5–6).** Thresholds of 20, 25/35, and 40 tokens serve different purposes without clear distinction. Requiring three independent subtrees can reject a distinctive single-function copy. Keep theoretical locality separate from empirical evidence sufficiency; calibrate rather than invent universal cutoffs.\n- **Sigstore requirements are overstated (§2.4).** The bundle format does not mandate all of keyless signing, transparency, and RFC 3161 together. Fulcio certifies a supplied public key; it does not supply the client's private key. Time evidence does not guarantee indefinite archival validity. [Bundle documentation](https://docs.sigstore.dev/about/bundle/).\n- **Schema gaps (§10).** Use the real JSON Schema 2020-12 dialect URI, reject unexpected fields where appropriate, constrain digest lengths and nonempty arrays, distinguish draft versions, and use real test fixtures rather than ellipsis placeholders. The example's supposed 64-bit values have only eight hex digits. Shape checks still cannot validate signatures or rights.\n- **A single verification cost is misleading (§1).** Hashing and parsing the signed message depend on its size; trust-chain and timestamp validation add work. A detached signature can still verify when a derivative changes, while the derivative's exact subject digest fails."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "They are separate fields (M2.5)"
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "| `minRegionDistinctHashes` | Minimum evidence: distinct non-common hashes a region needs to be reportable (§5.6) | 2 |"
         }
       ],
       "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun for this map."
@@ -511,9 +526,9 @@
           "quote": "- **My comparator.** I wrote it from §3.3, §4 and §5.3–§6.5 only. On the 7 new vectors, all **7 bodies and every catalogue digest match** byte for byte: `vendor-suppressed`, `vendor-unsuppressed`, `go-formatted-fragment-in-host`, `go-non-ascii-shift-2`, `py-empty-span-self`, `py-equal-starts` and `rv-py-empty-span-region`. It also matches all 56 compared-body vectors. The 27 rejected bodies are outside it.\n- **Guesses** (small): catalogue bytes are the JCS of the canonical object, and ambiguity is judged by shared seed positions, not span overlap (§5.7 says so).\n- **My record validators**, also from the text: 4/4 valid packets accepted and 55/55 invalid rejected; 4/4 retrievals and 7/7 invalid candidate-generation records behave as specified.\n- **Guesses for the records:** commit ids are 40 lowercase hex characters; `selectedIdsSha256` is taken over the candidate catalogue's ids. I could not rebuild the subset retrieval's body: it is not in `matching.json` and needs §3.8 building from records."
         },
         {
-          "kind": "review",
-          "path": "research/reviews/core-gates-m1-m2-review.md",
-          "quote": "## 8. M2.7 and M2.9 records"
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "UC-2 origin and dependency links live in a **separate record**, the review packet"
         }
       ],
       "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun for this map."
@@ -645,6 +660,16 @@
           "kind": "review",
           "path": "docs/reviews/initial-draft-review.md",
           "quote": "1. **Private-by-default conflicts with required public signing and resolution (§§2.4, 3, 8).** Mandatory Rekor publication, full returned feature vectors, and in-repository key storage can expose participation and private evidence. Make public disclosure optional, keep catalogues outside the source tree, and defer network resolution until its leakage model is specified.\n2. **Prefix bucketing is not a demonstrated k-anonymity guarantee (§3.2).** A 16–24-bit prefix does not guarantee a minimum anonymity set. Multiple prefixes, rare features and adaptive queries can identify a target. Shared-key HMAC does not make this zero knowledge; authorized consortium participants can compute dictionary candidates. Remove the guarantee and benchmark leakage before proposing a resolver.\n3. **The false-positive formula and numerical guarantees are unsupported (§6).** Normalized token dependencies, same-spec code, multiple comparisons and corpus selection invalidate the proposed independent-token shortcut. The rule of three is conditional on sampling assumptions, not a license to tune against 300,000 files and declare a universal bound. Replace with held-out whole-pipeline evaluation.\n4. **Wire formats are not interoperable as written (§2).** The in-toto v1 type is `https://in-toto.io/Statement/v1`, not the draft URN. DSSE PAE requires explicit space separators and decimal byte lengths. An RFC 3161 token is signed verification material, not an ISO date string. See [in-toto](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md), [DSSE](https://github.com/dsse-lf/dsse/blob/master/protocol.md), and [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161).\n5. **Signatures are used to overstate ancestry and replay resistance (§5).** An attacker can sign copied public material or transplant marked fragments. A valid signature authenticates the statement under a trust policy; it does not establish authorship. Preserve exact verification, similarity evidence and rights review as separate results.\n6. **Commit cutoffs overstate rights (§7).** Older permissive expression can persist after the transition, and permissive redistribution has conditions. Post-transition code is not automatically proprietary original expression. A permitted copy is still a technical reuse match. Use region-level histories and actual licenses. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/core.md",
+          "quote": "A fingerprint match does not establish authorship, permission, infringement, or training membership."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "- **Ancestry or direction of copying.**"
         }
       ],
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
@@ -654,9 +679,14 @@
       "sentence": "A signature authenticates a record; it does not make a similarity claim true.",
       "evidence": [
         {
-          "kind": "review",
-          "path": "docs/reviews/initial-draft-review.md",
-          "quote": "1. **Private-by-default conflicts with required public signing and resolution (§§2.4, 3, 8).** Mandatory Rekor publication, full returned feature vectors, and in-repository key storage can expose participation and private evidence. Make public disclosure optional, keep catalogues outside the source tree, and defer network resolution until its leakage model is specified.\n2. **Prefix bucketing is not a demonstrated k-anonymity guarantee (§3.2).** A 16–24-bit prefix does not guarantee a minimum anonymity set. Multiple prefixes, rare features and adaptive queries can identify a target. Shared-key HMAC does not make this zero knowledge; authorized consortium participants can compute dictionary candidates. Remove the guarantee and benchmark leakage before proposing a resolver.\n3. **The false-positive formula and numerical guarantees are unsupported (§6).** Normalized token dependencies, same-spec code, multiple comparisons and corpus selection invalidate the proposed independent-token shortcut. The rule of three is conditional on sampling assumptions, not a license to tune against 300,000 files and declare a universal bound. Replace with held-out whole-pipeline evaluation.\n4. **Wire formats are not interoperable as written (§2).** The in-toto v1 type is `https://in-toto.io/Statement/v1`, not the draft URN. DSSE PAE requires explicit space separators and decimal byte lengths. An RFC 3161 token is signed verification material, not an ISO date string. See [in-toto](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md), [DSSE](https://github.com/dsse-lf/dsse/blob/master/protocol.md), and [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161).\n5. **Signatures are used to overstate ancestry and replay resistance (§5).** An attacker can sign copied public material or transplant marked fragments. A valid signature authenticates the statement under a trust policy; it does not establish authorship. Preserve exact verification, similarity evidence and rights review as separate results.\n6. **Commit cutoffs overstate rights (§7).** Older permissive expression can persist after the transition, and permissive redistribution has conditions. Post-transition code is not automatically proprietary original expression. A permitted copy is still a technical reuse match. Use region-level histories and actual licenses. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)."
+          "kind": "decision",
+          "path": "spec/core.md",
+          "quote": "A valid signature does not establish the truth of an assertion."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "A signature over a report attests who produced it, not what the comparison means."
         }
       ],
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
@@ -709,7 +739,7 @@
     },
     {
       "id": "README-093",
-      "sentence": "How well matching survives edits such as reformatting or renaming has not yet been measured, so no detection rate is claimed.",
+      "sentence": "How well matching survives edits such as reformatting or renaming has not yet been measured on held-out data, so no detection rate is claimed.",
       "evidence": [
         {
           "kind": "decision",
@@ -722,12 +752,17 @@
           "quote": "| M3.4 | E | Held-out report: recall by transformation × fragment-size bucket; false alarms per repository search; abstentions; candidate volume; runtime; peak memory. Every figure has a denominator | open | I |"
         },
         {
-          "kind": "review",
-          "path": "docs/reviews/initial-draft-review.md",
-          "quote": "- **Winnowing is conflated with MinHash (§4.1).** The profile switches between rolling hashes and BLAKE3 without specifying the conversion. Tie-breaking, hash encodings, grammar versions, scope normalization and parser failure behavior are missing. Whole-file Jaccard hides extracted fragments in large hosts. Require a deterministic profile and local containment/alignment.\n- **Unvalidated robustness labels (§§1, 5).** Passive fingerprints do not generically survive refactoring or compression. Whitespace can be syntactic, and docstrings are not always comments. Exact AST hashes do not survive arbitrary loop inversion. Remove “100%,” categorical survival, and mathematical-impossibility claims without explicit assumptions and evaluations.\n- **Modality descriptions need correction (§4).** The image recipe excludes the DC coefficient from 64 coefficients but still calls the result 64 bits. Chromaprint is conflated with a peak-constellation design and assigned an unsupported universal BER. TLSH digest size/encoding and hard distance thresholds need a versioned definition and empirical support. Treat each as a separate research profile. [Chromaprint](https://github.com/acoustid/chromaprint), [TLSH](https://github.com/trendmicro/tlsh).\n- **Abstention rules conflict (§§5–6).** Thresholds of 20, 25/35, and 40 tokens serve different purposes without clear distinction. Requiring three independent subtrees can reject a distinctive single-function copy. Keep theoretical locality separate from empirical evidence sufficiency; calibrate rather than invent universal cutoffs.\n- **Sigstore requirements are overstated (§2.4).** The bundle format does not mandate all of keyless signing, transparency, and RFC 3161 together. Fulcio certifies a supplied public key; it does not supply the client's private key. Time evidence does not guarantee indefinite archival validity. [Bundle documentation](https://docs.sigstore.dev/about/bundle/).\n- **Schema gaps (§10).** Use the real JSON Schema 2020-12 dialect URI, reject unexpected fields where appropriate, constrain digest lengths and nonempty arrays, distinguish draft versions, and use real test fixtures rather than ellipsis placeholders. The example's supposed 64-bit values have only eight hex digits. Shape checks still cannot validate signatures or rights.\n- **A single verification cost is misleading (§1).** Hashing and parsing the signed message depend on its size; trust-chain and timestamp validation add work. A detached signature can still verify when a derivative changes, while the derivative's exact subject digest fails."
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "| TXT.4 | R | Stage 1, no download. Input: the repository's own CC BY 4.0 prose"
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "Status: negative-result** (`e-txt-1` frozen `c708b20`"
         }
       ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+      "rationale": "TXT.4 measured text-plain under 13 edits and recorded negative-result; held-out recall (M3.4) is open, so no detection rate is claimed."
     },
     {
       "id": "README-094",
@@ -764,6 +799,41 @@
           "kind": "decision",
           "path": "ROADMAP.md",
           "quote": "| TXT.3 | E | Two implementations, each using its own Unicode normalization and case-folding code pinned to the profile's Unicode version, equal the TXT.2 expected bytes on every vector **Status: met** (`connorburgess/traceweave` `main` @ `8011b6d`; non-author review `docs/reviews/text-ts-review.md`). Independent Rust + Go implementations match `text-plain` 154/154 vendored vectors and 3,684 integrator + 768 reviewer + 102 adversarial differential cases with 0 divergences; `text-markdown` is rejected as `unsupported-config`. | I |"
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "Each vector carries `derivation: hand` metadata"
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "| TS.2 | E | Hand-derived ([definition](#definitions)) vectors"
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "| PY.2 | E | Hand-derived ([definition](#definitions)) vectors"
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "| TXT.2 | E | Hand-derived ([definition](#definitions)) vectors"
+        },
+        {
+          "kind": "decision",
+          "path": "profiles/typescript.md",
+          "quote": "**`ts-tokens` `draft-2` is frozen for stage-1 implementation, pending owner confirmation of the decided-in-draft items**"
+        },
+        {
+          "kind": "decision",
+          "path": "profiles/python.md",
+          "quote": "**`py-tokens` `draft-1` is frozen for stage-1 implementation**"
+        },
+        {
+          "kind": "decision",
+          "path": "profiles/text.md",
+          "quote": "**`text-plain` is frozen for stage-1 implementation** (draft-1)"
         }
       ],
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
@@ -775,7 +845,7 @@
         {
           "kind": "decision",
           "path": "ROADMAP.md",
-          "quote": "Each of two implementations, using independent lexers, produces output equal to the **committed expected bytes** for every M1.2 vector."
+          "quote": "| **met** (with A16 caveat on TEST-ONLY exclusion positives)"
         },
         {
           "kind": "decision",
@@ -889,6 +959,53 @@
         }
       ],
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-112",
+      "sentence": "Plain-text matching does not find paraphrased or translated passages, fragments shorter than 15 tokens, or reliable matches in scripts written without spaces such as Thai, and its only test so far of how matching survives edits to prose ended in a negative result; see the [text profile limits](profiles/text.md#13-limits-what-the-profile-cannot-detect-or-claim).",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "| TXT.7 | E | The profile and release notes list the limits: paraphrase; translation; fragments shorter than `k+w-1` tokens; scripts without spaces, if unmeasured."
+        },
+        {
+          "kind": "decision",
+          "path": "profiles/text.md",
+          "quote": "## 13. Limits: what the profile cannot detect or claim"
+        },
+        {
+          "kind": "decision",
+          "path": "profiles/text.md",
+          "quote": "- **Paraphrase.** Any edit inside every window of `k + w − 1` tokens removes the winnowing guarantee"
+        },
+        {
+          "kind": "decision",
+          "path": "profiles/text.md",
+          "quote": "- **Translation and cross-language reuse.** Tokens are compared only within one language and script"
+        },
+        {
+          "kind": "decision",
+          "path": "profiles/text.md",
+          "quote": "- **Fragments shorter than `k + w − 1` = 15 tokens.**"
+        },
+        {
+          "kind": "decision",
+          "path": "profiles/text.md",
+          "quote": "- **Scripts without spaces other than ideographs.** Thai, Lao, Khmer and Myanmar text gives phrase-sized tokens where any re-spacing changes tokens"
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "Status: negative-result** (`e-txt-1` frozen `c708b20`"
+        },
+        {
+          "kind": "review",
+          "path": "research/reviews/text-stage1-protocol-review.md",
+          "quote": "# Independent non-author review: TXT.4 Stage 1 prose evaluation protocol (`e-txt-1`)"
+        }
+      ],
+      "rationale": "States the TXT.7 limits listed in profiles/text.md §13 and the TXT.4 negative result in consumer terms; 15 tokens is the decided-in-draft k + w − 1 value."
     },
     {
       "id": "README-102",

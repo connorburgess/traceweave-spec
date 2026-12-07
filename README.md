@@ -53,7 +53,7 @@ A catalogue holds fingerprint hashes and byte spans rather than your text, but a
 
 A match is a lead for human review, not a verdict. It does not show ownership, authorship, copying, copyright infringement or model training, and finding no match does not show that reuse did not happen. A signature authenticates a record; it does not make a similarity claim true. A registration shows that the named bytes existed and that a key signed a statement naming them; only valid time evidence accepted under your trust policy bounds when that happened, and a date the registrant wrote in is a claim, not proof. Anyone who obtains a copy can register it, so first to register is not first to create.
 
-Traceweave is experimental and its formats may still change. How well matching survives edits such as reformatting or renaming has not yet been measured, so no detection rate is claimed. The [roadmap](ROADMAP.md) records what is finished, what is being measured, and what is planned.
+Traceweave is experimental and its formats may still change. How well matching survives edits such as reformatting or renaming has not yet been measured on held-out data, so no detection rate is claimed. The [roadmap](ROADMAP.md) records what is finished, what is being measured, and what is planned.
 
 ## Supported content
 
@@ -66,6 +66,8 @@ Each profile below has a frozen specification and published, hand-derived test v
 | TypeScript and JavaScript | `ts-tokens` |
 | Python | `py-tokens` |
 | Plain text | `text-plain` |
+
+Plain-text matching does not find paraphrased or translated passages, fragments shorter than 15 tokens, or reliable matches in scripts written without spaces such as Thai, and its only test so far of how matching survives edits to prose ended in a negative result; see the [text profile limits](profiles/text.md#13-limits-what-the-profile-cannot-detect-or-claim).
 
 Images, audio, video and other formats are research topics; see [other content profiles](profiles/README.md).
 
