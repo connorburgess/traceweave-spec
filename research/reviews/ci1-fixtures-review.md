@@ -104,3 +104,31 @@ Against the CI.1 row (ROADMAP and design §6):
 | Non-author review | This document; independent recomputation agrees on 96 of 96 |
 
 **CI.1 is met.** Finding 3 is a coverage gap to close before CI.3 relies on these vectors; it is not a CI.1 requirement. No other CI gate changes status.
+
+## Addendum: finding 3 confirmation (PR #36, head `b89881b`)
+
+Confirmation pass on 2026-12-07 over PR #36, which adds 11 negatives and 7 wrong implementations for the seven rules of finding 3. **Finding 3 is closed, and nothing blocks the PR.**
+
+- **The PR's own checks.** `check_ci_signing.py` passes on 14 positive and 93 negative cases, with 29 wrong implementations caught. `build_fixtures.py --check` passes: 286 files rebuild byte-identically.
+- **My independent verifier, unchanged since the main review, agrees on all 107 expected outputs**, including the 11 new codes.
+- **Each new case is the only one its rule catches.** I removed each rule from my verifier, one at a time, and reran all 107 cases:
+  - the label check: only `release-record-name-not-asset-label` disagrees;
+  - the length check: only `release-record-length-mismatch`;
+  - the exact-records check: only `release-records-missing-artifact`;
+  - the `e < 3` part: only `policy-exponent-below-3`;
+  - the even-`e` part: only `policy-exponent-even`;
+  - the `observedTo` order: only `policy-observed-to-before-from`;
+  - the `paths filtered`-needs-a-filter check: only `manifest-filtered-without-filter`;
+  - the sort check: only `manifest-filter-lines-unsorted`;
+  - the duplicate check: only `manifest-filter-line-duplicate`;
+  - the clone-only subject hash: only `clone-only-rebuild-not-subject`.
+
+  Before this PR, each removal left all cases agreeing.
+- **One change per case.** I diffed each case against its base files:
+  - **Release manifests.** One record's length (35 → 36), one asset name, one added record, or one removed record. The artifact subjects are unchanged.
+  - **Filtered manifests.** One duplicated `filter` line, two lines swapped, or all filter lines removed.
+  - **Policies.** `e` = 1 (odd, below 3) or `e` = 65536 (even). In both, `keySha256` is recomputed, so the key digest rule does not fire. Separately, `observedFrom` and `observedTo` are swapped.
+  - **Re-signed records.** They differ only in the values a new run brings: ephemeral key, digests, `aud` and `jti`.
+- **Note.** `release-records-extra-artifact` also breaks the per-record digest rule: an extra record has no subject digest to match. It cannot be isolated, so the missing-artifact case is the one that tests the exact-records rule. Both are expected to give `ci-manifest-mismatch`.
+- **Checker change.** The digest lookup becomes `digests.get(name)` so that an extra record cannot raise an error. The correct implementation behaves the same, because the exact-records check still runs first.
+- **Other checks.** The CI.1 row only updates its counts; CI.1 stays met.
