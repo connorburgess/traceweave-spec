@@ -271,7 +271,7 @@ The classes, in order: `ident punct template-head ident punct template-head iden
 
 ## 5. JSX (`tsx-tokens` only)
 
-**Status: draft-3, freeze-ready pending TSOD-8 and review. Not frozen.** The `profileVersion` stays `draft-2`: draft-3 adds text and vectors but changes no output of any draft-2 vector, so the configuration bytes and every draft-2 hash are unchanged (§18). The `tsx-tokens` vectors written for draft-3 were derived by hand from this section and are **not cross-checked** against TypeScript 6.0.3, because the pinned harness was not installed when they were written (§11). The rule labels J1–J16 below are the keys of [tsx-rule-coverage.json](../test-vectors/extraction-typescript/tsx-rule-coverage.json). For every label it lists at least one accepted vector and at least one error vector, and the checker enforces that.
+**Status: draft-3, freeze-ready pending TSOD-8 and review. Not frozen.** The `profileVersion` stays `draft-2`: draft-3 adds text and vectors but changes no output of any draft-2 vector, so the configuration bytes and every draft-2 hash are unchanged (§18). The `tsx-tokens` vectors written for draft-3 were derived by hand from this section. The non-author review then cross-checked them against TypeScript 6.0.3 (§11): 47 are tagged `crosschecked-ts-6.0.3`, the 4 pre-lexing vectors are not compared, and `tsx-element-then-lt` stays `not-crosschecked` because TypeScript rejects its input ([review](../research/reviews/tsx-tokens-draft3-review.md) F1). The rule labels J1–J16 below are the keys of [tsx-rule-coverage.json](../test-vectors/extraction-typescript/tsx-rule-coverage.json). For every label it lists at least one accepted vector and at least one error vector, and the checker enforces that.
 
 **State.** Besides `(`, `[`, `{` and `${` (§4.2), the stack holds three JSX entries:
 - **`tag`**, pushed by a `<` that opens a tag. It records the byte offset of that `<`. It also records whether the tag has had a first token yet, whether it is a **closing** tag, and whether it is **self-closing-pending** (a `/` was read later in an opening tag).
@@ -304,11 +304,11 @@ This mirrors TypeScript 6.0.3's `isParenthesizedArrowFunctionExpressionWorker`, 
 
 **An unterminated comment anywhere in the look-ahead makes the `<` JSX.** That includes one after `extends`, and this rule takes precedence over "any other character … means generic". The choice is not observable: in either mode the same comment is scanned next and fails with `unterminated-comment` at the same offset (vector `tsx-err-extends-comment`). The checker ships the opposite reading as a lexer variant and confirms it gives identical results.
 
-On a generic, the `<` is an ordinary punctuator and normal scanning continues. Vectors: `tsx-generic-arrow`, `tsx-generic-arrow-const`, `tsx-extends-attribute` and `tsx-err-lookahead-escape`. TypeScript decodes escapes, so `<T,>` is a generic arrow there and JSX here (D-14).
+On a generic, the `<` is an ordinary punctuator and normal scanning continues. Vectors: `tsx-generic-arrow`, `tsx-generic-arrow-const`, `tsx-extends-attribute` and `tsx-err-lookahead-escape`. TypeScript decodes escapes, so `<\u0054,>` is a generic arrow there and JSX here (D-14).
 
 **Precise reading** (draft-3):
 - **What "read a name" means.** At the position, take the whole IdentifierName that starts there, read as in §4.2 step 3, including any `\` escapes. It is a name only if it starts with an IdentifierStartChar (not `\`) and contains no `\` at all. If it contains an escape, valid or not, there is no name. The look-ahead never reports an error.
-- **The `extends` test in step 3 uses the same reading.** The IdentifierName starting at c has to be exactly the seven characters `extends`. In `<T extendsA>`, it is `extendsA`, so the test fails and the `<` is JSX ("anything else"). Tag mode then reads `T`, `extends` and fails with `illegal-character` at the `\` (vector `tsx-err-extends-escape`). TypeScript reads the escaped name `extendsA` the same way.
+- **The `extends` test in step 3 uses the same reading.** The IdentifierName starting at c has to be exactly the seven characters `extends`. In `<T extends\u0041>`, it is `extends\u0041`, so the test fails and the `<` is JSX ("anything else"). Tag mode then reads `T`, `extends` and fails with `illegal-character` at the `\` (vector `tsx-err-extends-escape`). TypeScript reads the escaped name `extendsA` the same way.
 - **What counts.** "Trivia" is §4.2 step 1: white space, line terminators, `//` and `/* */` comments. "The next character" is the first character after that trivia, and the end of input counts as "anything else" in step 3 (JSX) except after `extends`, as stated.
 - **The reserved check** uses the 38 ReservedWords of §4.1 only. The 8 strict-mode words are not checked, so `<let,>` is a generic. A reserved N1 gives JSX: `<if,>` is a tag whose `if` is an `ident`, and then `,` is `illegal-character` (vector `tsx-err-generic-reserved`).
 - **No side effects.** The look-ahead emits no tokens and changes no state.
@@ -539,7 +539,7 @@ The vector files repeat the declaration as `normalizedExclusions`, and the check
 | `\` in a tag, including inside a name | The name read so far is `ident`; `illegal-character` at the `\` (§5.3) |
 | `)` or `]` with a JSX container innermost | `unbalanced-delimiter` at the closer (§5.6) |
 
-**Offsets** follow contract §2, OD-13: the first byte of the token, comment or literal being scanned. TypeScript usually reports later, at the failing character. Of the 40 lexical error vectors, 17 share an offset with a TypeScript diagnostic, 20 are rejected by TypeScript at another offset, and 3 are documented divergences that TypeScript accepts (§11).
+**Offsets** follow contract §2, OD-13: the first byte of the token, comment or literal being scanned. TypeScript usually reports later, at the failing character. Of the 67 lexical error vectors (draft-3), 30 share an offset with a TypeScript diagnostic, 32 are rejected by TypeScript at another offset, and 5 are documented divergences that TypeScript accepts (§11).
 
 ## 8. What this profile does not cover
 
@@ -610,7 +610,15 @@ Contract §10 applies, including the draft-2 bounds of contract §10a (k ≤ 16,
 - 28 of 28 corruptions rejected;
 - 18 of 18 wrong lexers rejected, the 15 below plus WJsxStringEscape, WTrimTSSpace and WReservedLookahead.
 
-`ts.json`, `limits-ts.json` and their configurations are byte-identical to draft-2. **The 52 vectors added in draft-3 are not cross-checked.** The pinned TypeScript 6.0.3 harness was not installed when they were written, and installing it was out of scope. They are tagged `not-crosschecked`, and running `harness/crosscheck.js` over them is a precondition of the freeze. The draft-2 cross-check results below cover only the 33 draft-2 `tsx` vectors.
+`ts.json`, `limits-ts.json` and their configurations are byte-identical to draft-2. The 52 vectors added in draft-3 were written without the cross-check.
+
+**Cross-check of draft-3, 2026-12-07** (non-author [review](../research/reviews/tsx-tokens-draft3-review.md); Node 22.23.2, TypeScript 6.0.3 from the pinned lock; `harness/crosscheck.js --probes`, which now also reads `limits-tsx.json` and compares the `.js`/`.jsx` routing vectors under `ScriptKind.JSX`):
+- Of the 21 accepted draft-3 vectors, 20 agree with TypeScript's parser. `tsx-element-then-lt` (`<a/> < b`) agrees only with the raw scanner: TypeScript's parser reads the second `<` as another JSX element and reports diagnostic 2657. It stays tagged `not-crosschecked` until §9 documents the difference.
+- Of the 27 lexical error vectors, 13 are rejected by TypeScript at the same offset and 12 at another offset. 2 are documented departures that TypeScript accepts: `tsx-err-js-let-identifier` (D-17) and `tsx-err-zwsp-outside-text` (D-6, which gained the `departure` tag). The 4 pre-lexing vectors are not compared.
+- The 5 routing vectors agree under `ScriptKind.JSX` as well.
+- Over all files: 79 accepted vectors agree with the parser, 8 with the raw scanner, 2 diverge as documented; 30 + 32 lexical errors are rejected by both, 5 are documented departures, 9 are pre-lexing. Probes: 35 agree, 20 diverge as documented, 0 unexpected. The `lib/` corpus was not re-run, because no `ts-tokens` rule or byte changed.
+
+The draft-2 results below cover the 33 draft-2 `tsx` vectors.
 
 **Results, draft-2, 2026-11-22** (Python 3.14.6, Node 22.23.2, TypeScript 6.0.3).
 
@@ -794,7 +802,7 @@ N2 adds one vector and changes no existing output, so `profileVersion` stays `dr
 - `\` inside a tag name: the name is emitted, then `illegal-character` at the `\` (§5.3).
 
 **Vectors.**
-- **Added to `tsx.json`:** 50 vectors. Each is tagged `not-crosschecked`: they were derived by hand from §5, and the pinned TypeScript harness was not installed when they were written.
+- **Added to `tsx.json`:** 50 vectors, derived by hand from §5. The review's cross-check (§11) tagged 45 of them and `tsx-limit-exact` `crosschecked-ts-6.0.3`, left the 4 pre-lexing vectors untagged, and left `tsx-element-then-lt` `not-crosschecked`.
 - **New `limits-tsx.json`:** 2 vectors, under the new `config-tsx-limit16.json`.
 - **New `tsx-rule-coverage.json`:** maps each rule J1–J16 and each error code to accepted and error vectors.
 - **Checker:** three new wrong lexers, WJsxStringEscape, WTrimTSSpace and WReservedLookahead, each rejected by a draft-3 vector. The longest-match invariant exempts a JSX `<` and a tag-mode `>` in `tsx-tokens`; the re-lex still checks both. `tslex.py` records each JSX opening offset for the §5.11 measurement.

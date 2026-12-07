@@ -2,7 +2,7 @@
 
 Status: experimental draft, normative for conformance of this draft version; decided-in-draft items confirmed by the owner's delegation on 2026-11-23.
 
-Vector status: **`ts-tokens` vectors are frozen** (draft-2). **`tsx-tokens` vectors (`tsx.json`, `limits-tsx.json`, `config-tsx.json`, `config-tsx-limit16.json`) are profile revision draft-3, freeze-ready pending TSOD-8 and review. They are not frozen.** Their `profileVersion` is still `draft-2`, because no draft-2 output changed. The 52 vectors added in draft-3 are tagged `not-crosschecked`: they were derived by hand and have not been compared with TypeScript 6.0.3 (profile §11, §18).
+Vector status: **`ts-tokens` vectors are frozen** (draft-2). **`tsx-tokens` vectors (`tsx.json`, `limits-tsx.json`, `config-tsx.json`, `config-tsx-limit16.json`) are profile revision draft-3, freeze-ready pending TSOD-8 and review. They are not frozen.** Their `profileVersion` is still `draft-2`, because no draft-2 output changed. The 52 vectors added in draft-3 were derived by hand. The non-author review compared them with TypeScript 6.0.3: 47 are tagged `crosschecked-ts-6.0.3`, the 4 pre-lexing vectors are not compared, and `tsx-element-then-lt` stays `not-crosschecked` (profile §11, [review](../../research/reviews/tsx-tokens-draft3-review.md)).
 
 Revision status (before promotion): draft for review, 2026-11-22, **draft-2**. Draft-2 resolves the [review](../../research/reviews/extraction-profile-typescript-review.md) of draft-1, and the changes are listed in [profile §16](../../profiles/typescript.md#16-changes-from-draft-1-to-draft-2). These vectors go with the [draft TypeScript/JavaScript profile](../../profiles/typescript.md), which plugs into the [extraction contract](../../spec/extraction.md). **`ts-tokens` (`ts.json`, `limits-ts.json`) is stage 1 and frozen for stage-1 implementation, pending owner confirmation of the decided-in-draft items. The digests are in [profile §17](../../profiles/typescript.md#17-freeze-record-ts-tokens-draft-2). `tsx-tokens` (`tsx.json`) is deferred:** it is kept as a draft and is not to be frozen yet (profile TSOD-1). They are research fixtures, not files in `test-vectors/`, and they make no detection-accuracy claim.
 
@@ -76,7 +76,7 @@ PASS tsx.json profile=tsx-tokens/draft-2 config=4f121891d73b98b5... vectors=83 t
 PASS limits-ts.json profile=ts-tokens/draft-2 config=94403dd3e71a8105... vectors=3 tokens=7 kgrams=3 fingerprints=2 tie-windows=0 errors=2 (code and offset re-derived) pairs=0 classes=3
 PASS limits-tsx.json profile=tsx-tokens/draft-2 config=47a9b37d90fafbad... vectors=2 tokens=11 kgrams=7 fingerprints=4 tie-windows=0 errors=1 (code and offset re-derived) pairs=0 classes=3
 PASS every accepted vector has derivation=hand and a pairedRejection that is an error vector
-PASS tsx rule coverage: 16 rules and 11 error codes each have an accepted and an error vector (127 references); 52 vectors tagged not-crosschecked
+PASS tsx rule coverage: 16 rules and 11 error codes each have an accepted and an error vector (127 references); 1 vectors tagged not-crosschecked
 PASS mutation self-test: 28/28 corruptions rejected (24 lexical)
 PASS wrong-lexer self-test: 18/18 wrong lexers rejected (the review's 8 accepted variants V1 V5 V25 V22 V11 V21 V13 V26, plus 10 more)
 ```
@@ -133,6 +133,8 @@ If the user npm cache is not writable, add `--cache "$TMPDIR/npmcache"`. No glob
 - **`gt-merge`:** TypeScript's separate `>` tokens are merged where the profile has `>>` and the like.
 - **`jsx-trim`:** TypeScript's JsxText is trimmed with the profile's trivia set.
 - **`word`:** keyword and ident compare as one class, because the profile's class is textual (§4.1).
+
+Run on 2026-12-07 over the draft-3 vectors by the non-author review: 20 of the 21 new accepted vectors agree with the parser, and `tsx-element-then-lt` only with the raw scanner (TypeScript reads `<a/> < b` as a second element). Of the 27 new lexical error vectors, 25 are rejected by TypeScript too and 2 are documented departures (D-17, D-6). The harness now also reads `limits-tsx.json` and compares the `js-routing`/`jsx-file` vectors under `ScriptKind.JSX` (5 of 5 agree). Details: profile §11 and the [review](../../research/reviews/tsx-tokens-draft3-review.md).
 
 Run on 2026-11-22, draft-2 (Node 22.23.2, TypeScript 6.0.3). Vectors tagged `departure` must diverge and are counted separately:
 

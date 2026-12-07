@@ -12,7 +12,7 @@
    "text": ";"
   }
  ],
- "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes every input with tslex.py and harness/crosscheck.js compares them with the TypeScript 6.0.3 parser and scanner. Vectors tagged not-crosschecked (profile revision draft-3) were derived by hand and have not been compared with TypeScript.",
+ "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes every input with tslex.py and harness/crosscheck.js compares them with the TypeScript 6.0.3 parser and scanner. Vectors tagged crosschecked-ts-6.0.3 (profile revision draft-3) were derived by hand and then compared with TypeScript 6.0.3 by the non-author review; a vector still tagged not-crosschecked disagrees with TypeScript in a way the profile does not yet document.",
  "vectors": [
   {
    "id": "tsx-element",
@@ -13069,7 +13069,7 @@
    "tags": [
     "jsx",
     "jsx-file",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "A typical .jsx component: no type syntax, JSX after 'return (' and after '=>'.",
    "inputBase64": "ZXhwb3J0IGRlZmF1bHQgZnVuY3Rpb24gQXBwKHsgaXRlbXMgfSkgewogIHJldHVybiAoCiAgICA8dWwgY2xhc3NOYW1lPSJsaXN0Ij4KICAgICAge2l0ZW1zLm1hcCgoaXQpID0+IDxsaSBrZXk9e2l0LmlkfT57aXQubmFtZX08L2xpPil9CiAgICA8L3VsPgogICk7Cn0K",
@@ -14875,7 +14875,7 @@
    "tags": [
     "jsx",
     "js-routing",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "The ts-err-jsx-in-js input, routed to tsx-tokens as a .js file: accepted as an element.",
    "inputBase64": "Y29uc3QgYSA9IDxkaXY+aGk8L2Rpdj47Cg==",
@@ -15197,7 +15197,7 @@
    "tags": [
     "jsx",
     "js-routing",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "The ts-jsx-selfclosing-in-js input under tsx-tokens: same classes and texts, read as an element.",
    "inputBase64": "eCA9IDxici8+Owo=",
@@ -15368,7 +15368,7 @@
     "jsx",
     "js-routing",
     "departure",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "D-17: a sloppy-script 'let' used as an identifier is a keyword, so '<' after it opens JSX.",
    "inputBase64": "dmFyIGxldCA9IDE7CnggPSBsZXQgPCAyOwo=",
@@ -15388,7 +15388,7 @@
     "error",
     "jsx",
     "jsx-file",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "A common .jsx mistake: a literal '>' in text ('->') is illegal-character.",
    "inputBase64": "Y29uc3QgYSA9IDxwPmEgLT4gYjwvcD47Cg==",
@@ -15406,7 +15406,7 @@
    "derivation": "hand",
    "tags": [
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "JSX directly after '=>' and after the keyword 'return'.",
    "inputBase64": "Y29uc3QgZiA9ICgpID0+IDxhLz47CmZ1bmN0aW9uIGcoKSB7IHJldHVybiA8Yi8+OyB9Cg==",
@@ -16310,7 +16310,7 @@
    "tags": [
     "error",
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "A JSX '<' is never merged into '<<': the second '<' is illegal in the tag.",
    "inputBase64": "eCA9IDw8YS8+Owo=",
@@ -16329,7 +16329,7 @@
    "tags": [
     "jsx",
     "html-comment",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "'<!--' after an expression end is '<' '!' '--'.",
    "inputBase64": "eCA9IGEgPCEtLWI7Cg==",
@@ -16525,7 +16525,7 @@
     "error",
     "jsx",
     "html-comment",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "'<!--' in children opens a tag; '!' is illegal.",
    "inputBase64": "Y29uc3QgYSA9IDxhPjwhLS0geCAtLT48L2E+Owo=",
@@ -16544,7 +16544,7 @@
    "tags": [
     "jsx",
     "generics",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "'<T = string>' is a generic arrow ('=' not followed by '=' or '>').",
    "inputBase64": "Y29uc3QgZiA9IDxUID0gc3RyaW5nPih4OiBUKSA9PiB4Owo=",
@@ -17034,7 +17034,7 @@
    "tags": [
     "jsx",
     "generics",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "After 'async' (an ident) '<' is an operator; at statement start the look-ahead finds a generic.",
    "inputBase64": "Y29uc3QgZiA9IGFzeW5jIDxULD4oeDogVCkgPT4geDsKPFUsPigpID0+IDA7Cg==",
@@ -17813,7 +17813,7 @@
    "tags": [
     "jsx",
     "generics",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "'<T extends/>' and '<T extends>' are JSX.",
    "inputBase64": "Y29uc3QgYSA9IDxUIGV4dGVuZHMvPjsKY29uc3QgYiA9IDxUIGV4dGVuZHM+dDwvVD47Cg==",
@@ -18468,7 +18468,7 @@
    "tags": [
     "jsx",
     "generics",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "The look-ahead runs in a container, which is normal mode.",
    "inputBase64": "Y29uc3QgYSA9IDxhPns8VCw+KHg6IFQpID0+IHh9PC9hPjsK",
@@ -19231,7 +19231,7 @@
     "error",
     "jsx",
     "generics",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "A reserved first name makes the '<' JSX; 'if' is then an ident and ',' is illegal.",
    "inputBase64": "Y29uc3QgZSA9IDxpZiw+KHgpID0+IHg7Cg==",
@@ -19251,7 +19251,7 @@
     "error",
     "jsx",
     "generics",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "No look-ahead in children mode: '<T,>' is a tag and ',' is illegal.",
    "inputBase64": "Y29uc3QgYSA9IDxhPjxULD48L2E+Owo=",
@@ -19271,7 +19271,7 @@
     "error",
     "jsx",
     "generics",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "No look-ahead for an attribute-value element: ',' is illegal.",
    "inputBase64": "Y29uc3QgYSA9IDxhIGI9PFQsPi8+Owo=",
@@ -19290,7 +19290,7 @@
    "tags": [
     "jsx",
     "unicode",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "Tag and attribute names: '-', '$', '_', non-ASCII ID_Start, ':' parts.",
    "inputBase64": "Y29uc3QgYSA9IDxteS1lbCDOtC14PSIxIiBfJDphLWIgLz47Cg==",
@@ -19692,7 +19692,7 @@
    "tags": [
     "error",
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "A name in a tag cannot start with a digit.",
    "inputBase64": "Y29uc3QgYSA9IDxhIDEvPjsK",
@@ -19711,7 +19711,7 @@
    "tags": [
     "error",
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "No escapes in tag names: '\\' is illegal in a tag.",
    "inputBase64": "Y29uc3QgYSA9IDxhIFx1MDA2Mi8+Owo=",
@@ -19731,7 +19731,7 @@
     "error",
     "jsx",
     "comments",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "Comments are trivia in a tag; an unterminated one fails.",
    "inputBase64": "Y29uc3QgYSA9IDxhIC8qIHgK",
@@ -19750,7 +19750,7 @@
    "tags": [
     "jsx",
     "strings",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "jsx-string has no escapes, may hold line terminators, and is not entity-decoded.",
    "inputBase64": "Y29uc3QgYSA9IDxhIHQ9InhcIiB1PSdhCmInIHY9IiZhbXA7Ii8+Owo=",
@@ -20237,7 +20237,7 @@
     "error",
     "jsx",
     "strings",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "'\\\"' does not escape: the string ends there and the next '\"' is unterminated.",
    "inputBase64": "Y29uc3QgayA9IDxhIGI9InhcInkiIC8+Owo=",
@@ -20255,7 +20255,7 @@
    "derivation": "hand",
    "tags": [
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "Closing tags with member and namespaced names, trivia, and a fragment.",
    "inputBase64": "Y29uc3QgYSA9IDxBLkI+PC9BLkI+Owpjb25zdCBiID0gPHg6eT48LyB4OnkgPjsKY29uc3QgYyA9IDw+PC8gPjsK",
@@ -21479,7 +21479,7 @@
    "tags": [
     "error",
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "A closing tag takes no '=' (no attributes).",
    "inputBase64": "Y29uc3QgYSA9IDxhPjwvYSBiPSJ4Ij47Cg==",
@@ -21498,7 +21498,7 @@
    "tags": [
     "error",
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "A second '/' in a closing tag is illegal.",
    "inputBase64": "Y29uc3QgYSA9IDxhPjwvYS8+Owo=",
@@ -21517,7 +21517,7 @@
    "tags": [
     "jsx",
     "comments",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "Spread container, then '/' and '>' separated by spaces and a comment.",
    "inputBase64": "Y29uc3QgYSA9IDxBIHsuLi5wfSBiIC8gLyogYyAqLyA+Owo=",
@@ -21882,7 +21882,7 @@
    "derivation": "hand",
    "tags": [
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "In a tag '>' is always one token: '<a>=b' is '>' then text '=b'.",
    "inputBase64": "Y29uc3QgYSA9IDxhPj1iPC9hPjsK",
@@ -22204,7 +22204,7 @@
    "tags": [
     "error",
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "'<a>>': the second '>' is in children and illegal.",
    "inputBase64": "Y29uc3QgYSA9IDxhPj48L2E+Owo=",
@@ -22224,7 +22224,7 @@
     "jsx",
     "unicode",
     "line-terminators",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "Text keeps inner CRLF; U+0085 and U+200B are not trivia, so they are not trimmed.",
    "inputBase64": "Y29uc3QgYSA9IDxwPg0KICDChWENCiAgYuKAiw0KPC9wPjsK",
@@ -22555,7 +22555,8 @@
     "error",
     "jsx",
     "unicode",
-    "not-crosschecked"
+    "departure",
+    "crosschecked-ts-6.0.3"
    ],
    "description": "U+200B is illegal outside JSX text.",
    "inputBase64": "Y29uc3QgYSA9IDxwPmI8L3A+4oCLOwo=",
@@ -22573,7 +22574,7 @@
    "derivation": "hand",
    "tags": [
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "Quotes, ')', ']', ';', '`', '/*' and '\\' are text in children.",
    "inputBase64": "Y29uc3QgYSA9IDxwPmEpIF07ICJiJyBgYyAvKiBkIFwgZTwvcD47Cg==",
@@ -22895,7 +22896,7 @@
    "tags": [
     "jsx",
     "entities",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "Entities are text and are never decoded, in text or strings.",
    "inputBase64": "Y29uc3QgYSA9IDxwIHRpdGxlPSImbHQ7Ij4mbHQ7YiZndDsgJmFtcDsgJiN4N0I7JiMxMjU7PC9wPjsK",
@@ -23310,7 +23311,7 @@
     "error",
     "jsx",
     "entities",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "'&gt;' is text, a literal '>' is still illegal.",
    "inputBase64": "Y29uc3QgYSA9IDxwPiZndDsgPiA8L3A+Owo=",
@@ -23329,7 +23330,7 @@
    "tags": [
     "jsx",
     "delimiters",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "Braces, brackets and parentheses nest inside containers.",
    "inputBase64": "Y29uc3QgYSA9IDxhIGI9e3tjOiBbMSwgKDIpXX19PntmKHtkOiAxfSl9PC9hPjsK",
@@ -24468,7 +24469,7 @@
     "error",
     "jsx",
     "delimiters",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "A container closed by ')' is unbalanced at the ')'.",
    "inputBase64": "Y29uc3QgYSA9IDxhPnt4KTwvYT47Cg==",
@@ -24488,7 +24489,7 @@
     "error",
     "jsx",
     "delimiters",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "End of input in a container: unbalanced at its '{'.",
    "inputBase64": "Y29uc3QgYSA9IDxhPnt4Cg==",
@@ -24508,7 +24509,7 @@
     "error",
     "jsx",
     "numbers",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "Normal-mode errors apply in a container.",
    "inputBase64": "Y29uc3QgYSA9IDxhPnsxX18wfTwvYT47Cg==",
@@ -24527,7 +24528,7 @@
    "tags": [
     "error",
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "An invalid identifier escape in a container.",
    "inputBase64": "Y29uc3QgYSA9IDxhIGI9e1x1MDAzMH0vPjsK",
@@ -24547,7 +24548,7 @@
     "error",
     "jsx",
     "delimiters",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "End of input in an opening tag: unbalanced at its '<'.",
    "inputBase64": "Y29uc3QgYSA9IDxhIGI9ImMiCg==",
@@ -24567,7 +24568,7 @@
     "error",
     "jsx",
     "delimiters",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "End of input in a closing tag: unbalanced at the closing tag's '<'.",
    "inputBase64": "Y29uc3QgYSA9IDxhPjwvYQo=",
@@ -24587,7 +24588,7 @@
     "error",
     "jsx",
     "delimiters",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "Names are not matched: '</a>' closes <b>; ';' is then text and <a> is unclosed.",
    "inputBase64": "Y29uc3QgYSA9IDxhPjxiPjwvYT47Cg==",
@@ -24606,7 +24607,7 @@
    "tags": [
     "jsx",
     "limits",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "32 nested elements: no nesting limit below the input size.",
    "inputBase64": "eCA9IDxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjwvYT48L2E+PC9hPjwvYT48L2E+PC9hPjwvYT48L2E+PC9hPjwvYT48L2E+PC9hPjwvYT48L2E+PC9hPjwvYT48L2E+PC9hPjwvYT48L2E+PC9hPjwvYT48L2E+PC9hPjwvYT48L2E+PC9hPjwvYT48L2E+PC9hPjwvYT48L2E+Owo=",
@@ -31934,7 +31935,7 @@
     "jsx",
     "limits",
     "delimiters",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "32 unclosed elements: unbalanced at the innermost '<'.",
    "inputBase64": "eCA9IDxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPjxhPgo=",
@@ -31954,7 +31955,7 @@
     "error",
     "jsx",
     "delimiters",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "End of input right after a self-closing '/': the end-of-input rule, unbalanced at the tag's '<'.",
    "inputBase64": "PGEgLyA=",
@@ -31974,7 +31975,7 @@
     "error",
     "jsx",
     "generics",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "'extends' followed by an escape is the escaped name 'extendsA', not 'extends': JSX, then '\\' is illegal.",
    "inputBase64": "PFQgZXh0ZW5kc1x1MDA0MT4oKSA9PiAxOwo=",
@@ -31993,7 +31994,7 @@
    "tags": [
     "error",
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "A '\\' ends a tag name: 'a' is emitted, then illegal-character at the '\\' (not at the name start).",
    "inputBase64": "PGFcdTAwNjIvPjsK",
@@ -32011,8 +32012,7 @@
    "derivation": "hand",
    "tags": [
     "error",
-    "encoding",
-    "not-crosschecked"
+    "encoding"
    ],
    "description": "A BOM before JSX: bom at 0.",
    "inputBase64": "77u/eCA9IDxhLz47Cg==",
@@ -32030,8 +32030,7 @@
    "derivation": "hand",
    "tags": [
     "error",
-    "encoding",
-    "not-crosschecked"
+    "encoding"
    ],
    "description": "NUL in JSX text is rejected before lexing.",
    "inputBase64": "eCA9IDxhPmIAPC9hPjsK",
@@ -32049,8 +32048,7 @@
    "derivation": "hand",
    "tags": [
     "error",
-    "encoding",
-    "not-crosschecked"
+    "encoding"
    ],
    "description": "Invalid UTF-8 in JSX text.",
    "inputBase64": "eCA9IDxhPmL/PC9hPjsK",

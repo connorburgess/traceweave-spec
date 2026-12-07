@@ -399,9 +399,11 @@ LIMITS = [
      "\ufefflet a = b + c;\n", E("input-too-large", 0)),
 ]
 
-# ---- added in draft-3 (tsx-tokens completion). Hand-derived from profile §5; NOT cross-checked
-# against TypeScript 6.0.3 (the pinned harness was not installed when they were written).
-NC = "not-crosschecked"
+# ---- added in draft-3 (tsx-tokens completion). Hand-derived from profile §5. Cross-checked against
+# TypeScript 6.0.3 by the non-author review (research/reviews/tsx-tokens-draft3-review.md): NC marks
+# a vector TypeScript agrees with, or departs from only as a tagged, documented departure. The four
+# pre-lexing vectors are not compared (no tag), and one vector keeps "not-crosschecked" (review F1).
+NC = "crosschecked-ts-6.0.3"
 TSX += [
     # .jsx files and JSX in .js files, routed to tsx-tokens (§2, TSOD-14)
     ("tsx-jsx-file-component", ["jsx", "jsx-file", NC],
@@ -431,7 +433,7 @@ TSX += [
      "const f = () => <a/>;\nfunction g() { return <b/>; }\n",
      T("k:const", "i:f", "p:=", "p:(", "p:)", "p:=>", "p:<", "i:a", "p:/", "p:>", "p:;", "k:function", "i:g", "p:(",
        "p:)", "p:{", "k:return", "p:<", "i:b", "p:/", "p:>", "p:;", "p:}")),
-    ("tsx-element-then-lt", ["jsx", NC], "After an element ends in normal mode, '<' is the less-than operator.",
+    ("tsx-element-then-lt", ["jsx", "not-crosschecked"], "After an element ends in normal mode, '<' is the less-than operator.",
      "ok = <a/> < b;\n", T("i:ok", "p:=", "p:<", "i:a", "p:/", "p:>", "p:<", "i:b", "p:;")),
     ("tsx-err-jsx-lt-merge", ["error", "jsx", NC],
      "A JSX '<' is never merged into '<<': the second '<' is illegal in the tag.",
@@ -510,7 +512,7 @@ TSX += [
      "Text keeps inner CRLF; U+0085 and U+200B are not trivia, so they are not trimmed.",
      "const a = <p>\r\n  \u0085a\r\n  b\u200b\r\n</p>;\n",
      T("k:const", "i:a", "p:=", "p:<", "i:p", "p:>", "x:\u0085a\r\n  b\u200b", "p:<", "p:/", "i:p", "p:>", "p:;")),
-    ("tsx-err-zwsp-outside-text", ["error", "jsx", "unicode", NC], "U+200B is illegal outside JSX text.",
+    ("tsx-err-zwsp-outside-text", ["error", "jsx", "unicode", "departure", NC], "U+200B is illegal outside JSX text.",
      "const a = <p>b</p>\u200b;\n", E("illegal-character", 18)),
     ("tsx-children-punct-text", ["jsx", NC], "Quotes, ')', ']', ';', '`', '/*' and '\\' are text in children.",
      "const a = <p>a) ]; \"b' `c /* d \\ e</p>;\n",
@@ -561,18 +563,18 @@ TSX += [
      "A '\\' ends a tag name: 'a' is emitted, then illegal-character at the '\\' (not at the name start).",
      "<a\\u0062/>;\n", E("illegal-character", 2)),
     # contract §3 checks under tsx-tokens
-    ("tsx-err-bom", ["error", "encoding", NC], "A BOM before JSX: bom at 0.",
+    ("tsx-err-bom", ["error", "encoding"], "A BOM before JSX: bom at 0.",
      "\ufeffx = <a/>;\n", E("bom", 0)),
-    ("tsx-err-nul-in-text", ["error", "encoding", NC], "NUL in JSX text is rejected before lexing.",
+    ("tsx-err-nul-in-text", ["error", "encoding"], "NUL in JSX text is rejected before lexing.",
      "x = <a>b\x00</a>;\n", E("nul", 8)),
-    ("tsx-err-invalid-utf8-in-text", ["error", "encoding", NC], "Invalid UTF-8 in JSX text.",
+    ("tsx-err-invalid-utf8-in-text", ["error", "encoding"], "Invalid UTF-8 in JSX text.",
      b"x = <a>b\xff</a>;\n", E("invalid-utf8", 8)),
 ]
 
 LIMITS_TSX = [
     ("tsx-limit-exact", ["limit", "jsx", NC], "Exactly maxInputBytes=16 bytes of JSX: accepted.",
      "x = <ab>c</ab>;\n", T("i:x", "p:=", "p:<", "i:ab", "p:>", "x:c", "p:<", "p:/", "i:ab", "p:>", "p:;")),
-    ("tsx-limit-over", ["limit", "error", "jsx", NC], "17 bytes: input-too-large at offset 0.",
+    ("tsx-limit-over", ["limit", "error", "jsx"], "17 bytes: input-too-large at offset 0.",
      "x = <ab>cd</ab>;\n", E("input-too-large", 0)),
 ]
 

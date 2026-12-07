@@ -12,7 +12,7 @@
    "text": ";"
   }
  ],
- "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes every input with tslex.py and harness/crosscheck.js compares them with the TypeScript 6.0.3 parser and scanner. Vectors tagged not-crosschecked (profile revision draft-3) were derived by hand and have not been compared with TypeScript.",
+ "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes every input with tslex.py and harness/crosscheck.js compares them with the TypeScript 6.0.3 parser and scanner. Vectors tagged crosschecked-ts-6.0.3 (profile revision draft-3) were derived by hand and then compared with TypeScript 6.0.3 by the non-author review; a vector still tagged not-crosschecked disagrees with TypeScript in a way the profile does not yet document.",
  "vectors": [
   {
    "id": "tsx-limit-exact",
@@ -20,7 +20,7 @@
    "tags": [
     "limit",
     "jsx",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "Exactly maxInputBytes=16 bytes of JSX: accepted.",
    "inputBase64": "eCA9IDxhYj5jPC9hYj47Cg==",
@@ -314,8 +314,7 @@
    "tags": [
     "limit",
     "error",
-    "jsx",
-    "not-crosschecked"
+    "jsx"
    ],
    "description": "17 bytes: input-too-large at offset 0.",
    "inputBase64": "eCA9IDxhYj5jZDwvYWI+Owo=",

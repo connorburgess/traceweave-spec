@@ -115,8 +115,10 @@ def write(name, profile, cfgfile, limit, items):
            "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes "
                           "every input with tslex.py and harness/crosscheck.js compares them with the TypeScript "
                           "6.0.3 parser and scanner." + (
-                              " Vectors tagged not-crosschecked (profile revision draft-3) were derived by hand "
-                              "and have not been compared with TypeScript." if profile == "tsx-tokens" else ""),
+                              " Vectors tagged crosschecked-ts-6.0.3 (profile revision draft-3) were derived by "
+                              "hand and then compared with TypeScript 6.0.3 by the non-author review; a vector "
+                              "still tagged not-crosschecked disagrees with TypeScript in a way the profile does "
+                              "not yet document." if profile == "tsx-tokens" else ""),
            "vectors": [build(*it, profile, limit) for it in items]}
     (OUT / name).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {name}: {len(items)} vectors, config {cfgfile} sha256={doc['configSha256']}")
