@@ -154,10 +154,11 @@ The binding is not signed. Everything that matters in it is either a digest the 
 ```json
 {"ciIdentities": [{
   "issuer": "https://token.actions.githubusercontent.com",
-  "jwks": [{"kid": "…", "keySha256": "<SHA-256 of the DER SubjectPublicKeyInfo>", "observedFrom": "…", "observedTo": "…"}],
+  "jwks": [{"kid": "…", "kty": "RSA", "n": "<base64url, as published>", "e": "<base64url>", "keySha256": "<SHA-256 of the DER SubjectPublicKeyInfo built from n and e>", "observedFrom": "…", "observedTo": "…"}],
   "repositoryId": "…", "repositoryOwnerId": "…",
-  "workflowRefs": ["<workflow_ref value, e.g. the release workflow file at refs/heads/main>"],
+  "workflowRefs": ["<owner>/<repo>/.github/workflows/release.yml"],
   "jobWorkflowRefs": [],
+  "jobWorkflowShas": [],
   "refs": ["refs/heads/main", "refs/tags/v*"],
   "events": ["push", "release"],
   "runnerEnvironments": ["github-hosted"],
@@ -165,21 +166,27 @@ The binding is not signed. Everything that matters in it is either a digest the 
 }]}
 ```
 
+**Policy rules.**
+- Each `jwks` entry carries the key itself (`n`, `e`), not only its hash. `keySha256` is recomputed from them. `kty` must be `RSA` and the modulus at least 2048 bits. Two entries with one `kid` and different keys make the policy invalid.
+- `workflowRefs` and `jobWorkflowRefs` name a workflow file **without** its `@<ref>` part. The token's value must be that string followed by `@` and its own `ref` (for `job_workflow_ref`, the ref the caller named). A tag-triggered run reads the workflow at the tag, so its `workflow_ref` ends in `@refs/tags/<tag>`, not `@refs/heads/main`.
+- A pattern in `refs` is an exact string, or a string ending in one `*`, which matches any byte suffix, `/` included. No other wildcards exist.
+- GitHub issues no numeric id for a reusable workflow's repository, so `job_workflow_ref` names it only by owner and name. A policy whose `jobWorkflowRefs` names a repository other than its own must list at least one `jobWorkflowShas` entry.
+
 **Checks,** each with its own outcome and code (all names proposed):
 
 1. **Structure.** Parse the binding strictly (`ci-binding-shape`). Check `bundleSha256`, `statementSha256` and the signature at `signatureIndex` against the bundle (`ci-bundle-mismatch`). That signature must verify under draft-5 §10.1 with the key whose SHA-256 is `keySha256`.
 2. **Token signature.**
-   - Parse the JWS header strictly: `alg` must be exactly `RS256`, so `none`, `HS256` and any other value are refused (`ci-token-alg`).
+   - Parse the JWS header strictly: `alg` must be exactly `RS256`, so `none`, `HS256` and any other value are refused (`ci-token-alg`). The header may hold only `alg`, `kid` and `typ`, the members the reference lists, and `kid` is required. A `jwk`, `jku`, `x5u`, `x5c`, `crit` or any other member is `ci-token-alg`, so a token can never name its own key. Each JWS segment must be unpadded, canonical base64url.
    - Look up `kid` **only in the verifier's own JWKS snapshot**. A JWKS shipped with the record is never trusted (`ci-jwks-unpinned`). An unknown `kid` is `ci-unknown-issuer-key`.
    - Verify RS256 over the exact `header.payload` bytes (`ci-token-signature`). Duplicate JSON keys are refused, as everywhere else (`duplicate-key`).
 3. **Issuer and audience.** `iss` must equal the policy issuer exactly. `aud` must be a single string equal to `"traceweave-ci-v1:" + hex(SHA-256(signature bytes))` (`ci-audience-mismatch`). An array audience is refused, so there is no "any of" matching.
 4. **Token window, not expiry.**
    - `exp` is always in the past at verification, and it is **not** compared with the verifier's clock. Archival verification needs this.
    - Instead require `nbf ≤ iat < exp` and `exp − iat ≤ maxTokenLifetimeSeconds` (`ci-token-window`).
-   - Require `iat` to fall inside the matching JWKS key's `observedFrom`–`observedTo` window (`ci-issuer-key-window`). This limits the damage if a retired GitHub key is ever leaked (below).
+   - Report where `iat` falls against the matching JWKS key's `observedFrom`–`observedTo` window: `issuerKeyWindow` is `inside`, `before-first-observation` or `after-last-observation`. On its own this is information, not a refusal. `observedFrom` is when this verifier first saw the key, which may be after a genuine record was signed, and a forger with a leaked key picks `iat` freely. The window refuses (`ci-issuer-key-window`) only with independent time evidence over the same signature (below).
 5. **Identity policy.**
    - `repository_id` and `repository_owner_id` must equal the policy's (`ci-repository`).
-   - `workflow_ref`, or `job_workflow_ref` when the policy pins reusable workflows, must be listed (`ci-workflow`).
+   - `workflow_ref` must match `workflowRefs`. When the policy lists `jobWorkflowRefs`, `job_workflow_ref` must match too, and when it lists `jobWorkflowShas`, `job_workflow_sha` must be one of them. Every listed field must match (`ci-workflow`).
    - `ref` must match a listed pattern (`ci-ref`). `refs/pull/*` never matches, whatever the policy says.
    - `event_name` must be listed (`ci-event`). `pull_request`, `pull_request_target`, `workflow_run`, `issue_comment` and `pull_request_review*` are refused whatever the policy says (§4).
    - `runner_environment` must be listed (`ci-runner`).
