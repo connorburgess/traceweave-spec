@@ -1,6 +1,6 @@
 # CI signing fixtures (gate CI.1, proposed)
 
-Binding, policy and manifest fixtures for the [CI signing design draft](../../research/drafts/ci-signing-design.md) (§1.2, §1.3, §2.4), including its review fixes S1–S9 ([review](../../research/reviews/ci-signing-design-review.md)) and the clarifications made while building these fixtures (see [Design gaps, closed](#design-gaps-closed)). The owner approved the design on 2026-12-07 (CI.0). **CI.1 status: evidence proposed, review pending.** Nothing here is normative, and no format or code name is frozen.
+Binding, policy and manifest fixtures for the [CI signing design draft](../../research/drafts/ci-signing-design.md) (§1.2, §1.3, §2.4), including its review fixes S1–S9 ([review](../../research/reviews/ci-signing-design-review.md)) and the clarifications made while building these fixtures (see [Design gaps, closed](#design-gaps-closed)). The owner approved the design on 2026-12-07 (CI.0). **CI.1 status: met** on a non-author [review](../../research/reviews/ci1-fixtures-review.md) (2026-12-07). Nothing here is normative, and no format or code name is frozen.
 
 **What these are not.**
 - **No GitHub token appears here.** The tokens are signed by a **test-only RSA key** (`keys/TEST-ONLY-issuer-key.private.json`, kid `TEST-ONLY-ci1-issuer-key-1`). That key was generated deterministically from a public label in `build_fixtures.py`, and its private half is committed on purpose so anyone can rebuild the fixtures. It is not, and never was, a GitHub key. Never trust it.
@@ -86,7 +86,7 @@ release-record = subject-name SP 64HEXDIG SP length NUL asset-name NUL label NUL
 - Filter entries are relative, unique and sorted. An entry ending in `/` selects a directory and any other entry selects one path. A rebuild applies the recorded filter.
 - Release records are sorted by subject name. Each subject name is the §1.3 label of its asset name, each digest is the subject's, and the token's `ref` must be `refs/tags/<tag>`.
 
-The release record also carries the tagged commit's tree manifest as a subject. That follows the owner's CI.0 answer that release records cover the artifacts plus the source.
+The release record (`release-published`) also carries the tagged commit's tree manifest as a subject. That follows the owner's CI.0 answer that release records cover the artifacts plus the source. `tag-push` has no source subject and verifies with `sourceManifest: absent`: a verifier reports the missing source and does not refuse on it (design §1.3).
 
 ## Hand-derived expected output (commit run)
 
@@ -194,7 +194,7 @@ Building these fixtures found nine gaps in the design. Each is now closed in the
 5. **The check order** in steps 1, 2 and 6 is fixed in design §2.4, as listed above, so two verifiers give the same code (CI.3).
 6. **Several `ciIdentities` entries are OR-combined.** If none passes, the first entry's code is reported (`commit-push-second-entry-matches`, `two-entries-first-entry-code`, `-reversed`).
 7. **Filtered manifests record their filter** in the header, and a rebuild applies it (§1.2; `commit-push-filtered`, `manifest-filtered-entry-omitted`).
-8. **S9 refuses only on time evidence obtained during the run.** That evidence is in the bundle that `bundleSha256` fixes and targets the bound signature. Evidence added later never refuses (§2.2 step 6, §2.4 step 4; `commit-push-time-evidence-in-run`, `-at-limit`, `commit-push-late-evidence-not-in-bundle`, `time-evidence-after-key-window`).
+8. **S9 refuses only on time evidence obtained during the run.** That evidence is in the bundle that `bundleSha256` fixes and targets the bound signature. The binding is unsigned, so "during the run" is the producer's statement; that is safe because the check can only refuse. Evidence added later never refuses (§2.2 step 6, §2.4 step 4; `commit-push-time-evidence-in-run`, `-at-limit`, `commit-push-late-evidence-not-in-bundle`, `time-evidence-after-key-window`).
 9. **The CI.1 row** names `test-vectors/ci-signing/`. It says `iat` outside the window alone is reported, not refused, in both the design (§6) and the ROADMAP.
 
 ## Commands
