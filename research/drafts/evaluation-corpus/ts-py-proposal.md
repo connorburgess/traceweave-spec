@@ -71,6 +71,33 @@ One lookup on 2026-12-06, read-only GETs through `gh api` (authenticated): two s
 - **What the mechanical rule admits.** As for Go/Rust, popularity decides the pool and the hash decides the order, so the entries include tutorials and collections: `swisskyrepo/PayloadsAllTheThings` (10 eligible paths, at the minimum), `wistbean/learn_python3_spider`, `TheAlgorithms/Python` and `keon/algorithms` (both algorithm collections, both tuning), and `MetaCubeX/mihomo` (a game-API client). `MetaCubeX/mihomo` also passes the one-year push bound only through other branches: its pinned default-branch head (`main`) is dated 2025-02-21, before `pushed:>=2025-12-06`, while the repository-wide push time is 2026-12-05 (checked by `gh api`, review F7). It is the only entry whose pinned head predates the bound. A rule on the pinned head's commit date would remove it; that is a protocol change, the same property exists in the Go/Rust walk, and it is flagged here, not resolved. TypeScript repositories whose code is mostly `.tsx` enter with few `.ts` files (`realworld-apps/realworld` 11, `ionic-team/ionicons` 11, `react-bootstrap/react-bootstrap` 28). Keeping the rule mechanical is this draft's position.
 - **The snapshot is not refreshable.** Rerunning the queries later gives different pools; the committed snapshot is what a reviewer reproduces.
 
+## Re-check under selection rules version 2 (protocol draft 5)
+
+Added 2026-12-07. On the owner's direction of that date, [protocol draft 5](../evaluation-protocol-ts-py.md) widens the TypeScript split to `.js`, `.mjs`, `.cjs`, `.tsx` and `.jsx` (selection rules version 2, protocol §3.2–§3.4, §4.3). The manifest and adapter in this directory are **not changed**: they record the version-1 walk, and still pass (`VALID`, split digest `d2d14810…4e18a9a`). This section checks the 24 TypeScript entries against version 2 using only what is committed here.
+
+**Per-extension counts are not in the committed records.** Each walk position records `eligiblePathCount` and `eligiblePathBytes` for version-1 paths (`.ts`, `.mts`, `.cts`) only; no tree listing and no count per extension was kept ("How it was produced"). So the version-2 eligible path counts per extension cannot be computed from this directory. They need the pinned tree listings again (read-only `git/trees` requests at the recorded revisions, the same requests that produced the manifest), and the walk and manifest are regenerated from them before acquisition (protocol §4.3, §14). The Python walk is unaffected.
+
+**What the committed records do settle:**
+
+| Walk | Repository | Version 1 | Under version 2 |
+| --- | --- | --- | --- |
+| 2 | `postcss/postcss` | rejected, `too-few-eligible-files` (1 path) | accepted if it has ≥ 10 eligible paths of the eight extensions (its source is JavaScript); likely |
+| 15 | `typescript-cheatsheets/react` | rejected, `too-few-eligible-files` (1 path) | accepted if ≥ 10 paths; unknown |
+| 24 | `catppuccin/catppuccin` | rejected, `too-few-eligible-files` (7 paths) | accepted if ≥ 10 paths; unknown |
+| 35 | `react-bootstrap/react-bootstrap` (tuning) | accepted, 24th | leaves the walk if one of the three above is accepted |
+| 34 | `typeorm/typeorm` (tuning) | accepted, 23rd | leaves if two are accepted |
+| 32 | `adonisjs/core` (tuning) | accepted, 22nd | leaves if all three are accepted |
+
+Licence and owner verdicts do not depend on paths and do not change. No entry is near the 20 MiB eligible-bytes limit under version 1 (largest `typeorm/typeorm`, 4,613,548 bytes); the limit is rechecked because JavaScript adds bytes. Every version-1 entry keeps at least its version-1 paths except those removed by the two new path rules (`.min.*` names do not apply to `.ts` files; `compiled-sibling` removes only JavaScript paths), so **no entry can fall below 10 eligible paths** under version 2.
+
+**Replacements to expect, by dependency (unchecked).** If `postcss/postcss` is accepted at walk 2, it is the earlier side of every link to it (protocol §4.1). `postcss` is a common direct `devDependency` of Tailwind-based packages, so `vuejs/vitepress` (10, held-out), `tailwindlabs/headlessui` (11, held-out) and `alan2207/bulletproof-react` (18, tuning, already expected to be replaced) are candidates for replacement, read from the projects' nature and **not checked** against their pinned `package.json` files. With the version-1 list (`alan2207/bulletproof-react`, `conventional-changelog/commitlint`, `vueuse/vueuse`, `fastapi/full-stack-fastapi-template`), TypeScript could approach or exceed the limit of 8 replacements; a ninth stops TypeScript acquisition (M3 §4.3).
+
+**Coverage for `.tsx`/`.jsx` (protocol §3.4).** The floor for a per-profile `tsx-tokens` claim is at least 6 of the 12 held-out groups with at least 10 `tsx-tokens` files each, those files at least 20% of the held-out TypeScript files, and the same 6-of-12 condition on the tuning split. From the projects' nature only (unverified), the entries expected to carry `.tsx`, `.jsx` or JSX in `.js`:
+- held-out (provisional): `realworld-apps/realworld`, `vadimdemedes/ink`, `tailwindlabs/headlessui`, `fullcalendar/fullcalendar`, `bvaughn/react-virtualized` (JSX in `.js`), `oldj/SwitchHosts`, `radix-ui/primitives`, `fastapi/full-stack-fastapi-template` (expected to be replaced); `solidjs/solid` possibly;
+- tuning: `ionic-team/ionicons`, `alan2207/bulletproof-react` (expected to be replaced), `JedWatson/react-select`, `airbnb/visx`, `react-bootstrap/react-bootstrap` (leaves the walk if any rejected repository above is accepted).
+
+So the held-out floor looks reachable (about 7 plausible groups) but with little margin once replacements are made, and the tuning floor depends on which tail entries survive. Both are known only after the walk recomputation (per-extension path counts) and, for JSX in `.js`, after acquisition. Selection is not changed to meet a floor; a profile below it is reported without a per-profile claim.
+
 ## Review dispositions
 
 Independent [review](../../reviews/tspy-corpus-proposal-review.md) of `b02bbae`, at `8b9e674`. It reproduced both pools and all 72 fact-bearing walk positions (pinned heads, trees, licence files and path counts) and found the frozen files byte-identical.
