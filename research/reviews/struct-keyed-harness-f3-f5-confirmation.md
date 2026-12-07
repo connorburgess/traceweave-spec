@@ -55,3 +55,22 @@ The certification asks for two things: (1) the second freeze refuses a build ide
 ## Effect
 
 No gate status changes. F3 and F4 are confirmed applied at `a5f8ac1`; F5 is not confirmed until D1 is fixed and checked by a non-author.
+
+## Addendum: re-check at `2e8885b` (2026-12-07)
+
+**What was reviewed.** Commit `2e8885ba4cf01f97146687be0d16cf97bfb705c3` on `struct-keyed-harness`, the single commit after `a5f8ac1`, which changes `eval/skh/gates.py`, `eval/skh/heldout.py`, `eval/skh/freeze.py` and `eval/skh/tests/test_gates.py`. Like `a5f8ac1`, it is not yet on the implementation repository's remote. Line numbers below are at `2e8885b`. I ran `python3 -I eval/skh/tests/test_gates.py` once at `2e8885b`: exit 0, all 77 checks passed. I ran nothing else.
+
+**D1: fixed.** `gates.frozen_research_build` (`gates.py:72-79`) reads a study's committed `freeze.json` build identity. `heldout.check_research_path_identity` (`heldout.py:140-149`) compares the research binaries with the identity in every committed study freeze and refuses (exit 1) on any difference. `run_arm` calls it for arm `m3-research` only, right after the binaries are loaded and before the run starts, so nothing is written (`heldout.py:166-168`). Tested at `test_gates.py:539-553`: refused with a different build, accepted with the frozen build.
+
+**Related gap: fixed.** `gates.research_path_build` (`gates.py:82-89`) reads the research build named by the first committed `eval/results/baseline-recompute/research-path/run.json`. `freeze.py build` (used by `write`) refuses (exit 2) a build that differs from it (`freeze.py:172-175`). Tested at `test_gates.py:555-567`. Either order of work now stops before a permanent exit 2:
+- a freeze before step 9 binds step 9;
+- step 9 before a freeze binds the freeze;
+- the second freeze is bound by the first (`a5f8ac1`).
+
+An uncommitted research-path output cannot slip between the two, because `freeze.py write` refuses a dirty tree outside its own inputs (`freeze.py:136-138`).
+
+**Open point (a): no change needed.** Should `freeze.py check` also compare with the research-path run? The decision scripts call `freeze.py check` (`verdict.py`, `load_common`), and they also run `research_path_checks`, which already gives exit 2 when the research-path run's build differs from the study's `freeze.json` (`record_checks`, `verdict.py:190-195`). Adding the comparison to `check` would report the same error twice and decide nothing new. The check that prevents a permanent exit 2 has to come before a commit, and that check is in `write` and in step 9.
+
+**Open point (b): no change needed.** What happens when a research-path `run.json` records no research binaries? `research_path_build` then returns `{go: None, rust: None}`, which differs from any real identity, so `freeze.py write` refuses. That is the right result: such a run already makes both decision scripts give exit 2 ("not run by the research binaries (R25)", `verdict.py:305`), so a freeze could not reach a verdict either way. One nit, which needs no change: the refusal message says the baseline "was run by a different research build" when it was run by none.
+
+**Verdicts at `2e8885b`.** F3: applied. F4: applied. F5: **applied**. No gate status changes.
