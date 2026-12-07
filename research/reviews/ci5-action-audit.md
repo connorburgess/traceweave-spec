@@ -4,7 +4,7 @@
 - **Target:** `tools/ci-signing-action/` and `crates/traceweave/` / `crates/tw-reg/` in the implementation repository (`traceweave`) at commit `61a4e17f53d09e20e1db4e2072eaf93caf0b50ef` (`ci3-two-verifiers`)
 - **Design reference:** [`research/drafts/ci-signing-design.md`](../drafts/ci-signing-design.md) (§1.2, §1.3, §2.2, §2.4, §4, §5)
 - **Gate:** **CI.5** — "A non-author reads the action and counts network call sites: exactly 1 (the OIDC token request) in the default configuration, 0 private-key bytes on argv or disk, and permissions no wider than §5 for each `publish` value. Every finding has a disposition."
-- **Verdict:** **CI.5 not yet met** — **1 blocking finding** (default configuration invokes `cargo build --locked --release` without `--offline` or vendored crates, creating a second network call site), **4 should-fix findings**, and **5 non-blocking notes**. Private-key handling (0 bytes on argv/disk) and permissions (for the implemented `publish: none` mode) pass.
+- **Verdict:** **Initial audit (`61a4e17`):** CI.5 not yet met (1 blocking, 4 should-fix, 5 notes). **Confirmation pass (`8078091`, below):** all 5 blocking/should-fix findings resolved — **1 network call site** (`sign.py:80` OIDC token request), **0 private-key bytes** on argv/disk, and **permissions no wider than design §5** (`publish: none`). Gate remains **open** in `ROADMAP.md` solely under the committed-evidence rule until `807809171d39543188400134aeae53ecde6b01cc` is pushed/merged to `connorburgess/traceweave` so a clean clone can recheck it.
 
 ## Summary counts
 
@@ -135,3 +135,32 @@ Comparison at `61a4e17`:
 10. **`note` — CRLF handling in multiline inputs and additional comment trigger events (`tools/ci-signing-action/action.yml:98-103`, `tools/ci-signing-action/ci_binding.py:32-34`).**
     - **Evidence:** `while IFS= read -r` preserves trailing `\r` if a workflow has CRLF line endings. Separately, `_FORBIDDEN_EVENTS` blocks `pull_request*`, `pull_request_target`, `workflow_run`, and `issue_comment` (matching design §2.4 step 5); `commit_comment` and `discussion_comment` are blocked by the default `push,release` allow-list but not in `_FORBIDDEN_EVENTS`.
     - **Recommended disposition:** Accept for prototype; decide whether `commit_comment` and `discussion_comment` should be added to `_FORBIDDEN_EVENTS`.
+
+---
+
+## Addendum: Confirmation pass on `807809171d39543188400134aeae53ecde6b01cc` (2026-12-07)
+
+- **Target:** `tools/ci-signing-action/` on local implementation branch `ci3-two-verifiers` at commit `807809171d39543188400134aeae53ecde6b01cc` (diff `61a4e17f53d09e20e1db4e2072eaf93caf0b50ef..807809171d39543188400134aeae53ecde6b01cc`).
+- **Scope re-verified:** Every line of updated `action.yml` (145 lines) and full diffs of `sign.py`, `README.md`, and `examples/traceweave-sign.yml`; `ci_binding.py` and `crates/traceweave/` / `crates/tw-reg/` are unchanged from `61a4e17`.
+
+### Updated counts & verdicts at `8078091`
+
+| Check | Result | Detail |
+| --- | --- | --- |
+| Network call sites (default configuration) | **1** (**pass**) | `tools/ci-signing-action/sign.py:80` (`urllib.request.urlopen` OIDC token request to `ACTIONS_ID_TOKEN_REQUEST_URL`). `cargo build` is completely removed from `action.yml`; step `cli` (`action.yml:71-111`) runs only local file checks and stdlib SHA-256 verification. |
+| Conditional network call sites for non-default `publish` modes | **0** | `publish` remains unimplemented (`publish: none` only). |
+| Private-key bytes on argv, env, temp files, disk, logs, or tracebacks | **0** (**pass**) | Unchanged `--key-stdin` pipe (`sign.py:232-237`, `crates/traceweave/src/reg_cmd.rs:242-256`). |
+| Permissions vs design §5 | **Pass** | `contents: read` + `id-token: write` (`action.yml:6`, `README.md:34`, `examples/traceweave-sign.yml:22-24`, `persist-credentials: false`). |
+
+### Finding disposition check
+
+1. **Finding 1 (`blocking`) — Resolved.** `action.yml` no longer invokes `cargo build`. Both `traceweave-path` and `traceweave-sha256` are `required: true` (`action.yml:29-34`), and `examples/traceweave-sign.yml:42-43,50-51` and `README.md:31-33` document supplying a pre-built, SHA-256-pinned binary. Network call-site count in the default configuration is now strictly **1** (`sign.py:80`).
+2. **Finding 2 (`should-fix`) — Resolved.** `action.yml:79-94` rejects empty strings, LF, and CR in `TW_PATH` and `TW_SHA256`, checks `[ -f "$TW_PATH" ] && [ -x "$TW_PATH" ]`, and writes `GITHUB_OUTPUT` using a randomized `TW_EOF_<16-hex>` heredoc delimiter (`action.yml:110-111`). `sign.py:134-145` additionally rejects CR in any output, rejects LF in single-line outputs, and guards against delimiter collision in `commit-trailer`.
+3. **Finding 3 (`should-fix`) — Resolved.** `action.yml:128-145` passes every CLI option in `--opt="$val"` form (`--traceweave=`, `--traceweave-sha256=`, `--out-dir=`, `--mode=`, `--repo-dir=`, `--allowed-events=`, `--artifact=`, `--path=`, `--created-at=`), eliminating leading-dash `argparse` flag ambiguity.
+4. **Finding 4 (`should-fix`) — Resolved.** `sign.py:171-176,274-280` extracts `cleanup()` and invokes it on both `Refused` and `BaseException`, removing all files in `written` on any failure.
+5. **Finding 5 (`should-fix`) — Resolved.** `traceweave-sha256` is required (`action.yml:32-34`), validated as 64 lowercase hex characters, and verified via `hmac.compare_digest` in both `action.yml:95-109` and `sign.py:111-127,180` before the CLI is executed.
+6. **Findings 6–10 (`note`) — Dispositioned (non-blocking).** Finding 10's CRLF stripping was also applied (`action.yml:137,141`). Findings 6–9 and the comment-trigger note in Finding 10 remain accepted non-blocking notes for the prototype.
+
+### Gate CI.5 status
+
+All technical criteria of Gate **CI.5** pass on commit `807809171d39543188400134aeae53ecde6b01cc` with **0 blocking findings** and every finding dispositioned. Under the `ROADMAP.md` committed-evidence rule ("A gate is **met** only when its evidence is committed, so someone who did not do the work can recheck it from a clean clone"), `CI.5` remains **open** in `ROADMAP.md` until `807809171d39543188400134aeae53ecde6b01cc` (or a descendant with no regressions in `tools/ci-signing-action/`) is pushed/merged to `connorburgess/traceweave`.
