@@ -128,6 +128,7 @@ VECTOR_CHECKERS = (
     ("registration (M4.3/M4.6)", ("test-vectors/registration/check_registration.py",)),
     ("release requirement negative oracles", ("tests/test_release_requirements.py",)),
     ("release time-policy negative boundaries", ("tools/check_release_boundaries.py",)),
+    ("GitHub Actions JWKS archive (CI.7)", ("tools/jwks_archive.py", "check")),
     ("README claim map (M5.2 / TW-07)", ("tools/check_readme_claims.py",)),
     ("requirement maps (M1.5 / M5.1) and registration item map (M1.1)", ("tools/check_requirement_map.py",)),
 )

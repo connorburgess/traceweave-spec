@@ -1,0 +1,54 @@
+name: GitHub Actions JWKS archive
+
+# Daily, read-only fetch of GitHub's public OIDC discovery document and JWKS. A change is committed
+# to roadmap-v2: a new key set at once, otherwise last-seen times at most weekly (tools/jwks_archive.py).
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jwks-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: roadmap-v2
+          fetch-depth: 1
+      - name: Fetch the JWKS and update the archive
+        run: python3 -I tools/jwks_archive.py update --message-file "$RUNNER_TEMP/message.txt"
+      - name: Check the archive
+        run: python3 -I tools/jwks_archive.py check
+      - name: Commit and push any change
+        run: |
+          if [ -z "$(git status --porcelain -- records/ci/github-actions-jwks)" ]; then
+            echo "No change to record."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- records/ci/github-actions-jwks
+          git commit -q -F "$RUNNER_TEMP/message.txt"
+          if git push origin HEAD:refs/heads/roadmap-v2; then
+            exit 0
+          fi
+          # roadmap-v2 may have moved since checkout: rebase once and retry.
+          if git pull -q --rebase --depth=50 origin roadmap-v2 && python3 -I tools/jwks_archive.py check \
+             && git push origin HEAD:refs/heads/roadmap-v2; then
+            exit 0
+          fi
+          git rebase --abort 2>/dev/null || true
+          # The push was refused (for example by branch protection). This token may not open pull
+          # requests, so leave the commit on its own branch and fail the run so a maintainer sees it.
+          branch="jwks-archive/$(date -u +%Y-%m-%d)-$GITHUB_RUN_ID"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "::error::Direct push to roadmap-v2 was refused; the update is on branch $branch. Open a pull request from it."
+          exit 1
