@@ -304,3 +304,153 @@ Re-checked 2026-12-06 against commit `e64a045` on branch `res2-protocol` (`res2-
 | `.venv/bin/python tools/validate.py` (main checkout's existing virtual environment; nothing installed) | **PASS** |
 | `.venv/bin/python tools/validate.py --links-all` | **PASS** |
 | `.venv/bin/python tools/check_hygiene.py` | **PASS** |
+
+---
+
+## 8. Amendment review (draft-5, `84699f0`)
+
+Reviewed 2026-12-06: the diff from frozen `res2-leak-draft-4` (`8f85d2f`, digest `dffd4952…6070`) to `res2-leak-draft-5` at `84699f0` (branch `res2-amend-5`). I also read, without changing anything, the harness findings R19–R22 in `eval/res2/README.md` on implementation branch `res2-harness` @ `8a1c433`. Between my PR #9 comment and this pass, the PR #9 review adopted the padding-hash rule as `harnessRules.paddingHashSelected` (README, after R22). I wrote none of the amendment. Nothing was run; every figure below is either quoted from the harness README or worked from the protocol text.
+
+**Summary.** All three problems are real. The recommended options are sound in direction, and no verdict line, control or limit moves. Two things do change in the decision rule, and the owner should see them: V8's input set shrinks (D11), and one error condition is removed (D10). Recommendation: **D10 (a) with two changes, D11 (a), D12 (a) with four text fixes**. One fix is substantive and should be made before draft-5 is frozen: `M-MD-2` probes in Rust and TypeScript become unbalanced as the trial proceeds (A1).
+
+### 8.1 Does any verdict row, control or limit move?
+
+- **V1, V2, V4 and their controls (`S-prefix(64)`, `S-full`): no.** They are set operations on catalogues and use no probes (§10.1), and the amendment does not touch §2.2, §7 or §8.1.
+- **V8: the line is unchanged; the input set is not.** "Observed = expected for every input" stays, but the Sybil class loses `N_ev` = 10⁵ (§6.6). That is a change to what a verdict row tests. It is small, because correctness of the `ignored-*` codes is still checked at 10³ and 10⁴, and it is correctly put to the owner as D11.
+- **The error list: one condition removed.** "Probe redraws above 20%" is no longer an error (§8.2). Errors take precedence over the verdict, so removing one can only turn a would-be error into a verdict. That is acceptable because, under D4 (a), no verdict row or control uses probes. It must not hide the §0 harness check that `H-oracle` short probes are all `rejected`: see A4.
+- **Limits** (`minQueryTokens`, `Q_max`, `P_max`, `Q_b`, D2 lines): unchanged.
+
+The author's statement "no verdict row, control, limit … changes" holds for rows, controls and limits. It should add the two qualifications above.
+
+### 8.2 D10: probe re-extraction in code profiles (R19)
+
+**Is the problem real? Yes.**
+- `rust2024-tokens` and `ts-tokens` stop with `unbalanced-delimiter` on a closer without an opener ([extraction §5.3](../../spec/extraction.md#53-scanning-loop); [TypeScript profile §4.2](../../profiles/typescript.md#42-scanning-loop)), and Rust also on an opener left open at end of input. A random run cuts delimiter pairs often.
+- `go-tokens` inserts `;` after an eligible token at a newline or at end of input. An inserted `;` has an empty span at the end of the token that triggered it ([extraction §4.3](../../spec/extraction.md#43-semicolon-insertion)), so the byte cut and the space join of §6.4 can add one (at end of input) or drop one (at an inner join).
+- The harness's `dev` counts (README R19) are far over the 20% redraw limit: Go 17/40 accepted at `L` = 8, TypeScript 5/40 for padded probes.
+- `ts-tokens` inserts no tokens (TypeScript profile, "No tokens are inserted", TSOD-5a), so dropping "or TypeScript" from the semicolon clause is correct.
+
+**Is option (a) sound? Yes, with two changes.**
+- **Balanced runs (Rust, TypeScript)** are a sound population definition. The stack rule matches the profiles' scanners, including template heads, middles and tails. Making it a population rule rather than a redraw is right, and the bias toward whole expressions is stated.
+- **Go boundary semicolons.** Ignoring them makes the check pass, but at an inner join (`K` ‖ `G`, or `pad` ‖ `K`) the submitted probe then lacks the `;` that the index stream has. Every k-gram across that join then differs from the index, and `K` loses a token. For padded probes this weakens the very join the known-prefix attack depends on, so Go's padded Adv would be biased low, silently. **Change 1:** for `go-tokens`, join with LF (0x0A) instead of a space when a segment's intended stream ends with an inserted `;`. The newline re-triggers exactly the insertion the source had, so the inner join is reproduced exactly. Only the end-of-probe `;` then remains to be ignored, and it adds at most one k-gram at the end.
+- **Change 2:** the amendment gives the `dev` counts under the strict rule only. Re-measure the same 40-draw cells under the D10 rules and put them in the amendment before freezing. Option (a)'s escape hatch, "not measured" per cell, should be a fallback, not the expected outcome, and nobody yet knows which it will be.
+
+**New problems:** A1 (below) and A4.
+
+**Recommendation for the owner: D10 (a), with changes 1 and 2.** Option (b), keeping the error, lets a context cell block the verdict. Option (c) leaves Rust and TypeScript broken. Option (d) gives up code-profile membership figures that (a) can keep.
+
+### 8.3 D11: V8 Sybil input size (R20)
+
+**Is the problem real? Yes.** macOS limits the argument list and environment to 1 MiB in total. 10⁵ `--key-event` path pairs of about 60 bytes come to about 6 MB. Even 10-byte relative paths with the flag name give about 2 MB, so shorter paths do not fix it. At 10⁴ events it is about 600 KB, inside the harness's 900 KiB budget, which the harness checks per invocation.
+
+**Is option (a) sound? Yes.** V8 checks that every event comes back `ignored-unauthorized` or `ignored-no-proved-time`; 10³ and 10⁴ events test that as well as 10⁵ would. What is lost is one decade of the amplification figure, which is context, and with it the cheapest view of super-linear evaluation cost. Two points give one ratio of times: with ten times the events, roughly ten times the time means linear and roughly one hundred times means quadratic. That is enough to flag the problem, though not to measure it. Option (b) is better evidence but changes a verification CLI. It would need its own review and a new implementation commit before the pre-tune record: too much for a context figure. Option (c) removes the Sybil check from V8 entirely.
+
+**New problems:** none. One wording point: §6.6 says "10⁵ exceed the operating system's argument-list limit". State the limit as measured on the run host (macOS: 1 MiB including the environment), since D5 fixes the host.
+
+**Recommendation for the owner: D11 (a).**
+
+### 8.4 D12: `M-MD-2` size and pilot (R21)
+
+**Is the problem real? Partly shown.** The 10⁸ s estimate is dominated by process start-up on tiny `dev` batches (README R21). By the README's own account it says nothing about the real per-pair cost, so the pilot has not yet shown that draft-4's size is unaffordable. But draft-4's upper size, 4 × 10⁹ pairs per surface and profile (§10.1), is large enough that even 10 µs per pair would be about 11 hours per surface, profile and configuration. Fixing the size in advance, rather than waiting on a pilot that cannot currently measure it, is reasonable for a context row.
+
+**Is option (a) sound? In size, yes; in scope, it needs its effect stated correctly.**
+- **Size arithmetic checks.** Each step is at most 1,000 candidates plus 1 baseline: 8,008 probes per trial for code (λ = 8) and 15,015 capped at `Q_max` = 10,000 for text. Over 50 trials that is at most 5 × 10⁵ probes, or 2.5 × 10⁷ pairs against 50 files (§10.1). With 50 trials, 0 successes bounds the success rate at 0.058 one-sided 95% (1 − 0.05^(1/50)); 200 trials gave 0.0149. That is coarser, and acceptable for context. Under D4 (b), which was not chosen, V6g's line would be at most 2 successes of 50.
+- **Repository scope changes what is measured, and the stated direction is wrong.** §6.4 says that against the repository "a false confirmation caused by another repository's content is not counted, so the success rate can be lower". But a false confirmation makes a trial **fail** (wrong token confirmed). Removing other repositories therefore removes failures and can raise the success rate. It also removes baseline `match` responses caused by other repositories, which under `H-oracle` block every confirmation at that step. Other repositories can also supply a correct confirmation that the target repository alone would not give, which pushes the rate down. The net direction is not fixed. **Fix A2:** say "the direction of the difference from a whole-index figure is not fixed" and label the figure "against the target repository, not the surface as defined in §2.2".
+
+**New problems:**
+- **A1 (should-fix before freezing; Rust and TypeScript).** D10 draws the `M-MD-2` known context from balanced runs, but the trial then slides: step t's probe is `pad` ‖ the last λ known tokens ‖ candidate. Once the known tokens include a target opener, or the window drops an opener whose closer it keeps, the probe is unbalanced. The lexer then rejects it, and the protocol does not say what an extraction error means for a probe. In the same way, a candidate that is an opener (`(`, `[`, `{`, a template head) always makes the probe unbalanced at end of input in Rust and TypeScript, so a true opener can never be confirmed. Fix: either (i) close the probe with the minimal closing suffix for its open stack and prefix the minimal openers after `pad`, applied identically to the candidate and baseline probes, recorded per probe; or (ii) count an extraction error as a failed trial with reason `probe-unextractable` and report it. Option (i) keeps the measurement; option (ii) is simpler and honest. Either is acceptable for a context row, but one must be written.
+- **A3 (should-fix).** Four consistency points:
+  - §5 still defines `M-MD-2` "separately for guessable targets … and all targets", while §6.4 now says the all-targets figure is not computed.
+  - "Guessable" is defined against "the `bg` vocabulary list of §6.4", which still reads as the 10,000-entry list; it must be the 1,000-candidate list now used. Otherwise a target with a token ranked 1,001–10,000 counts as guessable but can never be recovered, which is the vacuous failure B2 removed.
+  - The draw of guessable targets needs a rule: either draw among guessable positions only, or redraw with `<id>|retry<r>` and count.
+  - §6.4 names the repository scope for `H-oracle` and `S-raw` only. State it for `H-bucket` as well, whose buckets otherwise come from the whole index.
+- **A5 (note).** For `text-plain`, a fully guessable 15-word run (every word in the top 1,000 `bg` words) is in practice almost only a `pool` sentence: target words otherwise come from the private 50,000-word vocabulary, and the public lists are the 300 common words plus pool sentences (§4.2). Under `H-oracle`, `pool` hashes are suppressed, so those targets end in `common-only` and `no-match`. Text `M-MD-2` under `H-oracle` will therefore be close to empty. Say so beside the figure.
+- **A6 (note).** The pilot batches all candidates of a step in one invocation. Queries used must still be counted as if sent one by one in candidate order, up to the first confirmed one, as the `M-MD-2` definition implies. Write that down so that batching does not change the reported query counts.
+
+**Recommendation for the owner: D12 (a), with A1, A2 and A3 fixed in the text.** Option (b), the whole index, is the faithful reading of the surface, but it costs 40 times as much for a context figure; take it only if the pilot, timed on realistic batches, shows it fits the run budget. Option (c) gives up the extension figure, and option (d) leaves the run budget unknowable.
+
+### 8.5 Other new problems
+
+- **A4 (should-fix).** With over-limit probe cells now "not measured", the §0 harness check "`H-oracle` short probes not all `rejected`" (an error condition, §8.2) could run on zero probes in a cell and pass vacuously. State that the check covers every accepted short probe and that a short-probe cell marked not measured is reported as such beside the check. Alternatively, keep the redraw limit as an error for the `L` ∈ {8, 16, 32} cells only, since they back a harness check.
+- The new status line says "no `tune` data may be generated under either version" until the owner decides. That is right, and it is consistent with §9: the pre-tune record must name draft-5's digest once draft-5 is frozen.
+- R22 (dictionary memory) is not amended and needs no protocol change; the pilot records peak RSS.
+
+### 8.6 Freeze position for draft-5
+
+**Not ready to freeze yet; ready after text fixes, with no further pass needed for them.** The fixes are A1 (required), A2, A3 and A4, plus D10's LF join and the `dev` re-measurement. The owner can decide D10–D12 now on the recommendations above. No verdict line, control or limit moves. V8's Sybil input set shrinks under D11, and the probe-redraw error is removed under D10. Both are context-level effects under D4 (a).
+
+| Command (this commit) | Outcome |
+| --- | --- |
+| `.venv/bin/python tools/validate.py` (main checkout's existing virtual environment; nothing installed) | **PASS** |
+| `.venv/bin/python tools/validate.py --links-all` | **PASS** |
+| `.venv/bin/python tools/check_hygiene.py` | **PASS** |
+
+---
+
+## 9. Confirmation pass (draft-5, `16e0e13`)
+
+Re-checked 2026-12-07 against commit `16e0e13` on branch `res2-amend-5` (`res2-leak-draft-5`), with this review's §8 (`7dc64d2`) merged in, on branch `res2-amend-5-confirm`. I read the whole diff from `84699f0` to `16e0e13` (author commits `2dad88c`, `d8a9609`, `75b8b31`, `16e0e13`) and the [§15 dispositions](../drafts/resolver-leakage-protocol.md#15-review-dispositions). Without changing anything, I also read the harness on implementation branch `res2-harness` @ `d7849c8` (`eval/res2/tr2/probes.py`, `tr2/corpus.py`, `tr2/gen.py`, `tr2/proto.py`, `eval/res2/README.md` R17, R19, R23–R27 and "Draft-5") and the harness lane's re-measurement note for draft-5 (harness `766fe3f`). I wrote none of the amendment. Nothing was generated or run apart from the digest arithmetic in §9.4.
+
+**Verdict: `ready to freeze`.** Every §8 item is resolved in the text. D13 and D14 are sound and match the harness. The `dev` table matches its source. Nothing blocks. Three bookkeeping points, none of which changes a rule, should be made in the freeze commit (§9.3).
+
+### 9.1 Status of each §8 item at `16e0e13`
+
+| Item (§8) | Status | Where checked |
+| --- | --- | --- |
+| D10 change 1: Go inner joins | **Resolved.** A segment whose intended stream ends in an inserted `;` is joined with LF, and only an inserted `;` that the extractor adds at the end of the probe is ignored. Explicit `;` and inner inserted `;` must match. The rule is Go-only. The harness does the same: `join` emits LF when the segment ends in an inserted `;` (`ends_inserted`, empty span), and `reextract_check` accepts exactly one extra trailing token, only when it is an inserted `;` | protocol §6.4 "Joining segments"; `tr2/probes.py` `join`, `reextract_check` |
+| D10 change 2: re-measure `dev` | **Resolved.** The table is filled; see §9.2 | §6.4 table |
+| A1 unbalanced extension probes | **Resolved, option (ii).** An unextractable candidate probe is skipped, counted and never confirmed. An unextractable baseline ends the trial as `probe-unextractable`. The opener consequence is stated | §6.4 A1 bullet, §5 `M-MD-2` reasons |
+| A2 direction of the repository-scope effect | **Resolved.** "The direction of the difference from a whole-index figure is not fixed", and the figure has the required label | §6.4 `M-MD-2` trial |
+| A3 (four points) | **Resolved.** (1) §5 now covers guessable targets only and says the all-targets figure is not computed. (2) "Guessable" is defined against the 1,000 candidates. (3) Eligible-position population draw. (4) `H-bucket` is scoped to the target repository | §5 `M-MD-2`; §6.4 |
+| A4 short-probe check on zero probes | **Resolved.** The check covers every accepted short probe, prints the count per cell, and prints "check not run in this cell" for a not-measured cell | §6.4 "Redraw limit" |
+| A5 text targets under `H-oracle` | **Resolved.** Note added | §6.4 A5 bullet |
+| A6 batched query counting | **Resolved.** Queries are counted as if sent singly, in candidate order | §6.4 A6 bullet |
+| Change-note qualifications | **Resolved.** V8's loss of `N_ev` = 10⁵ and the removed redraw error are stated as decision-rule changes | change note |
+| D11 limit wording | **Resolved.** The limit is stated for the run host (macOS 1 MiB including the environment) | §6.6 |
+| D12 option (b) condition | **Resolved** | §13 D12 |
+
+### 9.2 New since `84699f0`: D13, D14, the `dev` table and the wording items
+
+**D13, Go segments that start at an inserted `;` (R24): sound; option (a) is the right one.**
+- The problem is real. An inserted `;` has an empty span at the end of the token that triggered it ([extraction §4.3](../../spec/extraction.md#43-semicolon-insertion)). A segment that starts at one therefore begins at the line end with no trigger, so no join can reproduce that token.
+- Option (a) is a population rule, like the balanced-run rule. It keeps every submitted probe's stream identical to the index stream. Option (b) would submit a probe that lacks a token the index has, which is the k-gram defect §8.2 change 1 removed at segment ends. (a) is correct.
+- The harness matches the text. `ProbeMaker.starts` drops every start where any listed segment offset is an inserted `;`, using the same segment list as the balanced-run rule. That covers the whole probe, `pad`, `K`, `G`, and the `M-MD-2` `pad` and known context (README R24).
+- Note, no change needed: `M-MD-2` submits the known tokens as rendered text (README R27). When the window slides to start at an inserted `;`, that `;` is submitted as an explicit one. That is the same (class, text) and the same hash input ([extraction §7](../../spec/extraction.md#7-k-grams-and-hashing)), which is what the §6.4 comparison clause now says.
+
+**D14, short `pool` units (R17): sound.**
+- In `text-plain`, punctuation is a separator, so a sentence of 5–7 words is 5–7 tokens. That is below `k` = 8, and such a sentence gives `insufficient-tokens` ([text profile](../../profiles/text.md): `ok` is "at least k tokens"). The generator's sentence length is 5–20 words (`tr2/gen.py` `sentence`), so the short share is large enough to breach a 1% redraw limit, as the text says.
+- The harness matches the text. `tr2/corpus.py` keeps a `pool` unit whose status is `insufficient-tokens`, counts it as `belowK`, does not redraw it, and adds no hash from it.
+- It is consistent with §6.5. A padding unit is chosen by a catalogue entry that contains `h_m`, so a unit with no hash is never chosen, and no padding rule changes.
+
+**D6 settings.** The text common-word probability of 0.5 is the code value, and the harness applies it to text words through the same identifier slot (`tr2/proto.py` `P_COMMON_IDENT` = 500‰; `tr2/gen.py` `sentence` → `ident`). The two settings are listed under D6 for the owner, which is correct, because each changes the generator distribution.
+
+**`dev` table: matches its source.**
+- The draft-5 column (Go 39/33/26, Rust 40/40/38, TypeScript 40/40/24 of 40, `766fe3f`) and the strict draft-4 column (Go 15/20/9, Rust 13/2/1, TypeScript 7/2/1) are exactly the figures in the harness lane's re-measurement note.
+- The correction of the earlier R19 figures (re-extraction failures, not accepted / drawn) matches README R19.
+- The post-D13 Go figures (40/40, 40/40, 33/40 at `944b165` and `58498ff`) are in no committed harness file. The re-measurement note predicted 34/40 for padded positives, and the coordinator's ledger records the harness lane's correction to 33/40 at `58498ff` (2026-12-06). **I did not reproduce them**, because no local runs are allowed while M3 runs.
+- They are consistent with the table. Every remaining Go re-extraction failure was a start at an inserted `;` (1 and 7 in the positive cells), so 40/40 follows for both. The 7 padded rejections are the `pad`-k-gram rejections that R25 explains as a `dev` artefact.
+- Not a blocker: these are `dev` context figures, labelled with their commits, and "not measured" remains the per-cell fallback.
+
+**Wording items.** R23: one clause says a file with no balanced run is left out of the file draw. R27: tokens are compared by (class, text). Both are in §6.4, as certified. Read with the preceding (class, text) sentence, "every inserted `;` … must match exactly" now agrees with the harness. The README's remark that the harness is "looser than draft-5's wording" refers to the text before `16e0e13`.
+
+### 9.3 Bookkeeping for the freeze commit (not blocking)
+
+- The change note says the harness "found three problems … Each is an owner decision (D10–D14)". Five decisions now exist: R24 came from the re-measurement and R17 from the certification of the rulings. The count should say so.
+- §15's R19 row still says "boundary inserted `;` ignored for Go", which is the wording before the LF join.
+- "Open" and "pending" markers on D10–D14 and in §15 should record the adoption.
+- For the harness lane, not the protocol: the harness pins draft-5 by the SHA-256 of its file at `d8a9609` (`216ac787…`, which I re-computed from `git show d8a9609:…`). Later text commits and the freeze change the file, so `tr2/proto.py` needs the frozen digest before any non-`dev` stage. The README already says this.
+
+### 9.4 Digest procedure
+
+The rule (protocol header; [M3 evaluation protocol](../drafts/evaluation-protocol.md)) is: SHA-256 of the file's bytes with the 64 hex digits on the "Protocol digest (SHA-256, self-excluding)" line replaced by 64 zeros. Only that line is zeroed. Other quoted digests, such as draft-4's on the status line of draft-5, stay as they are. This is the harness's `protocol_digest` (`tr2/proto.py`, regex on that line, exactly one match required). Applied to the committed frozen files, it reproduces both earlier digests:
+
+| File | Embedded | Recomputed |
+| --- | --- | --- |
+| draft-3 at `f7d2158` | `a0c85f843590f031f0ba06ba7bbe2e4eeaeab9acd352bf3455d91bfbcc6d6ec0` | same |
+| draft-4 at `951af2e` (byte-identical at `8f85d2f`) | `dffd4952167ce53a5cd094aa12a6513f244fae496efc21f551c9444d0bdc6070` | same |
+
+| Command (this commit) | Outcome |
+| --- | --- |
+| `.venv/bin/python tools/validate.py` (main checkout's existing virtual environment; nothing installed) | **PASS** |
+| `.venv/bin/python tools/validate.py --links-all` | **PASS** |
+| `.venv/bin/python tools/check_hygiene.py` | **PASS** |
