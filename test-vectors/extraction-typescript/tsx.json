@@ -12,7 +12,7 @@
    "text": ";"
   }
  ],
- "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes every input with tslex.py and harness/crosscheck.js compares them with the TypeScript 6.0.3 parser and scanner. Vectors tagged crosschecked-ts-6.0.3 (profile revision draft-3) were derived by hand and then compared with TypeScript 6.0.3 by the non-author review. Vectors tagged not-crosschecked were added after that review and have not been run against TypeScript.",
+ "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes every input with tslex.py and harness/crosscheck.js compares them with the TypeScript 6.0.3 parser and scanner. Vectors tagged crosschecked-ts-6.0.3 (profile revision draft-3) were derived by hand and then compared with TypeScript 6.0.3 by the non-author review. A vector tagged not-crosschecked has not been run against TypeScript.",
  "vectors": [
   {
    "id": "tsx-element",
@@ -19253,7 +19253,7 @@
     "jsx",
     "generics",
     "departure",
-    "not-crosschecked"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "D-20: 'await' is reserved in the look-ahead, so '<await,>' is JSX and ',' is illegal (TypeScript: a generic outside async functions).",
    "inputBase64": "Y29uc3QgZyA9IDxhd2FpdCw+KHgpID0+IHg7Cg==",

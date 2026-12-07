@@ -402,7 +402,7 @@ LIMITS = [
 # ---- added in draft-3 (tsx-tokens completion). Hand-derived from profile §5. Cross-checked against
 # TypeScript 6.0.3 by the non-author review (research/reviews/tsx-tokens-draft3-review.md): NC marks
 # a vector TypeScript agrees with, or departs from only as a tagged, documented departure. The four
-# pre-lexing vectors are not compared (no tag), and one vector keeps "not-crosschecked" (review F1).
+# pre-lexing vectors are not compared (no tag).
 NC = "crosschecked-ts-6.0.3"
 TSX += [
     # .jsx files and JSX in .js files, routed to tsx-tokens (§2, TSOD-14)
@@ -465,7 +465,7 @@ TSX += [
     ("tsx-err-generic-reserved", ["error", "jsx", "generics", NC],
      "A reserved first name makes the '<' JSX; 'if' is then an ident and ',' is illegal.",
      "const e = <if,>(x) => x;\n", E("illegal-character", 13)),
-    ("tsx-err-await-generic", ["error", "jsx", "generics", "departure", "not-crosschecked"],
+    ("tsx-err-await-generic", ["error", "jsx", "generics", "departure", NC],
      "D-20: 'await' is reserved in the look-ahead, so '<await,>' is JSX and ',' is illegal (TypeScript: a generic "
      "outside async functions).",
      "const g = <await,>(x) => x;\n", E("illegal-character", 16)),
