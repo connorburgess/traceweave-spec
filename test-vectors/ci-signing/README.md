@@ -117,12 +117,12 @@ The expected outputs are written by `build_fixtures.py` from the values it chose
 - `release-published`: release event, two artifacts, release manifest and source, from a cross-repository reusable workflow pinned by `job_workflow_sha`;
 - `tag-push`: tag push, artifacts and release manifest.
 
-82 negative cases, at least one for every code:
+93 negative cases, at least one for every code. The eleven marked (f3) were added for review finding 3; each tests a rule no earlier case reached:
 
 | Code | n | Cases |
 | --- | --- | --- |
 | `duplicate-key` | 2 | `binding-duplicate-key`, `token-claims-duplicate-key` |
-| `ci-policy` | 8 | `policy-jwks-entry-without-key-material` (S1), `policy-key-sha256-not-the-key`, `policy-kid-names-two-keys`, `policy-modulus-under-2048-bits`, `policy-kty-not-rsa`, `policy-cross-repository-job-workflow-without-sha` (S3), `policy-ref-pattern-inner-wildcard` (S2), `policy-workflow-ref-with-ref-part` (S2) |
+| `ci-policy` | 11 | `policy-jwks-entry-without-key-material` (S1), `policy-key-sha256-not-the-key`, `policy-kid-names-two-keys`, `policy-modulus-under-2048-bits`, `policy-kty-not-rsa`, `policy-cross-repository-job-workflow-without-sha` (S3), `policy-ref-pattern-inner-wildcard` (S2), `policy-workflow-ref-with-ref-part` (S2), `policy-exponent-even` (f3), `policy-exponent-below-3` (f3), `policy-observed-to-before-from` (f3) |
 | `ci-binding-shape` | 8 | `binding-extra-member`, `binding-version-other`, `binding-provider-other`, `binding-signature-index-string`, `binding-key-sha256-uppercase`, `token-two-segments`, `token-padded-segments` (S8), `token-signature-segment-not-canonical` (S8) |
 | `ci-bundle-mismatch` | 7 | `bundle-sha256-other`, `statement-sha256-other`, `signature-index-out-of-range`, `key-sha256-other-key`, `signature-bit-flipped`, `signature-s-not-reduced`, `small-order-key` (N1) |
 | `ci-token-alg` | 9 | `header-alg-none`, `header-alg-hs256`, `header-member-jwk`, `-jku`, `-x5u`, `-x5c`, `-crit` (S8), `header-x5t-malformed`, `header-without-kid` |
@@ -139,8 +139,8 @@ The expected outputs are written by `build_fixtures.py` from the values it chose
 | `ci-event` | 7 | `event-pull-request`, `-pull-request-target`, `-workflow-run`, `-issue-comment`, `-pull-request-review`, `-pull-request-review-comment` (each listed by the policy and refused anyway), `event-not-listed` |
 | `ci-runner` | 1 | `runner-self-hosted` |
 | `ci-commit-mismatch` | 3 | `manifest-commit-not-token-sha`, `token-without-sha`, `release-manifest-commit-not-token-sha` |
-| `subject-mismatch` | 2 | `manifest-bytes-not-subject`, `artifact-bytes-not-subject` |
-| `ci-manifest-mismatch` | 7 | `manifest-symlink-followed`, `manifest-submodule-omitted` (S6), `manifest-blob-not-as-stored`, `manifest-tree-id-other` (N5), `manifest-filtered-entry-omitted`, `release-manifest-digest-other`, `release-manifest-tag-not-token-ref` |
+| `subject-mismatch` | 3 | `manifest-bytes-not-subject`, `artifact-bytes-not-subject`, `clone-only-rebuild-not-subject` (f3) |
+| `ci-manifest-mismatch` | 14 | `manifest-symlink-followed`, `manifest-submodule-omitted` (S6), `manifest-blob-not-as-stored`, `manifest-tree-id-other` (N5), `manifest-filtered-entry-omitted`, `release-manifest-digest-other`, `release-manifest-tag-not-token-ref`, `manifest-filter-lines-unsorted` (f3), `manifest-filter-line-duplicate` (f3), `manifest-filtered-without-filter` (f3), `release-record-name-not-asset-label` (f3), `release-record-length-mismatch` (f3), `release-records-missing-artifact` (f3), `release-records-extra-artifact` (f3) |
 
 ## Self-tests
 
@@ -149,7 +149,7 @@ The checker also runs:
   - RFC 8032 Ed25519 test 1, and its S + L malleation, which is refused.
   - An RSA signature that OpenSSL made with the test-only key (`keys/openssl-rsa-kat.json`), and OpenSSL's SubjectPublicKeyInfo digest.
   - The private key's consistency with the JWKS, and that every policy holds that key.
-- **Wrong implementations:** 22 plausible wrong verifiers must each disagree with at least one expected output:
+- **Wrong implementations:** 29 plausible wrong verifiers must each disagree with at least one expected output:
   - S reduced mod L; no small-order check;
   - an open JWS header; padding accepted; an any-of array audience;
   - a trusted producer JWKS;
@@ -162,7 +162,8 @@ The checker also runs:
   - symlinks followed; a filtered manifest rebuilt without its filter;
   - a mismatched `x5t` ignored; the release tag not compared with the token's ref;
   - the last policy entry's code reported instead of the first's;
-  - time evidence outside the bound bundle allowed to refuse.
+  - time evidence outside the bound bundle allowed to refuse;
+  - for review finding 3: a release record's label, length or completeness unchecked; a policy `e` that is even or below 3 accepted; `observedTo` before `observedFrom` accepted; a lenient filter header; a clone-only rebuild not hashed against the subject. Each is caught only by its finding-3 case.
 - **Drift:**
   - Every code is named in the design, or for `subject-mismatch` in the registration spec, and the design names no `ci-` code the checker lacks.
   - Every code has a negative.

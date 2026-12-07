@@ -1,0 +1,26 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "change": "first record's length + 1",
+  "description": "A release record's length is one more than the supplied artifact's bytes; its digest is right.",
+  "design": "§1.3; §2.4 step 6.4; review finding 3",
+  "expected": {
+    "ciIdentity": "ci-manifest-mismatch",
+    "reportVersion": "traceweave-ci-signing-report-draft-1"
+  },
+  "inputs": {
+    "artifacts": {
+      "traceweave-1.2.0-checksums.txt": "artifacts/Traceweave 1.2.0 Checksums.TXT",
+      "traceweave-1.2.0-linux-amd64.tar.gz": "artifacts/traceweave-1.2.0-linux-amd64.tar.gz"
+    },
+    "binding": "cases/negative/release-record-length-mismatch.binding.json",
+    "bundle": "records/invalid/release-record-length-mismatch.bundle.json",
+    "manifests": {
+      "release-manifest": "records/invalid/release-record-length-mismatch.release-manifest"
+    },
+    "policy": "policies/release.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

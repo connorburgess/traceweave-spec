@@ -77,6 +77,11 @@ REQUIRED_NEGATIVES = {
     # rulings on the design gaps: x5t, OR-combined entries, the release tag, filtered manifests, in-run time evidence
     "header-x5t-mismatch", "header-x5t-malformed", "two-entries-first-entry-code", "two-entries-first-entry-code-reversed",
     "release-manifest-tag-not-token-ref", "manifest-filtered-entry-omitted",
+    # review finding 3: rules no earlier case tested
+    "release-record-name-not-asset-label", "release-record-length-mismatch", "release-records-missing-artifact",
+    "release-records-extra-artifact", "policy-exponent-even", "policy-exponent-below-3", "policy-observed-to-before-from",
+    "manifest-filter-lines-unsorted", "manifest-filter-line-duplicate", "manifest-filtered-without-filter",
+    "clone-only-rebuild-not-subject",
 }
 REQUIRED_POSITIVES = {"commit-push", "release-published", "tag-push", "commit-push-key-first-seen-late",
                       "commit-push-key-last-seen-early", "commit-push-header-x5t", "commit-push-header-x5t-not-pinned",
@@ -312,7 +317,7 @@ def rsa_numbers(jwk: dict, wrong: set) -> tuple[int, int]:
     n, e = int.from_bytes(n_raw, "big"), int.from_bytes(e_raw, "big")
     if n.bit_length() < 2048:
         raise Refused("ci-policy", f"modulus of {jwk.get('kid')!r} has {n.bit_length()} bits; at least 2048 are required")
-    if e < 3 or e % 2 == 0:
+    if (e < 3 or e % 2 == 0) and "exponent-unchecked" not in wrong:
         raise Refused("ci-policy", "public exponent must be odd and at least 3")
     return n, e
 
@@ -382,7 +387,7 @@ def read_policy(policy, wrong: set) -> list[dict]:
                 start, end = epoch(jwk["observedFrom"]), epoch(jwk["observedTo"])
             except ValueError as err:
                 raise Refused("ci-policy", str(err))
-            if end < start:
+            if end < start and "observed-order-unchecked" not in wrong:
                 raise Refused("ci-policy", "observedTo is before observedFrom")
             if jwk["kid"] in keys and keys[jwk["kid"]]["sha"] != digest:
                 raise Refused("ci-policy", f"kid {jwk['kid']!r} names two different keys")
@@ -568,7 +573,7 @@ def check_claims(claims: dict, entry: dict, key: dict, signature: bytes, max_lif
 
 # ---------------------------------------------------------------- step 6: manifests and the git object store
 
-def parse_tree_manifest(data: bytes) -> dict:
+def parse_tree_manifest(data: bytes, wrong: frozenset | set = frozenset()) -> dict:
     """Strict reader for traceweave-git-tree-manifest-v1 (design section 1.2). Raises ValueError."""
     head, blank, body = data.partition(b"\n\n")
     lines = head.split(b"\n")
@@ -586,9 +591,9 @@ def parse_tree_manifest(data: bytes) -> dict:
         pass
     elif lines[4] == b"paths filtered" and filters:
         if not all(lines[5 + i].startswith(b"filter ") and f and b"\x00" not in f and not f.startswith(b"/")
-                   for i, f in enumerate(filters)) or filters != sorted(set(filters)):
+                   for i, f in enumerate(filters)) or (filters != sorted(set(filters)) and "filter-header-lenient" not in wrong):
             raise ValueError("filter lines are non-empty, relative, unique and sorted by raw bytes")
-    else:
+    elif not (lines[4] == b"paths filtered" and "filter-header-lenient" in wrong):
         raise ValueError("paths")
     fields["filters"] = filters
     if body and not body.endswith(b"\x00"):
@@ -730,11 +735,12 @@ def check_subjects(subjects, claims, manifests: dict, artifacts: dict, store, wr
         if claims.get("ref") != "refs/tags/" + release["tag"] and "release-tag-ignored" not in wrong:
             raise Refused("ci-manifest-mismatch", "the release manifest's tag is not the token's ref")
         listed = set(names) - {"release-manifest", "git-tree-manifest"}
-        if set(release["records"]) != listed:
+        if set(release["records"]) != listed and not ("records-subset" in wrong and set(release["records"]) <= listed):
             raise Refused("ci-manifest-mismatch", "the release manifest does not list exactly the artifact subjects")
         for name, record in release["records"].items():
-            if record["sha256"] != digests[name] or subject_label(record["asset"]) != name \
-                    or (name in artifacts and len(artifacts[name]) != record["length"]):
+            if record["sha256"] != digests.get(name) \
+                    or (subject_label(record["asset"]) != name and "release-label-unchecked" not in wrong) \
+                    or (name in artifacts and len(artifacts[name]) != record["length"] and "release-length-unchecked" not in wrong):
                 raise Refused("ci-manifest-mismatch", f"release manifest record {name!r} disagrees with its subject")
     elif names == ["git-tree-manifest"]:
         mode = "commit"
@@ -748,7 +754,7 @@ def check_subjects(subjects, claims, manifests: dict, artifacts: dict, store, wr
     header = {"filters": []}
     if manifest is not None:
         try:
-            header = parse_tree_manifest(manifest)
+            header = parse_tree_manifest(manifest, wrong)
         except ValueError as e:
             raise Refused("ci-manifest-mismatch", f"tree manifest: {e}")
         if header["commit"] != sha:
@@ -759,7 +765,7 @@ def check_subjects(subjects, claims, manifests: dict, artifacts: dict, store, wr
         rebuilt = rebuild_manifest(store, sha, wrong, header["filters"])
     except (ValueError, KeyError) as e:
         raise Refused("ci-manifest-mismatch", f"cannot rebuild at {sha}: {e}")
-    if manifest is None and hashlib.sha256(rebuilt).hexdigest() != digests["git-tree-manifest"]:
+    if manifest is None and hashlib.sha256(rebuilt).hexdigest() != digests["git-tree-manifest"] and "clone-only-unchecked" not in wrong:
         raise Refused("subject-mismatch", "the rebuilt manifest is not the subject")
     if manifest is not None and rebuilt != manifest:
         raise Refused("ci-manifest-mismatch", "the manifest differs from the one rebuilt from the clone")
@@ -928,6 +934,14 @@ WRONG_IMPLEMENTATIONS = {
     "release-tag-ignored": "does not compare the release manifest's tag with the token's ref",
     "or-last-code": "reports the last entry's code when no ciIdentities entry passes",
     "separate-evidence-refuses": "lets time evidence outside the bound bundle refuse the key window",
+    # review finding 3
+    "release-label-unchecked": "does not check that a release record's subject name is its asset name's label",
+    "release-length-unchecked": "does not compare a release record's length with the supplied artifact bytes",
+    "records-subset": "accepts release records that leave out an artifact subject",
+    "exponent-unchecked": "accepts a policy key whose e is even or below 3",
+    "observed-order-unchecked": "accepts observedTo before observedFrom",
+    "filter-header-lenient": "accepts unsorted or duplicate filter lines, or paths filtered with none",
+    "clone-only-unchecked": "does not hash a clone-only rebuild against the subject",
 }
 
 
