@@ -1,6 +1,6 @@
 # Traceweave implementation repository plan
 
-Status: **adopted 2026-11-22 with the decisions recorded below.** Revised after the [independent review](../research/reviews/roadmap-v2-review.md). The implementation repository exists locally only, at `<implementation repo>`, with no remote. (That was the state on 2026-11-22. Since 2026-11-23 the implementation repository has a GitHub remote, whose `main` commits the [roadmap](../ROADMAP.md) cites; this plan's text is otherwise unchanged.) Companion: the [roadmap](../ROADMAP.md), whose gate IDs (M1.4, M2.1, …) are referenced below.
+Status: **adopted 2026-11-22 with the decisions recorded below.** Revised after the [independent review](../research/reviews/roadmap-v2-review.md). The implementation repository exists locally only, at `<implementation repo>`, with no remote. (That was the state on 2026-11-22. Since 2026-11-23 the implementation repository has a private GitHub remote, whose `main` commits the [roadmap](../ROADMAP.md) cites; this plan's text is otherwise unchanged.) Companion: the [roadmap](../ROADMAP.md), whose gate IDs (M1.4, M2.1, …) are referenced below.
 
 ## Decisions recorded
 
