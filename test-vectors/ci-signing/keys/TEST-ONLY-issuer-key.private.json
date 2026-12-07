@@ -1,0 +1,10 @@
+{
+  "d": "EBCPRSGygLHN6Q3IHLlUYp_llAT_gVDgRLKIGWvSSTH-p-Ps2MZliycrfN-GdA_usLO4Q6pVxYqpw0IRdh_wUmSX3T2JzD04h8Bl6_h07g7a8ZvY9d5yHqOoCa-aGbhW2_BN_-UvWfiD5KcufQa7B21xehTwdvt2TJdP1AHgKYzdemsNazUakbtb4aAPegBDsDhcK1ruzauPM6TKp2JlpxEDTXeyh9RY9QRZN9lT_9hb0oYCWGopHHlK_GPiObuj2EyExjiBI3FUMwHHpT_fNJO54Er3o9zQ8JXl74wfAaNTU7JOv1Lu8sxK144saLdbusFvJ89sT6OIk9fAsYAouw",
+  "e": "AQAB",
+  "kid": "TEST-ONLY-ci1-issuer-key-1",
+  "kty": "RSA",
+  "n": "q8rr9Rib_kImggYFqQyOm5zXdOxTjqWGd6B1dgYLcjzFqRi9LE82jm5DYU7705IWX-JMdXzwBFzJ1tjzyiwr9ULTO_sH3V8rAM_CsaweGO3O7-4P0dvd4DO9-QJPNpfy-o47MwhCogc4i6WnKNdhBa4KDBbp9kOZU5crb3TSlzjuXv5ChK035IShKEV1C9dMVWd-MF6FsadCL_yI1CQ5mBQ7wzNiNJDk1DUZNT7qO0UbC1yVOcbBK4KzSmcGZkn3PzXJ9F-n5MR4JE1DjZZ1ihbyrwqCi2w96awDXFkFyVWlwUCLruHj6y9g0kr70bQD88UmP0TtbHutGKfDF2pj8Q",
+  "notice": "TEST ONLY. This RSA key was generated deterministically from a public label to sign the CI.1 fixtures. It is not, and never was, a GitHub key. Never trust it for anything.",
+  "p": "5OFPUaixXcqKmMh4LQgQUYJI5fX83-5dA3UbrjQ0rHFMF9TnnrhPikSxkerG_hP1cLeZulEU3DzgJT7dFMiPMlCYRzsypphMA6nGpwdXabFEMr6iHSbCc3x8ayhSDdI6hWhUYF-hcd-7wVlSnXmGxow2UAbyF8kPySzGmzci0Ps",
+  "q": "wCX19cxm4Zs-SJQaWLM7Dm_zXXzQy9rK4y2VrDrC__wAFB713AZ77VUVMtyAaJXTOCtKg-v-oOFARFSlN1QsswOx6ckvCXJL5jBhnawB6i5KreSNEyFZc1CkOKGNGK7OObkTf_nctA5IN0dNda3BqIDYFnnhq0IOqr2aac19AwM"
+}

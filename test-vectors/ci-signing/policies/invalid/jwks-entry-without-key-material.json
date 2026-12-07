@@ -1,0 +1,33 @@
+{
+  "ciIdentities": [
+    {
+      "events": [
+        "push"
+      ],
+      "issuer": "https://token.actions.githubusercontent.com",
+      "jobWorkflowRefs": [],
+      "jobWorkflowShas": [],
+      "jwks": [
+        {
+          "keySha256": "f1ef154c977a140f3ede79fe2d34b6b874b44199bf2b3cbeae891c686de9f4df",
+          "kid": "TEST-ONLY-ci1-issuer-key-1",
+          "kty": "RSA",
+          "observedFrom": "2026-12-01T00:00:00Z",
+          "observedTo": "2026-12-31T00:00:00Z"
+        }
+      ],
+      "maxTokenLifetimeSeconds": 3600,
+      "refs": [
+        "refs/heads/main"
+      ],
+      "repositoryId": "200002",
+      "repositoryOwnerId": "100001",
+      "runnerEnvironments": [
+        "github-hosted"
+      ],
+      "workflowRefs": [
+        "example-org/example-repo/.github/workflows/traceweave-sign-v1.yml"
+      ]
+    }
+  ]
+}

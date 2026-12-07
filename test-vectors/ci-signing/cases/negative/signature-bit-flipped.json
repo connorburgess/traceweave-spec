@@ -1,0 +1,23 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "change": "one bit of the Ed25519 signature flipped",
+  "description": "The bound signature does not verify. The token names the altered signature, so only step 1 fails.",
+  "design": "§2.4 step 1",
+  "expected": {
+    "ciIdentity": "ci-bundle-mismatch",
+    "reportVersion": "traceweave-ci-signing-report-draft-1"
+  },
+  "inputs": {
+    "artifacts": {},
+    "binding": "cases/negative/signature-bit-flipped.binding.json",
+    "bundle": "records/invalid/signature-bit-flipped.bundle.json",
+    "manifests": {
+      "git-tree-manifest": "records/commit-push.git-tree-manifest"
+    },
+    "policy": "policies/commit.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

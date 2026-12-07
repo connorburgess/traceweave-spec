@@ -1,0 +1,26 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "change": "checksums artifact replaced",
+  "description": "A supplied artifact's bytes do not hash to its subject.",
+  "design": "§2.4 step 6 (draft-5 step 6)",
+  "expected": {
+    "ciIdentity": "subject-mismatch",
+    "reportVersion": "traceweave-ci-signing-report-draft-1"
+  },
+  "inputs": {
+    "artifacts": {
+      "traceweave-1.2.0-checksums.txt": "artifacts/invalid/replaced-checksums.txt",
+      "traceweave-1.2.0-linux-amd64.tar.gz": "artifacts/traceweave-1.2.0-linux-amd64.tar.gz"
+    },
+    "binding": "cases/negative/artifact-bytes-not-subject.binding.json",
+    "bundle": "records/tag-push.bundle.json",
+    "manifests": {
+      "release-manifest": "records/tag-push.release-manifest"
+    },
+    "policy": "policies/release.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

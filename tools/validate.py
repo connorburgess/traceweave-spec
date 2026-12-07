@@ -129,10 +129,35 @@ VECTOR_CHECKERS = (
     ("release requirement negative oracles", ("tests/test_release_requirements.py",)),
     ("release time-policy negative boundaries", ("tools/check_release_boundaries.py",)),
     ("GitHub Actions JWKS archive (CI.7)", ("tools/jwks_archive.py", "check")),
+    ("CI signing binding and manifest fixtures (CI.1, proposed; with self-tests)",
+     ("test-vectors/ci-signing/check_ci_signing.py",)),
     ("README claim map (M5.2 / TW-07)", ("tools/check_readme_claims.py",)),
     ("requirement maps (M1.5 / M5.1) and registration item map (M1.1)", ("tools/check_requirement_map.py",)),
 )
 PROMOTED_SCHEMAS = ("catalogue", "report", "record", "review-packet", "candidate-generation")
+
+
+def check_ci_signing_schemas():
+    """Proposed CI.1 schemas: every positive case's binding and policy validates; every
+    binding-* negative (a fault in the binding object itself) does not. The checker does the rest."""
+    directory = ROOT / "test-vectors" / "ci-signing"
+    validators = {
+        name: Draft202012Validator(read_json(ROOT / "schemas" / f"ci-{name}.schema.json"), format_checker=FormatChecker())
+        for name in ("binding", "policy")
+    }
+    index = read_json(directory / "cases" / "index.json")
+    for kind in ("positive", "negative"):
+        for name in index[kind]:
+            case = read_json(directory / "cases" / kind / f"{name}.json")
+            code = case["expected"]["ciIdentity"]
+            binding_valid = validators["binding"].is_valid(read_json(directory / case["inputs"]["binding"])) \
+                if code != "duplicate-key" else None
+            if kind == "positive":
+                validators["policy"].validate(read_json(directory / case["inputs"]["policy"]))
+                if not binding_valid:
+                    raise ValueError(f"CI signing case {name}: binding does not match schemas/ci-binding.schema.json")
+            elif code == "ci-binding-shape" and name.startswith("binding-") and binding_valid:
+                raise ValueError(f"CI signing case {name}: a malformed binding passes schemas/ci-binding.schema.json")
 
 
 def run_checker(arguments, cwd=ROOT):
@@ -187,6 +212,7 @@ def validate_repository(run_checkers=True):
         if actual != vector["expectedUtf8"].encode("utf-8"):
             raise ValueError("DSSE PAE vector mismatch")
     check_promoted_schemas()
+    check_ci_signing_schemas()
     check_links()
     if run_checkers:
         check_vector_checkers()
@@ -198,5 +224,5 @@ if __name__ == "__main__":
         print("PASS: local Markdown links in every Markdown file")
         raise SystemExit(0)
     validate_repository()
-    print("PASS: draft schemas, synthetic examples, fixture digests, commitment and DSSE framing vectors, local links, promoted schemas and vector checkers")
+    print("PASS: draft schemas, proposed CI signing schemas, synthetic examples, fixture digests, commitment and DSSE framing vectors, local links, promoted schemas and vector checkers")
     print("No signature, timestamp authority, fingerprint detector, or rights claim was verified.")

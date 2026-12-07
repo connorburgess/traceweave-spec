@@ -1,0 +1,23 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "change": "vendor/lib record dropped",
+  "description": "The manifest leaves out the submodule's gitlink record.",
+  "design": "§1.2 modes; review S6",
+  "expected": {
+    "ciIdentity": "ci-manifest-mismatch",
+    "reportVersion": "traceweave-ci-signing-report-draft-1"
+  },
+  "inputs": {
+    "artifacts": {},
+    "binding": "cases/negative/manifest-submodule-omitted.binding.json",
+    "bundle": "records/invalid/manifest-submodule-omitted.bundle.json",
+    "manifests": {
+      "git-tree-manifest": "records/invalid/manifest-submodule-omitted.git-tree-manifest"
+    },
+    "policy": "policies/commit.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

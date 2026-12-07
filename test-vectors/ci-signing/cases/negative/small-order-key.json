@@ -1,0 +1,23 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "change": "public key and signature replaced",
+  "description": "The bundle's key is the identity point and the signature is R = identity, S = 0, which a verifier without the small-order check accepts for any message (review N1).",
+  "design": "§2.4 step 1; registration §10.1; review N1",
+  "expected": {
+    "ciIdentity": "ci-bundle-mismatch",
+    "reportVersion": "traceweave-ci-signing-report-draft-1"
+  },
+  "inputs": {
+    "artifacts": {},
+    "binding": "cases/negative/small-order-key.binding.json",
+    "bundle": "records/invalid/small-order-key.bundle.json",
+    "manifests": {
+      "git-tree-manifest": "records/commit-push.git-tree-manifest"
+    },
+    "policy": "policies/commit.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

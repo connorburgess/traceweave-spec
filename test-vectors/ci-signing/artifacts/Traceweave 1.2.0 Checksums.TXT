@@ -1,0 +1,1 @@
+TEST-ONLY synthetic checksums file

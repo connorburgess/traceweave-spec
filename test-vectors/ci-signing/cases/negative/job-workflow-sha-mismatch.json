@@ -1,0 +1,27 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "change": "job_workflow_sha of another commit",
+  "description": "job_workflow_sha is not the pinned reusable-workflow commit.",
+  "design": "§2.4 step 5; review S3, N6",
+  "expected": {
+    "ciIdentity": "ci-workflow",
+    "reportVersion": "traceweave-ci-signing-report-draft-1"
+  },
+  "inputs": {
+    "artifacts": {
+      "traceweave-1.2.0-checksums.txt": "artifacts/Traceweave 1.2.0 Checksums.TXT",
+      "traceweave-1.2.0-linux-amd64.tar.gz": "artifacts/traceweave-1.2.0-linux-amd64.tar.gz"
+    },
+    "binding": "cases/negative/job-workflow-sha-mismatch.binding.json",
+    "bundle": "records/release-published.bundle.json",
+    "manifests": {
+      "git-tree-manifest": "records/release-commit.git-tree-manifest",
+      "release-manifest": "records/release-published.release-manifest"
+    },
+    "policy": "policies/release.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}
