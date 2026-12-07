@@ -24,7 +24,12 @@ listings) and manifest-proposal-ts-py.json (pool snapshot, walk order, pinned re
   a position linked to an earlier accepted one is rejected and the walk continues. The accepted and rejected
   positions within the counted positions equal LINKED_V2 below. Positions after the counted ones (walk 36 onward)
   have no pinned facts, so the walk cannot be completed here.
-Rule 7 (compiled-sibling) is the narrowed form: source siblings only, no declaration siblings.
+- R-CONTINUE: the walk continued from position 36 with the provisional facts of ts-v2-walk-36-55.json (licence by
+  GitHub's detection), until 24 acceptances; the added positions equal CONTINUED_V2, and the coverage figures of
+  section 3.4 for the resulting provisional split, per profile and per extension group, equal FLOOR_CONTINUED_V2.
+Rule 7 (compiled-sibling) includes declaration siblings (s.d.ts, s.d.mts, s.d.cts). A package.json below the
+repository root whose private field is true contributes no name (section 4.1 rule 1, version 2); the root
+package.json always does.
 """
 import copy
 import hashlib
@@ -42,13 +47,21 @@ TSX_TOKENS = (".tsx", ".jsx", ".js", ".mjs", ".cjs")  # TSOD-14 / TSOD-1 (revise
 FLOOR_MIN_FILES, FLOOR_MIN_GROUPS, FLOOR_MIN_SHARE_PERCENT = 10, 6, 20
 
 # The recomputed walk: positions accepted under version 2, before dependency links.
-ACCEPTED_V2 = [1, 2, 3, 4, 5, 7, 10, 11, 13, 14, 16, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32]
+ACCEPTED_V2 = [1, 3, 4, 5, 7, 10, 11, 13, 14, 16, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 34]
 # split -> (groups with >= 10 tsx-tokens paths, groups, tsx-tokens paths, all eligible paths)
-FLOOR_V2 = {"held-out": (9, 12, 847, 2852), "tuning": (7, 12, 986, 2264)}
+FLOOR_V2 = {"held-out": (9, 12, 844, 2849), "tuning": (7, 12, 967, 2814)}
 # The walk with dependency links (section 4.1 rule 1), within positions 1..35: accepted, and rejected as dependency-linked.
-LINKED_V2 = {"accepted": [1, 2, 3, 4, 5, 7, 16, 17, 21, 24, 27, 28, 32, 34, 35],
-             "rejected": [10, 11, 13, 14, 18, 22, 23, 25, 26, 29, 30]}
+LINKED_V2 = {"accepted": [1, 3, 4, 5, 7, 10, 11, 13, 14, 16, 17, 21, 23, 24, 25, 26, 27, 28, 32, 34, 35],
+             "rejected": [18, 22, 29, 30]}
 REPLACEMENT_LIMIT = 8
+CONTINUED_V2 = [37, 39, 40]
+GROUPS = {"tsx-tokens": TSX_TOKENS, "TSX/JSX": (".tsx", ".jsx"), "JavaScript": (".js", ".mjs", ".cjs")}
+# split -> group -> (groups with >= 10 paths of the group, its paths, all eligible paths), for the continued walk
+FLOOR_CONTINUED_V2 = {
+    "held-out": {"tsx-tokens": (10, 1248, 3302), "TSX/JSX": (9, 1006, 3302), "JavaScript": (5, 242, 3302)},
+    "tuning": {"tsx-tokens": (7, 1199, 3888), "TSX/JSX": (5, 1100, 3888), "JavaScript": (3, 99, 3888)},
+}
+ALLOWED_GITHUB_LICENCES = {"MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "Zlib", "0BSD", "Unlicense"}
 
 
 class Invalid(Exception):
@@ -100,9 +113,56 @@ def linked(deps, x, y):
     """Section 4.1 rule 1, symmetric: a dependency key of one side equals a package name of the other."""
     if x not in deps or y not in deps:
         raise Invalid("R-LINKS", f"no dependency facts for walk position {x if x not in deps else y}")
-    names = lambda pos: {n["name"] for n in deps[pos]["names"]}
+    names = lambda pos: {n["name"] for n in deps[pos]["names"] if not (n["private"] and n["path"] != "package.json")}
     keys = lambda pos: set(deps[pos]["dependencyKeys"])
     return bool(keys(x) & names(y) or keys(y) & names(x))
+
+
+def continue_walk(m, deps, accepted, cont):
+    """Walk from position 36 with the provisional facts; licence by GitHub's detection (provisional)."""
+    sel = m["selection"]
+    pool = sorted(m["pools"][LANGUAGE], key=lambda p: order_key(sel["orderSalt"], p["fullName"]))
+    owners = {pool[a - 1]["owner"].lower() for a in accepted}
+    by_pos = {c["position"]: c for c in cont["positions"]}
+    acc, added = list(accepted), []
+    for pos in range(36, len(pool) + 1):
+        if len(acc) == sel["targetPerLanguage"]:
+            break
+        if pos not in by_pos:
+            raise Invalid("R-CONTINUE", f"continued walk needs position {pos}, which has no provisional facts")
+        c, p = by_pos[pos], pool[pos - 1]
+        if c["fullName"] != p["fullName"]:
+            raise Invalid("R-CONTINUE", f"position {pos} is {p['fullName']}, not {c['fullName']}")
+        owner = p["owner"].lower()
+        if (owner in m["exclusions"]["excludedOwners"] or sel["listMarker"] in p["name"].lower()
+                or any(sel["listMarker"] in t.lower() for t in p["topics"]) or owner in owners):
+            continue
+        if c["githubDetectedLicence"] not in ALLOWED_GITHUB_LICENCES:
+            continue
+        v2 = c["version2"]
+        if v2["eligiblePathCount"] < sel["minEligiblePaths"] or v2["eligiblePathBytes"] > sel["maxEligiblePathBytes"]:
+            continue
+        deps[pos] = c
+        if any(linked(deps, a, pos) for a in acc):
+            continue
+        acc.append(pos)
+        added.append(pos)
+        owners.add(owner)
+    return acc, added
+
+
+def group_floor(m, ext_by_pos, total_by_pos, name_by_pos, accepted):
+    salt = m["split"]["salt"]
+    groups = sorted(accepted, key=lambda pos: vm.split_key(salt, LANGUAGE, name_by_pos[pos].split("/")[0]))
+    half = len(groups) // 2
+    out = {}
+    for split, members in (("held-out", groups[:half]), ("tuning", groups[half:])):
+        total = sum(total_by_pos[p] for p in members)
+        out[split] = {}
+        for g, exts in GROUPS.items():
+            v = [sum(ext_by_pos[p][e] for e in exts) for p in members]
+            out[split][g] = (sum(1 for x in v if x >= FLOOR_MIN_FILES), sum(v), total)
+    return out
 
 
 def floor(counts, m, accepted):
@@ -119,7 +179,7 @@ def floor(counts, m, accepted):
     return out, rows
 
 
-def verify(counts, m, dep_doc=None):
+def verify(counts, m, dep_doc=None, cont=None):
     walk = m["walks"][LANGUAGE]
     for i, c in enumerate(counts["positions"], 1):
         if c["position"] != i or i > len(walk):
@@ -152,16 +212,32 @@ def verify(counts, m, dep_doc=None):
         links = {"accepted": acc, "rejected": rej}
         if links != LINKED_V2:
             raise Invalid("R-LINKS", f"walk with dependency links {links}, expected {LINKED_V2}")
+        if cont is not None:
+            full, added = continue_walk(m, deps, acc, cont)
+            if added != CONTINUED_V2:
+                raise Invalid("R-CONTINUE", f"continued walk adds {added}, expected {CONTINUED_V2}")
+            ext = {c["position"]: c["version2"]["byExtension"] for c in counts["positions"] + cont["positions"]}
+            tot = {c["position"]: c["version2"]["eligiblePathCount"] for c in counts["positions"] + cont["positions"]}
+            nm = {c["position"]: c["fullName"] for c in counts["positions"] + cont["positions"]}
+            gf = group_floor(m, ext, tot, nm, full)
+            if gf != FLOOR_CONTINUED_V2:
+                raise Invalid("R-CONTINUE", f"continued coverage {gf}, expected {FLOOR_CONTINUED_V2}")
+            links["continued"], links["floor"] = full, gf
     return accepted, figures, rows, links
 
 
-def mutations(counts, m, dep_doc):
-    def mut(name, code, fn, dfn=None):
-        c, mm, dd = copy.deepcopy(counts), copy.deepcopy(m), copy.deepcopy(dep_doc)
+def mutations(counts, m, dep_doc, cont):
+    def mut(name, code, fn, dfn=None, cfn=None):
+        c, mm, dd, cc = copy.deepcopy(counts), copy.deepcopy(m), copy.deepcopy(dep_doc), copy.deepcopy(cont)
         fn(c, mm)
         if dfn:
             dfn(dd)
-        return name, code, c, mm, dd
+        if cfn:
+            cfn(cc)
+        return name, code, c, mm, dd, cc
+
+    def cpos(cc, n):
+        return next(d for d in cc["positions"] if d["position"] == n)
 
     def dpos(dd, n):
         return next(d for d in dd["positions"] if d["position"] == n)
@@ -174,10 +250,10 @@ def mutations(counts, m, dep_doc):
         v["byExtension"][".jsx"] -= 1
         v["eligiblePathCount"] -= 1
 
-    def postcss_down(c, _):
+    def postcss_up(c, _):
         v = pos(c, 2)["version2"]
-        v["byExtension"][".js"] -= 23
-        v["eligiblePathCount"] -= 23
+        v["byExtension"][".js"] += 23
+        v["eligiblePathCount"] += 23
 
     def fewer_tsx(c, _):
         v = pos(c, 14)["version2"]
@@ -190,16 +266,22 @@ def mutations(counts, m, dep_doc):
     yield mut("version-1 count changed", "R-V1", lambda c, _: pos(c, 1)["version1"].update(eligiblePathCount=12))
     yield mut("extension counts do not sum", "R-SUM", lambda c, _: pos(c, 5)["version2"]["byExtension"].update({".tsx": 99}))
     yield mut("catppuccin one path short", "R-WALK", bump_catppuccin_down)
-    yield mut("postcss counted with the declaration clause", "R-WALK", postcss_down)
+    yield mut("postcss counted without the declaration clause", "R-WALK", postcss_up)
     yield mut("byte limit lowered", "R-WALK", lambda _, mm: mm["selection"].update(maxEligiblePathBytes=4_000_000))
     yield mut("tsx moved to ts", "R-FLOOR", fewer_tsx)
     yield mut("walk truncated", "R-WALK", lambda c, _: c.update(positions=c["positions"][:30]))
-    yield mut("postcss link removed from vitepress", "R-LINKS", lambda c, _: None,
-              lambda dd: dpos(dd, 10)["dependencyKeys"].remove("postcss"))
-    yield mut("postcss package renamed", "R-LINKS", lambda c, _: None,
-              lambda dd: dpos(dd, 2)["names"][0].update(name="postcss-renamed"))
+    yield mut("msw link removed from bulletproof-react", "R-LINKS", lambda c, _: None,
+              lambda dd: dpos(dd, 18)["dependencyKeys"].remove("msw"))
+    yield mut("private vite package counted as published", "R-LINKS", lambda c, _: None,
+              lambda dd: next(n for n in dpos(dd, 14)["names"] if n["name"] == "vite").update(private=False))
     yield mut("dependency facts missing for a position", "R-LINKS", lambda c, _: None,
               lambda dd: dd["positions"].remove(dpos(dd, 24)))
+    yield mut("root private zustand left out of names", "R-CONTINUE", lambda c, _: None, None,
+              lambda cc: cpos(cc, 38)["names"][0].update(path="sub/package.json"))
+    yield mut("naive-ui licence unclassified", "R-CONTINUE", lambda c, _: None, None,
+              lambda cc: cpos(cc, 39).update(githubDetectedLicence="NOASSERTION"))
+    yield mut("lx-music-mobile tsx moved to ts", "R-CONTINUE", lambda c, _: None, None,
+              lambda cc: cpos(cc, 40)["version2"]["byExtension"].update({".tsx": 0}))
 
 
 def main(argv):
@@ -217,19 +299,20 @@ def main(argv):
         m = json.loads(mpath.read_text(encoding="utf-8"))
         dpath = Path(args[2]) if len(args) > 2 else HERE / "ts-v2-dependency-facts.json"
         dep_doc = json.loads(dpath.read_text(encoding="utf-8"))
+        cont = json.loads((HERE / "ts-v2-walk-36-55.json").read_text(encoding="utf-8"))
     except (OSError, ValueError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 2
     try:
-        accepted, figures, rows, links = verify(counts, m, dep_doc)
+        accepted, figures, rows, links = verify(counts, m, dep_doc, cont)
     except Invalid as err:
         print(f"INVALID {err}")
         return 1
     if selftest:
         failures, rejected = [], 0
-        for name, code, c, mm, dd in mutations(counts, m, dep_doc):
+        for name, code, c, mm, dd, cc in mutations(counts, m, dep_doc, cont):
             try:
-                verify(c, mm, dd)
+                verify(c, mm, dd, cc)
                 failures.append(f"{name}: accepted, expected {code}")
             except Invalid as err:
                 if err.code == code:
@@ -251,6 +334,11 @@ def main(argv):
     print(f"with dependency links: accepted within the counted positions {links['accepted']} ({len(links['accepted'])}); "
           f"rejected as dependency-linked {links['rejected']} ({len(links['rejected'])}"
           f"{', over the limit of ' + str(REPLACEMENT_LIMIT) + ' replacements' if over else ''})")
+    print(f"continued from walk 36 (provisional pins and licences): adds {CONTINUED_V2}")
+    for split, row in links["floor"].items():
+        print(f"  {split}: " + "; ".join(f"{g} {k} of 12 groups >= {FLOOR_MIN_FILES}, {t} of {a} ({100 * t / a:.1f}%), "
+                                         f"{'met' if k >= FLOOR_MIN_GROUPS and t * 100 >= FLOOR_MIN_SHARE_PERCENT * a else 'not met'}"
+                                         for g, (k, t, a) in row.items()))
     print(f"VALID: {len(counts['positions'])} positions; version-1 counts reproduce the manifest; "
           f"version-2 walk accepts {accepted}")
     return 0
