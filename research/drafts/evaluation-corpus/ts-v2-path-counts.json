@@ -1,10 +1,10 @@
 {
- "description": "Eligible TypeScript-split paths per extension at the pinned revisions of the 35 TypeScript walk positions of manifest-proposal-ts-py.json, under selection rules version 1 (as pinned in verify_manifest_ts_py.py) and version 2 (protocol draft 5, section 3.2). Counted from read-only recursive git/trees listings (no listing was truncated), retrieved 2026-12-07; no file content was read.",
+ "description": "Eligible TypeScript-split paths per extension at the pinned revisions of the 35 TypeScript walk positions of manifest-proposal-ts-py.json, under selection rules version 1 (as pinned in verify_manifest_ts_py.py) and version 2 (protocol draft 5, section 3.2, with rule 7 compiled-sibling narrowed to source siblings). Counted from read-only recursive git/trees listings (no listing was truncated), retrieved 2026-12-07; no file content was read.",
  "retrieved": "2026-12-07",
  "source": "GET repos/{owner}/{repo}/git/trees/{revision}?recursive=1 via gh api, authenticated, read-only",
  "selectionRules": {
   "version": 2,
-  "digest": "4f9c9c02780f5438d286dd9838a534d8ff82f0d2aed3b83a92adb88f0f558729"
+  "digest": "34671b3c009ad4964e801a8cb1cdd453acffbd52cd3b9fa614080d7f85b5c0d3"
  },
  "manifest": "manifest-proposal-ts-py.json",
  "maxFileBytes": 1048576,
@@ -47,22 +47,20 @@
     "oversizePathCount": 0
    },
    "version2": {
-    "eligiblePathCount": 8,
-    "eligiblePathBytes": 36785,
+    "eligiblePathCount": 31,
+    "eligiblePathBytes": 127919,
     "oversizePathCount": 0,
     "byExtension": {
      ".ts": 1,
      ".mts": 0,
      ".cts": 0,
      ".tsx": 0,
-     ".js": 6,
-     ".mjs": 1,
+     ".js": 28,
+     ".mjs": 2,
      ".cjs": 0,
      ".jsx": 0
     },
-    "pathRuleExclusions": {
-     "compiled-sibling": 23
-    }
+    "pathRuleExclusions": {}
    }
   },
   {
@@ -184,8 +182,8 @@
     "oversizePathCount": 0
    },
    "version2": {
-    "eligiblePathCount": 231,
-    "eligiblePathBytes": 5270918,
+    "eligiblePathCount": 232,
+    "eligiblePathBytes": 5282580,
     "oversizePathCount": 0,
     "byExtension": {
      ".ts": 170,
@@ -193,13 +191,11 @@
      ".cts": 0,
      ".tsx": 0,
      ".js": 20,
-     ".mjs": 38,
+     ".mjs": 39,
      ".cjs": 2,
      ".jsx": 1
     },
-    "pathRuleExclusions": {
-     "compiled-sibling": 1
-    }
+    "pathRuleExclusions": {}
    }
   },
   {
@@ -348,22 +344,20 @@
     "oversizePathCount": 0
    },
    "version2": {
-    "eligiblePathCount": 718,
-    "eligiblePathBytes": 2392241,
+    "eligiblePathCount": 719,
+    "eligiblePathBytes": 2395937,
     "oversizePathCount": 0,
     "byExtension": {
      ".ts": 644,
      ".mts": 0,
      ".cts": 0,
      ".tsx": 69,
-     ".js": 1,
+     ".js": 2,
      ".mjs": 0,
      ".cjs": 4,
      ".jsx": 0
     },
-    "pathRuleExclusions": {
-     "compiled-sibling": 1
-    }
+    "pathRuleExclusions": {}
    }
   },
   {
@@ -458,21 +452,20 @@
     "oversizePathCount": 0
    },
    "version2": {
-    "eligiblePathCount": 102,
-    "eligiblePathBytes": 735619,
+    "eligiblePathCount": 104,
+    "eligiblePathBytes": 742293,
     "oversizePathCount": 0,
     "byExtension": {
      ".ts": 78,
      ".mts": 0,
      ".cts": 0,
      ".tsx": 0,
-     ".js": 22,
+     ".js": 24,
      ".mjs": 2,
      ".cjs": 0,
      ".jsx": 0
     },
     "pathRuleExclusions": {
-     "compiled-sibling": 2,
      "minified-name": 9
     }
    }
@@ -789,8 +782,8 @@
     "oversizePathCount": 0
    },
    "version2": {
-    "eligiblePathCount": 408,
-    "eligiblePathBytes": 870711,
+    "eligiblePathCount": 409,
+    "eligiblePathBytes": 870744,
     "oversizePathCount": 0,
     "byExtension": {
      ".ts": 406,
@@ -798,13 +791,11 @@
      ".cts": 0,
      ".tsx": 0,
      ".js": 1,
-     ".mjs": 1,
+     ".mjs": 2,
      ".cjs": 0,
      ".jsx": 0
     },
-    "pathRuleExclusions": {
-     "compiled-sibling": 1
-    }
+    "pathRuleExclusions": {}
    }
   },
   {
