@@ -12,7 +12,8 @@ This is an adapter, not a second checker. It imports verify_manifest.py unchange
 subset and the same semantic checks (licence, exclusions, walk recomputed from the pool snapshot, groups,
 split rule and digest, totals, status) with only the language-specific values replaced:
 - languages TypeScript and Python instead of Go and Rust (pool, walk and query keys, entry language, id prefix);
-- manifestVersion traceweave-m3-corpus-manifest-ts-py-draft-1 and protocolVersion m3-eval-draft-10;
+- manifestVersion traceweave-m3-corpus-manifest-ts-py-draft-1, protocolVersion m3-eval-tspy-draft-4 and protocol
+  research/drafts/evaluation-protocol-ts-py.md (the TypeScript/Python revision of M3, decision D1);
 - selection.eligiblePathRules, the proposed path rules, pinned to the exact text in PATH_RULES below;
 - dependencyEdges.declaredIn: the file name package.json, pyproject.toml, setup.cfg or requirements*.txt (the files the
   proposed dependency rule reads; setup.py is not read);
@@ -49,7 +50,8 @@ def adapted_schema(base):
     s = copy.deepcopy(base)
     p = s["properties"]
     p["manifestVersion"]["const"] = "traceweave-m3-corpus-manifest-ts-py-draft-1"
-    p["protocolVersion"]["const"] = "m3-eval-draft-10"
+    p["protocolVersion"]["const"] = "m3-eval-tspy-draft-4"
+    p["protocol"]["const"] = "research/drafts/evaluation-protocol-ts-py.md"
     sel = p["selection"]
     sel["required"].append("eligiblePathRules")
     sel["properties"]["eligiblePathRules"] = {
@@ -129,6 +131,9 @@ def mutations(m):
     yield mut("microsoft exclusion dropped", "E-EXCLUSION-LIST", lambda b: b["exclusions"]["excludedOwners"].pop("microsoft"))
     yield mut("python exclusion dropped", "E-EXCLUSION-LIST", lambda b: b["exclusions"]["excludedOwners"].pop("python"))
     yield mut("golang exclusion dropped", "E-EXCLUSION-LIST", lambda b: b["exclusions"]["excludedOwners"].pop("golang"))
+    yield mut("M3 protocol version", "E-SCHEMA", lambda b: b.update(protocolVersion="m3-eval-draft-10"))
+    yield mut("older TS/PY protocol version", "E-SCHEMA", lambda b: b.update(protocolVersion="m3-eval-tspy-draft-3"))
+    yield mut("M3 protocol file", "E-SCHEMA", lambda b: b.update(protocol="research/drafts/evaluation-protocol.md"))
     yield mut("path rules removed", "E-SCHEMA", lambda b: b["selection"].pop("eligiblePathRules"))
     yield mut("path rule text changed", "E-SCHEMA",
               lambda b: b["selection"]["eligiblePathRules"].update(TypeScript=PATH_RULES["TypeScript"] + "; also .tsx"))

@@ -1,8 +1,8 @@
 {
  "manifestVersion": "traceweave-m3-corpus-manifest-ts-py-draft-1",
  "status": "proposed, not acquired",
- "protocolVersion": "m3-eval-draft-10",
- "protocol": "research/drafts/evaluation-protocol.md",
+ "protocolVersion": "m3-eval-tspy-draft-4",
+ "protocol": "research/drafts/evaluation-protocol-ts-py.md",
  "snapshotDate": "2026-12-06",
  "selection": {
   "source": "GitHub repository search API, sort=stars, order=desc, per_page=100, first page, authenticated read-only GET via gh api, retrieved 2026-12-06",
