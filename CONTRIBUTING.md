@@ -12,9 +12,11 @@ The next release needs interoperability evidence and security review, not only d
 
 ## What CI runs, and what it does not
 
-The only workflow is [.github/workflows/validate.yml](.github/workflows/validate.yml). It runs on every push and pull request on Ubuntu with Python 3.11, 3.12 and 3.13, with read-only repository permissions, no secrets, and only the checkout and setup-python actions (pinned to full commit SHAs). Dependencies come from `requirements-dev.txt`, which pins exact versions with hashes and is installed with `--require-hashes`. In order, it runs:
+There are two workflows. The second, [.github/workflows/jwks-archive.yml](.github/workflows/jwks-archive.yml), runs daily and on manual dispatch: it fetches GitHub's public Actions OIDC discovery document and key set (read-only, no secrets) and, when the archive in `records/ci/github-actions-jwks/` changes, commits the change to `roadmap-v2` as `github-actions[bot]`, so it has write permission to repository contents ([archive README](records/ci/github-actions-jwks/README.md)). It is the only workflow that makes a network request beyond fetching actions and dependencies, and the only one that writes.
 
-1. `python tools/validate.py`: schema structure, synthetic examples, fixture digests, commitment and DSSE framing vectors, links in the core directories, the promoted schemas, and each promoted vector checker (extraction, extraction token files of the matching vectors, matching with its self-tests, TypeScript, text), each of which must exit 0.
+The check workflow is [.github/workflows/validate.yml](.github/workflows/validate.yml). It runs on every push and pull request on Ubuntu with Python 3.11, 3.12 and 3.13, with read-only repository permissions, no secrets, and only the checkout and setup-python actions (pinned to full commit SHAs). Dependencies come from `requirements-dev.txt`, which pins exact versions with hashes and is installed with `--require-hashes`. In order, it runs:
+
+1. `python tools/validate.py`: schema structure, synthetic examples, fixture digests, commitment and DSSE framing vectors, links in the core directories, the promoted schemas, and each promoted vector checker (extraction, extraction token files of the matching vectors, matching with its self-tests, TypeScript, text), plus the offline consistency check of the JWKS archive, each of which must exit 0.
 2. `python -m unittest discover -s tests`.
 3. `python tools/validate.py --links-all`: local Markdown links in every Markdown file, including `research/`.
 4. Every vector builder (`extraction`, `matching`, `extraction-typescript`, `extraction-text`), then `git diff --exit-code` and a clean `git status`: regenerated files must be byte-identical to the committed ones.
