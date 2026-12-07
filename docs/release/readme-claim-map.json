@@ -273,7 +273,7 @@
         {
           "kind": "decision",
           "path": "docs/decisions/code-embedding-decision.md",
-          "quote": "1. **Deterministic local fingerprinting and comparison** (`spec/extraction.md`, `spec/catalogue-report.md`, frozen Stage-1 profiles `go-tokens`, `rs-tokens`, `ts-tokens`, `py-tokens`, and `text-plain`).\n2. **Offline-first cryptographic registration and verification** (`spec/registration-record.md` `traceweave-registration-draft-5`, `spec/trust-policy.md`, `spec/attestations.md`)."
+          "quote": "1. **Deterministic local fingerprinting and comparison** (`spec/extraction.md`, `spec/catalogue-report.md`, frozen Stage-1 profiles `go-tokens`, `rust2024-tokens`, `ts-tokens`, `py-tokens`, and `text-plain`).\n2. **Offline-first cryptographic registration and verification** (`spec/registration-record.md` `traceweave-registration-draft-5`, `spec/trust-policy.md`, `spec/attestations.md`)."
         }
       ],
       "rationale": "Complete accessible diagram description is a compound claim; each assertion is reviewed against the cited local-workflow, comparison, policy and research boundary evidence. No independent runtime conformance is inferred."

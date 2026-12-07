@@ -418,7 +418,7 @@ M3 §13 under `eval/tspy/`, per language (step 1 clones at that language's first
 
 ### Decisions recorded, 2026-12-07
 
-The owner answered the coordinator's status list directly on 2026-12-07, at about 00:45 UTC. Items 2 and 3 of that list were TS/PY D5 and TS/PY D1–D4, D6, D7; the owner's words for each were "sounds good" ("1. read above 2. sounds good 3. sounds good …"). The items as listed:
+The owner answered a project status list directly on 2026-12-07, at about 00:45 UTC. Items 2 and 3 of that list were TS/PY D5 and TS/PY D1–D4, D6, D7; the owner's words for each were "sounds good" ("1. read above 2. sounds good 3. sounds good …"). The items as listed:
 - item 2: "TS/PY D5: adopt (b′) — per-language tuning with a timing-only per-language fallback to M3's frozen configuration — and the 24 h budget per language";
 - item 3: "TS/PY D1–D4, D6, D7: adopt the draft's recommendations, including the repository acquisition and the hash-pinned formatter/runtime downloads (D6). Steps from acquisition onward still never run alongside M3's held-out run or its rerun."
 
