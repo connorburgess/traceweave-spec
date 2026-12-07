@@ -8,7 +8,7 @@
 
 Traceweave **omits source-code embedded marking** from the next release. The next release covers:
 
-1. **Deterministic local fingerprinting and comparison** (`spec/extraction.md`, `spec/catalogue-report.md`, frozen Stage-1 profiles `go-tokens`, `rs-tokens`, `ts-tokens`, `py-tokens`, and `text-plain`).
+1. **Deterministic local fingerprinting and comparison** (`spec/extraction.md`, `spec/catalogue-report.md`, frozen Stage-1 profiles `go-tokens`, `rust2024-tokens`, `ts-tokens`, `py-tokens`, and `text-plain`).
 2. **Offline-first cryptographic registration and verification** (`spec/registration-record.md` `traceweave-registration-draft-5`, `spec/trust-policy.md`, `spec/attestations.md`).
 
 ## Rationale
