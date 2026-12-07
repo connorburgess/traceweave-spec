@@ -1,10 +1,12 @@
 # M3 evaluation protocol, TypeScript and Python: token-fingerprint baseline (TS.4, PY.4)
 
-Protocol version: `<placeholder>` (the string depends on [decision D1](#d1-a-revision-of-m3-or-a-separate-protocol)). Status: **draft 2 for review, not frozen, not run** (2026-12-07). No TypeScript or Python corpus has been acquired, and acquisition is **not** approved. Roadmap gates TS.4 and PY.4, "Own M3 split, reported separately and not pooled" ([roadmap](../../ROADMAP.md)). Corpus candidates: [ts-py-proposal.md](evaluation-corpus/ts-py-proposal.md) and [manifest-proposal-ts-py.json](evaluation-corpus/manifest-proposal-ts-py.json), with their [non-author review](../reviews/tspy-corpus-proposal-review.md).
+Protocol version: `m3-eval-tspy-draft-3` (a revision of M3 under [decision D1](#d1-a-revision-of-m3-or-a-separate-protocol) option (a); the number is this file's draft number). Status: **draft 3; selection rules (§3, §4) frozen at step 0; protocol not frozen; not run** (2026-12-07). Owner decisions D1–D7 are recorded in [§14](#14-owner-decisions) (2026-12-07). No TypeScript or Python corpus has been acquired, and nothing has been downloaded. Acquisition is approved by D6 but waits for the M3 boundary (§2) and the open items of §14. Roadmap gates TS.4 and PY.4, "Own M3 split, reported separately and not pooled" ([roadmap](../../ROADMAP.md)). Corpus candidates: [ts-py-proposal.md](evaluation-corpus/ts-py-proposal.md) and [manifest-proposal-ts-py.json](evaluation-corpus/manifest-proposal-ts-py.json), with their [non-author review](../reviews/tspy-corpus-proposal-review.md).
 
 The freeze has two stages (§2):
-- **Selection-rules digest** (SHA-256): `0000000000000000000000000000000000000000000000000000000000000000` (all zeros: **not frozen**). The SHA-256 of the bytes of this file from the first byte of the first line whose entire content (before its LF) is exactly `## 3. Corpus`, up to, not including, the first byte of the first line whose entire content is exactly `## 5. Tuning`. Filled in at step 0, before acquisition; the manifest and `eval/tspy/acquisition.json` repeat it.
+- **Selection-rules digest** (SHA-256): `424cd883d8d0bcb0b225d6305cba1002897670e23d007243b513299c80423735` (**frozen at step 0**, 2026-12-07). The SHA-256 of the bytes of this file from the first byte of the first line whose entire content (before its LF) is exactly `## 3. Corpus`, up to, not including, the first byte of the first line whose entire content is exactly `## 5. Tuning`. Filled in at step 0, before acquisition; the manifest and `eval/tspy/acquisition.json` repeat it. Recompute from the repository root with `python3 tools/tspy_selection_digest.py`, or with `awk '$0=="## 3. Corpus"{p=1} $0=="## 5. Tuning"{exit} p' research/drafts/evaluation-protocol-ts-py.md | shasum -a 256`.
 - **Protocol digest** (SHA-256, self-excluding): `0000000000000000000000000000000000000000000000000000000000000000` (all zeros: **not frozen**). Computed as for the M3 protocol: the SHA-256 of this file's bytes with **the protocol digest's** 64 hex digits (on this line) replaced by 64 zeros; the selection-rules digest above is included as filled in. Filled in before the first tuning run (M3 §2 step 6).
+
+**Changes from draft 2** (step 0): version string filled in (D1); owner decisions D1–D7 recorded in §14 with dates and the owner's words; the selection-rules digest filled in, with its recompute command ([tools/tspy_selection_digest.py](../../tools/tspy_selection_digest.py)); §0, §1 and §5 say "decided" where they said "recommended". §3 and §4 unchanged from draft 2.
 
 **Changes from draft 1** (`178babf`), from the non-author [review](../reviews/tspy-protocol-draft-review.md) (`e0b9f25`); each finding is mapped in [§17](#17-review-dispositions-and-sources):
 - formatters run on a copy outside the corpus with configuration lookup off and every option named; no acquired code runs (B1, §6.4);
@@ -38,7 +40,7 @@ The system under test is the token-fingerprint baseline of M3 §0, on two furthe
 
 The question is M3's, asked once per language and answered per language: which transformations does the baseline detect, at what fragment sizes, at what cost in false alarms, abstentions, candidate volume, runtime and memory. **TypeScript and Python are reported separately and never pooled**, as TS.4 and PY.4 require (§12).
 
-**TypeScript scope.** By §3.2 (the recommended option of [D2](#d2-js-mjs-and-cjs-in-the-typescript-split)), the TypeScript split holds `.ts`, `.mts` and `.cts` files only, and every TypeScript result states that it gives **no evidence for the `.js`, `.mjs` and `.cjs` half of stage-1 `ts-tokens`** (review F4).
+**TypeScript scope.** By §3.2 (option (a) of [D2](#d2-js-mjs-and-cjs-in-the-typescript-split), decided 2026-12-07), the TypeScript split holds `.ts`, `.mts` and `.cts` files only, and every TypeScript result states that it gives **no evidence for the `.js`, `.mjs` and `.cjs` half of stage-1 `ts-tokens`** (review F4).
 
 ## 1. Section map
 
@@ -59,7 +61,7 @@ The question is M3's, asked once per language and answered per language: which t
 | §4.3 Replacements | Unchanged rule, new list | At most 8 per language; likely replacements named (§4.3) |
 | §4.4 Split file | Unchanged | Path prefix (§2) |
 | §5.1–§5.3 Folds, suppression, grid | Unchanged rules | Grid, seed sharing and its check as written; the A26 whole-file fallback is expected to be the main suppression path here (§5) |
-| §5.4 Selection rule | Depends on D5 | Recommended: per language, no pooling (§5) |
+| §5.4 Selection rule | Substituted (D5 option (b′)) | Per language, no pooling (§5) |
 | §5.5 Cost, pilot, budget, aborts | Substituted | Run budget and reductions per language, with a pre-declared branch when a reduced grid does not fit; provisional pair counts, time and disk figures (§5) |
 | §6.1–§6.4 Positive set | Replaced in part | Unit definitions, transformations, formatters and placement for both languages (§6.1–§6.5) |
 | §6.5 Ground truth record | Substituted | `identity` for both languages' `fmt` and `compound`; `formatter` holds the Prettier or Black version and option list; new field `reindent` (§6.6) |
@@ -207,11 +209,11 @@ M3 §5.1 (folds, salt `traceweave-m3-fold-v1`), §5.2 (suppression from fold S, 
 
 **What `k` means differs by profile, stated in every result.** In `py-tokens` the exact and normalized streams include zero-width NEWLINE, INDENT and DEDENT tokens, so a Python k-gram spans fewer source tokens than a Go one of the same `k`; layout-only k-grams (for example NEWLINE followed by DEDENTs) recur across unrelated files and are suppression candidates ([Python profile §4.5](../../profiles/python.md)). In `ts-tokens` the normalized stream drops every `;`, so a normalized k-gram spans more source text than an exact one.
 
-**Selection rule (D5).** Under options (b) and (b′) (the latter recommended): M3 §5.4 is applied **to each language separately**, with no pooling (ruling A28 does not apply): *a* and *r* per language, cells language × transformation × bucket; eligible when `alarms × 40 ≤ N_E` over that language's fold-E searches (with about 15, zero alarms); then largest *r*, and the same tie order. Each language freezes its own configuration and suppression catalogue. Under option (a), no grid is run (§14, D5).
+**Selection rule (D5).** Under option (b′) (decided 2026-12-07, §14 D5): M3 §5.4 is applied **to each language separately**, with no pooling (ruling A28 does not apply): *a* and *r* per language, cells language × transformation × bucket; eligible when `alarms × 40 ≤ N_E` over that language's fold-E searches (with about 15, zero alarms); then largest *r*, and the same tie order. Each language freezes its own configuration and suppression catalogue. Under option (a), no grid is run (§14, D5).
 
 **Run budget, per language (review S2).** M3 §5.5's 24-hour run budget and its reduction order (remove `window` 16, then `k` 8, then `k` 12, then `window` 8, stopping as soon as the estimate fits) apply **to each language separately**: each language's estimated tuning time is compared with 24 hours, each is reduced on its own, and both reductions are recorded in `pilot.json` and the freeze. So TypeScript keeps its full grid if it fits, and is not reduced because of Python; the two languages may therefore be tuned over different grids, which the report states. (The joint alternative, one 24-hour budget for both, is set out in D5.)
 
-**When a reduced grid still does not fit (pre-declared branch).** M3 §5.5 says tuning then refuses (exit 2), which here would mean no result for that language and a protocol revision. Instead, under the recommended D5 option: **a language whose grid does not fit after all four reductions uses M3's frozen configuration** (`k`, `window`, `minRegionDistinctHashes`, *T* from M3's `freeze.json`), with its suppression catalogue built from its own fold S at that *T*, for its held-out run. The branch depends only on the pilot's timing estimate, never on an alarm or recall figure, and `pilot.json` and the freeze record which branch each language took. If the owner rejects this branch, M3's refusal stands.
+**When a reduced grid still does not fit (pre-declared branch).** M3 §5.5 says tuning then refuses (exit 2), which here would mean no result for that language and a protocol revision. Instead, under D5 option (b′) (decided 2026-12-07): **a language whose grid does not fit after all four reductions uses M3's frozen configuration** (`k`, `window`, `minRegionDistinctHashes`, *T* from M3's `freeze.json`), with its suppression catalogue built from its own fold S at that *T*, for its held-out run. The branch depends only on the pilot's timing estimate, never on an alarm or recall figure, and `pilot.json` and the freeze record which branch each language took.
 
 **Suppression is expected to fall back to whole files (review S3).** M3 §5.2 cuts each frequent hash's k-gram as a snippet and keeps it only if re-extraction reproduces the hash; otherwise (ruling A26) the whole fold-S file is added. For these profiles the fallback, not the snippet, is expected to be the main path:
 - *Python:* a snippet crossing a line break inside an indented block re-lexes with its first line at column 0 and later lines indented, which adds `indent` tokens or gives `unmatched-dedent` (the profile warns that snippets must keep indentation consistent, [profile §4.4](../../profiles/python.md), "Fragments"); layout-only k-grams, likely the most frequent Python hashes, have empty or whitespace-only spans and lex to no tokens.
@@ -410,9 +412,31 @@ M3 §13 under `eval/tspy/`, per language (step 1 clones at that language's first
 
 ## 14. Owner decisions
 
-Each decision below needs the owner. **D2, D3 and D4 change selection rules.** §3 is written with the recommended option (a) of each as plain rules; the owner may choose otherwise before the step-0 freeze, in which case §3 is edited to state the chosen rule before the selection-rules digest is taken, so the digested text alone determines the walk (confirmation C2). Each lists its options, the author's recommendation with reasons, the [protocol review](../reviews/tspy-protocol-draft-review.md)'s view, and whether it is **time-sensitive** relative to M3's held-out run. None is decided by this draft.
+**D2, D3 and D4 change selection rules.** §3 is written with option (a) of each as plain rules, which is what the owner chose, so §3 was not edited at step 0 and the digested text alone determines the walk (confirmation C2). Each lists its options, the author's recommendation with reasons, the [protocol review](../reviews/tspy-protocol-draft-review.md)'s view, and whether it is **time-sensitive** relative to M3's held-out run. The options and recommendations are kept below as history; the decisions are recorded first.
 
 **Timing** (the review's reading). At the review, M3's run had reached its tuning suppression catalogues, with no `eval/freeze.json` and no held-out result commit, so the window before M3's first held-out result commit was still open. Decisions that choose a grid, budget, verdict rule or configuration can be influenced by M3's held-out results and should be recorded before that commit; decisions about corpus rules cannot plausibly be, and only need to precede this protocol's selection-rules freeze (step 0). Where a time-sensitive decision is recorded after M3's first held-out result commit, the record states that M3's held-out results were known.
+
+### Decisions recorded, 2026-12-07
+
+The owner answered the coordinator's status list directly on 2026-12-07, at about 00:45 UTC. Items 2 and 3 of that list were TS/PY D5 and TS/PY D1–D4, D6, D7; the owner's words for each were "sounds good" ("1. read above 2. sounds good 3. sounds good …"). The items as listed:
+- item 2: "TS/PY D5: adopt (b′) — per-language tuning with a timing-only per-language fallback to M3's frozen configuration — and the 24 h budget per language";
+- item 3: "TS/PY D1–D4, D6, D7: adopt the draft's recommendations, including the repository acquisition and the hash-pinned formatter/runtime downloads (D6). Steps from acquisition onward still never run alongside M3's held-out run or its rerun."
+
+| Decision | Chosen | Where it applies |
+| --- | --- | --- |
+| D1 | (a): a revision of M3, version `m3-eval-tspy-draft-3`; M3's owner decisions of 2026-11-23 taken over where they apply; budget `1/20` per unordered search, per language, no pooled verdict (§2 step 1) | Header, §2, §12 |
+| D2 | (a): `.js`, `.mjs`, `.cjs` left out, with the scope statement on every TypeScript result | §0, §3.2 |
+| D3 | (a): `MetaCubeX/mihomo` kept; no head-date walk rule | §3.1 |
+| D4 | (a): 0-byte files excluded as the path rule `empty-file` | §3.2 |
+| D5 | (b′): per-language tuning, fallback to M3's frozen configuration per language on pilot timing only; run budget 24 h **per language** | §5 |
+| D6 | Both approval texts below, as recommended: the repository acquisition, and the hash-pinned formatter and runtime downloads | §2 steps 2–3, §6.4 |
+| D7 | Confirmed: `eval/tspy/` in the implementation repository on a branch descending from M3's first held-out result commit; verdicts in this repository; no push or publication | §2, §8 |
+
+**Timing of D5.** Recorded before M3's first held-out result commit, as far as can be checked here: on 2026-12-07 no branch or remote-tracking ref of the local implementation repository contained `eval/freeze.json` or `eval/results/heldout/`, and M3's latest recorded step was "M3 step 8: record tuning suppression catalogues" (`81b3250`, 2026-12-06). So, on that check, M3's held-out results did not yet exist when D5 was chosen.
+
+**What D6 fills in, and what it leaves open.** In the repository text, `<version>` is `m3-eval-tspy-draft-3` and `<digest>` is the selection-rules digest in the header. Not yet named: the corpus root (`<absolute path>`, which must differ from M3's, §2), and the Prettier, Node.js and Black versions with their hashes (§6.4, chosen before step 6). The downloads are approved only in the pinned form; nothing is fetched until those pins are written into this file. Acquisition still waits for the M3 boundary of §2, and for the §4.3 checks: the per-repository count of 0-byte paths and the walk recomputed under `empty-file` (D4), and the manifest's `protocolVersion` and selection-rules digest updated (harness change 6).
+
+**Open questions, not decided:** the three items under "Also for the owner" at the end of this section. The draft adopts one result commit per language and the two-stage freeze; the owner's answer covered D1–D7 and did not address these two separately. Whether M3's independent rerun uses this machine is not known.
 
 ### D1. A revision of M3, or a separate protocol
 
