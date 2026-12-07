@@ -1,0 +1,23 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "change": "ref refs/heads/main-old",
+  "description": "The pattern refs/heads/main has no '*', so refs/heads/main-old does not match it.",
+  "design": "§2.4 policy rules; review S2",
+  "expected": {
+    "ciIdentity": "ci-ref",
+    "reportVersion": "traceweave-ci-signing-report-draft-1"
+  },
+  "inputs": {
+    "artifacts": {},
+    "binding": "cases/negative/ref-exact-pattern-is-not-a-prefix.binding.json",
+    "bundle": "records/commit-push.bundle.json",
+    "manifests": {
+      "git-tree-manifest": "records/commit-push.git-tree-manifest"
+    },
+    "policy": "policies/commit.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

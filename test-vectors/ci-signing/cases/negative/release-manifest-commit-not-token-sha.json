@@ -1,0 +1,26 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "change": "release token sha is c1",
+  "description": "In release mode the token's sha differs from the release manifest's commit.",
+  "design": "§2.4 step 6",
+  "expected": {
+    "ciIdentity": "ci-commit-mismatch",
+    "reportVersion": "traceweave-ci-signing-report-draft-1"
+  },
+  "inputs": {
+    "artifacts": {
+      "traceweave-1.2.0-checksums.txt": "artifacts/Traceweave 1.2.0 Checksums.TXT",
+      "traceweave-1.2.0-linux-amd64.tar.gz": "artifacts/traceweave-1.2.0-linux-amd64.tar.gz"
+    },
+    "binding": "cases/negative/release-manifest-commit-not-token-sha.binding.json",
+    "bundle": "records/tag-push.bundle.json",
+    "manifests": {
+      "release-manifest": "records/tag-push.release-manifest"
+    },
+    "policy": "policies/release.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

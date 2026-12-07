@@ -1,0 +1,23 @@
+{
+  "bundleVersion": "traceweave-registration-bundle-draft-5",
+  "envelope": {
+    "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY29udGVudEtpbmQiOiJyZWxlYXNlLWFydGlmYWN0IiwiaW1wbGVtZW50YXRpb24iOnsiY29tbWl0IjoiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMCIsIm5hbWUiOiJjaS1zaWduaW5nLWJ1aWxkLWZpeHR1cmVzIiwidmVyc2lvbiI6ImNpMS1kcmFmdC0xIn0sIm5vbmNlIjoiMGYyOTVmY2VkMDM4ODhjYmZjMmUzNmY0YjYwODQwMjBiNjZmNjA2MTMyZDFkZTU2ZWFlZjlhOTNjYWMzZWMyZiIsInBvc3Nlc3Npb24iOlt7InNjaGVtZSI6InNoYTI1Ni1zYWx0ZWQtcG9zc2Vzc2lvbi12MSIsInNoYTI1NiI6IjNiYjAxYmI1ZjVjZmM0Mjg3NGZhZjdiNmVlNzlhZTM5MmUwNjc3YjFmMDc4YmFhZmQ4MGE0NDcxZDNlNmU3YjYiLCJzdWJqZWN0SW5kZXgiOjB9LHsic2NoZW1lIjoic2hhMjU2LXNhbHRlZC1wb3NzZXNzaW9uLXYxIiwic2hhMjU2IjoiOTE5MzVmNDFmZDA1ODhmNjUwMjU0NTg0MmNhN2MyMTMwYWRkNDA1YTQ4ZmVjNGQ5YTBmMzZiNGYyMzFjYjU5NyIsInN1YmplY3RJbmRleCI6MX0seyJzY2hlbWUiOiJzaGEyNTYtc2FsdGVkLXBvc3Nlc3Npb24tdjEiLCJzaGEyNTYiOiJiYjhhZDRmZDU1MmZkY2ZkNGQ1M2NmOWE3NmZmNGU2NjVkZDE1Zjk4OGUwY2EzN2ZiNDM1YzdiMDdkYjU2YjgyIiwic3ViamVjdEluZGV4IjoyfV0sInJlZ2lzdHJhdGlvblZlcnNpb24iOiJ0cmFjZXdlYXZlLXJlZ2lzdHJhdGlvbi1kcmFmdC01Iiwic3BlY0NvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifSwicHJlZGljYXRlVHlwZSI6Imh0dHBzOi8vdHJhY2V3ZWF2ZS5vcmcvcHJlZGljYXRlL3JlZ2lzdHJhdGlvbi9kcmFmdC01Iiwic3ViamVjdCI6W3siZGlnZXN0Ijp7InNoYTI1NiI6IjkxY2FlYTA4OGM5OWNjZmVkY2VlOTBlM2RmNjFmYjcxZGU5MDk4ZGM2NjZmZDM3NTk5NGI5YzI2NDAyZDA2ZmUifSwibmFtZSI6InRyYWNld2VhdmUtMS4yLjAtY2hlY2tzdW1zLnR4dCJ9LHsiZGlnZXN0Ijp7InNoYTI1NiI6ImNmNGVlZDQzYmZiZjIyOTA5OWY3N2MxZTlmZTU2MzgyOGMyZmQ1OTY4NTc4NjRlOTA2NDRlNjc3Y2ViYTNjNDYifSwibmFtZSI6InRyYWNld2VhdmUtMS4yLjAtbGludXgtYW1kNjQudGFyLmd6In0seyJkaWdlc3QiOnsic2hhMjU2IjoiZTVjNzRhOGUwOWY1MmI3YTk0ZTZkMGUyYmVhNDE0MjlmMDA0MjBmZDA3NjBiOTEzY2Y1ZWQ0NmJkN2E0MTlmYiJ9LCJuYW1lIjoicmVsZWFzZS1tYW5pZmVzdCJ9XX0=",
+    "payloadType": "application/vnd.in-toto+json",
+    "signatures": [
+      {
+        "keyid": "8762747288532666",
+        "sig": "yYvdpq3+TgGzWztY9ta5rxhrqMCTGrzxVKiamx3fz+JAEprOJfWNj5D72nICBP1lEfII5z9NUSLla1cSAojVCw=="
+      }
+    ]
+  },
+  "timeEvidence": [],
+  "verificationMaterial": {
+    "publicKeys": [
+      {
+        "alg": "ed25519",
+        "keyid": "8762747288532666",
+        "publicKeyHex": "93a93284d39773ec45de25adc8f8a8e1c715cbf8dd194b9718aa444421ef6d91"
+      }
+    ]
+  }
+}

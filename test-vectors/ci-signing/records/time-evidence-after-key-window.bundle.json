@@ -1,0 +1,52 @@
+{
+  "bundleVersion": "traceweave-registration-bundle-draft-5",
+  "envelope": {
+    "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY29udGVudEtpbmQiOiJnaXQtdHJlZS1tYW5pZmVzdCIsImltcGxlbWVudGF0aW9uIjp7ImNvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJuYW1lIjoiY2ktc2lnbmluZy1idWlsZC1maXh0dXJlcyIsInZlcnNpb24iOiJjaTEtZHJhZnQtMSJ9LCJub25jZSI6Ijk3YzMyNTJlMTBkMDA4MGM0YzE2M2M1NDkyYzhhYWQ3NmIwM2Q1YmU5NDljYmFmMzE2NWE2NjI3NzVjNTlhNTMiLCJwb3NzZXNzaW9uIjpbeyJzY2hlbWUiOiJzaGEyNTYtc2FsdGVkLXBvc3Nlc3Npb24tdjEiLCJzaGEyNTYiOiI2YzQ1YWMxMDBlYWY1MmQwOWVhMzUwZDUxZjFhNThlYzBhYTEyODE2OWJmNzk0N2Q2YTMxOWQzOWMxOWUwZTEyIiwic3ViamVjdEluZGV4IjowfV0sInJlZ2lzdHJhdGlvblZlcnNpb24iOiJ0cmFjZXdlYXZlLXJlZ2lzdHJhdGlvbi1kcmFmdC01Iiwic3BlY0NvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifSwicHJlZGljYXRlVHlwZSI6Imh0dHBzOi8vdHJhY2V3ZWF2ZS5vcmcvcHJlZGljYXRlL3JlZ2lzdHJhdGlvbi9kcmFmdC01Iiwic3ViamVjdCI6W3siZGlnZXN0Ijp7InNoYTI1NiI6IjA3N2ZjZWZkZjQwZTE4OWNhNmQ1OTM4NjlkMWI2MzhmN2RmZjJhYTZkZGVkODEwNWY5ODQ1YjA1ZGJiOGU4MzIifSwibmFtZSI6ImdpdC10cmVlLW1hbmlmZXN0In1dfQ==",
+    "payloadType": "application/vnd.in-toto+json",
+    "signatures": [
+      {
+        "keyid": "3987bb4ae0e8822d",
+        "sig": "x7fvvUCfyPBoGwY2JNW7LKDTq6QrMEnzG+3uuLt6Cw0cf5q/NyXlS25dJS0PPdLOxS/QYDz/ZjUFma7xcoThCQ=="
+      }
+    ]
+  },
+  "timeEvidence": [
+    {
+      "evidenceVersion": "traceweave-time-evidence-draft-5",
+      "notice": "PLACEHOLDER. Not a real time-stamp token, proof, log entry or cosignature. No service issued it and it cannot be verified. Times in it are invented for illustration.",
+      "placeholder": true,
+      "rfc3161": {
+        "accuracySeconds": 1,
+        "genTime": "2026-12-03T23:59:59Z",
+        "nonce": "c11c0de000000001",
+        "policyOid": "2.999.1",
+        "requestNonce": "c11c0de000000001",
+        "signerCertificate": {
+          "notAfter": "2031-01-01T00:00:00Z",
+          "notBefore": "2026-01-01T00:00:00Z",
+          "sha256": "59c303d3b9834b5885dc9c0c92c7098d78a9686892f94c5b908c82a13b3c8e7e"
+        }
+      },
+      "root": {
+        "anchorSha256": "ff2f2bf9259abd82e2be296212a0609f620455fab8e978d564fc36e76a830002",
+        "kind": "tsa-certificate-chain"
+      },
+      "target": {
+        "kind": "dsse-signature",
+        "sha256": "0e2b113c54cb2cfc02e169ebd80ca9fadb54be252919bc2f52980e85d75bc16d",
+        "signatureIndex": 0
+      },
+      "token": "PLACEHOLDER-NOT-A-RFC3161-OBJECT-0e2b113c54cb-ci1-tsa-2026-12-03T23:59:59Z",
+      "type": "rfc3161"
+    }
+  ],
+  "verificationMaterial": {
+    "publicKeys": [
+      {
+        "alg": "ed25519",
+        "keyid": "3987bb4ae0e8822d",
+        "publicKeyHex": "ff2d089ae6bbef443d20b385677b01b405a058f757b24981a0e861eaa572d8ce"
+      }
+    ]
+  }
+}

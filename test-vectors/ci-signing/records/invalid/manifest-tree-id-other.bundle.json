@@ -1,0 +1,23 @@
+{
+  "bundleVersion": "traceweave-registration-bundle-draft-5",
+  "envelope": {
+    "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY29udGVudEtpbmQiOiJnaXQtdHJlZS1tYW5pZmVzdCIsImltcGxlbWVudGF0aW9uIjp7ImNvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJuYW1lIjoiY2ktc2lnbmluZy1idWlsZC1maXh0dXJlcyIsInZlcnNpb24iOiJjaTEtZHJhZnQtMSJ9LCJub25jZSI6IjE2ZThiYmY0OTUxNDJhMmI2Y2EyNzVlZmQzYWFjYjZjM2MwMGVmM2EyZTU1M2M1ZGY3ZTBhNGMxZWQxMThmMmMiLCJwb3NzZXNzaW9uIjpbeyJzY2hlbWUiOiJzaGEyNTYtc2FsdGVkLXBvc3Nlc3Npb24tdjEiLCJzaGEyNTYiOiI2ZGU5MzM3ODk5MTgzMTE0ZTA0NWZkNDdiNTU5N2JlN2E3YjUxNTQzYTczZTc3ZWNjMmY3NjJmOTkzMzczOWE5Iiwic3ViamVjdEluZGV4IjowfV0sInJlZ2lzdHJhdGlvblZlcnNpb24iOiJ0cmFjZXdlYXZlLXJlZ2lzdHJhdGlvbi1kcmFmdC01Iiwic3BlY0NvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifSwicHJlZGljYXRlVHlwZSI6Imh0dHBzOi8vdHJhY2V3ZWF2ZS5vcmcvcHJlZGljYXRlL3JlZ2lzdHJhdGlvbi9kcmFmdC01Iiwic3ViamVjdCI6W3siZGlnZXN0Ijp7InNoYTI1NiI6IjA4ZWQ5YWZmNjY4ZTZiMzg0NmY2YjMzNGQ2ZTRhNmM5YTJhZWE5Mzg0NDMzMGE5NGRiY2Q3NjhlMDE2MTJlMmMifSwibmFtZSI6ImdpdC10cmVlLW1hbmlmZXN0In1dfQ==",
+    "payloadType": "application/vnd.in-toto+json",
+    "signatures": [
+      {
+        "keyid": "6280e5791cf89f9e",
+        "sig": "3yd3sCct4OwjYmfsRvzyOAHpDxKwge6hLtZU9/Kao00Y6/0ZYmIrcXv1s2w5rG4B8kHcTFpko54qgDhMYd0PBw=="
+      }
+    ]
+  },
+  "timeEvidence": [],
+  "verificationMaterial": {
+    "publicKeys": [
+      {
+        "alg": "ed25519",
+        "keyid": "6280e5791cf89f9e",
+        "publicKeyHex": "152d78b226f6d8ab41c262e46c6714c9ee01e088048952db27539d5b2c8c7744"
+      }
+    ]
+  }
+}

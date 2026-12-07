@@ -1,6 +1,6 @@
 # CI/CD signing integration: design draft
 
-Status: **design approved by the owner on 2026-12-07 (CI.0); not normative, implemented or hosted.** It changes no wire format. The owner took the integration off the deferred list on 2026-12-07 and chose the key direction: **keyless signing via GitHub OIDC**. Each run gets a short-lived identity from GitHub, no secret is stored, and the record names the repository and workflow. The same day the owner approved option (b) of Q1, choosing "Approve" over "Approve, also offer Sigstore opt-in" (Q2, CI.8: no Sigstore opt-in for now), both commit and release records with release records also covering the source (Q6), keeping the triggering account (Q4) and the archive in this repository (Q5). Q3, Q6's `workflow_dispatch` question and Q7–Q9 take defaults, reversible by the owner, recorded with the decision: `iat` reported only, outside the time quorum; no `workflow_dispatch` in the default policy; records stored as run artifacts; the trailer kept, in tag messages only; identifiers in the `traceweave-ci-*-draft-N` namespace until promotion. Q10 stays with the owner, and CI.4 keeps publication off by default ([roadmap record](../../ROADMAP.md#owner-decisions-2026-12-07)). Nothing goes live before an owner-approved test-repository trial. The design text below is unchanged from the version the owner approved.
+Status: **design approved by the owner on 2026-12-07 (CI.0); not normative, implemented or hosted.** It changes no wire format. The owner took the integration off the deferred list on 2026-12-07 and chose the key direction: **keyless signing via GitHub OIDC**. Each run gets a short-lived identity from GitHub, no secret is stored, and the record names the repository and workflow. The same day the owner approved option (b) of Q1, choosing "Approve" over "Approve, also offer Sigstore opt-in" (Q2, CI.8: no Sigstore opt-in for now), both commit and release records with release records also covering the source (Q6), keeping the triggering account (Q4) and the archive in this repository (Q5). Q3, Q6's `workflow_dispatch` question and Q7–Q9 take defaults, reversible by the owner, recorded with the decision: `iat` reported only, outside the time quorum; no `workflow_dispatch` in the default policy; records stored as run artifacts; the trailer kept, in tag messages only; identifiers in the `traceweave-ci-*-draft-N` namespace until promotion. Q10 stays with the owner, and CI.4 keeps publication off by default ([roadmap record](../../ROADMAP.md#owner-decisions-2026-12-07)). Nothing goes live before an owner-approved test-repository trial. The design text below is the approved version with one set of clarifications, made the same day while building the CI.1 fixtures (`test-vectors/ci-signing/`): `x5t` allowed in the token header and checked against the pinned key; `ci-policy` and `ci-issuer` named; the copied-claims code removed, since the binding carries no copied claims; the release-manifest bytes and the tag check (§1.3); a fixed check order and OR-combined policy entries (§2.4); a recorded filter for filtered manifests (§1.2); and the key-window refusal limited to time evidence obtained during the run (§2.2, §2.4). None changes the approved direction or a decided question.
 
 Builds on: [registration-record.md](../../spec/registration-record.md) (`traceweave-registration-draft-5`: §4 statement, §5 disclosure, §6 time evidence, §7 identity options, §8 key events, §9.1 `tw1-` reference, §10 verification, §11 rendering), [attestations.md](../../spec/attestations.md), [trust-policy.md](../../spec/trust-policy.md), and the [timestamp adapter decision](../../docs/decisions/timestamp-adapter-decision.md). It also builds on the implementation's `register` / `verify-registration` / `render-registration` commands and its opt-in, verify-only release-signing pilot.
 
@@ -42,6 +42,7 @@ object-format <sha1|sha256>\n
 commit <commit id, lowercase hex>\n
 tree <tree id, lowercase hex>\n
 paths <all|filtered>\n
+for paths filtered only, one or more lines, sorted by raw bytes:  filter <path or directory prefix ending in "/">\n
 \n
 then one record per tree entry, sorted by the raw path bytes (unsigned bytewise):
 <mode> SP <sha256 hex of blob bytes> SP <decimal byte length> SP <raw path bytes> NUL
@@ -55,7 +56,7 @@ then one record per tree entry, sorted by the raw path bytes (unsigned bytewise)
 - **Blobs are hashed as stored.** No line-ending conversion, smudge filter, or Git LFS fetch is applied. An LFS-tracked file is covered as its pointer file, not its content. Covering LFS content is a later option.
 - **Paths are raw bytes,** NUL-terminated, so names with spaces, newlines or invalid UTF-8 are covered without escaping.
 - **The commit and tree ids are inside the signed subject.** The verifier still cross-checks the commit id against the token's `sha` claim (§2.4).
-- **An optional path filter** (`paths: filtered`) narrows the manifest to selected files. The filter expression itself is not in the manifest; the manifest shows only which files were covered.
+- **An optional path filter** (`paths filtered`) narrows the manifest to selected files. The filter is recorded in the header, one `filter` line per entry. An entry ending in `/` selects every path under that directory, and any other entry selects that exact path. Filter entries are non-empty, relative, unique, free of LF and NUL, and sorted by raw bytes. A rebuild from a clone applies the recorded filter and compares bytes, so a filtered manifest is as checkable as a full one.
 - **The manifest stays private by default.** It names every path in the repository, so only its SHA-256 appears in the statement. It is kept with the record and shown only in a dispute, like artifact bytes (registration §5).
 
 **Subject naming.** Draft-5 subject names must match `^[a-z0-9][a-z0-9._-]{0,63}$` (§4.1, `subject-name`). The name is therefore the fixed label `git-tree-manifest`, never a repository path and commit id joined together. The repository and commit come from the manifest header and from the token, not from the name.
@@ -63,9 +64,20 @@ then one record per tree entry, sorted by the raw path bytes (unsigned bytewise)
 ### 1.3 Release artifacts
 
 - Each artifact is one subject, hashed as the exact uploaded bytes. Its subject name is a deterministic lower-cased label: characters outside `[a-z0-9._-]` become `-`, the label is truncated to 64 characters, and collisions are refused rather than renamed.
-- A further subject, `release-manifest`, holds `traceweave-release-manifest-v1` bytes: the tag, the commit id, and for each artifact the original asset name, label, SHA-256 and length. Original names are therefore covered by the signature, even though subject names cannot hold them.
+- A further subject, `release-manifest`, holds `traceweave-release-manifest-v1` bytes: the tag, the commit id, and for each artifact the original asset name, label, SHA-256 and length. Original names are therefore covered by the signature, even though subject names cannot hold them. The bytes are:
+
+  ```text
+  traceweave-release-manifest-v1\n
+  tag <tag name, without refs/tags/, UTF-8, no LF>\n
+  commit <commit id, lowercase hex>\n
+  \n
+  then one record per artifact, sorted by subject name (bytewise):
+  <subject name> SP <sha256 hex> SP <decimal byte length> NUL <asset name, UTF-8, non-empty> NUL <label, UTF-8, may be empty> NUL
+  ```
+
+  Each record's subject name must be the label above of its asset name, and its digest that subject's digest; the records name exactly the artifact subjects. The token's `ref` must equal `refs/tags/<tag>`, and its `sha` the commit (§2.4 step 6).
 - Draft-5 allows at most 64 subjects, so 63 artifacts. A larger release needs a manifest-only subject: the manifest then lists every artifact. That is RD9's Merkle question again, and is left open.
-- Release mode may also add the tree manifest of the tagged commit as a subject, if the owner wants source and binaries in one record (question Q6).
+- Release mode also adds the tree manifest of the tagged commit as a subject, so one record covers source and binaries (Q6, decided 2026-12-07). A verifier given a release record without it reports `sourceManifest: absent` and does not refuse it on that ground alone.
 
 ### 1.4 What stays private
 
@@ -101,7 +113,8 @@ The order inside one job:
 3. Sign it, producing a draft-5 bundle with one signature.
 4. Compute `d = SHA-256(raw 64 signature bytes)`. This is the same target the time-evidence adapter countersigns (§6.1).
 5. Request an OIDC token with `aud = "traceweave-ci-v1:" + hex(d)` (81 characters). GitHub's pages state no limit on audience length or characters, so the action percent-encodes the value in the query string, refuses a token whose `aud` is not byte-equal to it (§5), and CI.4 measures the round trip.
-6. Destroy the private key. Write the bundle and the CI binding (§2.4).
+6. Optionally, obtain independent time evidence over the same signature digest (RFC 3161 through the existing adapter, §6.1; live TSA use stays gated by REG.3) and add it to the bundle's `timeEvidence`.
+7. Destroy the private key. Write the bundle and the CI binding (§2.4). Time evidence in the bundle that the binding's `bundleSha256` names is treated as obtained during the run; that is the only time evidence the key-window check in §2.4 step 4 may refuse on. The binding is not signed, so this is the producer's own statement, not something the verifier can prove. That is safe only because the rule can refuse and never accept: a forger gains nothing by adding evidence and can simply omit it. A holder who adds evidence later keeps it beside the record and does not rewrite the bundle.
 
 **Why the audience names the signature, not the public key.** If the audience named only the key hash, the token would vouch for the key, and so for anything that key ever signs. A seed copied out of the runner, for example by another step in the same job, could then sign further statements at any later time, and every one would carry a valid binding. With the signature digest as the audience, the token vouches for **one signature over one statement**. A leaked seed can still sign, but nothing it signs later has a GitHub token naming it.
 
@@ -122,10 +135,10 @@ Two further effects:
 | **Fit with this spec** | Identity option I2 (§7) and log option RD3, both opt-in and owner-gated; Rekor v2 has no independent clock (timestamp decision §2.4) | New companion object; the draft-5 bundle and its verifiers are unchanged | Adds nothing a verifier can check |
 | **Independent of GitHub's key rotation** | Yes, once logged | No: needs a JWKS snapshot taken while the key was current (§2.4) | — |
 
-**(c) Recommendation: (b), with (b′) never offered as evidence.**
+**(c) Recommendation: (b), with (b′) never offered as evidence and never carried in the binding.**
 - (b) matches the normative defaults: self-managed signing, private evidence and offline-first verification. It sends nothing beyond the token request the job already makes, and it needs no new external service.
 - (a) contradicts "private by default" for every private repository and every unpublished release, and the logs are permanent. It should stay an explicit opt-in (owner question Q2), for projects that want public discoverability and a log-backed time. An opt-in `sigstore` mode could reuse GitHub's existing attestation action rather than new code.
-- (b′) may appear only as a display index inside a (b) binding, never as the evidence.
+- (b′) is not carried at all: the binding is a closed object with no member for copied claims (§2.4). A display index, if a tool wants one, is derived from the verified token.
 
 ### 2.4 The CI binding and what a verifier checks
 
@@ -145,7 +158,7 @@ Proposed `traceweave-ci-binding-draft-1`, a closed JSON object:
 }
 ```
 
-The binding is not signed. Everything that matters in it is either a digest the verifier recomputes or the GitHub-signed token. Any copied claims are display-only and are rechecked against the token (`ci-claims-mismatch`).
+The binding is not signed. Everything in it is either a digest the verifier recomputes or the GitHub-signed token. It carries no copied claims; a member outside the seven above is `ci-binding-shape`.
 
 **Verifier inputs:**
 - the bundle, the binding, and optionally the manifest or artifact bytes;
@@ -154,7 +167,7 @@ The binding is not signed. Everything that matters in it is either a digest the 
 ```json
 {"ciIdentities": [{
   "issuer": "https://token.actions.githubusercontent.com",
-  "jwks": [{"kid": "…", "kty": "RSA", "n": "<base64url, as published>", "e": "<base64url>", "keySha256": "<SHA-256 of the DER SubjectPublicKeyInfo built from n and e>", "observedFrom": "…", "observedTo": "…"}],
+  "jwks": [{"kid": "…", "kty": "RSA", "n": "<base64url, as published>", "e": "<base64url>", "keySha256": "<SHA-256 of the DER SubjectPublicKeyInfo built from n and e>", "observedFrom": "…", "observedTo": "…", "x5t": "<optional: base64url SHA-1 certificate thumbprint, as published>"}],
   "repositoryId": "…", "repositoryOwnerId": "…",
   "workflowRefs": ["<owner>/<repo>/.github/workflows/release.yml"],
   "jobWorkflowRefs": [],
@@ -166,36 +179,46 @@ The binding is not signed. Everything that matters in it is either a digest the 
 }]}
 ```
 
-**Policy rules.**
-- Each `jwks` entry carries the key itself (`n`, `e`), not only its hash. `keySha256` is recomputed from them. `kty` must be `RSA` and the modulus at least 2048 bits. Two entries with one `kid` and different keys make the policy invalid.
-- `workflowRefs` and `jobWorkflowRefs` name a workflow file **without** its `@<ref>` part. The token's value must be that string followed by `@` and its own `ref` (for `job_workflow_ref`, the ref the caller named). A tag-triggered run reads the workflow at the tag, so its `workflow_ref` ends in `@refs/tags/<tag>`, not `@refs/heads/main`.
+**Policy rules.** A policy that breaks any of these is refused before any record is read (`ci-policy`). A duplicate JSON key in the policy is `duplicate-key`.
+- Each entry is a closed object with every member shown above. Each `jwks` entry carries the key itself (`n`, `e`), not only its hash. `keySha256` is recomputed from them. `kty` must be `RSA`, the modulus at least 2048 bits and `e` odd and at least 3. `observedTo` is not before `observedFrom`. Two entries with one `kid` and different keys make the policy invalid.
+- `x5t` is optional in a `jwks` entry: the verifier copies it from the published key when the key has one (the archive's set files keep it), and omits it otherwise. When present it is the unpadded base64url of a 20-byte SHA-1 thumbprint.
+- `workflowRefs` and `jobWorkflowRefs` name a workflow file **without** its `@<ref>` part, as `<owner>/<repo>/<path>`. The token's value must be that string followed by `@` and its own `ref` (for `job_workflow_ref`, the ref the caller named). A tag-triggered run reads the workflow at the tag, so its `workflow_ref` ends in `@refs/tags/<tag>`, not `@refs/heads/main`.
 - A pattern in `refs` is an exact string, or a string ending in one `*`, which matches any byte suffix, `/` included. No other wildcards exist.
-- GitHub issues no numeric id for a reusable workflow's repository, so `job_workflow_ref` names it only by owner and name. A policy whose `jobWorkflowRefs` names a repository other than its own must list at least one `jobWorkflowShas` entry.
+- GitHub issues no numeric id for a reusable workflow's repository, so `job_workflow_ref` names it only by owner and name. A policy whose `jobWorkflowRefs` names a repository other than those of its `workflowRefs` must list at least one `jobWorkflowShas` entry.
+- **Several entries are OR-combined.** Steps 1 and 2's parsing do not depend on the entry. From the `kid` lookup in step 2 through step 5, the entries are tried in policy order, and the first entry that passes is used for step 6 and the report. If none passes, the code from the **first** entry is reported.
 
-**Checks,** each with its own outcome and code (all names proposed):
+**Checks,** each with its own code (all names proposed). They run in exactly this order, and the first failure gives the record's single code, so two verifiers (CI.3) report the same code for the same input:
 
-1. **Structure.** Parse the binding strictly (`ci-binding-shape`). Check `bundleSha256`, `statementSha256` and the signature at `signatureIndex` against the bundle (`ci-bundle-mismatch`). That signature must verify under draft-5 §10.1 with the key whose SHA-256 is `keySha256`.
+1. **Structure.**
+   1. Parse the binding strictly (`duplicate-key`), then require the closed object above (`ci-binding-shape`).
+   2. `bundleSha256` equals the SHA-256 of the bundle file bytes; the bundle parses; `statementSha256` equals the SHA-256 of the decoded payload; `signatureIndex` names a signature; the bundle's key whose SHA-256 is `keySha256` is the one that signature's `keyid` names; and the signature verifies under draft-5 §10.1 (`ci-bundle-mismatch` for each).
 2. **Token signature.**
-   - Parse the JWS header strictly: `alg` must be exactly `RS256`, so `none`, `HS256` and any other value are refused (`ci-token-alg`). The header may hold only `alg`, `kid` and `typ`, the members the reference lists, and `kid` is required. A `jwk`, `jku`, `x5u`, `x5c`, `crit` or any other member is `ci-token-alg`, so a token can never name its own key. Each JWS segment must be unpadded, canonical base64url.
-   - Look up `kid` **only in the verifier's own JWKS snapshot**. A JWKS shipped with the record is never trusted (`ci-jwks-unpinned`). An unknown `kid` is `ci-unknown-issuer-key`.
-   - Verify RS256 over the exact `header.payload` bytes (`ci-token-signature`). Duplicate JSON keys are refused, as everywhere else (`duplicate-key`).
-3. **Issuer and audience.** `iss` must equal the policy issuer exactly. `aud` must be a single string equal to `"traceweave-ci-v1:" + hex(SHA-256(signature bytes))` (`ci-audience-mismatch`). An array audience is refused, so there is no "any of" matching.
+   1. Split the token into exactly three segments. Each is unpadded, canonical base64url; the signature segment may be empty, so that `alg: none` reaches the `alg` check (`ci-binding-shape`).
+   2. Parse the header, then the claims, as strict JSON objects (`duplicate-key`; anything else malformed is `ci-binding-shape`).
+   3. The header may hold only `alg`, `kid`, `typ` and `x5t`. A `jwk`, `jku`, `x5u`, `x5c`, `crit` or any other member is `ci-token-alg`, so a token can never name its own key. Then `alg` must be exactly `RS256` (`none`, `HS256` and any other value are `ci-token-alg`), `kid` must be a string, and an `x5t`, when present, must be the base64url of 20 bytes (`ci-token-alg`).
+   4. Look up `kid` **only in the verifier's own JWKS snapshot** (the policy entry). If it is absent there but present in a JWKS shipped with the record, the result is `ci-jwks-unpinned`: a shipped JWKS is never trusted. Otherwise an absent `kid` is `ci-unknown-issuer-key`.
+   5. If the header has `x5t` and the pinned key has one, they must be equal, or the header does not name a pinned key (`ci-unknown-issuer-key`). If the pinned key has none, the header's `x5t` is ignored.
+   6. Verify RS256 over the exact `header.payload` bytes (`ci-token-signature`).
+3. **Issuer and audience.** `iss` must equal the policy issuer exactly (`ci-issuer`). `aud` must be a single string equal to `"traceweave-ci-v1:" + hex(SHA-256(signature bytes))` (`ci-audience-mismatch`). An array audience is refused, so there is no "any of" matching.
 4. **Token window, not expiry.**
    - `exp` is always in the past at verification, and it is **not** compared with the verifier's clock. Archival verification needs this.
-   - Instead require `nbf ≤ iat < exp` and `exp − iat ≤ maxTokenLifetimeSeconds` (`ci-token-window`).
-   - Report where `iat` falls against the matching JWKS key's `observedFrom`–`observedTo` window: `issuerKeyWindow` is `inside`, `before-first-observation` or `after-last-observation`. On its own this is information, not a refusal. `observedFrom` is when this verifier first saw the key, which may be after a genuine record was signed, and a forger with a leaked key picks `iat` freely. The window refuses (`ci-issuer-key-window`) only with independent time evidence over the same signature (below).
-5. **Identity policy.**
+   - Instead require integer `nbf`, `iat` and `exp` with `nbf ≤ iat < exp` and `exp − iat ≤ maxTokenLifetimeSeconds` (`ci-token-window`).
+   - Report where `iat` falls against the matching JWKS key's `observedFrom`–`observedTo` window: `issuerKeyWindow` is `inside`, `before-first-observation` or `after-last-observation`. **On its own this is information, never a refusal.** `observedFrom` is when this verifier first saw the key, which may be after a genuine record was signed, and a forger with a leaked key picks `iat` freely.
+   - The window refuses (`ci-issuer-key-window`) **only with independent time evidence obtained during the run**: time evidence in the bundle that `bundleSha256` names, whose target is the bound signature (§2.2 step 6). If its draft-5 bound is later than `observedTo + maxTokenLifetimeSeconds`, the record is refused. Time evidence added later, such as a renewal or evidence kept beside the record, never refuses, because a genuine record time-stamped long after its key was retired would otherwise be refused. "Obtained during the run" is the producer's statement, not a proof (the binding is unsigned), and a forger can omit evidence, so this check catches only records that carry their own late evidence.
+5. **Identity policy,** in this order:
    - `repository_id` and `repository_owner_id` must equal the policy's (`ci-repository`).
    - `workflow_ref` must match `workflowRefs`. When the policy lists `jobWorkflowRefs`, `job_workflow_ref` must match too, and when it lists `jobWorkflowShas`, `job_workflow_sha` must be one of them. Every listed field must match (`ci-workflow`).
    - `ref` must match a listed pattern (`ci-ref`). `refs/pull/*` never matches, whatever the policy says.
    - `event_name` must be listed (`ci-event`). `pull_request`, `pull_request_target`, `workflow_run`, `issue_comment` and `pull_request_review*` are refused whatever the policy says (§4).
    - `runner_environment` must be listed (`ci-runner`).
-6. **Subject.**
-   - In commit mode, the manifest header's `commit` must equal the token's `sha` (`ci-commit-mismatch`).
-   - If the manifest bytes are supplied, they must hash to the subject (draft-5 step 6). If a clone is supplied, the manifest rebuilt from it must be byte-identical (`ci-manifest-mismatch`).
-   - In release mode, the token's `sha` must equal the release manifest's commit.
+6. **Subject,** in this order:
+   1. The token has a `sha` claim (`ci-commit-mismatch`).
+   2. Every supplied manifest or artifact hashes to its subject (draft-5 step 6, `subject-mismatch`).
+   3. The mode follows from the subjects: release mode if there is a `release-manifest` subject; commit mode if the only subject is `git-tree-manifest`; otherwise no manifest names a commit (`ci-commit-mismatch`).
+   4. Release mode: the release manifest must be supplied (`ci-commit-mismatch`). It must parse strictly (`ci-manifest-mismatch`). Its commit must equal the token's `sha` (`ci-commit-mismatch`). Its tag must satisfy `ref == "refs/tags/" + tag` (`ci-manifest-mismatch`). Its records must name exactly the artifact subjects, with each subject name the label of its asset name, each digest the subject's, and each length that of any supplied artifact bytes (`ci-manifest-mismatch`).
+   5. When there is a `git-tree-manifest` subject (commit mode, or release mode with source): the manifest bytes or a clone must be supplied (`ci-commit-mismatch`). Supplied bytes must parse strictly (`ci-manifest-mismatch`), and their header's `commit` must equal the token's `sha` (`ci-commit-mismatch`). With a clone, the manifest is rebuilt at the token's `sha`, applying the recorded filter if `paths filtered`. It must be byte-identical to the supplied bytes (`ci-manifest-mismatch`), or, when no bytes were supplied, hash to the subject (`subject-mismatch`). The report says whether the manifest was rebuilt.
 7. **Report.**
-   - `ciIdentity`: `verified` | one of the codes above. When verified, the report includes repository id and name, workflow ref and sha, ref, event, run id and attempt, runner environment, `iat` as `issuerAssertedNotAfter`, and the JWKS key's SHA-256.
+   - `ciIdentity`: `verified` | one of the codes above. When verified, the report includes repository id and name, workflow ref and sha, ref, event, run id and attempt, runner environment, `iat` as `issuerAssertedNotAfter`, `issuerKeyWindow`, and the JWKS key's SHA-256.
    - The draft-5 outcomes are reported unchanged beside it. As everywhere in this spec, there is **no combined verdict**.
 
 **Signer trust.** A draft-5 signature whose `ciIdentity` is `verified` under a policy entry is reported as `trusted-ci-identity` for that entry. That is a new signer-trust value, kept distinct from `trusted` (a listed key), so a result never blurs "this key" with "this workflow".
@@ -206,11 +229,11 @@ The binding is not signed. Everything that matters in it is either a digest the 
 - **The project's archive (Q5, decided 2026-12-07).** This repository keeps a public, dated archive of GitHub's key sets in [`records/ci/github-actions-jwks/`](../../records/ci/github-actions-jwks/README.md), fetched daily by a scheduled workflow and checked by `validate`. Each distinct set is one canonical file named by its first-seen UTC date and SHA-256. `index.json` lists every key with `kid`, `kty`, `n`, `e`, `keySha256` and `observedFrom` / `observedTo`, the members of a policy `jwks` entry above, and every key is RSA with a modulus of at least 2048 bits. A verifier uses it like this:
   1. Take the token's `kid` and find it in `index.json`. Recompute `keySha256` from `n` and `e`, and confirm the key appears, byte for byte, in a set file whose name matches that file's own SHA-256.
   2. Optionally confirm the same key independently: in their own earlier snapshot, in an independent mirror, or in the archive's git history, whose commits date when each set was recorded.
-  3. Copy the entry into their own `ciIdentities` policy (or a local snapshot it points to) and verify offline as above. The archive is never read at verification time and never consulted by the verifier tool automatically: a key enters a policy only by the verifier's own choice, so `ci-jwks-unpinned` still applies to anything shipped with a record.
+  3. Copy the entry, with the key's `x5t` from the set file when it has one, into their own `ciIdentities` policy (or a local snapshot it points to) and verify offline as above. The archive is never read at verification time and never consulted by the verifier tool automatically: a key enters a policy only by the verifier's own choice, so `ci-jwks-unpinned` still applies to anything shipped with a record.
   4. Read `observedFrom` / `observedTo` as bounds from one observer: `observedFrom` is when the archive first fetched the key, possibly after GitHub began using it, and `observedTo` can lag the last fetch by up to seven days.
 
   **The archive is evidence, not a trust anchor.** It shows what `https://token.actions.githubusercontent.com` published and when this project fetched it. It adds no trust beyond GitHub's own key publication: a key GitHub published wrongly, or a fetch GitHub's endpoint answered wrongly, is archived as it was served. Nor does it replace a verifier's judgement about the repository that hosts it; whoever can push to this repository can change the archive, which is why step 2 exists. A verifier who keeps their own snapshots needs nothing from it.
-- **Leaked retired keys.** If a retired GitHub key ever leaked, tokens with any `iat` could be forged. The `observedFrom`–`observedTo` window narrows this only when the record also has independent time evidence over the same signature. In that case, a time-evidence bound later than `observedTo` plus the maximum token lifetime is `ci-issuer-key-window`. Without independent time evidence, a verifier relies on GitHub never leaking a retired key. Optional RFC 3161 evidence over the signature uses the existing adapter, and live TSA use stays gated by REG.3.
+- **Leaked retired keys.** If a retired GitHub key ever leaked, tokens with any `iat` could be forged. The `observedFrom`–`observedTo` window narrows this only when the bound bundle also holds independent time evidence over the same signature, obtained during the run (§2.2 step 6). In that case, a time-evidence bound later than `observedTo` plus the maximum token lifetime is `ci-issuer-key-window`. Without independent time evidence, a verifier relies on GitHub never leaking a retired key. Optional RFC 3161 evidence over the signature uses the existing adapter, and live TSA use stays gated by REG.3.
 
 ### 2.5 Privacy of the token
 
@@ -349,7 +372,7 @@ The action never falls back to a stored key, to Sigstore, or to an unsigned reco
 | ID | Type | Proposed verifiable criterion | Owner |
 | --- | --- | --- | --- |
 | CI.0 | O | A recorded owner decision approving this design or a revision, and answering Q1–Q10 below, before any code ships beyond a prototype branch | S |
-| CI.1 | E | The binding format (§2.4) and both manifests (§1.2, §1.3) are specified, with positive and negative fixtures under `test-vectors/ci-binding/`, checked by `validate`. The fixtures use a **test-only RSA issuer key and JWKS**, never a GitHub token. Every proposed code has at least one negative, including: `alg` `none`/`HS256`; unknown `kid`; producer-supplied JWKS; audience naming the key instead of the signature; array audience; each forbidden event; a `refs/pull/*` ref; a repository id or name-only match; a `sha`/manifest commit mismatch; token lifetime over the limit; `iat` outside the key window; a self-hosted runner under a hosted-only policy. `validate` exits 0, and the wrong-implementation self-test passes | S |
+| CI.1 | E | The binding format (§2.4) and both manifests (§1.2, §1.3) are specified, with positive and negative fixtures under `test-vectors/ci-signing/`, checked by `validate`. The fixtures use a **test-only RSA issuer key and JWKS**, never a GitHub token. Every proposed code has at least one negative, including: `alg` `none`/`HS256`; unknown `kid`; producer-supplied JWKS; audience naming the key instead of the signature; array audience; each forbidden event; a `refs/pull/*` ref; a repository id or name-only match; a `sha`/manifest commit mismatch; token lifetime over the limit; time evidence obtained during the run that falls after the key window (`iat` outside the window alone is reported, not refused, and has positive cases); a self-hosted runner under a hosted-only policy. `validate` exits 0, and the wrong-implementation self-test passes | S |
 | CI.2 | E | Two independent manifest builders (Go and Rust) produce byte-identical `traceweave-git-tree-manifest-v1` bytes on fixture repositories covering: spaces, newlines and invalid UTF-8 in paths; executable bits; symlinks; a submodule; an LFS pointer; an empty tree; and a `sha256` object-format repository. 0 divergences | I |
 | CI.3 | E | Two verifiers produce identical RFC 8785 result bytes on every CI.1 vector, with the network denied. 0 divergences | I |
 | CI.4 | E | After the owner approves a test repository and hosted CI: on a synthetic-content repository, k/k runs (k ≥ 5 each) on push to a protected branch and on a release produce records that verify offline, against a JWKS snapshot the verifier fetched separately. Each run's token carries every §2.1 claim used, including `sha`, and its `aud` is byte-equal to the requested 81-character audience. A token request made with the job's request token after the job has ended is attempted and its result recorded (§4). For each of `pull_request` from a fork, `pull_request_target` and `workflow_run`, the action produces 0 records, from run logs | I |
