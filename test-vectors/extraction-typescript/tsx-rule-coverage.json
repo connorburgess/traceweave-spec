@@ -1,0 +1,314 @@
+{
+ "description": "Profile §5 (tsx-tokens, revision draft-3): for each rule label J1-J16 and each error code, accepted vectors that exercise it and error vectors that reject a violation. check_vectors.py requires at least one of each and checks every id and status.",
+ "rules": {
+  "J1": {
+   "rule": "§5.1 trigger: '<' with exprEnd false opens a tag as a one-byte token; with exprEnd true it is an operator",
+   "accepted": [
+    "tsx-element",
+    "tsx-jsx-after-arrow-return",
+    "tsx-comparison-vs-jsx",
+    "tsx-element-then-lt"
+   ],
+   "error": [
+    "tsx-err-jsx-lt-merge",
+    "tsx-err-ts-type-assertion"
+   ]
+  },
+  "J2": {
+   "rule": "§5.2 generic-arrow look-ahead, its name reading and where it runs",
+   "accepted": [
+    "tsx-generic-arrow",
+    "tsx-generic-arrow-const",
+    "tsx-generic-const-reserved",
+    "tsx-generic-default",
+    "tsx-generic-async-start",
+    "tsx-extends-attribute",
+    "tsx-extends-word",
+    "tsx-extends-jsx-forms",
+    "tsx-jbrace-generic"
+   ],
+   "error": [
+    "tsx-err-generic-reserved",
+    "tsx-err-lookahead-escape",
+    "tsx-err-extends-escape",
+    "tsx-err-extends-comment",
+    "tsx-err-children-generic",
+    "tsx-err-attr-generic"
+   ]
+  },
+  "J3": {
+   "rule": "§5.3 JSX names in tags: '-', '$', '_', non-ASCII, ':' and '.' parts; no escapes",
+   "accepted": [
+    "tsx-tag-names",
+    "tsx-attr-keyword-names",
+    "tsx-fragment-nested"
+   ],
+   "error": [
+    "tsx-err-tag-digit",
+    "tsx-err-tag-backslash",
+    "tsx-err-tag-name-escape"
+   ]
+  },
+  "J4": {
+   "rule": "§5.3 jsx-string: no escapes, line terminators allowed",
+   "accepted": [
+    "tsx-jsx-string-raw",
+    "tsx-element"
+   ],
+   "error": [
+    "tsx-err-unterminated-attr",
+    "tsx-err-jsx-string-escape"
+   ]
+  },
+  "J5": {
+   "rule": "§5.3 attribute-value element only after '='",
+   "accepted": [
+    "tsx-attr-element-value",
+    "tsx-attr-element-space"
+   ],
+   "error": [
+    "tsx-err-attr-lt"
+   ]
+  },
+  "J6": {
+   "rule": "§5.3 closing tags: '/' first, then names, '.', ':' and '>' only",
+   "accepted": [
+    "tsx-closing-forms",
+    "tsx-fragment-nested"
+   ],
+   "error": [
+    "tsx-err-stray-close",
+    "tsx-err-closing-attr",
+    "tsx-err-closing-slash"
+   ]
+  },
+  "J7": {
+   "rule": "§5.3 self-closing '/': only '>' may follow, after trivia",
+   "accepted": [
+    "tsx-self-closing-trivia",
+    "tsx-attr-element-value"
+   ],
+   "error": [
+    "tsx-err-self-closing"
+   ]
+  },
+  "J8": {
+   "rule": "§5.3 '>' is one token in a tag; element end sets exprEnd true",
+   "accepted": [
+    "tsx-gt-not-merged",
+    "tsx-element-division",
+    "tsx-element-then-lt"
+   ],
+   "error": [
+    "tsx-err-tag-gt-gt"
+   ]
+  },
+  "J9": {
+   "rule": "§5.3 trivia and comments in tags",
+   "accepted": [
+    "tsx-self-closing-trivia",
+    "tsx-format-b"
+   ],
+   "error": [
+    "tsx-err-tag-comment"
+   ]
+  },
+  "J10": {
+   "rule": "§5.4 children text: run boundaries, trim set, inner text kept",
+   "accepted": [
+    "tsx-text-whitespace",
+    "tsx-nbsp-text",
+    "tsx-text-crlf-unicode",
+    "tsx-children-punct-text",
+    "tsx-text-comment-keywords"
+   ],
+   "error": [
+    "tsx-err-text-gt",
+    "tsx-err-brace-in-text",
+    "tsx-err-zwsp-outside-text"
+   ]
+  },
+  "J11": {
+   "rule": "§5.7 entities are not decoded or validated",
+   "accepted": [
+    "tsx-entities"
+   ],
+   "error": [
+    "tsx-err-entity-gt"
+   ]
+  },
+  "J12": {
+   "rule": "§5.6 containers: normal mode inside, closed only by '}'",
+   "accepted": [
+    "tsx-jbrace-nesting",
+    "tsx-comment-container",
+    "tsx-regex-in-container",
+    "tsx-template-in-jsx"
+   ],
+   "error": [
+    "tsx-err-jbrace-paren",
+    "tsx-err-jbrace-eof",
+    "tsx-err-jbrace-number",
+    "tsx-err-jbrace-escape"
+   ]
+  },
+  "J13": {
+   "rule": "§5.8 end of input: offset of the innermost tag, element or container; names not matched",
+   "accepted": [
+    "tsx-closing-forms",
+    "tsx-deep-nesting"
+   ],
+   "error": [
+    "tsx-err-tag-eof",
+    "tsx-err-closing-eof",
+    "tsx-err-self-closing-eof",
+    "tsx-err-unclosed-element",
+    "tsx-err-mismatched-nesting",
+    "tsx-err-deep-unclosed"
+   ]
+  },
+  "J14": {
+   "rule": "§5.9 limits: maxInputBytes only, no nesting limit",
+   "accepted": [
+    "tsx-deep-nesting",
+    "tsx-limit-exact"
+   ],
+   "error": [
+    "tsx-limit-over",
+    "tsx-err-deep-unclosed"
+   ]
+  },
+  "J15": {
+   "rule": "§5.10 keywords in tags and containers; HTML-like comments (TSOD-6)",
+   "accepted": [
+    "tsx-attr-keyword-names",
+    "tsx-html-comment-operator",
+    "tsx-text-comment-keywords"
+   ],
+   "error": [
+    "tsx-err-html-comment",
+    "tsx-err-html-comment-children",
+    "tsx-err-generic-reserved"
+   ]
+  },
+  "J16": {
+   "rule": "§5.10 stage-2 routing: .jsx and .js files under tsx-tokens",
+   "accepted": [
+    "tsx-jsx-file-component",
+    "tsx-js-routing-element",
+    "tsx-js-routing-selfclosing",
+    "tsx-plain-js"
+   ],
+   "error": [
+    "tsx-err-js-let-identifier",
+    "tsx-err-jsx-arrow-text"
+   ]
+  }
+ },
+ "errorCodes": {
+  "illegal-character": {
+   "accepted": [
+    "tsx-tag-names",
+    "tsx-closing-forms",
+    "tsx-gt-not-merged"
+   ],
+   "error": [
+    "tsx-err-jsx-lt-merge",
+    "tsx-err-tag-digit",
+    "tsx-err-tag-backslash",
+    "tsx-err-tag-name-escape",
+    "tsx-err-closing-attr",
+    "tsx-err-closing-slash",
+    "tsx-err-text-gt",
+    "tsx-err-entity-gt"
+   ]
+  },
+  "unterminated-comment": {
+   "accepted": [
+    "tsx-self-closing-trivia",
+    "tsx-comment-container"
+   ],
+   "error": [
+    "tsx-err-tag-comment",
+    "tsx-err-extends-comment"
+   ]
+  },
+  "unterminated-literal": {
+   "accepted": [
+    "tsx-jsx-string-raw"
+   ],
+   "error": [
+    "tsx-err-unterminated-attr",
+    "tsx-err-jsx-string-escape"
+   ]
+  },
+  "unbalanced-delimiter": {
+   "accepted": [
+    "tsx-jbrace-nesting",
+    "tsx-deep-nesting"
+   ],
+   "error": [
+    "tsx-err-tag-eof",
+    "tsx-err-self-closing-eof",
+    "tsx-err-jbrace-paren",
+    "tsx-err-stray-close"
+   ]
+  },
+  "malformed-literal": {
+   "accepted": [
+    "tsx-jbrace-nesting"
+   ],
+   "error": [
+    "tsx-err-jbrace-number"
+   ]
+  },
+  "malformed-identifier": {
+   "accepted": [
+    "tsx-jbrace-generic"
+   ],
+   "error": [
+    "tsx-err-jbrace-escape"
+   ]
+  },
+  "invalid-utf8": {
+   "accepted": [
+    "tsx-entities"
+   ],
+   "error": [
+    "tsx-err-invalid-utf8-in-text"
+   ]
+  },
+  "bom": {
+   "accepted": [
+    "tsx-js-routing-selfclosing"
+   ],
+   "error": [
+    "tsx-err-bom"
+   ]
+  },
+  "nul": {
+   "accepted": [
+    "tsx-js-routing-element"
+   ],
+   "error": [
+    "tsx-err-nul-in-text"
+   ]
+  },
+  "input-too-large": {
+   "accepted": [
+    "tsx-limit-exact"
+   ],
+   "error": [
+    "tsx-limit-over"
+   ]
+  },
+  "unsupported-config": {
+   "accepted": [
+    "config-tsx.json"
+   ],
+   "error": [
+    "config-negative-typescript.json"
+   ]
+  }
+ }
+}

@@ -27,7 +27,10 @@ const ts = require(path.join(__dirname, "node_modules", "typescript"));
 
 const DIR = path.join(__dirname, "..");
 const FILES = [["ts.json", ts.ScriptKind.TS, "x.ts"], ["tsx.json", ts.ScriptKind.TSX, "x.tsx"],
-  ["limits-ts.json", ts.ScriptKind.TS, "x.ts"]];
+  ["limits-ts.json", ts.ScriptKind.TS, "x.ts"], ["limits-tsx.json", ts.ScriptKind.TSX, "x.tsx"]];
+// Vectors with these tags stand for .js/.jsx files routed to tsx-tokens (profile §5.10); they are
+// also compared under ScriptKind.JSX, the kind §5.11 uses for the JavaScript extensions.
+const JSX_KIND_TAGS = ["js-routing", "jsx-file"];
 const PRE_LEX = new Set(["input-too-large", "invalid-utf8", "bom", "nul"]);
 
 // ---------------------------------------------------------------- profile Unicode data
@@ -200,6 +203,24 @@ for (const [file, kind, name] of FILES) {
     report.vectors.push(rec);
   }
 }
+
+// ---------------------------------------------------------------- .js/.jsx routing vectors as ScriptKind.JSX
+const jsxKind = { agree: 0, diverge: [] };
+for (const v of JSON.parse(fs.readFileSync(path.join(DIR, "tsx.json"), "utf8")).vectors) {
+  if (!(v.tags || []).some(t => JSX_KIND_TAGS.includes(t))) continue;
+  const r = v.result, text = v.inputText, bm = byteMap(text);
+  const sf = ts.createSourceFile("x.jsx", text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  let d;
+  if (r.status === "error") d = sf.parseDiagnostics.length ? null : "profile rejects, TypeScript (JSX) parses";
+  else if (sf.parseDiagnostics.length) d = "profile accepts, TypeScript (JSX) reports diagnostics";
+  else d = compare(r.tokens.map(t => [ours(t.class), t.span[0], t.span[1]]),
+    parserTokens(sf, text).map(([c, a, b]) => [c, bm[a], bm[b]]), {});
+  if (d && isDeparture(v)) d = null; // documented divergence, as in the TSX pass
+  if (d) jsxKind.diverge.push(`${v.id}: ${d}`); else jsxKind.agree++;
+}
+report.jsxKind = jsxKind;
+console.log(`routing vectors as ScriptKind.JSX: agree or documented ${jsxKind.agree}, diverge ${jsxKind.diverge.length}`);
+for (const d of jsxKind.diverge) console.log("  DIVERGE (JSX) " + d);
 
 // ---------------------------------------------------------------- corpus (--corpus)
 // Every lib/*.d.ts and lib/*.js file (both ts-tokens; .js maps to ts-tokens in stage 1) shipped in the pinned typescript package, lexed by ../tslex.py via
