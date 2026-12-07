@@ -554,13 +554,25 @@
     },
     {
       "id": "README-083",
-      "sentence": "A catalogue carries the token text of your work, so it is as private as the work itself, and the specification requires implementations to refuse to write catalogues and reports inside a version-controlled working tree unless you name that directory explicitly.",
+      "sentence": "A catalogue holds fingerprint hashes and byte spans rather than your text, but anyone holding it can test guessed content against it and read file structure from the spans, so treat it like the work itself.",
       "evidence": [
         {
           "kind": "decision",
           "path": "spec/catalogue-report.md",
-          "quote": "A record carries the token text, so it is as private as the source (it is source text)."
+          "quote": "The catalogue stores none of the following:\n- source text, token text, token lists or normalized values;"
         },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "**Privacy class: private.** The hashes are unkeyed (extraction §7), and short normalized token runs have little entropy. Anyone holding a catalogue can therefore:\n- test guessed code against it;\n- confirm a guessed whole file through `sha256`;\n- read file structure from the spans."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-084",
+      "sentence": "The specification requires implementations to refuse to write catalogues and reports inside a version-controlled working tree unless you name that directory explicitly.",
+      "evidence": [
         {
           "kind": "decision",
           "path": "spec/catalogue-report.md",
@@ -570,7 +582,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-084",
+      "id": "README-085",
       "sentence": "A comparison report contains no source text and no fingerprint hashes, but its digests and byte spans still reveal which files were compared and where matches sit, so sharing one is your decision.",
       "evidence": [
         {
@@ -587,7 +599,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-085",
+      "id": "README-086",
       "sentence": "Publishing a registration, a signature identity or a timestamp is likewise a separate choice, and fetching external time evidence contacts outside services.",
       "evidence": [
         {
@@ -604,7 +616,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-086",
+      "id": "README-087",
       "sentence": "A match is a lead for human review, not a verdict.",
       "evidence": [
         {
@@ -616,7 +628,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-087",
+      "id": "README-088",
       "sentence": "It does not show ownership, authorship, copying, copyright infringement or model training, and finding no match does not show that reuse did not happen.",
       "evidence": [
         {
@@ -638,7 +650,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-088",
+      "id": "README-089",
       "sentence": "A signature authenticates a record; it does not make a similarity claim true.",
       "evidence": [
         {
@@ -650,14 +662,26 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-089",
-      "sentence": "A registration shows that the named bytes existed and that a key signed a statement naming them no later than a given time; anyone who obtains a copy can register it, so first to register is not first to create.",
+      "id": "README-090",
+      "sentence": "A registration shows that the named bytes existed and that a key signed a statement naming them; only valid time evidence accepted under your trust policy bounds when that happened, and a date the registrant wrote in is a claim, not proof.",
       "evidence": [
         {
           "kind": "decision",
           "path": "spec/registration-record.md",
           "quote": "A **registration record** lets a registrant later show: *these exact bytes existed, and my key signed a statement naming them, no later than time T.* It is a signed in-toto statement (DSSE), plus time evidences attached as separate objects."
         },
+        {
+          "kind": "decision",
+          "path": "docs/decisions/timestamp-adapter-decision.md",
+          "quote": "When no valid time evidence is present, per-signature time outcomes MUST be reported as `none-valid`, and any self-declared `claims.createdAt` or `recordedAt` MUST be reported strictly as `claimed-only`"
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-091",
+      "sentence": "Anyone who obtains a copy can register it, so first to register is not first to create.",
+      "evidence": [
         {
           "kind": "decision",
           "path": "spec/registration-record.md",
@@ -667,7 +691,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-090",
+      "id": "README-092",
       "sentence": "Traceweave is experimental and its formats may still change.",
       "evidence": [
         {
@@ -684,7 +708,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-091",
+      "id": "README-093",
       "sentence": "How well matching survives edits such as reformatting or renaming has not yet been measured, so no detection rate is claimed.",
       "evidence": [
         {
@@ -706,7 +730,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-092",
+      "id": "README-094",
       "sentence": "The [roadmap](ROADMAP.md) records what is finished, what is being measured, and what is planned.",
       "evidence": [
         {
@@ -718,7 +742,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-093",
+      "id": "README-095",
       "sentence": "Each profile below has a frozen specification and published, hand-derived test vectors.",
       "evidence": [
         {
@@ -745,7 +769,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-094",
+      "id": "README-096",
       "sentence": "Go and Rust implementations, developed independently of each other, reproduce those vectors byte-for-byte.",
       "evidence": [
         {
@@ -777,7 +801,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-095",
+      "id": "README-097",
       "sentence": "| Go source code | `go-tokens` |",
       "evidence": [
         {
@@ -794,7 +818,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-096",
+      "id": "README-098",
       "sentence": "| Rust source code | `rust2024-tokens` |",
       "evidence": [
         {
@@ -811,7 +835,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-097",
+      "id": "README-099",
       "sentence": "| TypeScript and JavaScript | `ts-tokens` |",
       "evidence": [
         {
@@ -823,7 +847,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-098",
+      "id": "README-100",
       "sentence": "| Python | `py-tokens` |",
       "evidence": [
         {
@@ -845,7 +869,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-099",
+      "id": "README-101",
       "sentence": "| Plain text | `text-plain` |",
       "evidence": [
         {
@@ -867,7 +891,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-100",
+      "id": "README-102",
       "sentence": "Images, audio, video and other formats are research topics; see [other content profiles](profiles/README.md).",
       "evidence": [
         {
@@ -913,7 +937,7 @@
       "rationale": "Navigation/scope audit inspects the linked documents; no implementation or measurement claim is inferred."
     },
     {
-      "id": "README-101",
+      "id": "README-103",
       "sentence": "| [Registration record](spec/registration-record.md) | Offline-first DSSE registration statements, key events, time evidence, `tw1-` references, and verification |",
       "evidence": [
         {
@@ -988,7 +1012,7 @@
       "rationale": "Navigation/scope audit inspects the linked documents; no implementation or measurement claim is inferred."
     },
     {
-      "id": "README-102",
+      "id": "README-104",
       "sentence": "| [Extraction contract](spec/extraction.md) | Token-fingerprint extraction, including the Go and Rust token profiles |",
       "evidence": [
         {
@@ -1005,7 +1029,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-103",
+      "id": "README-105",
       "sentence": "| [Catalogue and report contract](spec/catalogue-report.md) | Catalogues, comparison, boilerplate suppression, and reports |",
       "evidence": [
         {
@@ -1039,7 +1063,7 @@
       "rationale": "Navigation/scope audit inspects the linked documents; no implementation or measurement claim is inferred."
     },
     {
-      "id": "README-104",
+      "id": "README-106",
       "sentence": "| [TypeScript / JavaScript profile](profiles/typescript.md) | The `ts-tokens` profile |",
       "evidence": [
         {
@@ -1056,7 +1080,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-105",
+      "id": "README-107",
       "sentence": "| [Python profile](profiles/python.md) | The `py-tokens` profile |",
       "evidence": [
         {
@@ -1068,7 +1092,7 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-106",
+      "id": "README-108",
       "sentence": "| [Text profile](profiles/text.md) | The `text-plain` profile |",
       "evidence": [
         {
@@ -1138,7 +1162,7 @@
       "rationale": "Navigation/scope audit inspects the linked documents; no implementation or measurement claim is inferred."
     },
     {
-      "id": "README-107",
+      "id": "README-109",
       "sentence": "| [Use cases](docs/use-cases.md) | Concrete workflows and walkthroughs |",
       "evidence": [
         {
@@ -1186,7 +1210,7 @@
       "rationale": "Navigation/scope audit inspects the linked documents; no implementation or measurement claim is inferred."
     },
     {
-      "id": "README-108",
+      "id": "README-110",
       "sentence": "| [Roadmap](ROADMAP.md) | Progress, research tracks, and owner decisions |",
       "evidence": [
         {
@@ -1234,7 +1258,7 @@
       "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun for this map."
     },
     {
-      "id": "README-109",
+      "id": "README-111",
       "sentence": "The validator checks the schemas, synthetic examples, fixture digests, every published test-vector checker, and the local Markdown links.",
       "evidence": [
         {
