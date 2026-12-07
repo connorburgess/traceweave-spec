@@ -384,3 +384,73 @@ The author's statement "no verdict row, control, limit … changes" holds for ro
 | `.venv/bin/python tools/validate.py` (main checkout's existing virtual environment; nothing installed) | **PASS** |
 | `.venv/bin/python tools/validate.py --links-all` | **PASS** |
 | `.venv/bin/python tools/check_hygiene.py` | **PASS** |
+
+---
+
+## 9. Confirmation pass (draft-5, `16e0e13`)
+
+Re-checked 2026-12-07 against commit `16e0e13` on branch `res2-amend-5` (`res2-leak-draft-5`), with this review's §8 (`7dc64d2`) merged in, on branch `res2-amend-5-confirm`. I read the whole diff from `84699f0` to `16e0e13` (author commits `2dad88c`, `d8a9609`, `75b8b31`, `16e0e13`) and the [§15 dispositions](../drafts/resolver-leakage-protocol.md#15-review-dispositions). Without changing anything, I also read the harness on implementation branch `res2-harness` @ `d7849c8` (`eval/res2/tr2/probes.py`, `tr2/corpus.py`, `tr2/gen.py`, `tr2/proto.py`, `eval/res2/README.md` R17, R19, R23–R27 and "Draft-5") and the harness lane's re-measurement note for draft-5 (harness `766fe3f`). I wrote none of the amendment. Nothing was generated or run apart from the digest arithmetic in §9.4.
+
+**Verdict: `ready to freeze`.** Every §8 item is resolved in the text. D13 and D14 are sound and match the harness. The `dev` table matches its source. Nothing blocks. Three bookkeeping points, none of which changes a rule, should be made in the freeze commit (§9.3).
+
+### 9.1 Status of each §8 item at `16e0e13`
+
+| Item (§8) | Status | Where checked |
+| --- | --- | --- |
+| D10 change 1: Go inner joins | **Resolved.** A segment whose intended stream ends in an inserted `;` is joined with LF, and only an inserted `;` that the extractor adds at the end of the probe is ignored. Explicit `;` and inner inserted `;` must match. The rule is Go-only. The harness does the same: `join` emits LF when the segment ends in an inserted `;` (`ends_inserted`, empty span), and `reextract_check` accepts exactly one extra trailing token, only when it is an inserted `;` | protocol §6.4 "Joining segments"; `tr2/probes.py` `join`, `reextract_check` |
+| D10 change 2: re-measure `dev` | **Resolved.** The table is filled; see §9.2 | §6.4 table |
+| A1 unbalanced extension probes | **Resolved, option (ii).** An unextractable candidate probe is skipped, counted and never confirmed. An unextractable baseline ends the trial as `probe-unextractable`. The opener consequence is stated | §6.4 A1 bullet, §5 `M-MD-2` reasons |
+| A2 direction of the repository-scope effect | **Resolved.** "The direction of the difference from a whole-index figure is not fixed", and the figure has the required label | §6.4 `M-MD-2` trial |
+| A3 (four points) | **Resolved.** (1) §5 now covers guessable targets only and says the all-targets figure is not computed. (2) "Guessable" is defined against the 1,000 candidates. (3) Eligible-position population draw. (4) `H-bucket` is scoped to the target repository | §5 `M-MD-2`; §6.4 |
+| A4 short-probe check on zero probes | **Resolved.** The check covers every accepted short probe, prints the count per cell, and prints "check not run in this cell" for a not-measured cell | §6.4 "Redraw limit" |
+| A5 text targets under `H-oracle` | **Resolved.** Note added | §6.4 A5 bullet |
+| A6 batched query counting | **Resolved.** Queries are counted as if sent singly, in candidate order | §6.4 A6 bullet |
+| Change-note qualifications | **Resolved.** V8's loss of `N_ev` = 10⁵ and the removed redraw error are stated as decision-rule changes | change note |
+| D11 limit wording | **Resolved.** The limit is stated for the run host (macOS 1 MiB including the environment) | §6.6 |
+| D12 option (b) condition | **Resolved** | §13 D12 |
+
+### 9.2 New since `84699f0`: D13, D14, the `dev` table and the wording items
+
+**D13, Go segments that start at an inserted `;` (R24): sound; option (a) is the right one.**
+- The problem is real. An inserted `;` has an empty span at the end of the token that triggered it ([extraction §4.3](../../spec/extraction.md#43-semicolon-insertion)). A segment that starts at one therefore begins at the line end with no trigger, so no join can reproduce that token.
+- Option (a) is a population rule, like the balanced-run rule. It keeps every submitted probe's stream identical to the index stream. Option (b) would submit a probe that lacks a token the index has, which is the k-gram defect §8.2 change 1 removed at segment ends. (a) is correct.
+- The harness matches the text. `ProbeMaker.starts` drops every start where any listed segment offset is an inserted `;`, using the same segment list as the balanced-run rule. That covers the whole probe, `pad`, `K`, `G`, and the `M-MD-2` `pad` and known context (README R24).
+- Note, no change needed: `M-MD-2` submits the known tokens as rendered text (README R27). When the window slides to start at an inserted `;`, that `;` is submitted as an explicit one. That is the same (class, text) and the same hash input ([extraction §7](../../spec/extraction.md#7-k-grams-and-hashing)), which is what the §6.4 comparison clause now says.
+
+**D14, short `pool` units (R17): sound.**
+- In `text-plain`, punctuation is a separator, so a sentence of 5–7 words is 5–7 tokens. That is below `k` = 8, and such a sentence gives `insufficient-tokens` ([text profile](../../profiles/text.md): `ok` is "at least k tokens"). The generator's sentence length is 5–20 words (`tr2/gen.py` `sentence`), so the short share is large enough to breach a 1% redraw limit, as the text says.
+- The harness matches the text. `tr2/corpus.py` keeps a `pool` unit whose status is `insufficient-tokens`, counts it as `belowK`, does not redraw it, and adds no hash from it.
+- It is consistent with §6.5. A padding unit is chosen by a catalogue entry that contains `h_m`, so a unit with no hash is never chosen, and no padding rule changes.
+
+**D6 settings.** The text common-word probability of 0.5 is the code value, and the harness applies it to text words through the same identifier slot (`tr2/proto.py` `P_COMMON_IDENT` = 500‰; `tr2/gen.py` `sentence` → `ident`). The two settings are listed under D6 for the owner, which is correct, because each changes the generator distribution.
+
+**`dev` table: matches its source.**
+- The draft-5 column (Go 39/33/26, Rust 40/40/38, TypeScript 40/40/24 of 40, `766fe3f`) and the strict draft-4 column (Go 15/20/9, Rust 13/2/1, TypeScript 7/2/1) are exactly the figures in the harness lane's re-measurement note.
+- The correction of the earlier R19 figures (re-extraction failures, not accepted / drawn) matches README R19.
+- The post-D13 Go figures (40/40, 40/40, 33/40 at `944b165` and `58498ff`) are in no committed harness file. The re-measurement note predicted 34/40 for padded positives, and the coordinator's ledger records the harness lane's correction to 33/40 at `58498ff` (2026-12-06). **I did not reproduce them**, because no local runs are allowed while M3 runs.
+- They are consistent with the table. Every remaining Go re-extraction failure was a start at an inserted `;` (1 and 7 in the positive cells), so 40/40 follows for both. The 7 padded rejections are the `pad`-k-gram rejections that R25 explains as a `dev` artefact.
+- Not a blocker: these are `dev` context figures, labelled with their commits, and "not measured" remains the per-cell fallback.
+
+**Wording items.** R23: one clause says a file with no balanced run is left out of the file draw. R27: tokens are compared by (class, text). Both are in §6.4, as certified. Read with the preceding (class, text) sentence, "every inserted `;` … must match exactly" now agrees with the harness. The README's remark that the harness is "looser than draft-5's wording" refers to the text before `16e0e13`.
+
+### 9.3 Bookkeeping for the freeze commit (not blocking)
+
+- The change note says the harness "found three problems … Each is an owner decision (D10–D14)". Five decisions now exist: R24 came from the re-measurement and R17 from the certification of the rulings. The count should say so.
+- §15's R19 row still says "boundary inserted `;` ignored for Go", which is the wording before the LF join.
+- "Open" and "pending" markers on D10–D14 and in §15 should record the adoption.
+- For the harness lane, not the protocol: the harness pins draft-5 by the SHA-256 of its file at `d8a9609` (`216ac787…`, which I re-computed from `git show d8a9609:…`). Later text commits and the freeze change the file, so `tr2/proto.py` needs the frozen digest before any non-`dev` stage. The README already says this.
+
+### 9.4 Digest procedure
+
+The rule (protocol header; [M3 evaluation protocol](../drafts/evaluation-protocol.md)) is: SHA-256 of the file's bytes with the 64 hex digits on the "Protocol digest (SHA-256, self-excluding)" line replaced by 64 zeros. Only that line is zeroed. Other quoted digests, such as draft-4's on the status line of draft-5, stay as they are. This is the harness's `protocol_digest` (`tr2/proto.py`, regex on that line, exactly one match required). Applied to the committed frozen files, it reproduces both earlier digests:
+
+| File | Embedded | Recomputed |
+| --- | --- | --- |
+| draft-3 at `f7d2158` | `a0c85f843590f031f0ba06ba7bbe2e4eeaeab9acd352bf3455d91bfbcc6d6ec0` | same |
+| draft-4 at `951af2e` (byte-identical at `8f85d2f`) | `dffd4952167ce53a5cd094aa12a6513f244fae496efc21f551c9444d0bdc6070` | same |
+
+| Command (this commit) | Outcome |
+| --- | --- |
+| `.venv/bin/python tools/validate.py` (main checkout's existing virtual environment; nothing installed) | **PASS** |
+| `.venv/bin/python tools/validate.py --links-all` | **PASS** |
+| `.venv/bin/python tools/check_hygiene.py` | **PASS** |
