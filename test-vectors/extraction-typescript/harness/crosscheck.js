@@ -197,7 +197,10 @@ for (const [file, kind, name] of FILES) {
       const d = compare(mine, toBytes(scannerTokens(text, variant)), local);
       rec.oracle = "raw scanner (TS parse diagnostics: " + diags.map(x => `${x.code}@${x.offset}`).join(", ") + ")";
       rec.typescript = diags.slice(0, 3);
-      if (d) { rec.outcome = "DIVERGE: " + d; tally.ok_diverge++; } else { rec.outcome = "agree"; tally.ok_agree_raw++; }
+      // A departure vector the parser rejects diverges by definition; the raw scanner cannot decide
+      // regex, templates or JSX, so its agreement there means nothing (review F1).
+      if (isDeparture(v)) { rec.outcome = "documented divergence: profile accepts, TypeScript's parser reports diagnostics"; tally.documented_divergence++; }
+      else if (d) { rec.outcome = "DIVERGE: " + d; tally.ok_diverge++; } else { rec.outcome = "agree"; tally.ok_agree_raw++; }
     }
     for (const [k, n] of Object.entries(local)) { adj[k] = (adj[k] || 0) + n; rec.adjustments = local; }
     report.vectors.push(rec);
@@ -318,6 +321,13 @@ const PROBES = [
   ["tsx-tokens", "const a = <svg:rect xlink:href=\"#x\" />;\n", "agree"],
   ["tsx-tokens", "if (a < b) c = d > e;\n", "agree"],
   ["tsx-tokens", "const x = y as Array<Map<K, V>>;\n", "agree"],
+  // Review F2 and F3 (profile §9 D-19, D-20).
+  ["tsx-tokens", "const a = <a></a b>;\n", "diverge:D-19 names after a closing tag's name are lexically valid"],
+  ["tsx-tokens", "const a = <a><b></a></b>;\n", "diverge:D-19 tag names are not matched"],
+  ["tsx-tokens", "const a = <{x}>t</a>;\n", "diverge:D-19 opening-tag token order is not checked"],
+  ["tsx-tokens", "const g = <yield,>(x) => x;\n", "diverge:D-20 'yield' is reserved in the look-ahead"],
+  ["tsx-tokens", "const g = <await,>(x) => x;\n", "diverge:D-20 'await' is reserved in the look-ahead"],
+  ["tsx-tokens", "async function f() { return <await,>(x) => x; }\n", "agree"],
 ];
 if (process.argv.includes("--probes")) {
   const { spawnSync } = require("child_process");

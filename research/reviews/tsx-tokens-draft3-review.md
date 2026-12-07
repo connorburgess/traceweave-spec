@@ -230,3 +230,31 @@ TypeScript diagnostics are shown as code@UTF-8 byte offset, up to three. "Profil
 | 50 | `tsx-err-invalid-utf8-in-text` | `invalid-utf8`@8 | not compared | pre-lexing (contract §3) | — |
 | 51 | `tsx-limit-exact` | ok, 11 tokens | parser leaf tokens | agree | crosschecked-ts-6.0.3 |
 | 52 | `tsx-limit-over` | `input-too-large`@0 | not compared | pre-lexing (contract §3) | — |
+
+## Addendum: confirmation pass on PR #33 (2026-12-07)
+
+Reviewed: PR #33 at head `67997cd` (branch `tsx-draft3-review-fixes`, base `roadmap-v2` at `39ce9e0`). This pass used the same pinned TypeScript 6.0.3 install and ran `nice -n 19 node crosscheck.js --probes`. **Verdict: F1–F5 are resolved, and no finding blocks the merge.**
+
+| Finding | Fix in PR #33 | Check |
+| --- | --- | --- |
+| F1 | §9 D-18. `tsx-element-then-lt` is tagged `departure`. The harness now counts a raw-scanner comparison of a `departure` vector as a documented divergence | The harness reports it as "documented divergence: profile accepts, TypeScript's parser reports diagnostics" (1003@13, 1005@15, 2657@5). The raw-scanner agreements fell from 8 to 7 |
+| F2 | §9 D-19, plus three probes: `</a b>`, `<a><b></a></b>` and `<{x}>t</a>` | All three diverge as documented: the profile accepts, and TypeScript reports 1005@17, 17008@14 and 1109@10 |
+| F3 | §9 D-20, §5.2 text, probes for `<await,>` and `<yield,>`, an "agree" probe inside an async function, and vector `tsx-err-await-generic` | Both probes diverge as documented (the profile gives `illegal-character`@16, and TypeScript parses). The async-function probe agrees. The vector is a documented divergence: profile `illegal-character`@16, no TypeScript diagnostics |
+| F4 | Thresholds 1 and 2 use *R8*tsx / *N*tsx; the all-extension figures are still reported | This is well defined. The per-repository rule now counts `.tsx` files (≥ 20), which is consistent |
+| F5 | *S* covers only TS-valid files and uses the parser only. *A*invalid is reported apart. TS-valid uses `program.getSyntacticDiagnostics` with `allowJs` and `noResolve` | Verified with TypeScript 6.0.3 under `ScriptKind.JSX`. `let x: number = 1;` in a `.js` file has 0 parse diagnostics and syntactic diagnostic 8010. `function f<T>(x) {…}` gives 8004. A plain `.jsx` element gives none. So *R8* in a JavaScript file is 0 for TS-valid files, as §5.11 says |
+
+**Whole run at `67997cd`:**
+- Accepted vectors: 79 agree with the parser and 7 with the raw scanner.
+- Lexical errors: 30 are rejected at the same offset and 32 at another.
+- 9 vectors are documented divergences, and 9 are pre-lexing.
+- Probes: 61, with 36 agreeing, 25 diverging as documented and 0 unexpected.
+- The 5 routing vectors agree under `ScriptKind.JSX`.
+- `check_vectors.py` passes: 84 `tsx` vectors, coverage with 128 references, 28/28 corruptions and 18/18 wrong lexers.
+- `ts.json` and `limits-ts.json` are unchanged (`be290174…`, `b9db6d79…`).
+
+**Changes made by this pass:**
+- `tsx-err-await-generic` is retagged from `not-crosschecked` to `crosschecked-ts-6.0.3`, because it has now been run. No `not-crosschecked` vector remains.
+- The two "not re-run against TypeScript" sentences in §11 and the README now give the results above.
+- The profile digest pinned in the two supplemental files is updated.
+
+No token, hash or configuration changed.

@@ -402,7 +402,7 @@ LIMITS = [
 # ---- added in draft-3 (tsx-tokens completion). Hand-derived from profile §5. Cross-checked against
 # TypeScript 6.0.3 by the non-author review (research/reviews/tsx-tokens-draft3-review.md): NC marks
 # a vector TypeScript agrees with, or departs from only as a tagged, documented departure. The four
-# pre-lexing vectors are not compared (no tag), and one vector keeps "not-crosschecked" (review F1).
+# pre-lexing vectors are not compared (no tag).
 NC = "crosschecked-ts-6.0.3"
 TSX += [
     # .jsx files and JSX in .js files, routed to tsx-tokens (§2, TSOD-14)
@@ -433,7 +433,8 @@ TSX += [
      "const f = () => <a/>;\nfunction g() { return <b/>; }\n",
      T("k:const", "i:f", "p:=", "p:(", "p:)", "p:=>", "p:<", "i:a", "p:/", "p:>", "p:;", "k:function", "i:g", "p:(",
        "p:)", "p:{", "k:return", "p:<", "i:b", "p:/", "p:>", "p:;", "p:}")),
-    ("tsx-element-then-lt", ["jsx", "not-crosschecked"], "After an element ends in normal mode, '<' is the less-than operator.",
+    ("tsx-element-then-lt", ["jsx", "departure", NC],
+     "D-18: after an element ends in normal mode, '<' is the less-than operator (TypeScript opens a second element).",
      "ok = <a/> < b;\n", T("i:ok", "p:=", "p:<", "i:a", "p:/", "p:>", "p:<", "i:b", "p:;")),
     ("tsx-err-jsx-lt-merge", ["error", "jsx", NC],
      "A JSX '<' is never merged into '<<': the second '<' is illegal in the tag.",
@@ -464,6 +465,10 @@ TSX += [
     ("tsx-err-generic-reserved", ["error", "jsx", "generics", NC],
      "A reserved first name makes the '<' JSX; 'if' is then an ident and ',' is illegal.",
      "const e = <if,>(x) => x;\n", E("illegal-character", 13)),
+    ("tsx-err-await-generic", ["error", "jsx", "generics", "departure", NC],
+     "D-20: 'await' is reserved in the look-ahead, so '<await,>' is JSX and ',' is illegal (TypeScript: a generic "
+     "outside async functions).",
+     "const g = <await,>(x) => x;\n", E("illegal-character", 16)),
     ("tsx-err-children-generic", ["error", "jsx", "generics", NC],
      "No look-ahead in children mode: '<T,>' is a tag and ',' is illegal.",
      "const a = <a><T,></a>;\n", E("illegal-character", 15)),

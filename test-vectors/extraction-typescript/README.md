@@ -2,7 +2,7 @@
 
 Status: experimental draft, normative for conformance of this draft version; decided-in-draft items confirmed by the owner's delegation on 2026-11-23.
 
-Vector status: **`ts-tokens` vectors are frozen** (draft-2). **`tsx-tokens` vectors (`tsx.json`, `limits-tsx.json`, `config-tsx.json`, `config-tsx-limit16.json`) are profile revision draft-3, freeze-ready pending TSOD-8 and review. They are not frozen.** Their `profileVersion` is still `draft-2`, because no draft-2 output changed. The 52 vectors added in draft-3 were derived by hand. The non-author review compared them with TypeScript 6.0.3: 47 are tagged `crosschecked-ts-6.0.3`, the 4 pre-lexing vectors are not compared, and `tsx-element-then-lt` stays `not-crosschecked` (profile §11, [review](../../research/reviews/tsx-tokens-draft3-review.md)).
+Vector status: **`ts-tokens` vectors are frozen** (draft-2). **`tsx-tokens` vectors (`tsx.json`, `limits-tsx.json`, `config-tsx.json`, `config-tsx-limit16.json`) are profile revision draft-3, freeze-ready pending TSOD-8 and review. They are not frozen.** Their `profileVersion` is still `draft-2`, because no draft-2 output changed. The 52 vectors added in draft-3 were derived by hand. The non-author review compared them with TypeScript 6.0.3: 47 are tagged `crosschecked-ts-6.0.3`, the 4 pre-lexing vectors are not compared, and `tsx-element-then-lt` is a documented departure (D-18), also tagged `crosschecked-ts-6.0.3`. `tsx-err-await-generic` (D-20), added after the review and run in its confirmation pass, is a documented departure tagged `crosschecked-ts-6.0.3` (profile §11, [review](../../research/reviews/tsx-tokens-draft3-review.md)).
 
 Revision status (before promotion): draft for review, 2026-11-22, **draft-2**. Draft-2 resolves the [review](../../research/reviews/extraction-profile-typescript-review.md) of draft-1, and the changes are listed in [profile §16](../../profiles/typescript.md#16-changes-from-draft-1-to-draft-2). These vectors go with the [draft TypeScript/JavaScript profile](../../profiles/typescript.md), which plugs into the [extraction contract](../../spec/extraction.md). **`ts-tokens` (`ts.json`, `limits-ts.json`) is stage 1 and frozen for stage-1 implementation, pending owner confirmation of the decided-in-draft items. The digests are in [profile §17](../../profiles/typescript.md#17-freeze-record-ts-tokens-draft-2). `tsx-tokens` (`tsx.json`) is deferred:** it is kept as a draft and is not to be frozen yet (profile TSOD-1). They are research fixtures, not files in `test-vectors/`, and they make no detection-accuracy claim.
 
@@ -15,7 +15,7 @@ Revision status (before promotion): draft for review, 2026-11-22, **draft-2**. D
 | `config-tsx-limit16.json` | `tsx-tokens` with `maxInputBytes` 16, used by `limits-tsx.json` (draft-3) |
 | `config-negative-typescript.json` | 19 configuration byte strings that MUST be rejected as `unsupported-config` (base64) |
 | `ts.json` | 77 vectors for `ts-tokens`/`draft-2`: 46 accepted, 31 errors |
-| `tsx.json` | 83 vectors for `tsx-tokens`/`draft-2` (profile revision draft-3): 41 accepted, 42 errors. 50 of them were added in draft-3 |
+| `tsx.json` | 84 vectors for `tsx-tokens`/`draft-2` (profile revision draft-3): 41 accepted, 43 errors. 51 of them were added in draft-3, one of them after the review |
 | `limits-tsx.json` | 2 vectors: exactly the limit and over it, for `tsx-tokens` (draft-3) |
 | `tsx-rule-coverage.json` | For each profile §5 rule J1–J16 and each error code, accepted and error vectors; the checker requires at least one of each (draft-3) |
 | `limits-ts.json` | 3 vectors: exactly the limit, over it, and over it with a BOM (size is checked first) |
@@ -72,11 +72,11 @@ Output on 2026-12-07 (profile revision draft-3):
 ```
 PASS config-negative-typescript.json: 19/19 invalid configurations rejected
 PASS ts.json profile=ts-tokens/draft-2 config=aeeed14177cd3be8... vectors=77 tokens=648 kgrams=469 fingerprints=292 tie-windows=22 errors=31 (code and offset re-derived) pairs=3 classes=12
-PASS tsx.json profile=tsx-tokens/draft-2 config=4f121891d73b98b5... vectors=83 tokens=1020 kgrams=856 fingerprints=584 tie-windows=61 errors=42 (code and offset re-derived) pairs=1 classes=9
+PASS tsx.json profile=tsx-tokens/draft-2 config=4f121891d73b98b5... vectors=84 tokens=1020 kgrams=856 fingerprints=584 tie-windows=61 errors=43 (code and offset re-derived) pairs=1 classes=9
 PASS limits-ts.json profile=ts-tokens/draft-2 config=94403dd3e71a8105... vectors=3 tokens=7 kgrams=3 fingerprints=2 tie-windows=0 errors=2 (code and offset re-derived) pairs=0 classes=3
 PASS limits-tsx.json profile=tsx-tokens/draft-2 config=47a9b37d90fafbad... vectors=2 tokens=11 kgrams=7 fingerprints=4 tie-windows=0 errors=1 (code and offset re-derived) pairs=0 classes=3
 PASS every accepted vector has derivation=hand and a pairedRejection that is an error vector
-PASS tsx rule coverage: 16 rules and 11 error codes each have an accepted and an error vector (127 references); 1 vectors tagged not-crosschecked
+PASS tsx rule coverage: 16 rules and 11 error codes each have an accepted and an error vector (128 references); 0 vectors tagged not-crosschecked
 PASS mutation self-test: 28/28 corruptions rejected (24 lexical)
 PASS wrong-lexer self-test: 18/18 wrong lexers rejected (the review's 8 accepted variants V1 V5 V25 V22 V11 V21 V13 V26, plus 10 more)
 ```

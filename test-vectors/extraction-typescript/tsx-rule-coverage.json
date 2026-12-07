@@ -33,7 +33,8 @@
     "tsx-err-extends-escape",
     "tsx-err-extends-comment",
     "tsx-err-children-generic",
-    "tsx-err-attr-generic"
+    "tsx-err-attr-generic",
+    "tsx-err-await-generic"
    ]
   },
   "J3": {
