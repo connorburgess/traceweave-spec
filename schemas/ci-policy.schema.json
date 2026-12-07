@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/connorburgess/traceweave-spec/blob/main/schemas/ci-policy.schema.json",
+  "title": "Traceweave verifier policy extension ciIdentities, proposed",
+  "description": "Proposed draft schema for the verifier policy extension of research/drafts/ci-signing-design.md section 2.4, as amended by review S1-S3. Only the ciIdentities member is described; other trust-policy members may sit beside it. Structure only: keySha256 against n and e, the 2048-bit minimum, one kid naming two keys, observedTo not before observedFrom, and the cross-repository jobWorkflowShas rule are checked by test-vectors/ci-signing/check_ci_signing.py (code ci-policy). Not normative and not adopted (gate CI.1 proposed).",
+  "type": "object",
+  "required": ["ciIdentities"],
+  "properties": {
+    "ciIdentities": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/identity"}}
+  },
+  "$defs": {
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["issuer", "jwks", "repositoryId", "repositoryOwnerId", "workflowRefs", "jobWorkflowRefs", "jobWorkflowShas", "refs", "events", "runnerEnvironments", "maxTokenLifetimeSeconds"],
+      "properties": {
+        "issuer": {"type": "string", "minLength": 1, "description": "Compared with the token's iss exactly."},
+        "jwks": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/jwk"}, "description": "The verifier's own snapshot of the issuer's keys. Never a JWKS shipped with a record."},
+        "repositoryId": {"$ref": "#/$defs/numericId"},
+        "repositoryOwnerId": {"$ref": "#/$defs/numericId"},
+        "workflowRefs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/workflowPath"}, "description": "Workflow files without their @<ref> part; the token's workflow_ref must be one of them, '@' and the token's own ref (review S2)."},
+        "jobWorkflowRefs": {"type": "array", "items": {"$ref": "#/$defs/workflowPath"}},
+        "jobWorkflowShas": {"type": "array", "items": {"type": "string", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"}, "description": "Required when jobWorkflowRefs names another repository (review S3)."},
+        "refs": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[^*]+\\*?$"}, "description": "An exact ref, or one ending in a single '*' that matches any byte suffix, '/' included. refs/pull/* never matches."},
+        "events": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "runnerEnvironments": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "maxTokenLifetimeSeconds": {"type": "integer", "minimum": 1}
+      }
+    },
+    "jwk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kid", "kty", "n", "e", "keySha256", "observedFrom", "observedTo"],
+      "properties": {
+        "kid": {"type": "string", "minLength": 1},
+        "kty": {"const": "RSA"},
+        "n": {"$ref": "#/$defs/base64url", "description": "The modulus as published, unpadded base64url; at least 2048 bits (review S1)."},
+        "e": {"$ref": "#/$defs/base64url"},
+        "keySha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the DER SubjectPublicKeyInfo built from n and e."},
+        "observedFrom": {"$ref": "#/$defs/time", "description": "When this verifier first saw the key."},
+        "observedTo": {"$ref": "#/$defs/time", "description": "When this verifier last saw the key."}
+      }
+    },
+    "numericId": {"type": "string", "pattern": "^[0-9]+$"},
+    "workflowPath": {"type": "string", "pattern": "^[^/@]+/[^/@]+/[^@]+$"},
+    "base64url": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$"},
+    "time": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"}
+  }
+}
