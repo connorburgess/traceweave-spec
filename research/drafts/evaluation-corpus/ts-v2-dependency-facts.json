@@ -1,0 +1,3840 @@
+{
+ "description": "Dependency facts for protocol section 4.1 rule 1 at the pinned revisions of the TypeScript walk positions that are accepted, or rejected only as too-few-eligible-files, in manifest-proposal-ts-py.json: every package.json outside excluded directories (section 3.6), its name and private flag, and the union of the keys of its dependencies, devDependencies, peerDependencies and optionalDependencies (an npm: alias recorded as the aliased package name). Read 2026-12-07 from read-only git/trees and git/blobs requests; every counted file parsed as JSON.",
+ "retrieved": "2026-12-07",
+ "source": "GET repos/{owner}/{repo}/git/trees/{revision}?recursive=1 and git/blobs/{sha} via gh api, authenticated, read-only",
+ "positions": [
+  {
+   "position": 1,
+   "fullName": "realworld-apps/realworld",
+   "revision": "4248dbe042138a357578c15a655a38c12abba353",
+   "countedPackageJson": 1,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "docs/package.json",
+     "name": "documentation",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@astrojs/check",
+    "@astrojs/react",
+    "@astrojs/starlight",
+    "@astrojs/starlight-tailwind",
+    "@tailwindcss/vite",
+    "@types/react",
+    "@types/react-dom",
+    "astro",
+    "react",
+    "react-dom",
+    "sharp",
+    "tailwindcss",
+    "typescript"
+   ]
+  },
+  {
+   "position": 2,
+   "fullName": "postcss/postcss",
+   "revision": "42e097f272c3212f968672340ff46f9304c34f13",
+   "countedPackageJson": 1,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "postcss",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@logux/eslint-config",
+    "@logux/oxc-configs",
+    "@size-limit/preset-small-lib",
+    "@types/node",
+    "c8",
+    "check-dts",
+    "concat-with-sourcemaps",
+    "eslint",
+    "nanodelay",
+    "nanoid",
+    "nanospy",
+    "picocolors",
+    "postcss-parser-tests",
+    "simple-git-hooks",
+    "size-limit",
+    "source-map-js",
+    "strip-ansi",
+    "ts-node",
+    "typescript",
+    "uvu"
+   ]
+  },
+  {
+   "position": 3,
+   "fullName": "vadimdemedes/ink",
+   "revision": "011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098",
+   "countedPackageJson": 1,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "ink",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@alcalzone/ansi-tokenize",
+    "@eslint-react/eslint-plugin",
+    "@faker-js/faker",
+    "@sindresorhus/tsconfig",
+    "@sinonjs/fake-timers",
+    "@types/ms",
+    "@types/node",
+    "@types/react",
+    "@types/react-reconciler",
+    "@types/signal-exit",
+    "@types/sinon",
+    "@types/stack-utils",
+    "@types/ws",
+    "@vdemedes/prettier-config",
+    "ansi-escapes",
+    "ansi-styles",
+    "auto-bind",
+    "boxen",
+    "chalk",
+    "cli-boxes",
+    "cli-cursor",
+    "cli-truncate",
+    "code-excerpt",
+    "delay",
+    "es-toolkit",
+    "eslint-config-xo-react",
+    "execa",
+    "indent-string",
+    "is-in-ci",
+    "ms",
+    "node-pty",
+    "p-queue",
+    "patch-console",
+    "prettier",
+    "react",
+    "react-devtools",
+    "react-devtools-core",
+    "react-reconciler",
+    "react-router",
+    "signal-exit",
+    "sinon",
+    "slice-ansi",
+    "stack-utils",
+    "string-width",
+    "strip-ansi",
+    "terminal-size",
+    "tsx",
+    "type-fest",
+    "typescript",
+    "widest-line",
+    "wrap-ansi",
+    "ws",
+    "xo",
+    "yoga-layout"
+   ]
+  },
+  {
+   "position": 4,
+   "fullName": "mswjs/msw",
+   "revision": "77c08f3e8e5ae8ac1d1624b62e3b2e39987d2f49",
+   "countedPackageJson": 1,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "msw",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@commitlint/cli",
+    "@commitlint/config-conventional",
+    "@epic-web/test-server",
+    "@fastify/websocket",
+    "@graphql-typed-document-node/core",
+    "@inquirer/confirm",
+    "@msw/url",
+    "@mswjs/interceptors",
+    "@ossjs/release",
+    "@playwright/test",
+    "@types/express",
+    "@types/json-bigint",
+    "@types/node",
+    "@types/serviceworker",
+    "@types/ws",
+    "@vitest/browser-playwright",
+    "@web/dev-server",
+    "axios",
+    "commitizen",
+    "cookie",
+    "cross-env",
+    "cz-conventional-changelog",
+    "esbuild",
+    "express",
+    "fastify",
+    "fs-teardown",
+    "glob",
+    "graphql",
+    "graphql-ws",
+    "graphql-yoga",
+    "headers-polyfill",
+    "is-node-process",
+    "jsdom",
+    "json-bigint",
+    "knip",
+    "lint-staged",
+    "msw",
+    "outvariant",
+    "oxlint",
+    "page-with",
+    "prettier",
+    "publint",
+    "rettime",
+    "rimraf",
+    "simple-git-hooks",
+    "tough-cookie",
+    "tsdown",
+    "type-fest",
+    "typescript",
+    "until-async",
+    "vite",
+    "vitest",
+    "ws",
+    "yargs"
+   ]
+  },
+  {
+   "position": 5,
+   "fullName": "ionic-team/ionicons",
+   "revision": "89cba595a74a36596b7e3a461474bb517a9685a1",
+   "countedPackageJson": 1,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "ionicons",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@axe-core/playwright",
+    "@playwright/test",
+    "@stencil/core",
+    "@types/fs-extra",
+    "@types/jest",
+    "@types/node",
+    "@types/svgo",
+    "fs-extra",
+    "jest",
+    "jest-cli",
+    "jest-stencil-runner",
+    "npm-run-all2",
+    "prettier",
+    "puppeteer",
+    "rimraf",
+    "semver",
+    "serve",
+    "svgo",
+    "tsx",
+    "typescript"
+   ]
+  },
+  {
+   "position": 7,
+   "fullName": "solidjs/solid",
+   "revision": "c6b68980dfd19825eb7e5a072a4fd91ce436ace1",
+   "countedPackageJson": 28,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "solid-js",
+     "private": true
+    },
+    {
+     "path": "packages/babel-plugin/package.json",
+     "name": "@solidjs/babel-plugin",
+     "private": false
+    },
+    {
+     "path": "packages/compiler/npm/darwin-arm64/package.json",
+     "name": "@solidjs/compiler-darwin-arm64",
+     "private": false
+    },
+    {
+     "path": "packages/compiler/npm/darwin-x64/package.json",
+     "name": "@solidjs/compiler-darwin-x64",
+     "private": false
+    },
+    {
+     "path": "packages/compiler/npm/linux-arm64-gnu/package.json",
+     "name": "@solidjs/compiler-linux-arm64-gnu",
+     "private": false
+    },
+    {
+     "path": "packages/compiler/npm/linux-x64-gnu/package.json",
+     "name": "@solidjs/compiler-linux-x64-gnu",
+     "private": false
+    },
+    {
+     "path": "packages/compiler/npm/wasm32-wasi/package.json",
+     "name": "@solidjs/compiler-wasm32-wasi",
+     "private": false
+    },
+    {
+     "path": "packages/compiler/npm/win32-x64-msvc/package.json",
+     "name": "@solidjs/compiler-win32-x64-msvc",
+     "private": false
+    },
+    {
+     "path": "packages/compiler/package.json",
+     "name": "@solidjs/compiler",
+     "private": false
+    },
+    {
+     "path": "packages/diagnostics/package.json",
+     "name": "@solidjs/diagnostics",
+     "private": false
+    },
+    {
+     "path": "packages/element/package.json",
+     "name": "@solidjs/element",
+     "private": false
+    },
+    {
+     "path": "packages/h/jsx-dev-runtime/package.json",
+     "name": "@solidjs/h/jsx-dev-runtime",
+     "private": false
+    },
+    {
+     "path": "packages/h/jsx-runtime/package.json",
+     "name": "@solidjs/h/jsx-runtime",
+     "private": false
+    },
+    {
+     "path": "packages/h/package.json",
+     "name": "@solidjs/h",
+     "private": false
+    },
+    {
+     "path": "packages/html/package.json",
+     "name": "@solidjs/html",
+     "private": false
+    },
+    {
+     "path": "packages/signals/package.json",
+     "name": "@solidjs/signals",
+     "private": false
+    },
+    {
+     "path": "packages/solid/package.json",
+     "name": "solid-js",
+     "private": false
+    },
+    {
+     "path": "packages/test-integration/package.json",
+     "name": "test-integration",
+     "private": true
+    },
+    {
+     "path": "packages/universal/package.json",
+     "name": "@solidjs/universal",
+     "private": false
+    },
+    {
+     "path": "packages/web/package.json",
+     "name": "@solidjs/web",
+     "private": false
+    },
+    {
+     "path": "scripts/size/package.json",
+     "name": "@solidjs/size-scenarios",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@babel/core",
+    "@babel/helper-module-imports",
+    "@babel/plugin-syntax-jsx",
+    "@babel/preset-env",
+    "@babel/preset-typescript",
+    "@babel/types",
+    "@changesets/cli",
+    "@codspeed/vitest-plugin",
+    "@emnapi/core",
+    "@emnapi/runtime",
+    "@ianvs/prettier-plugin-sort-imports",
+    "@napi-rs/cli",
+    "@napi-rs/wasm-runtime",
+    "@rollup/plugin-babel",
+    "@rollup/plugin-node-resolve",
+    "@rollup/plugin-replace",
+    "@rollup/plugin-typescript",
+    "@solidjs/babel-plugin",
+    "@solidjs/compiler-darwin-arm64",
+    "@solidjs/compiler-darwin-x64",
+    "@solidjs/compiler-linux-arm64-gnu",
+    "@solidjs/compiler-linux-x64-gnu",
+    "@solidjs/compiler-wasm32-wasi",
+    "@solidjs/compiler-win32-x64-msvc",
+    "@solidjs/h",
+    "@solidjs/html",
+    "@solidjs/router",
+    "@solidjs/signals",
+    "@solidjs/universal",
+    "@solidjs/vite-plugin",
+    "@solidjs/web",
+    "@testing-library/jest-dom",
+    "@tsrx/core",
+    "@types/babel__core",
+    "@types/babel__traverse",
+    "@types/node",
+    "@vitest/coverage-v8",
+    "component-register",
+    "csstype",
+    "emnapi",
+    "esbuild",
+    "fast-check",
+    "gitly",
+    "html-entities",
+    "jsdom",
+    "ncp",
+    "npm-run-all2",
+    "parse5",
+    "prettier",
+    "rimraf",
+    "rolldown",
+    "rollup",
+    "rollup-plugin-cleanup",
+    "rollup-plugin-prettier",
+    "seroval",
+    "seroval-plugins",
+    "shelljs",
+    "simple-git-hooks",
+    "solid-js",
+    "symlink-dir",
+    "terser",
+    "tsconfig-replace-paths",
+    "tslib",
+    "turbo",
+    "typescript",
+    "vite",
+    "vitest"
+   ]
+  },
+  {
+   "position": 10,
+   "fullName": "vuejs/vitepress",
+   "revision": "31a7a19ba1d2e66f95d15bf8626f266209665d44",
+   "countedPackageJson": 2,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "docs/package.json",
+     "name": "docs",
+     "private": true
+    },
+    {
+     "path": "package.json",
+     "name": "vitepress",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@arethetypeswrong/cli",
+    "@clack/prompts",
+    "@docsearch/css",
+    "@docsearch/js",
+    "@docsearch/sidepanel-js",
+    "@iconify-json/simple-icons",
+    "@iconify/utils",
+    "@lunariajs/core",
+    "@mdit-vue/plugin-component",
+    "@mdit-vue/plugin-frontmatter",
+    "@mdit-vue/plugin-headers",
+    "@mdit-vue/plugin-sfc",
+    "@mdit-vue/plugin-title",
+    "@mdit-vue/plugin-toc",
+    "@mdit-vue/shared",
+    "@mdit/plugin-anchor",
+    "@mdit/plugin-attrs",
+    "@mdit/plugin-container",
+    "@mdit/plugin-emoji",
+    "@mdit/plugin-footnote",
+    "@mdit/plugin-tasklist",
+    "@polka/compression",
+    "@rolldown/pluginutils",
+    "@shikijs/transformers",
+    "@types/cross-spawn",
+    "@types/mark.js",
+    "@types/markdown-it",
+    "@types/minimist",
+    "@types/node",
+    "@types/picomatch",
+    "@vitejs/plugin-vue",
+    "@volar/typescript",
+    "@vue/devtools-api",
+    "@vue/language-core",
+    "@vue/shared",
+    "@vueuse/core",
+    "@vueuse/integrations",
+    "conventional-changelog",
+    "conventional-changelog-angular",
+    "cross-spawn",
+    "eta",
+    "focus-trap",
+    "get-port",
+    "gray-matter",
+    "image-size",
+    "lint-staged",
+    "lru-cache",
+    "mark.js",
+    "markdown-it",
+    "markdown-it-async",
+    "markdown-it-cjk-friendly",
+    "markdown-it-mathjax3",
+    "minimist",
+    "minisearch",
+    "nanoid",
+    "obug",
+    "open-cli",
+    "ora",
+    "p-map",
+    "package-directory",
+    "path-to-regexp",
+    "picocolors",
+    "picomatch",
+    "playwright-chromium",
+    "polka",
+    "postcss",
+    "postcss-selector-parser",
+    "prettier",
+    "publint",
+    "rolldown",
+    "shiki",
+    "simple-git-hooks",
+    "sirv",
+    "sitemap",
+    "tinyglobby",
+    "tsdown",
+    "typescript",
+    "verkit",
+    "vite",
+    "vitepress",
+    "vitepress-plugin-group-icons",
+    "vitepress-plugin-llms",
+    "vitest",
+    "vue",
+    "vue-sfc-transformer",
+    "vue-tsc",
+    "wait-on"
+   ]
+  },
+  {
+   "position": 11,
+   "fullName": "tailwindlabs/headlessui",
+   "revision": "eea57cf46fd6767ed1059012f7073b88eb159fba",
+   "countedPackageJson": 6,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "headlessui",
+     "private": true
+    },
+    {
+     "path": "packages/@headlessui-react/package.json",
+     "name": "@headlessui/react",
+     "private": false
+    },
+    {
+     "path": "packages/@headlessui-tailwindcss/package.json",
+     "name": "@headlessui/tailwindcss",
+     "private": false
+    },
+    {
+     "path": "packages/@headlessui-vue/package.json",
+     "name": "@headlessui/vue",
+     "private": false
+    },
+    {
+     "path": "playgrounds/react/package.json",
+     "name": "playground-react",
+     "private": true
+    },
+    {
+     "path": "playgrounds/vue/package.json",
+     "name": "playground-vue",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@arethetypeswrong/cli",
+    "@floating-ui/react",
+    "@floating-ui/vue",
+    "@headlessui/react",
+    "@headlessui/tailwindcss",
+    "@headlessui/vue",
+    "@heroicons/react",
+    "@heroicons/vue",
+    "@popperjs/core",
+    "@react-aria/focus",
+    "@react-aria/interactions",
+    "@swc-node/register",
+    "@swc/core",
+    "@swc/jest",
+    "@tailwindcss/forms",
+    "@tailwindcss/postcss",
+    "@tailwindcss/typography",
+    "@tanstack/react-virtual",
+    "@tanstack/vue-virtual",
+    "@testing-library/jest-dom",
+    "@testing-library/react",
+    "@testing-library/vue",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@types/use-sync-external-store",
+    "@vitejs/plugin-vue",
+    "@vue/test-utils",
+    "esbuild",
+    "fast-glob",
+    "framer-motion",
+    "husky",
+    "jest",
+    "jsdom-testing-mocks",
+    "lint-staged",
+    "next",
+    "npm-run-all",
+    "postcss",
+    "prettier",
+    "prettier-plugin-organize-imports",
+    "prettier-plugin-tailwindcss",
+    "react",
+    "react-dom",
+    "react-flatpickr",
+    "react-hot-toast",
+    "resize-observer-polyfill",
+    "rimraf",
+    "snapshot-diff",
+    "tailwindcss",
+    "tslib",
+    "typescript",
+    "use-sync-external-store",
+    "vite",
+    "vue",
+    "vue-flatpickr-component",
+    "vue-router"
+   ]
+  },
+  {
+   "position": 13,
+   "fullName": "fullcalendar/fullcalendar",
+   "revision": "4c1aa07702f76cea681aa4d3849f0c45c20ea124",
+   "countedPackageJson": 20,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "@fullcalendar-monorepos/standard",
+     "private": true
+    },
+    {
+     "path": "packages/angular/lib/package.json",
+     "name": "@fullcalendar/angular",
+     "private": false
+    },
+    {
+     "path": "packages/angular/package.json",
+     "name": "@fullcalendar/angular",
+     "private": false
+    },
+    {
+     "path": "packages/bootstrap5/package.json",
+     "name": "@fullcalendar/bootstrap5",
+     "private": false
+    },
+    {
+     "path": "packages/core-types/package.json",
+     "name": "@fullcalendar/core",
+     "private": false
+    },
+    {
+     "path": "packages/format-luxon3/package.json",
+     "name": "@fullcalendar/format-luxon3",
+     "private": false
+    },
+    {
+     "path": "packages/format-moment/package.json",
+     "name": "@fullcalendar/format-moment",
+     "private": false
+    },
+    {
+     "path": "packages/google-calendar/package.json",
+     "name": "@fullcalendar/google-calendar",
+     "private": false
+    },
+    {
+     "path": "packages/headless-calendar/package.json",
+     "name": "@full-ui/headless-calendar",
+     "private": false
+    },
+    {
+     "path": "packages/icalendar/package.json",
+     "name": "@fullcalendar/icalendar",
+     "private": false
+    },
+    {
+     "path": "packages/lwc-calendar/package.json",
+     "name": "@fullcalendar/lwc",
+     "private": true
+    },
+    {
+     "path": "packages/preact/package.json",
+     "name": "@fullcalendar/preact",
+     "private": false
+    },
+    {
+     "path": "packages/react/package.json",
+     "name": "@fullcalendar/react",
+     "private": false
+    },
+    {
+     "path": "packages/rrule/package.json",
+     "name": "@fullcalendar/rrule",
+     "private": false
+    },
+    {
+     "path": "packages/vanilla-tests/package.json",
+     "name": "@fullcalendar-tests/standard",
+     "private": true
+    },
+    {
+     "path": "packages/vanilla-w-react/package.json",
+     "name": "fullcalendar-w-react",
+     "private": true
+    },
+    {
+     "path": "packages/vanilla/package.json",
+     "name": "fullcalendar",
+     "private": false
+    },
+    {
+     "path": "packages/vue3/package.json",
+     "name": "@fullcalendar/vue3",
+     "private": false
+    },
+    {
+     "path": "packages/web-component/package.json",
+     "name": "@fullcalendar/web-component",
+     "private": false
+    },
+    {
+     "path": "scripts/package.json",
+     "name": "@fullcalendar-scripts/standard",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@angular-devkit/build-angular",
+    "@angular/animations",
+    "@angular/cli",
+    "@angular/common",
+    "@angular/compiler",
+    "@angular/compiler-cli",
+    "@angular/core",
+    "@angular/forms",
+    "@angular/platform-browser",
+    "@angular/platform-browser-dynamic",
+    "@angular/router",
+    "@full-ui/headless-calendar",
+    "@fullcalendar-scripts/standard",
+    "@fullcalendar/core",
+    "@fullcalendar/format-luxon3",
+    "@fullcalendar/format-moment",
+    "@fullcalendar/google-calendar",
+    "@fullcalendar/icalendar",
+    "@fullcalendar/preact",
+    "@fullcalendar/react",
+    "@fullcalendar/rrule",
+    "@lwc/eslint-plugin-lwc",
+    "@rollup/plugin-commonjs",
+    "@rollup/plugin-node-resolve",
+    "@rollup/plugin-replace",
+    "@salesforce/cli",
+    "@testing-library/react",
+    "@tsconfig/node24",
+    "@types/archiver",
+    "@types/cross-spawn",
+    "@types/jasmine",
+    "@types/js-yaml",
+    "@types/luxon",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@types/semver",
+    "@types/sortablejs",
+    "@typescript-eslint/eslint-plugin",
+    "@typescript-eslint/parser",
+    "@vitejs/plugin-vue",
+    "@vitest/browser-playwright",
+    "@vue/test-utils",
+    "archiver",
+    "autoprefixer",
+    "bootstrap",
+    "bootstrap-icons",
+    "chalk",
+    "chokidar",
+    "cleye",
+    "cross-spawn",
+    "cssnano",
+    "esbuild",
+    "eslint",
+    "eslint-plugin-react",
+    "estree-walker",
+    "fetch-mock",
+    "fullcalendar",
+    "fullcalendar-w-react",
+    "globby",
+    "handlebars",
+    "ical.js",
+    "jasmine-core",
+    "jquery",
+    "jquery-ui",
+    "js-yaml",
+    "jsdom",
+    "karma",
+    "karma-chrome-launcher",
+    "karma-coverage",
+    "karma-jasmine",
+    "karma-jasmine-html-reporter",
+    "luxon",
+    "magic-string",
+    "moment",
+    "moment-timezone",
+    "ng-packagr",
+    "playwright",
+    "postcss",
+    "postcss-selector-parser",
+    "preact",
+    "react",
+    "react-dom",
+    "rollup",
+    "rollup-plugin-dts",
+    "rollup-plugin-iife-split",
+    "rollup-plugin-postcss",
+    "rollup-plugin-sourcemaps",
+    "rrule",
+    "rxjs",
+    "semver",
+    "sortablejs",
+    "temporal-polyfill",
+    "terser",
+    "tslib",
+    "turbo",
+    "typescript",
+    "typescript-plugin-css-modules",
+    "vitest",
+    "vue",
+    "vue-i18n",
+    "zone.js"
+   ]
+  },
+  {
+   "position": 14,
+   "fullName": "bvaughn/react-virtualized",
+   "revision": "5b294ff47df7133fc69724fb3645f42fba76aaf8",
+   "countedPackageJson": 2,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "integrations/vite/package.json",
+     "name": "vite",
+     "private": true
+    },
+    {
+     "path": "package.json",
+     "name": "react-virtualized",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@csstools/postcss-oklab-function",
+    "@eslint/js",
+    "@tailwindcss/vite",
+    "@testing-library/jest-dom",
+    "@testing-library/react",
+    "@types/bytes",
+    "@types/markdown-it",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@vitejs/plugin-react-swc",
+    "bytes",
+    "clsx",
+    "cross-env",
+    "csstype",
+    "dom-helpers",
+    "eslint",
+    "eslint-plugin-react-hooks",
+    "eslint-plugin-react-refresh",
+    "globals",
+    "immutable",
+    "jsdom",
+    "markdown-it",
+    "marked",
+    "postcss",
+    "prettier",
+    "prettier-plugin-tailwindcss",
+    "react",
+    "react-docgen-typescript",
+    "react-dom",
+    "react-lib-tools",
+    "react-router",
+    "react-virtualized",
+    "react-virtualized-auto-sizer",
+    "rollup-plugin-visualizer",
+    "rollup-preserve-directives",
+    "sharp",
+    "tailwindcss",
+    "terser",
+    "tsx",
+    "typescript",
+    "typescript-eslint",
+    "vite",
+    "vite-plugin-dts",
+    "vite-plugin-static-copy",
+    "vite-plugin-svgr",
+    "vitest"
+   ]
+  },
+  {
+   "position": 15,
+   "fullName": "typescript-cheatsheets/react",
+   "revision": "c550e41b98f7ec20d993eb3c2acc4cbf6eac2e29",
+   "countedPackageJson": 2,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "react-typescript-cheatsheet",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@docusaurus/core",
+    "@docusaurus/plugin-client-redirects",
+    "@docusaurus/preset-classic",
+    "@docusaurus/tsconfig",
+    "@docusaurus/types",
+    "@types/react",
+    "@types/react-dom",
+    "classnames",
+    "front-matter",
+    "markdown-toc",
+    "prettier",
+    "prism-react-renderer",
+    "react",
+    "react-dom",
+    "typescript",
+    "yargs"
+   ]
+  },
+  {
+   "position": 16,
+   "fullName": "oldj/SwitchHosts",
+   "revision": "ea0e23600d081aab824ab27a6faefeb509312b19",
+   "countedPackageJson": 1,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "switchhosts",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@codemirror/commands",
+    "@codemirror/state",
+    "@codemirror/view",
+    "@eslint/js",
+    "@mantine/core",
+    "@mantine/hooks",
+    "@mantine/notifications",
+    "@playwright/test",
+    "@tabler/icons-react",
+    "@tauri-apps/api",
+    "@tauri-apps/cli",
+    "@testing-library/react",
+    "@types/assert",
+    "@types/lodash",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@vitejs/plugin-react",
+    "ahooks",
+    "clsx",
+    "dayjs",
+    "eslint",
+    "eslint-plugin-react-hooks",
+    "globals",
+    "jotai",
+    "jsdom",
+    "lodash",
+    "prettier",
+    "pretty-bytes",
+    "react",
+    "react-dom",
+    "react-icons",
+    "react-router",
+    "rimraf",
+    "sass",
+    "smooth-scroll-into-view-if-needed",
+    "tslib",
+    "typescript",
+    "typescript-eslint",
+    "uuid",
+    "vite",
+    "vitest"
+   ]
+  },
+  {
+   "position": 17,
+   "fullName": "socketio/socket.io",
+   "revision": "9ed4e11549a1d6606cb67bcb4fcc92fd0dff27f9",
+   "countedPackageJson": 18,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "docs/engine.io-protocol/v3-test-suite/package.json",
+     "name": "engine.io-protocol-test-suite",
+     "private": true
+    },
+    {
+     "path": "docs/engine.io-protocol/v4-test-suite/package.json",
+     "name": "engine.io-protocol-test-suite",
+     "private": true
+    },
+    {
+     "path": "docs/socket.io-protocol/v5-test-suite/package.json",
+     "name": "socket.io-protocol-test-suite",
+     "private": true
+    },
+    {
+     "path": "package.json",
+     "name": "socket.io",
+     "private": true
+    },
+    {
+     "path": "packages/engine.io-client/package.json",
+     "name": "engine.io-client",
+     "private": false
+    },
+    {
+     "path": "packages/engine.io-parser/package.json",
+     "name": "engine.io-parser",
+     "private": false
+    },
+    {
+     "path": "packages/engine.io/package.json",
+     "name": "engine.io",
+     "private": false
+    },
+    {
+     "path": "packages/socket.io-adapter/package.json",
+     "name": "socket.io-adapter",
+     "private": false
+    },
+    {
+     "path": "packages/socket.io-client/package.json",
+     "name": "socket.io-client",
+     "private": false
+    },
+    {
+     "path": "packages/socket.io-cluster-adapter/package.json",
+     "name": "@socket.io/cluster-adapter",
+     "private": false
+    },
+    {
+     "path": "packages/socket.io-cluster-engine/package.json",
+     "name": "@socket.io/cluster-engine",
+     "private": false
+    },
+    {
+     "path": "packages/socket.io-component-emitter/lib/cjs/package.json",
+     "name": "@socket.io/component-emitter",
+     "private": false
+    },
+    {
+     "path": "packages/socket.io-component-emitter/lib/esm/package.json",
+     "name": "@socket.io/component-emitter",
+     "private": false
+    },
+    {
+     "path": "packages/socket.io-component-emitter/package.json",
+     "name": "@socket.io/component-emitter",
+     "private": false
+    },
+    {
+     "path": "packages/socket.io-parser/package.json",
+     "name": "socket.io-parser",
+     "private": false
+    },
+    {
+     "path": "packages/socket.io-postgres-emitter/package.json",
+     "name": "@socket.io/postgres-emitter",
+     "private": false
+    },
+    {
+     "path": "packages/socket.io-redis-streams-emitter/package.json",
+     "name": "@socket.io/redis-streams-emitter",
+     "private": false
+    },
+    {
+     "path": "packages/socket.io/package.json",
+     "name": "socket.io",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@babel/core",
+    "@babel/plugin-transform-object-assign",
+    "@babel/preset-env",
+    "@babel/register",
+    "@fails-components/webtransport",
+    "@fails-components/webtransport-transport-http3-quiche",
+    "@msgpack/msgpack",
+    "@rollup/plugin-alias",
+    "@rollup/plugin-babel",
+    "@rollup/plugin-commonjs",
+    "@rollup/plugin-node-resolve",
+    "@rollup/plugin-terser",
+    "@sinonjs/fake-timers",
+    "@socket.io/component-emitter",
+    "@socket.io/postgres-adapter",
+    "@socket.io/redis-streams-adapter",
+    "@types/cors",
+    "@types/debug",
+    "@types/expect.js",
+    "@types/mocha",
+    "@types/node",
+    "@types/pg",
+    "@types/sinonjs__fake-timers",
+    "@types/ws",
+    "@wdio/cli",
+    "@wdio/local-runner",
+    "@wdio/mocha-framework",
+    "@wdio/sauce-service",
+    "@wdio/spec-reporter",
+    "accepts",
+    "babel-loader",
+    "base64-arraybuffer",
+    "benchmark",
+    "blob",
+    "chai",
+    "chai-string",
+    "cookie",
+    "cors",
+    "debug",
+    "eiows",
+    "engine.io",
+    "engine.io-client",
+    "engine.io-parser",
+    "expect.js",
+    "express",
+    "express-session",
+    "has-cors",
+    "helmet",
+    "ioredis",
+    "mocha",
+    "node-fetch",
+    "node-forge",
+    "nyc",
+    "pg",
+    "prettier",
+    "redis",
+    "rimraf",
+    "rollup",
+    "should",
+    "socket.io-adapter",
+    "socket.io-client",
+    "socket.io-msgpack-parser",
+    "socket.io-parser",
+    "superagent",
+    "supertest",
+    "text-blob-builder",
+    "ts-loader",
+    "ts-node",
+    "tsd",
+    "tsx",
+    "typescript",
+    "uWebSockets.js",
+    "wdio-geckodriver-service",
+    "ws",
+    "xmlhttprequest-ssl"
+   ]
+  },
+  {
+   "position": 18,
+   "fullName": "alan2207/bulletproof-react",
+   "revision": "9506629ed003a561c6627735480cce4994244bb4",
+   "countedPackageJson": 4,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "apps/nextjs-app/package.json",
+     "name": "bulletproof-react-nextjs-pages",
+     "private": true
+    },
+    {
+     "path": "apps/nextjs-pages/package.json",
+     "name": "bulletproof-react-nextjs-pages",
+     "private": true
+    },
+    {
+     "path": "apps/react-vite/package.json",
+     "name": "bulletproof-react-vite",
+     "private": true
+    },
+    {
+     "path": "package.json",
+     "name": "bulletproof-react",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@eslint/eslintrc",
+    "@hookform/resolvers",
+    "@mswjs/data",
+    "@mswjs/http-middleware",
+    "@next/env",
+    "@ngneat/falso",
+    "@playwright/test",
+    "@radix-ui/react-dialog",
+    "@radix-ui/react-dropdown-menu",
+    "@radix-ui/react-icons",
+    "@radix-ui/react-label",
+    "@radix-ui/react-slot",
+    "@radix-ui/react-switch",
+    "@storybook/addon-a11y",
+    "@storybook/addon-actions",
+    "@storybook/addon-essentials",
+    "@storybook/addon-links",
+    "@storybook/nextjs",
+    "@storybook/node-logger",
+    "@storybook/react",
+    "@storybook/react-vite",
+    "@tailwindcss/typography",
+    "@tanstack/react-query",
+    "@tanstack/react-query-devtools",
+    "@testing-library/jest-dom",
+    "@testing-library/react",
+    "@testing-library/user-event",
+    "@types/cors",
+    "@types/dompurify",
+    "@types/js-cookie",
+    "@types/marked",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@typescript-eslint/eslint-plugin",
+    "@typescript-eslint/parser",
+    "@vitejs/plugin-react",
+    "autoprefixer",
+    "axios",
+    "class-variance-authority",
+    "clsx",
+    "cors",
+    "dayjs",
+    "dompurify",
+    "dotenv",
+    "eslint",
+    "eslint-config-next",
+    "eslint-config-prettier",
+    "eslint-import-resolver-typescript",
+    "eslint-plugin-check-file",
+    "eslint-plugin-import",
+    "eslint-plugin-jest-dom",
+    "eslint-plugin-jsx-a11y",
+    "eslint-plugin-playwright",
+    "eslint-plugin-prettier",
+    "eslint-plugin-react",
+    "eslint-plugin-react-hooks",
+    "eslint-plugin-tailwindcss",
+    "eslint-plugin-testing-library",
+    "eslint-plugin-vitest",
+    "express",
+    "husky",
+    "isomorphic-dompurify",
+    "jest-environment-jsdom",
+    "js-cookie",
+    "jsdom",
+    "lint-staged",
+    "lucide-react",
+    "marked",
+    "msw",
+    "nanoid",
+    "next",
+    "next-router-mock",
+    "pino-http",
+    "pino-pretty",
+    "plop",
+    "pm2",
+    "postcss",
+    "prettier",
+    "react",
+    "react-dom",
+    "react-error-boundary",
+    "react-helmet-async",
+    "react-hook-form",
+    "react-query-auth",
+    "react-router",
+    "storybook",
+    "tailwind-merge",
+    "tailwindcss",
+    "tailwindcss-animate",
+    "tsx",
+    "typescript",
+    "vite",
+    "vite-node",
+    "vite-tsconfig-paths",
+    "vitest",
+    "zod",
+    "zustand"
+   ]
+  },
+  {
+   "position": 21,
+   "fullName": "radix-ui/primitives",
+   "revision": "25b1c1f207a7b19afb78864ede88ca09a54b8552",
+   "countedPackageJson": 70,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "apps/ssr-testing/package.json",
+     "name": "@repo/ssr-testing",
+     "private": true
+    },
+    {
+     "path": "apps/storybook/package.json",
+     "name": "@repo/storybook",
+     "private": true
+    },
+    {
+     "path": "internal/builder/package.json",
+     "name": "@repo/builder",
+     "private": true
+    },
+    {
+     "path": "internal/test-data/package.json",
+     "name": "@repo/test-data",
+     "private": true
+    },
+    {
+     "path": "internal/test-utils/package.json",
+     "name": "@repo/test-utils",
+     "private": true
+    },
+    {
+     "path": "internal/typescript-config/package.json",
+     "name": "@repo/typescript-config",
+     "private": true
+    },
+    {
+     "path": "package.json",
+     "name": "primitives",
+     "private": true
+    },
+    {
+     "path": "packages/core/env-check/package.json",
+     "name": "@radix-ui/env-check",
+     "private": false
+    },
+    {
+     "path": "packages/core/number/package.json",
+     "name": "@radix-ui/number",
+     "private": false
+    },
+    {
+     "path": "packages/core/primitive/package.json",
+     "name": "@radix-ui/primitive",
+     "private": false
+    },
+    {
+     "path": "packages/core/rect/package.json",
+     "name": "@radix-ui/rect",
+     "private": false
+    },
+    {
+     "path": "packages/react/accessible-icon/package.json",
+     "name": "@radix-ui/react-accessible-icon",
+     "private": false
+    },
+    {
+     "path": "packages/react/accordion/package.json",
+     "name": "@radix-ui/react-accordion",
+     "private": false
+    },
+    {
+     "path": "packages/react/alert-dialog/package.json",
+     "name": "@radix-ui/react-alert-dialog",
+     "private": false
+    },
+    {
+     "path": "packages/react/announce/package.json",
+     "name": "@radix-ui/react-announce",
+     "private": false
+    },
+    {
+     "path": "packages/react/arrow/package.json",
+     "name": "@radix-ui/react-arrow",
+     "private": false
+    },
+    {
+     "path": "packages/react/aspect-ratio/package.json",
+     "name": "@radix-ui/react-aspect-ratio",
+     "private": false
+    },
+    {
+     "path": "packages/react/avatar/package.json",
+     "name": "@radix-ui/react-avatar",
+     "private": false
+    },
+    {
+     "path": "packages/react/checkbox/package.json",
+     "name": "@radix-ui/react-checkbox",
+     "private": false
+    },
+    {
+     "path": "packages/react/collapsible/package.json",
+     "name": "@radix-ui/react-collapsible",
+     "private": false
+    },
+    {
+     "path": "packages/react/collection/package.json",
+     "name": "@radix-ui/react-collection",
+     "private": false
+    },
+    {
+     "path": "packages/react/compose-refs/package.json",
+     "name": "@radix-ui/react-compose-refs",
+     "private": false
+    },
+    {
+     "path": "packages/react/context-menu/package.json",
+     "name": "@radix-ui/react-context-menu",
+     "private": false
+    },
+    {
+     "path": "packages/react/context/package.json",
+     "name": "@radix-ui/react-context",
+     "private": false
+    },
+    {
+     "path": "packages/react/dialog/package.json",
+     "name": "@radix-ui/react-dialog",
+     "private": false
+    },
+    {
+     "path": "packages/react/direction/package.json",
+     "name": "@radix-ui/react-direction",
+     "private": false
+    },
+    {
+     "path": "packages/react/dismissable-layer/package.json",
+     "name": "@radix-ui/react-dismissable-layer",
+     "private": false
+    },
+    {
+     "path": "packages/react/dropdown-menu/package.json",
+     "name": "@radix-ui/react-dropdown-menu",
+     "private": false
+    },
+    {
+     "path": "packages/react/focus-guards/package.json",
+     "name": "@radix-ui/react-focus-guards",
+     "private": false
+    },
+    {
+     "path": "packages/react/focus-scope/package.json",
+     "name": "@radix-ui/react-focus-scope",
+     "private": false
+    },
+    {
+     "path": "packages/react/form/package.json",
+     "name": "@radix-ui/react-form",
+     "private": false
+    },
+    {
+     "path": "packages/react/hover-card/package.json",
+     "name": "@radix-ui/react-hover-card",
+     "private": false
+    },
+    {
+     "path": "packages/react/id/package.json",
+     "name": "@radix-ui/react-id",
+     "private": false
+    },
+    {
+     "path": "packages/react/label/package.json",
+     "name": "@radix-ui/react-label",
+     "private": false
+    },
+    {
+     "path": "packages/react/menu/package.json",
+     "name": "@radix-ui/react-menu",
+     "private": false
+    },
+    {
+     "path": "packages/react/menubar/package.json",
+     "name": "@radix-ui/react-menubar",
+     "private": false
+    },
+    {
+     "path": "packages/react/navigation-menu/package.json",
+     "name": "@radix-ui/react-navigation-menu",
+     "private": false
+    },
+    {
+     "path": "packages/react/one-time-password-field/package.json",
+     "name": "@radix-ui/react-one-time-password-field",
+     "private": false
+    },
+    {
+     "path": "packages/react/password-toggle-field/package.json",
+     "name": "@radix-ui/react-password-toggle-field",
+     "private": false
+    },
+    {
+     "path": "packages/react/popover/package.json",
+     "name": "@radix-ui/react-popover",
+     "private": false
+    },
+    {
+     "path": "packages/react/popper/package.json",
+     "name": "@radix-ui/react-popper",
+     "private": false
+    },
+    {
+     "path": "packages/react/portal/package.json",
+     "name": "@radix-ui/react-portal",
+     "private": false
+    },
+    {
+     "path": "packages/react/presence/package.json",
+     "name": "@radix-ui/react-presence",
+     "private": false
+    },
+    {
+     "path": "packages/react/primitive/package.json",
+     "name": "@radix-ui/react-primitive",
+     "private": false
+    },
+    {
+     "path": "packages/react/progress/package.json",
+     "name": "@radix-ui/react-progress",
+     "private": false
+    },
+    {
+     "path": "packages/react/radio-group/package.json",
+     "name": "@radix-ui/react-radio-group",
+     "private": false
+    },
+    {
+     "path": "packages/react/radix-ui/package.json",
+     "name": "radix-ui",
+     "private": false
+    },
+    {
+     "path": "packages/react/roving-focus/package.json",
+     "name": "@radix-ui/react-roving-focus",
+     "private": false
+    },
+    {
+     "path": "packages/react/scroll-area/package.json",
+     "name": "@radix-ui/react-scroll-area",
+     "private": false
+    },
+    {
+     "path": "packages/react/select/package.json",
+     "name": "@radix-ui/react-select",
+     "private": false
+    },
+    {
+     "path": "packages/react/separator/package.json",
+     "name": "@radix-ui/react-separator",
+     "private": false
+    },
+    {
+     "path": "packages/react/slider/package.json",
+     "name": "@radix-ui/react-slider",
+     "private": false
+    },
+    {
+     "path": "packages/react/slot/package.json",
+     "name": "@radix-ui/react-slot",
+     "private": false
+    },
+    {
+     "path": "packages/react/switch/package.json",
+     "name": "@radix-ui/react-switch",
+     "private": false
+    },
+    {
+     "path": "packages/react/tabs/package.json",
+     "name": "@radix-ui/react-tabs",
+     "private": false
+    },
+    {
+     "path": "packages/react/toast/package.json",
+     "name": "@radix-ui/react-toast",
+     "private": false
+    },
+    {
+     "path": "packages/react/toggle-group/package.json",
+     "name": "@radix-ui/react-toggle-group",
+     "private": false
+    },
+    {
+     "path": "packages/react/toggle/package.json",
+     "name": "@radix-ui/react-toggle",
+     "private": false
+    },
+    {
+     "path": "packages/react/toolbar/package.json",
+     "name": "@radix-ui/react-toolbar",
+     "private": false
+    },
+    {
+     "path": "packages/react/tooltip/package.json",
+     "name": "@radix-ui/react-tooltip",
+     "private": false
+    },
+    {
+     "path": "packages/react/use-callback-ref/package.json",
+     "name": "@radix-ui/react-use-callback-ref",
+     "private": false
+    },
+    {
+     "path": "packages/react/use-controllable-state/package.json",
+     "name": "@radix-ui/react-use-controllable-state",
+     "private": false
+    },
+    {
+     "path": "packages/react/use-effect-event/package.json",
+     "name": "@radix-ui/react-use-effect-event",
+     "private": false
+    },
+    {
+     "path": "packages/react/use-escape-keydown/package.json",
+     "name": "@radix-ui/react-use-escape-keydown",
+     "private": false
+    },
+    {
+     "path": "packages/react/use-is-hydrated/package.json",
+     "name": "@radix-ui/react-use-is-hydrated",
+     "private": false
+    },
+    {
+     "path": "packages/react/use-layout-effect/package.json",
+     "name": "@radix-ui/react-use-layout-effect",
+     "private": false
+    },
+    {
+     "path": "packages/react/use-previous/package.json",
+     "name": "@radix-ui/react-use-previous",
+     "private": false
+    },
+    {
+     "path": "packages/react/use-rect/package.json",
+     "name": "@radix-ui/react-use-rect",
+     "private": false
+    },
+    {
+     "path": "packages/react/use-size/package.json",
+     "name": "@radix-ui/react-use-size",
+     "private": false
+    },
+    {
+     "path": "packages/react/visually-hidden/package.json",
+     "name": "@radix-ui/react-visually-hidden",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@axe-core/playwright",
+    "@changesets/cli",
+    "@chromatic-com/storybook",
+    "@floating-ui/react-dom",
+    "@playwright/test",
+    "@radix-ui/colors",
+    "@radix-ui/env-check",
+    "@radix-ui/number",
+    "@radix-ui/primitive",
+    "@radix-ui/react-accessible-icon",
+    "@radix-ui/react-accordion",
+    "@radix-ui/react-alert-dialog",
+    "@radix-ui/react-arrow",
+    "@radix-ui/react-aspect-ratio",
+    "@radix-ui/react-avatar",
+    "@radix-ui/react-checkbox",
+    "@radix-ui/react-collapsible",
+    "@radix-ui/react-collection",
+    "@radix-ui/react-compose-refs",
+    "@radix-ui/react-context",
+    "@radix-ui/react-context-menu",
+    "@radix-ui/react-dialog",
+    "@radix-ui/react-direction",
+    "@radix-ui/react-dismissable-layer",
+    "@radix-ui/react-dropdown-menu",
+    "@radix-ui/react-focus-guards",
+    "@radix-ui/react-focus-scope",
+    "@radix-ui/react-form",
+    "@radix-ui/react-hover-card",
+    "@radix-ui/react-id",
+    "@radix-ui/react-label",
+    "@radix-ui/react-menu",
+    "@radix-ui/react-menubar",
+    "@radix-ui/react-navigation-menu",
+    "@radix-ui/react-one-time-password-field",
+    "@radix-ui/react-password-toggle-field",
+    "@radix-ui/react-popover",
+    "@radix-ui/react-popper",
+    "@radix-ui/react-portal",
+    "@radix-ui/react-presence",
+    "@radix-ui/react-primitive",
+    "@radix-ui/react-progress",
+    "@radix-ui/react-radio-group",
+    "@radix-ui/react-roving-focus",
+    "@radix-ui/react-scroll-area",
+    "@radix-ui/react-select",
+    "@radix-ui/react-separator",
+    "@radix-ui/react-slider",
+    "@radix-ui/react-slot",
+    "@radix-ui/react-switch",
+    "@radix-ui/react-tabs",
+    "@radix-ui/react-toast",
+    "@radix-ui/react-toggle",
+    "@radix-ui/react-toggle-group",
+    "@radix-ui/react-toolbar",
+    "@radix-ui/react-tooltip",
+    "@radix-ui/react-use-callback-ref",
+    "@radix-ui/react-use-controllable-state",
+    "@radix-ui/react-use-effect-event",
+    "@radix-ui/react-use-escape-keydown",
+    "@radix-ui/react-use-is-hydrated",
+    "@radix-ui/react-use-layout-effect",
+    "@radix-ui/react-use-previous",
+    "@radix-ui/react-use-rect",
+    "@radix-ui/react-use-size",
+    "@radix-ui/react-visually-hidden",
+    "@radix-ui/rect",
+    "@repo/builder",
+    "@repo/test-data",
+    "@repo/test-utils",
+    "@repo/typescript-config",
+    "@storybook/addon-docs",
+    "@storybook/addon-webpack5-compiler-swc",
+    "@storybook/react-webpack5",
+    "@testing-library/dom",
+    "@testing-library/jest-dom",
+    "@testing-library/react",
+    "@testing-library/user-event",
+    "@types/form-serialize",
+    "@types/fs-extra",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@types/react-test-renderer",
+    "@types/use-sync-external-store",
+    "axe-core",
+    "clsx",
+    "esbuild",
+    "execa",
+    "form-serialize",
+    "fs-extra",
+    "glob",
+    "jsdom",
+    "next",
+    "oxfmt",
+    "oxlint",
+    "radix-ui",
+    "react",
+    "react-dom",
+    "react-is",
+    "react-remove-scroll",
+    "react-test-renderer",
+    "replace-in-files",
+    "serve",
+    "storybook",
+    "tsup",
+    "typescript",
+    "vite",
+    "vitest",
+    "vitest-axe"
+   ]
+  },
+  {
+   "position": 22,
+   "fullName": "conventional-changelog/commitlint",
+   "revision": "5ed9a2bcbd94f456b8c24147480981d5b768a00b",
+   "countedPackageJson": 38,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "@alias/commitlint-config-angular/package.json",
+     "name": "commitlint-config-angular",
+     "private": false
+    },
+    {
+     "path": "@alias/commitlint-config-lerna-scopes/package.json",
+     "name": "commitlint-config-lerna-scopes",
+     "private": false
+    },
+    {
+     "path": "@alias/commitlint-config-nx-scopes/package.json",
+     "name": "commitlint-config-nx-scopes",
+     "private": false
+    },
+    {
+     "path": "@alias/commitlint-config-patternplate/package.json",
+     "name": "commitlint-config-patternplate",
+     "private": false
+    },
+    {
+     "path": "@alias/commitlint/package.json",
+     "name": "commitlint",
+     "private": false
+    },
+    {
+     "path": "@commitlint/cli/package.json",
+     "name": "@commitlint/cli",
+     "private": false
+    },
+    {
+     "path": "@commitlint/config-angular-type-enum/package.json",
+     "name": "@commitlint/config-angular-type-enum",
+     "private": false
+    },
+    {
+     "path": "@commitlint/config-angular/package.json",
+     "name": "@commitlint/config-angular",
+     "private": false
+    },
+    {
+     "path": "@commitlint/config-conventional/package.json",
+     "name": "@commitlint/config-conventional",
+     "private": false
+    },
+    {
+     "path": "@commitlint/config-lerna-scopes/package.json",
+     "name": "@commitlint/config-lerna-scopes",
+     "private": false
+    },
+    {
+     "path": "@commitlint/config-nx-scopes/package.json",
+     "name": "@commitlint/config-nx-scopes",
+     "private": false
+    },
+    {
+     "path": "@commitlint/config-patternplate/package.json",
+     "name": "@commitlint/config-patternplate",
+     "private": false
+    },
+    {
+     "path": "@commitlint/config-pnpm-scopes/package.json",
+     "name": "@commitlint/config-pnpm-scopes",
+     "private": false
+    },
+    {
+     "path": "@commitlint/config-rush-scopes/package.json",
+     "name": "@commitlint/config-rush-scopes",
+     "private": false
+    },
+    {
+     "path": "@commitlint/config-validator/package.json",
+     "name": "@commitlint/config-validator",
+     "private": false
+    },
+    {
+     "path": "@commitlint/config-workspace-scopes/package.json",
+     "name": "@commitlint/config-workspace-scopes",
+     "private": false
+    },
+    {
+     "path": "@commitlint/core/package.json",
+     "name": "@commitlint/core",
+     "private": false
+    },
+    {
+     "path": "@commitlint/cz-commitlint/package.json",
+     "name": "@commitlint/cz-commitlint",
+     "private": false
+    },
+    {
+     "path": "@commitlint/ensure/package.json",
+     "name": "@commitlint/ensure",
+     "private": false
+    },
+    {
+     "path": "@commitlint/execute-rule/package.json",
+     "name": "@commitlint/execute-rule",
+     "private": false
+    },
+    {
+     "path": "@commitlint/format/package.json",
+     "name": "@commitlint/format",
+     "private": false
+    },
+    {
+     "path": "@commitlint/is-ignored/package.json",
+     "name": "@commitlint/is-ignored",
+     "private": false
+    },
+    {
+     "path": "@commitlint/lint/package.json",
+     "name": "@commitlint/lint",
+     "private": false
+    },
+    {
+     "path": "@commitlint/load/package.json",
+     "name": "@commitlint/load",
+     "private": false
+    },
+    {
+     "path": "@commitlint/message/package.json",
+     "name": "@commitlint/message",
+     "private": false
+    },
+    {
+     "path": "@commitlint/parse/package.json",
+     "name": "@commitlint/parse",
+     "private": false
+    },
+    {
+     "path": "@commitlint/prompt-cli/package.json",
+     "name": "@commitlint/prompt-cli",
+     "private": false
+    },
+    {
+     "path": "@commitlint/prompt/package.json",
+     "name": "@commitlint/prompt",
+     "private": false
+    },
+    {
+     "path": "@commitlint/read/package.json",
+     "name": "@commitlint/read",
+     "private": false
+    },
+    {
+     "path": "@commitlint/resolve-extends/package.json",
+     "name": "@commitlint/resolve-extends",
+     "private": false
+    },
+    {
+     "path": "@commitlint/rules/package.json",
+     "name": "@commitlint/rules",
+     "private": false
+    },
+    {
+     "path": "@commitlint/to-lines/package.json",
+     "name": "@commitlint/to-lines",
+     "private": false
+    },
+    {
+     "path": "@commitlint/top-level/package.json",
+     "name": "@commitlint/top-level",
+     "private": false
+    },
+    {
+     "path": "@commitlint/travis-cli/package.json",
+     "name": "@commitlint/travis-cli",
+     "private": false
+    },
+    {
+     "path": "@commitlint/types/package.json",
+     "name": "@commitlint/types",
+     "private": false
+    },
+    {
+     "path": "@packages/test-environment/package.json",
+     "name": "vitest-environment-commitlint",
+     "private": true
+    },
+    {
+     "path": "@packages/utils/package.json",
+     "name": "@commitlint/utils",
+     "private": true
+    },
+    {
+     "path": "package.json",
+     "name": "@commitlint/root",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@commitlint/cli",
+    "@commitlint/config-angular",
+    "@commitlint/config-angular-type-enum",
+    "@commitlint/config-conventional",
+    "@commitlint/config-lerna-scopes",
+    "@commitlint/config-nx-scopes",
+    "@commitlint/config-patternplate",
+    "@commitlint/config-validator",
+    "@commitlint/config-workspace-scopes",
+    "@commitlint/ensure",
+    "@commitlint/execute-rule",
+    "@commitlint/format",
+    "@commitlint/is-ignored",
+    "@commitlint/lint",
+    "@commitlint/load",
+    "@commitlint/message",
+    "@commitlint/parse",
+    "@commitlint/prompt",
+    "@commitlint/read",
+    "@commitlint/resolve-extends",
+    "@commitlint/rules",
+    "@commitlint/test",
+    "@commitlint/to-lines",
+    "@commitlint/top-level",
+    "@commitlint/types",
+    "@commitlint/utils",
+    "@conventional-changelog/git-client",
+    "@pnpm/read-project-manifest",
+    "@swc/core",
+    "@types/inquirer",
+    "@types/node",
+    "@types/require-from-string",
+    "@types/semver",
+    "@types/tar-fs",
+    "@types/tmp",
+    "@types/yargs",
+    "@vitest/coverage-istanbul",
+    "ajv",
+    "commitizen",
+    "conventional-changelog-angular",
+    "conventional-changelog-atom",
+    "conventional-changelog-conventionalcommits",
+    "conventional-commits-parser",
+    "cosmiconfig",
+    "es-toolkit",
+    "escalade",
+    "global-directory",
+    "husky",
+    "inquirer",
+    "is-plain-obj",
+    "jiti",
+    "jsonc",
+    "lerna",
+    "lint-staged",
+    "nx",
+    "oxfmt",
+    "oxlint",
+    "picocolors",
+    "read-yaml-file",
+    "require-from-string",
+    "resolve-from",
+    "rxjs",
+    "semver",
+    "tar-fs",
+    "tinyexec",
+    "tmp",
+    "typescript",
+    "vite",
+    "vitepress",
+    "vitepress-plugin-llms",
+    "vitepress-plugin-tabs",
+    "vitest",
+    "vitest-environment-commitlint",
+    "vue",
+    "word-wrap",
+    "yargs"
+   ]
+  },
+  {
+   "position": 23,
+   "fullName": "JedWatson/react-select",
+   "revision": "4b6948078684bee394e09dd8e7cdc2d7f89e0fad",
+   "countedPackageJson": 12,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "docs/generate-magical-types/package.json",
+     "name": "@react-select/generate-magical-types",
+     "private": false
+    },
+    {
+     "path": "docs/package.json",
+     "name": "@react-select/docs",
+     "private": true
+    },
+    {
+     "path": "package.json",
+     "name": "@react-select/monorepo",
+     "private": true
+    },
+    {
+     "path": "packages/react-select/package.json",
+     "name": "react-select",
+     "private": false
+    },
+    {
+     "path": "storybook/package.json",
+     "name": "storybook",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@atlaskit/button",
+    "@atlaskit/icon",
+    "@atlaskit/modal-dialog",
+    "@atlaskit/spinner",
+    "@atlaskit/tooltip",
+    "@babel/core",
+    "@babel/plugin-proposal-class-properties",
+    "@babel/plugin-proposal-private-methods",
+    "@babel/plugin-transform-runtime",
+    "@babel/polyfill",
+    "@babel/preset-env",
+    "@babel/preset-react",
+    "@babel/preset-typescript",
+    "@babel/runtime",
+    "@changesets/cli",
+    "@changesets/get-github-info",
+    "@emotion/babel-plugin",
+    "@emotion/babel-preset-css-prop",
+    "@emotion/cache",
+    "@emotion/jest",
+    "@emotion/react",
+    "@floating-ui/dom",
+    "@magical-types/convert-type",
+    "@magical-types/pretty",
+    "@magical-types/serialization",
+    "@magical-types/types",
+    "@manypkg/cli",
+    "@preconstruct/cli",
+    "@storybook/addon-a11y",
+    "@storybook/addon-essentials",
+    "@storybook/addon-postcss",
+    "@storybook/builder-webpack4",
+    "@storybook/manager-webpack4",
+    "@storybook/react",
+    "@testing-library/dom",
+    "@testing-library/jest-dom",
+    "@testing-library/react",
+    "@testing-library/user-event",
+    "@types/chroma-js",
+    "@types/copy-webpack-plugin",
+    "@types/html-webpack-plugin",
+    "@types/jest-in-case",
+    "@types/node",
+    "@types/node-fetch",
+    "@types/pretty-proptypes",
+    "@types/raf-schd",
+    "@types/react",
+    "@types/react-codesandboxer",
+    "@types/react-dom",
+    "@types/react-helmet",
+    "@types/react-markings",
+    "@types/react-node-resolver",
+    "@types/react-router-dom",
+    "@types/react-syntax-highlighter",
+    "@types/react-transition-group",
+    "@types/webpack",
+    "@types/webpack-dev-server",
+    "@typescript-eslint/eslint-plugin",
+    "@typescript-eslint/parser",
+    "autoprefixer",
+    "babel-core",
+    "babel-eslint",
+    "babel-jest",
+    "babel-loader",
+    "babel-plugin-macros",
+    "chroma-js",
+    "chrono-node",
+    "classnames",
+    "clean-webpack-plugin",
+    "codesandboxer",
+    "concurrently",
+    "copy-webpack-plugin",
+    "coveralls",
+    "cross-env",
+    "css-loader",
+    "cypress",
+    "dotenv",
+    "enzyme",
+    "enzyme-to-json",
+    "eslint",
+    "eslint-plugin-react",
+    "eslint-plugin-react-hooks",
+    "flatted",
+    "fork-ts-checker-webpack-plugin",
+    "fs-extra",
+    "gh-pages",
+    "html-webpack-plugin",
+    "jest",
+    "jest-in-case",
+    "memoize-one",
+    "moment",
+    "postcss",
+    "prettier",
+    "raf-schd",
+    "raw-loader",
+    "react",
+    "react-codesandboxer",
+    "react-dom",
+    "react-helmet",
+    "react-markings",
+    "react-router-dom",
+    "react-select",
+    "react-sortable-hoc",
+    "react-syntax-highlighter",
+    "react-transition-group",
+    "remeda",
+    "style-loader",
+    "styled-components",
+    "tailwindcss",
+    "ts-morph",
+    "ts-node",
+    "typescript",
+    "unfetch",
+    "use-isomorphic-layout-effect",
+    "user-agent-data-types",
+    "webpack",
+    "webpack-cli",
+    "webpack-dev-server"
+   ]
+  },
+  {
+   "position": 24,
+   "fullName": "catppuccin/catppuccin",
+   "revision": "d09787dd98ca6fba08af5ef2ae94a7e09f17daca",
+   "countedPackageJson": 1,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "@catppuccin/catppuccin",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@catppuccin/userstyles",
+    "@types/node",
+    "ajv",
+    "ajv-formats",
+    "js-yaml",
+    "json-schema-to-typescript",
+    "tsx"
+   ]
+  },
+  {
+   "position": 25,
+   "fullName": "Molunerfinn/PicGo",
+   "revision": "54240ebb0f86fb4a72df1e7a0746e4d18becb440",
+   "countedPackageJson": 1,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "picgo",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@aws-sdk/client-s3",
+    "@aws-sdk/lib-storage",
+    "@base-ui/react",
+    "@commitlint/cli",
+    "@element-plus/icons-vue",
+    "@eslint/js",
+    "@fontsource-variable/inter",
+    "@molunerfinn/vite-plugin-electron-renderer",
+    "@picgo/bump-version",
+    "@picgo/i18n",
+    "@picgo/store",
+    "@picgo/video-duration",
+    "@stylistic/eslint-plugin",
+    "@tailwindcss/typography",
+    "@tailwindcss/vite",
+    "@tanstack/history",
+    "@tanstack/react-query",
+    "@tanstack/react-router",
+    "@tanstack/router-plugin",
+    "@testing-library/jest-dom",
+    "@testing-library/react",
+    "@types/electron-devtools-installer",
+    "@types/fs-extra",
+    "@types/inquirer",
+    "@types/js-yaml",
+    "@types/lodash",
+    "@types/lowdb",
+    "@types/mime-types",
+    "@types/multer",
+    "@types/node",
+    "@types/prismjs",
+    "@types/react",
+    "@types/react-dom",
+    "@types/request-promise-native",
+    "@types/semver",
+    "@types/tunnel",
+    "@types/uuid",
+    "@types/write-file-atomic",
+    "@typescript-eslint/eslint-plugin",
+    "@typescript-eslint/parser",
+    "@virtuoso.dev/masonry",
+    "@vitejs/plugin-react",
+    "@vitejs/plugin-vue",
+    "ahooks",
+    "autoprefixer",
+    "axios",
+    "class-variance-authority",
+    "clip-filepaths",
+    "clsx",
+    "comment-json",
+    "commitizen",
+    "compare-versions",
+    "conventional-changelog",
+    "core-js",
+    "cz-customizable",
+    "dayjs",
+    "dompurify",
+    "dotenv",
+    "dotenv-cli",
+    "dpdm",
+    "electron",
+    "electron-builder",
+    "electron-devtools-installer",
+    "electron-vite",
+    "element-plus",
+    "epipebomb",
+    "eslint",
+    "eslint-plugin-import",
+    "eslint-plugin-promise",
+    "eslint-plugin-react-hooks",
+    "eslint-plugin-react-refresh",
+    "eslint-plugin-vue",
+    "fs-extra",
+    "globals",
+    "husky",
+    "i18next",
+    "immer",
+    "js-yaml",
+    "jsdom",
+    "keycode",
+    "lodash",
+    "lodash-id",
+    "lowdb",
+    "lucide-react",
+    "marked",
+    "mime",
+    "mime-types",
+    "mitt",
+    "motion",
+    "multer",
+    "next-themes",
+    "picgo",
+    "postcss",
+    "prismjs",
+    "qrcode.react",
+    "qrcode.vue",
+    "react",
+    "react-dom",
+    "react-i18next",
+    "react-virtuoso",
+    "semver",
+    "shadcn",
+    "shell-path",
+    "sonner",
+    "stylus",
+    "stylus-loader",
+    "systeminformation",
+    "tailwind-merge",
+    "tailwindcss",
+    "tunnel",
+    "tw-animate-css",
+    "typescript",
+    "uuid",
+    "vite",
+    "vitest",
+    "vue",
+    "vue-router",
+    "vue-tsc",
+    "vue3-lazyload",
+    "vue3-photo-preview",
+    "write-file-atomic",
+    "yaml",
+    "zustand"
+   ]
+  },
+  {
+   "position": 26,
+   "fullName": "rrweb-io/rrweb",
+   "revision": "d15f2e1126ab74a39e847b05e7c0b6f6c3b09b96",
+   "countedPackageJson": 27,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "@rrweb/_monorepo",
+     "private": true
+    },
+    {
+     "path": "packages/all/package.json",
+     "name": "@rrweb/all",
+     "private": false
+    },
+    {
+     "path": "packages/browser-client/package.json",
+     "name": "@rrweb/browser-client",
+     "private": false
+    },
+    {
+     "path": "packages/packer/package.json",
+     "name": "@rrweb/packer",
+     "private": false
+    },
+    {
+     "path": "packages/plugins/rrweb-plugin-canvas-webrtc-record/package.json",
+     "name": "@rrweb/rrweb-plugin-canvas-webrtc-record",
+     "private": false
+    },
+    {
+     "path": "packages/plugins/rrweb-plugin-canvas-webrtc-replay/package.json",
+     "name": "@rrweb/rrweb-plugin-canvas-webrtc-replay",
+     "private": false
+    },
+    {
+     "path": "packages/plugins/rrweb-plugin-console-record/package.json",
+     "name": "@rrweb/rrweb-plugin-console-record",
+     "private": false
+    },
+    {
+     "path": "packages/plugins/rrweb-plugin-console-replay/package.json",
+     "name": "@rrweb/rrweb-plugin-console-replay",
+     "private": false
+    },
+    {
+     "path": "packages/plugins/rrweb-plugin-network-record/package.json",
+     "name": "@rrweb/rrweb-plugin-network-record",
+     "private": false
+    },
+    {
+     "path": "packages/plugins/rrweb-plugin-network-replay/package.json",
+     "name": "@rrweb/rrweb-plugin-network-replay",
+     "private": false
+    },
+    {
+     "path": "packages/plugins/rrweb-plugin-sequential-id-record/package.json",
+     "name": "@rrweb/rrweb-plugin-sequential-id-record",
+     "private": false
+    },
+    {
+     "path": "packages/plugins/rrweb-plugin-sequential-id-replay/package.json",
+     "name": "@rrweb/rrweb-plugin-sequential-id-replay",
+     "private": false
+    },
+    {
+     "path": "packages/record/package.json",
+     "name": "@rrweb/record",
+     "private": false
+    },
+    {
+     "path": "packages/replay/package.json",
+     "name": "@rrweb/replay",
+     "private": false
+    },
+    {
+     "path": "packages/rrdom-nodejs/package.json",
+     "name": "rrdom-nodejs",
+     "private": false
+    },
+    {
+     "path": "packages/rrdom/package.json",
+     "name": "rrdom",
+     "private": false
+    },
+    {
+     "path": "packages/rrvideo/package.json",
+     "name": "rrvideo",
+     "private": false
+    },
+    {
+     "path": "packages/rrweb-player/package.json",
+     "name": "rrweb-player",
+     "private": false
+    },
+    {
+     "path": "packages/rrweb-snapshot/package.json",
+     "name": "rrweb-snapshot",
+     "private": false
+    },
+    {
+     "path": "packages/rrweb/package.json",
+     "name": "rrweb",
+     "private": false
+    },
+    {
+     "path": "packages/types/package.json",
+     "name": "@rrweb/types",
+     "private": false
+    },
+    {
+     "path": "packages/utils/package.json",
+     "name": "@rrweb/utils",
+     "private": false
+    },
+    {
+     "path": "packages/web-extension/package.json",
+     "name": "@rrweb/web-extension",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@chakra-ui/react",
+    "@changesets/changelog-github",
+    "@changesets/cli",
+    "@changesets/parse",
+    "@emotion/react",
+    "@emotion/styled",
+    "@monorepo-utils/workspaces-to-typescript-project-references",
+    "@open-tech-world/cli-progress-bar",
+    "@rrweb/packer",
+    "@rrweb/record",
+    "@rrweb/replay",
+    "@rrweb/rrweb-plugin-console-record",
+    "@rrweb/rrweb-plugin-network-record",
+    "@rrweb/rrweb-plugin-sequential-id-record",
+    "@rrweb/types",
+    "@rrweb/utils",
+    "@sveltejs/adapter-auto",
+    "@sveltejs/kit",
+    "@sveltejs/package",
+    "@sveltejs/vite-plugin-svelte",
+    "@tanstack/react-table",
+    "@tsconfig/svelte",
+    "@types/chrome",
+    "@types/css-font-loading-module",
+    "@types/cssom",
+    "@types/cssstyle",
+    "@types/dom-mediacapture-transform",
+    "@types/fs-extra",
+    "@types/inquirer",
+    "@types/jest",
+    "@types/jest-image-snapshot",
+    "@types/jsdom",
+    "@types/minimist",
+    "@types/node",
+    "@types/nwsapi",
+    "@types/offscreencanvas",
+    "@types/prettier",
+    "@types/puppeteer",
+    "@types/react-dom",
+    "@types/semver",
+    "@types/webextension-polyfill",
+    "@typescript-eslint/eslint-plugin",
+    "@typescript-eslint/parser",
+    "@vitejs/plugin-react",
+    "@xstate/fsm",
+    "base64-arraybuffer",
+    "browserslist",
+    "compare-versions",
+    "concurrently",
+    "construct-style-sheets-polyfill",
+    "cross-env",
+    "cssom",
+    "cssstyle",
+    "esbuild-plugin-umd-wrapper",
+    "eslint",
+    "eslint-plugin-compat",
+    "eslint-plugin-jest",
+    "eslint-plugin-svelte",
+    "eslint-plugin-tsdoc",
+    "fast-mhtml",
+    "fflate",
+    "framer-motion",
+    "fs-extra",
+    "happy-dom",
+    "idb",
+    "identity-obj-proxy",
+    "ignore-styles",
+    "inquirer",
+    "jest",
+    "jest-image-snapshot",
+    "markdownlint",
+    "markdownlint-cli",
+    "minimist",
+    "mitt",
+    "mri",
+    "nanoid",
+    "nwsapi",
+    "pkg-pr-new",
+    "playwright",
+    "postcss",
+    "prettier",
+    "prettier-plugin-svelte",
+    "puppeteer",
+    "react",
+    "react-dom",
+    "react-icons",
+    "react-router-dom",
+    "rollup-plugin-visualizer",
+    "rollup-plugin-webpack-stats",
+    "rrdom",
+    "rrweb",
+    "rrweb-player",
+    "rrweb-snapshot",
+    "semver",
+    "simple-peer-light",
+    "svelte",
+    "svelte-check",
+    "svelte-preprocess",
+    "svelte2tsx",
+    "ts-jest",
+    "ts-node",
+    "tslib",
+    "turbo",
+    "type-fest",
+    "typescript",
+    "vite",
+    "vite-plugin-dts",
+    "vite-plugin-web-extension",
+    "vite-plugin-zip-pack",
+    "vitest",
+    "webextension-polyfill",
+    "websocket-ts"
+   ]
+  },
+  {
+   "position": 27,
+   "fullName": "codex-team/editor.js",
+   "revision": "870405a8320c2198f37cfd0534c19dbe095b02f6",
+   "countedPackageJson": 1,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "@editorjs/editorjs",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@babel/register",
+    "@codexteam/icons",
+    "@codexteam/shortcuts",
+    "@cypress/code-coverage",
+    "@editorjs/caret",
+    "@editorjs/code",
+    "@editorjs/delimiter",
+    "@editorjs/header",
+    "@editorjs/paragraph",
+    "@editorjs/simple-image",
+    "@types/node",
+    "chai-subset",
+    "codex-notifier",
+    "codex-tooltip",
+    "core-js",
+    "cypress",
+    "cypress-intellij-reporter",
+    "cypress-plugin-tab",
+    "cypress-terminal-report",
+    "cypress-vite",
+    "eslint",
+    "eslint-config-codex",
+    "eslint-plugin-chai-friendly",
+    "eslint-plugin-cypress",
+    "html-janitor",
+    "nanoid",
+    "postcss-apply",
+    "postcss-nested",
+    "postcss-preset-env",
+    "rollup-plugin-license",
+    "stylelint",
+    "tslint",
+    "typescript",
+    "vite",
+    "vite-plugin-css-injected-by-js"
+   ]
+  },
+  {
+   "position": 28,
+   "fullName": "airbnb/visx",
+   "revision": "485c0359664ee8e612992defb16e1f035ed40b23",
+   "countedPackageJson": 93,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "@visx/root",
+     "private": true
+    },
+    {
+     "path": "packages/visx-a11y/package.json",
+     "name": "@visx/a11y",
+     "private": false
+    },
+    {
+     "path": "packages/visx-annotation/package.json",
+     "name": "@visx/annotation",
+     "private": false
+    },
+    {
+     "path": "packages/visx-axis/package.json",
+     "name": "@visx/axis",
+     "private": false
+    },
+    {
+     "path": "packages/visx-bounds/package.json",
+     "name": "@visx/bounds",
+     "private": false
+    },
+    {
+     "path": "packages/visx-brush/package.json",
+     "name": "@visx/brush",
+     "private": false
+    },
+    {
+     "path": "packages/visx-chart/package.json",
+     "name": "@visx/chart",
+     "private": false
+    },
+    {
+     "path": "packages/visx-chord/package.json",
+     "name": "@visx/chord",
+     "private": false
+    },
+    {
+     "path": "packages/visx-clip-path/package.json",
+     "name": "@visx/clip-path",
+     "private": false
+    },
+    {
+     "path": "packages/visx-curve/package.json",
+     "name": "@visx/curve",
+     "private": false
+    },
+    {
+     "path": "packages/visx-delaunay/package.json",
+     "name": "@visx/delaunay",
+     "private": false
+    },
+    {
+     "path": "packages/visx-demo/package.json",
+     "name": "@visx/demo",
+     "private": false
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/template/package.json",
+     "name": "@visx/demo-example",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-annotation/package.json",
+     "name": "@visx/demo-annotation",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-area/package.json",
+     "name": "@visx/demo-area",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-axis/package.json",
+     "name": "@visx/demo-axis",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-bargroup-horizontal/package.json",
+     "name": "@visx/demo-bargroup-horizontal",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-bargroup/package.json",
+     "name": "@visx/demo-bargroup",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-bars/package.json",
+     "name": "@visx/demo-bars",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-barstack-horizontal/package.json",
+     "name": "@visx/demo-barstack-horizontal",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-barstack/package.json",
+     "name": "@visx/demo-barstack",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-brush/package.json",
+     "name": "@visx/demo-brush",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-chord/package.json",
+     "name": "@visx/demo-chord",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-curve/package.json",
+     "name": "@visx/demo-curve",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-delaunay-triangulation/package.json",
+     "name": "@visx/demo-delaunay-triangulation",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-delaunay-voronoi/package.json",
+     "name": "@visx/demo-delaunay-voronoi",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-dendrogram/package.json",
+     "name": "@visx/demo-dendrogram",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-dots/package.json",
+     "name": "@visx/demo-dots",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-drag-i/package.json",
+     "name": "@visx/demo-drag-i",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-drag-ii/package.json",
+     "name": "@visx/demo-drag-ii",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-geo-albers-usa/package.json",
+     "name": "@visx/demo-geo-albers-usa",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-geo-custom/package.json",
+     "name": "@visx/demo-geo-custom",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-geo-mercator/package.json",
+     "name": "@visx/demo-geo-mercator",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-glyph/package.json",
+     "name": "@visx/demo-glyph",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-gradient/package.json",
+     "name": "@visx/demo-gradient",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-heatmap/package.json",
+     "name": "@visx/demo-heatmap",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-legend/package.json",
+     "name": "@visx/demo-legend",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-linktypes/package.json",
+     "name": "@visx/demo-linktypes",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-network/package.json",
+     "name": "@visx/demo-network",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-pack/package.json",
+     "name": "@visx/demo-pack",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-pattern/package.json",
+     "name": "@visx/demo-pattern",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-polygons/package.json",
+     "name": "@visx/demo-polygons",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-radar/package.json",
+     "name": "@visx/demo-radar",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-radial-bars/package.json",
+     "name": "@visx/demo-radial-bars",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-responsive/package.json",
+     "name": "@visx/demo-responsive",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-sankey/package.json",
+     "name": "@visx/demo-sankey",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-shape-line-radial/package.json",
+     "name": "@visx/demo-shape-line-radial",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-shape-pie/package.json",
+     "name": "@visx/demo-shape-pie",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-shape-splitlinepath/package.json",
+     "name": "@visx/demo-shape-splitlinepath",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-stacked-areas/package.json",
+     "name": "@visx/demo-stacked-areas",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-stats/package.json",
+     "name": "@visx/demo-stats",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-streamgraph/package.json",
+     "name": "@visx/demo-streamgraph",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-threshold/package.json",
+     "name": "@visx/demo-threshold",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-tooltip/package.json",
+     "name": "@visx/demo-tooltip",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-tree/package.json",
+     "name": "@visx/demo-tree",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-treemap/package.json",
+     "name": "@visx/demo-treemap",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-voronoi/package.json",
+     "name": "@visx/demo-voronoi",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-wordcloud/package.json",
+     "name": "@visx/demo-wordcloud",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-xychart/package.json",
+     "name": "@visx/demo-xychart",
+     "private": true
+    },
+    {
+     "path": "packages/visx-demo/src/sandboxes/visx-zoom-i/package.json",
+     "name": "@visx/demo-zoom-i",
+     "private": true
+    },
+    {
+     "path": "packages/visx-drag/package.json",
+     "name": "@visx/drag",
+     "private": false
+    },
+    {
+     "path": "packages/visx-event/package.json",
+     "name": "@visx/event",
+     "private": false
+    },
+    {
+     "path": "packages/visx-geo/package.json",
+     "name": "@visx/geo",
+     "private": false
+    },
+    {
+     "path": "packages/visx-glyph/package.json",
+     "name": "@visx/glyph",
+     "private": false
+    },
+    {
+     "path": "packages/visx-gradient/package.json",
+     "name": "@visx/gradient",
+     "private": false
+    },
+    {
+     "path": "packages/visx-grid/package.json",
+     "name": "@visx/grid",
+     "private": false
+    },
+    {
+     "path": "packages/visx-group/package.json",
+     "name": "@visx/group",
+     "private": false
+    },
+    {
+     "path": "packages/visx-heatmap/package.json",
+     "name": "@visx/heatmap",
+     "private": false
+    },
+    {
+     "path": "packages/visx-hierarchy/package.json",
+     "name": "@visx/hierarchy",
+     "private": false
+    },
+    {
+     "path": "packages/visx-kernel/package.json",
+     "name": "@visx/kernel",
+     "private": false
+    },
+    {
+     "path": "packages/visx-legend/package.json",
+     "name": "@visx/legend",
+     "private": false
+    },
+    {
+     "path": "packages/visx-marker/package.json",
+     "name": "@visx/marker",
+     "private": false
+    },
+    {
+     "path": "packages/visx-mock-data/package.json",
+     "name": "@visx/mock-data",
+     "private": false
+    },
+    {
+     "path": "packages/visx-network/package.json",
+     "name": "@visx/network",
+     "private": false
+    },
+    {
+     "path": "packages/visx-pattern/package.json",
+     "name": "@visx/pattern",
+     "private": false
+    },
+    {
+     "path": "packages/visx-point/package.json",
+     "name": "@visx/point",
+     "private": false
+    },
+    {
+     "path": "packages/visx-react-spring/package.json",
+     "name": "@visx/react-spring",
+     "private": false
+    },
+    {
+     "path": "packages/visx-registry/package.json",
+     "name": "@visx/registry",
+     "private": true
+    },
+    {
+     "path": "packages/visx-responsive/package.json",
+     "name": "@visx/responsive",
+     "private": false
+    },
+    {
+     "path": "packages/visx-sankey/package.json",
+     "name": "@visx/sankey",
+     "private": false
+    },
+    {
+     "path": "packages/visx-scale/package.json",
+     "name": "@visx/scale",
+     "private": false
+    },
+    {
+     "path": "packages/visx-shape/package.json",
+     "name": "@visx/shape",
+     "private": false
+    },
+    {
+     "path": "packages/visx-stats/package.json",
+     "name": "@visx/stats",
+     "private": false
+    },
+    {
+     "path": "packages/visx-text/package.json",
+     "name": "@visx/text",
+     "private": false
+    },
+    {
+     "path": "packages/visx-theme/package.json",
+     "name": "@visx/theme",
+     "private": false
+    },
+    {
+     "path": "packages/visx-threshold/package.json",
+     "name": "@visx/threshold",
+     "private": false
+    },
+    {
+     "path": "packages/visx-tooltip/package.json",
+     "name": "@visx/tooltip",
+     "private": false
+    },
+    {
+     "path": "packages/visx-vendor/package.json",
+     "name": "@visx/vendor",
+     "private": false
+    },
+    {
+     "path": "packages/visx-visx/package.json",
+     "name": "@visx/visx",
+     "private": false
+    },
+    {
+     "path": "packages/visx-voronoi/package.json",
+     "name": "@visx/voronoi",
+     "private": false
+    },
+    {
+     "path": "packages/visx-wordcloud/package.json",
+     "name": "@visx/wordcloud",
+     "private": false
+    },
+    {
+     "path": "packages/visx-xychart/package.json",
+     "name": "@visx/xychart",
+     "private": false
+    },
+    {
+     "path": "packages/visx-zoom/package.json",
+     "name": "@visx/zoom",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@babel/cli",
+    "@babel/core",
+    "@babel/eslint-parser",
+    "@babel/plugin-transform-modules-commonjs",
+    "@babel/preset-env",
+    "@babel/preset-react",
+    "@babel/preset-typescript",
+    "@babel/runtime",
+    "@floating-ui/react",
+    "@juggle/resize-observer",
+    "@octokit/openapi-types",
+    "@octokit/rest",
+    "@react-spring/web",
+    "@testing-library/dom",
+    "@testing-library/jest-dom",
+    "@testing-library/react",
+    "@testing-library/user-event",
+    "@types/d3-array",
+    "@types/d3-chord",
+    "@types/d3-color",
+    "@types/d3-delaunay",
+    "@types/d3-format",
+    "@types/d3-geo",
+    "@types/d3-hierarchy",
+    "@types/d3-interpolate",
+    "@types/d3-path",
+    "@types/d3-random",
+    "@types/d3-sankey",
+    "@types/d3-scale",
+    "@types/d3-scale-chromatic",
+    "@types/d3-shape",
+    "@types/d3-time",
+    "@types/d3-time-format",
+    "@types/d3-voronoi",
+    "@types/geojson",
+    "@types/jsdom",
+    "@types/node",
+    "@types/nprogress",
+    "@types/prismjs",
+    "@types/react",
+    "@types/react-dom",
+    "@types/rimraf",
+    "@types/topojson-client",
+    "@typescript-eslint/eslint-plugin",
+    "@typescript-eslint/parser",
+    "@use-gesture/react",
+    "@visx/a11y",
+    "@visx/annotation",
+    "@visx/axis",
+    "@visx/bounds",
+    "@visx/brush",
+    "@visx/chart",
+    "@visx/chord",
+    "@visx/clip-path",
+    "@visx/curve",
+    "@visx/delaunay",
+    "@visx/drag",
+    "@visx/event",
+    "@visx/geo",
+    "@visx/glyph",
+    "@visx/gradient",
+    "@visx/grid",
+    "@visx/group",
+    "@visx/heatmap",
+    "@visx/hierarchy",
+    "@visx/kernel",
+    "@visx/legend",
+    "@visx/marker",
+    "@visx/mock-data",
+    "@visx/network",
+    "@visx/pattern",
+    "@visx/point",
+    "@visx/react-spring",
+    "@visx/responsive",
+    "@visx/sankey",
+    "@visx/scale",
+    "@visx/shape",
+    "@visx/stats",
+    "@visx/text",
+    "@visx/theme",
+    "@visx/threshold",
+    "@visx/tooltip",
+    "@visx/vendor",
+    "@visx/visx",
+    "@visx/voronoi",
+    "@visx/wordcloud",
+    "@visx/xychart",
+    "@visx/zoom",
+    "@vitest/coverage-v8",
+    "@vitest/eslint-plugin",
+    "@vitest/ui",
+    "airbnb-js-shims",
+    "babel-loader",
+    "babel-plugin-add-import-extension",
+    "babel-plugin-module-resolver",
+    "chalk",
+    "classnames",
+    "compare-versions",
+    "d3-array",
+    "d3-chord",
+    "d3-cloud",
+    "d3-collection",
+    "d3-color",
+    "d3-delaunay",
+    "d3-format",
+    "d3-geo",
+    "d3-hierarchy",
+    "d3-interpolate",
+    "d3-interpolate-path",
+    "d3-path",
+    "d3-random",
+    "d3-sankey",
+    "d3-scale",
+    "d3-scale-chromatic",
+    "d3-shape",
+    "d3-time",
+    "d3-time-format",
+    "d3-voronoi",
+    "eslint",
+    "eslint-config-airbnb",
+    "eslint-config-prettier",
+    "eslint-plugin-import",
+    "eslint-plugin-jsx-a11y",
+    "eslint-plugin-prettier",
+    "eslint-plugin-promise",
+    "eslint-plugin-react",
+    "eslint-plugin-react-hooks",
+    "eslint-plugin-unicorn",
+    "fast-glob",
+    "filesize",
+    "internmap",
+    "jsdom",
+    "lerna",
+    "mitt",
+    "next",
+    "nprogress",
+    "prettier",
+    "prismjs",
+    "raw-loader",
+    "react",
+    "react-dom",
+    "react-github-button",
+    "react-markdown",
+    "react-scripts-ts",
+    "react-use-measure",
+    "reduce-css-calc",
+    "rehype-raw",
+    "rimraf",
+    "shadcn",
+    "timezone-mock",
+    "topojson-client",
+    "tsx",
+    "typescript",
+    "vitest"
+   ]
+  },
+  {
+   "position": 29,
+   "fullName": "vueuse/vueuse",
+   "revision": "6680e578f1499c2071dcbf2c8e94dd0aa235745c",
+   "countedPackageJson": 15,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "@vueuse/monorepo",
+     "private": true
+    },
+    {
+     "path": "packages/components/package.json",
+     "name": "@vueuse/components",
+     "private": false
+    },
+    {
+     "path": "packages/core/package.json",
+     "name": "@vueuse/core",
+     "private": false
+    },
+    {
+     "path": "packages/electron/package.json",
+     "name": "@vueuse/electron",
+     "private": false
+    },
+    {
+     "path": "packages/firebase/package.json",
+     "name": "@vueuse/firebase",
+     "private": false
+    },
+    {
+     "path": "packages/integrations/package.json",
+     "name": "@vueuse/integrations",
+     "private": false
+    },
+    {
+     "path": "packages/math/package.json",
+     "name": "@vueuse/math",
+     "private": false
+    },
+    {
+     "path": "packages/metadata/package.json",
+     "name": "@vueuse/metadata",
+     "private": false
+    },
+    {
+     "path": "packages/nuxt/package.json",
+     "name": "@vueuse/nuxt",
+     "private": false
+    },
+    {
+     "path": "packages/router/package.json",
+     "name": "@vueuse/router",
+     "private": false
+    },
+    {
+     "path": "packages/rxjs/package.json",
+     "name": "@vueuse/rxjs",
+     "private": false
+    },
+    {
+     "path": "packages/shared/package.json",
+     "name": "@vueuse/shared",
+     "private": false
+    },
+    {
+     "path": "packages/skills/package.json",
+     "name": "@vueuse/skills",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@antfu/eslint-config",
+    "@antfu/ni",
+    "@arethetypeswrong/core",
+    "@iconify/json",
+    "@js-temporal/polyfill",
+    "@nuxt/kit",
+    "@nuxt/schema",
+    "@shikijs/vitepress-twoslash",
+    "@type-challenges/utils",
+    "@types/md5",
+    "@types/node",
+    "@types/nprogress",
+    "@types/qrcode",
+    "@types/remove-markdown",
+    "@types/semver",
+    "@types/sortablejs",
+    "@types/web-bluetooth",
+    "@vite-pwa/vitepress",
+    "@vitejs/plugin-vue",
+    "@vitest/browser-playwright",
+    "@vitest/coverage-v8",
+    "@vitest/ui",
+    "@vue/compiler-sfc",
+    "@vue/repl",
+    "@vue/test-utils",
+    "@vueuse/core",
+    "@vueuse/integrations",
+    "@vueuse/math",
+    "@vueuse/metadata",
+    "@vueuse/nuxt",
+    "@vueuse/rxjs",
+    "@vueuse/shared",
+    "async-validator",
+    "axios",
+    "bumpp",
+    "change-case",
+    "consola",
+    "drauu",
+    "electron",
+    "eslint",
+    "eslint-factory",
+    "eslint-plugin-format",
+    "eslint-plugin-unimport",
+    "export-size",
+    "fake-indexeddb",
+    "filesize",
+    "firebase",
+    "focus-trap",
+    "fuse.js",
+    "google-font-installer",
+    "gray-matter",
+    "idb-keyval",
+    "jsdom",
+    "jwt-decode",
+    "lint-staged",
+    "local-pkg",
+    "markdown-table",
+    "md5",
+    "msw",
+    "nprogress",
+    "nuxt",
+    "ofetch",
+    "playwright",
+    "pnpm",
+    "postcss",
+    "postcss-nested",
+    "prettier",
+    "qrcode",
+    "remove-markdown",
+    "rxjs",
+    "sharp",
+    "simple-git",
+    "simple-git-hooks",
+    "sortablejs",
+    "taze",
+    "temporal-polyfill",
+    "tinyglobby",
+    "tsdown",
+    "tsdown-stale-guard",
+    "tsnapi",
+    "tsx",
+    "turbo",
+    "typescript",
+    "unimport",
+    "universal-cookie",
+    "unocss",
+    "unplugin-icons",
+    "unplugin-vue-components",
+    "vite",
+    "vite-plugin-inspect",
+    "vite-plugin-pwa",
+    "vitepress",
+    "vitest",
+    "vitest-browser-vue",
+    "vue",
+    "vue-router",
+    "vue-tsc",
+    "yaml"
+   ]
+  },
+  {
+   "position": 30,
+   "fullName": "fastapi/full-stack-fastapi-template",
+   "revision": "a79cf1cd4c4b3884b24a9361844726736ae423fb",
+   "countedPackageJson": 3,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "frontend/package.json",
+     "name": "frontend",
+     "private": true
+    },
+    {
+     "path": "package.json",
+     "name": "fastapi-full-stack-template",
+     "private": true
+    },
+    {
+     "path": "packages/react-email/package.json",
+     "name": "emails",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@biomejs/biome",
+    "@hey-api/openapi-ts",
+    "@hookform/resolvers",
+    "@playwright/test",
+    "@radix-ui/react-avatar",
+    "@radix-ui/react-checkbox",
+    "@radix-ui/react-dialog",
+    "@radix-ui/react-dropdown-menu",
+    "@radix-ui/react-label",
+    "@radix-ui/react-radio-group",
+    "@radix-ui/react-scroll-area",
+    "@radix-ui/react-select",
+    "@radix-ui/react-separator",
+    "@radix-ui/react-slot",
+    "@radix-ui/react-tabs",
+    "@radix-ui/react-tooltip",
+    "@react-email/components",
+    "@react-email/ui",
+    "@tailwindcss/vite",
+    "@tanstack/react-query",
+    "@tanstack/react-query-devtools",
+    "@tanstack/react-router",
+    "@tanstack/react-router-devtools",
+    "@tanstack/react-table",
+    "@tanstack/router-devtools",
+    "@tanstack/router-plugin",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@vitejs/plugin-react-swc",
+    "axios",
+    "class-variance-authority",
+    "clsx",
+    "dotenv",
+    "form-data",
+    "lucide-react",
+    "react",
+    "react-dom",
+    "react-email",
+    "react-error-boundary",
+    "react-hook-form",
+    "react-icons",
+    "sonner",
+    "tailwind-merge",
+    "tailwindcss",
+    "tw-animate-css",
+    "typescript",
+    "vite",
+    "zod"
+   ]
+  },
+  {
+   "position": 32,
+   "fullName": "adonisjs/core",
+   "revision": "75708040aeeffe44c7d8c96c7c2abdb127970a41",
+   "countedPackageJson": 1,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "@adonisjs/core",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@adonisjs/ace",
+    "@adonisjs/application",
+    "@adonisjs/assembler",
+    "@adonisjs/bodyparser",
+    "@adonisjs/config",
+    "@adonisjs/encryption",
+    "@adonisjs/env",
+    "@adonisjs/eslint-config",
+    "@adonisjs/events",
+    "@adonisjs/fold",
+    "@adonisjs/hash",
+    "@adonisjs/health",
+    "@adonisjs/http-server",
+    "@adonisjs/http-transformers",
+    "@adonisjs/logger",
+    "@adonisjs/prettier-config",
+    "@adonisjs/repl",
+    "@adonisjs/tsconfig",
+    "@boringnode/encryption",
+    "@japa/assert",
+    "@japa/expect-type",
+    "@japa/file-system",
+    "@japa/runner",
+    "@japa/snapshot",
+    "@poppinss/colors",
+    "@poppinss/dumper",
+    "@poppinss/macroable",
+    "@poppinss/ts-exec",
+    "@poppinss/utils",
+    "@release-it/conventional-changelog",
+    "@sindresorhus/is",
+    "@types/he",
+    "@types/node",
+    "@types/pretty-hrtime",
+    "@types/sinon",
+    "@types/supertest",
+    "@types/test-console",
+    "@vinejs/vine",
+    "argon2",
+    "bcrypt",
+    "c8",
+    "copyfiles",
+    "cross-env",
+    "del-cli",
+    "edge.js",
+    "error-stack-parser-es",
+    "eslint",
+    "execa",
+    "get-port",
+    "he",
+    "pino-pretty",
+    "prettier",
+    "pretty-hrtime",
+    "release-it",
+    "sinon",
+    "string-width",
+    "supertest",
+    "test-console",
+    "timekeeper",
+    "tsdown",
+    "typedoc",
+    "typescript",
+    "youch"
+   ]
+  },
+  {
+   "position": 34,
+   "fullName": "typeorm/typeorm",
+   "revision": "a68efbacdfceca3f2b76ffcbdf7de7c1ab8b09a5",
+   "countedPackageJson": 6,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "apps/playground/package.json",
+     "name": "@typeorm/playground",
+     "private": true
+    },
+    {
+     "path": "apps/website/package.json",
+     "name": "@typeorm/website",
+     "private": true
+    },
+    {
+     "path": "package.json",
+     "name": "typeorm-monorepo",
+     "private": true
+    },
+    {
+     "path": "packages/codemod/package.json",
+     "name": "@typeorm/codemod",
+     "private": false
+    },
+    {
+     "path": "packages/legacy-naming-strategies/package.json",
+     "name": "@typeorm/legacy-naming-strategies",
+     "private": false
+    },
+    {
+     "path": "packages/typeorm/package.json",
+     "name": "typeorm",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@docusaurus/core",
+    "@docusaurus/module-type-aliases",
+    "@docusaurus/plugin-client-redirects",
+    "@docusaurus/preset-classic",
+    "@docusaurus/tsconfig",
+    "@docusaurus/types",
+    "@eslint/js",
+    "@google-cloud/spanner",
+    "@mdx-js/react",
+    "@sap/hana-client",
+    "@signalwire/docusaurus-plugin-llms-txt",
+    "@sqltools/formatter",
+    "@stryker-mutator/core",
+    "@stryker-mutator/mocha-runner",
+    "@tsconfig/node20",
+    "@types/chai",
+    "@types/chai-as-promised",
+    "@types/debug",
+    "@types/gulp",
+    "@types/gulp-rename",
+    "@types/jscodeshift",
+    "@types/mocha",
+    "@types/node",
+    "@types/react",
+    "@types/semver",
+    "@types/sinon",
+    "@types/sinon-chai",
+    "@types/source-map-support",
+    "@types/sql.js",
+    "@types/yargs",
+    "ansis",
+    "better-sqlite3",
+    "c8",
+    "chai",
+    "chai-as-promised",
+    "class-transformer",
+    "clsx",
+    "dayjs",
+    "debug",
+    "dedent",
+    "docusaurus-lunr-search",
+    "eslint",
+    "eslint-plugin-chai-friendly",
+    "eslint-plugin-jsdoc",
+    "eslint-plugin-unicorn",
+    "gulp",
+    "gulp-rename",
+    "husky",
+    "ioredis",
+    "jscodeshift",
+    "lint-staged",
+    "lucide-react",
+    "lunr",
+    "mocha",
+    "mongodb",
+    "mssql",
+    "mysql2",
+    "oracledb",
+    "pg",
+    "pg-native",
+    "pg-query-stream",
+    "pkg-pr-new",
+    "prettier",
+    "prettier-plugin-packagejson",
+    "prettier-plugin-toml",
+    "prism-react-renderer",
+    "react",
+    "react-dom",
+    "redis",
+    "reflect-metadata",
+    "search-insights",
+    "semver",
+    "sinon",
+    "sinon-chai",
+    "source-map-support",
+    "sql-highlight",
+    "sql.js",
+    "standard-changelog",
+    "testcontainers",
+    "tinyglobby",
+    "ts-node",
+    "tslib",
+    "typeorm",
+    "typeorm-aurora-data-api-driver",
+    "typescript",
+    "typescript-eslint",
+    "yargs"
+   ]
+  },
+  {
+   "position": 35,
+   "fullName": "react-bootstrap/react-bootstrap",
+   "revision": "d5ebc9cf46b55f9383368c494d7902e707026e20",
+   "countedPackageJson": 2,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "react-bootstrap",
+     "private": false
+    },
+    {
+     "path": "www/package.json",
+     "name": "react-bootstrap-website",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@4c/rollout",
+    "@babel/cli",
+    "@babel/core",
+    "@babel/preset-typescript",
+    "@babel/register",
+    "@babel/runtime",
+    "@docusaurus/babel",
+    "@docusaurus/core",
+    "@docusaurus/module-type-aliases",
+    "@docusaurus/preset-classic",
+    "@docusaurus/theme-common",
+    "@docusaurus/theme-live-codeblock",
+    "@docusaurus/tsconfig",
+    "@docusaurus/types",
+    "@eslint/js",
+    "@mdx-js/react",
+    "@react-bootstrap/babel-preset",
+    "@restart/hooks",
+    "@restart/ui",
+    "@testing-library/dom",
+    "@testing-library/react",
+    "@testing-library/user-event",
+    "@types/invariant",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@types/react-transition-group",
+    "@vitejs/plugin-react",
+    "@vitest/browser",
+    "@vitest/browser-playwright",
+    "@vitest/coverage-istanbul",
+    "babel-loader",
+    "bootstrap",
+    "clsx",
+    "cross-env",
+    "docusaurus-plugin-sass",
+    "dom-helpers",
+    "eslint",
+    "eslint-config-prettier",
+    "eslint-plugin-prettier",
+    "eslint-plugin-react",
+    "eslint-plugin-react-hooks",
+    "formik",
+    "globals",
+    "holderjs",
+    "husky",
+    "invariant",
+    "lint-staged",
+    "lodash.camelcase",
+    "markdown-to-jsx",
+    "playwright",
+    "prettier",
+    "prism-react-renderer",
+    "raw-loader",
+    "react",
+    "react-docgen",
+    "react-dom",
+    "react-live",
+    "react-transition-group",
+    "rimraf",
+    "sass",
+    "typescript",
+    "typescript-eslint",
+    "uncontrollable",
+    "vite",
+    "vitest",
+    "webpack",
+    "yup"
+   ]
+  }
+ ]
+}
