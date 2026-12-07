@@ -98,6 +98,34 @@ Licence and owner verdicts do not depend on paths and do not change. No entry is
 
 So the held-out floor looks reachable (about 7 plausible groups) but with little margin once replacements are made, and the tuning floor depends on which tail entries survive. Both are known only after the walk recomputation (per-extension path counts) and, for JSX in `.js`, after acquisition. Selection is not changed to meet a floor; a profile below it is reported without a per-profile claim.
 
+## Recount under selection rules version 2, from the pinned tree listings
+
+Added 2026-12-07 by the non-author [review of draft 5](../../reviews/tspy-draft5-review.md). The 35 visited TypeScript walk positions were recounted from read-only recursive `git/trees` listings at their pinned revisions (no listing truncated; no file content read). Data: [ts-v2-path-counts.json](ts-v2-path-counts.json); checker: [verify_ts_v2_recount.py](verify_ts_v2_recount.py) (`python3 -I verify_ts_v2_recount.py`, and `--self-test`). The version-1 counts reproduce the manifest's `eligiblePathCount`, `eligiblePathBytes` and `oversizePathCount` at all 35 positions, so the counting matches the committed walk. Profiles are counted by extension, as the TypeScript profile's TSOD-14 routes files (`ts-tokens`: `.ts`, `.mts`, `.cts`; `tsx-tokens`: `.tsx`, `.jsx`, `.js`, `.mjs`, `.cjs`); these are path counts, before the content rules of protocol §3.3.
+
+**The walk under §3.2 version 2 as written.** It replaces the expectations of the previous section:
+
+| Walk | Repository | Version 1 | Version 2 | Verdict |
+| --- | --- | --- | --- | --- |
+| 2 | `postcss/postcss` | 1 | 8 (`.js` 6, `.mjs` 1, `.ts` 1); `compiled-sibling` removes 23 `lib/*.js` files that sit beside hand-written `lib/*.d.ts` | still rejected, `too-few-eligible-files` |
+| 15 | `typescript-cheatsheets/react` | 1 | 4 | still rejected |
+| 24 | `catppuccin/catppuccin` | 7 | 10, exactly the minimum | **accepted**, tuning |
+| 35 | `react-bootstrap/react-bootstrap` | 28 | 185 | leaves the walk (25th acceptance) |
+
+Accepted (24, before dependency links): walk 1, 3, 4, 5, 7, 10, 11, 13, 14, 16, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 34: the version-1 list with `catppuccin/catppuccin` in place of `react-bootstrap/react-bootstrap`. No entry is near the 20 MiB byte limit (largest accepted `solidjs/solid`, 5,270,918 bytes; `typeorm/typeorm` 4,658,323). No path was removed as `minified-name` except 9 in `socketio/socket.io`; every `compiled-sibling` removal (28 paths in five repositories, 23 of them in `postcss/postcss`) came from a declaration sibling (`s.d.ts`), none from a source sibling (`s.ts`, `s.tsx`).
+
+**Replacements.** The four known dependency replacements are all still in the list: `alan2207/bulletproof-react` (18), `conventional-changelog/commitlint` (22), `vueuse/vueuse` (29), `fastapi/full-stack-fastapi-template` (30). Because `postcss/postcss` stays rejected, the `postcss` cascade the previous section feared does not arise under the rule as written. The first replacement is walk 35, `react-bootstrap/react-bootstrap` (pinned, 185 paths, MIT); the next three come from walk 36 onward, which has no pinned facts (36 `justjavac/wechat-miniapp-radar`, GPL-3.0 by GitHub's detection, so expected `licence-not-allowed`; then 37 `xyflow/xyflow`, 38 `pmndrs/zustand`, 39 `tusen-ai/naive-ui`). On known facts TypeScript needs 4 replacements, not more than 8; links of `catppuccin/catppuccin` and of the replacements need their pinned `package.json` files, which this recount did not read. `catppuccin/catppuccin` sits at exactly 10 paths, so one file lost to the content rules at acquisition rejects it (A25) and costs a fifth replacement.
+
+**Coverage floor (protocol §3.4), path level, `tsx-tokens` by extension:**
+
+| Split | Groups with ≥ 10 `tsx-tokens` paths | `tsx-tokens` share of paths | Floor (6 of 12, 20%) |
+| --- | --- | --- | --- |
+| Held-out, before replacements | 9 of 12 | 844 of 2,849 (29.6%) | met |
+| Tuning, before replacements | 7 of 12 | 967 of 2,814 (34.4%) | met |
+| Held-out, after the 4 known replacements and walk 35 (10 known groups) | 8 of 10 | 772 of 2,345 (32.9%) | met whatever the 3 further acceptances hold; worst case 7 of 12 |
+| Tuning, the same (11 known groups) | 6 of 11 | 870 of 2,477 (35.1%) | met only if the further groups do not move `typeorm/typeorm` into held-out; worst case 5 of 12 |
+
+With the likely next acceptances (37, 38, 39) placed by the split key, held-out has 9 of its 11 known groups at ≥ 10, so the held-out floor holds whatever those three contain; tuning has 5 known groups at ≥ 10 (`airbnb/visx`, `JedWatson/react-select`, `socketio/socket.io`, `rrweb-io/rrweb`, `react-bootstrap/react-bootstrap`) and needs one of `pmndrs/zustand` or `tusen-ai/naive-ui` to reach 6. Counting only `.tsx` and `.jsx` (no `.js`), held-out before replacements still has 8 groups at ≥ 10. So the held-out floor is reachable with margin; the tuning floor is reachable but rests on the unpinned replacements. Content rules and `tsx-tokens` lexical errors (TSOD-8) can lower every figure.
+
 ## Review dispositions
 
 Independent [review](../../reviews/tspy-corpus-proposal-review.md) of `b02bbae`, at `8b9e674`. It reproduced both pools and all 72 fact-bearing walk positions (pinned heads, trees, licence files and path counts) and found the frozen files byte-identical.

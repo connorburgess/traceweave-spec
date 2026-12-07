@@ -1,0 +1,973 @@
+{
+ "description": "Eligible TypeScript-split paths per extension at the pinned revisions of the 35 TypeScript walk positions of manifest-proposal-ts-py.json, under selection rules version 1 (as pinned in verify_manifest_ts_py.py) and version 2 (protocol draft 5, section 3.2). Counted from read-only recursive git/trees listings (no listing was truncated), retrieved 2026-12-07; no file content was read.",
+ "retrieved": "2026-12-07",
+ "source": "GET repos/{owner}/{repo}/git/trees/{revision}?recursive=1 via gh api, authenticated, read-only",
+ "selectionRules": {
+  "version": 2,
+  "digest": "4f9c9c02780f5438d286dd9838a534d8ff82f0d2aed3b83a92adb88f0f558729"
+ },
+ "manifest": "manifest-proposal-ts-py.json",
+ "maxFileBytes": 1048576,
+ "positions": [
+  {
+   "position": 1,
+   "fullName": "realworld-apps/realworld",
+   "revision": "4248dbe042138a357578c15a655a38c12abba353",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 11,
+    "eligiblePathBytes": 21461,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 13,
+    "eligiblePathBytes": 46590,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 11,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 0,
+     ".js": 1,
+     ".mjs": 1,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 2,
+   "fullName": "postcss/postcss",
+   "revision": "42e097f272c3212f968672340ff46f9304c34f13",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 1,
+    "eligiblePathBytes": 87,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 8,
+    "eligiblePathBytes": 36785,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 1,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 0,
+     ".js": 6,
+     ".mjs": 1,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {
+     "compiled-sibling": 23
+    }
+   }
+  },
+  {
+   "position": 3,
+   "fullName": "vadimdemedes/ink",
+   "revision": "011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 60,
+    "eligiblePathBytes": 222919,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 74,
+    "eligiblePathBytes": 327979,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 60,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 14,
+     ".js": 0,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 4,
+   "fullName": "mswjs/msw",
+   "revision": "77c08f3e8e5ae8ac1d1624b62e3b2e39987d2f49",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 104,
+    "eligiblePathBytes": 361228,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 110,
+    "eligiblePathBytes": 387708,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 104,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 0,
+     ".js": 6,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 5,
+   "fullName": "ionic-team/ionicons",
+   "revision": "89cba595a74a36596b7e3a461474bb517a9685a1",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 11,
+    "eligiblePathBytes": 34793,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 15,
+    "eligiblePathBytes": 42797,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 11,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 1,
+     ".js": 2,
+     ".mjs": 1,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 6,
+   "fullName": "mifi/lossless-cut",
+   "revision": "a30b05393768002f52a14b02fa8da374471c25a0",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 119,
+    "eligiblePathBytes": 585224,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 191,
+    "eligiblePathBytes": 1260326,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 119,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 72,
+     ".js": 0,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 7,
+   "fullName": "solidjs/solid",
+   "revision": "c6b68980dfd19825eb7e5a072a4fd91ce436ace1",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 170,
+    "eligiblePathBytes": 4272752,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 231,
+    "eligiblePathBytes": 5270918,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 170,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 0,
+     ".js": 20,
+     ".mjs": 38,
+     ".cjs": 2,
+     ".jsx": 1
+    },
+    "pathRuleExclusions": {
+     "compiled-sibling": 1
+    }
+   }
+  },
+  {
+   "position": 8,
+   "fullName": "lucide-icons/lucide",
+   "revision": "2f44fd7ca3943a86f73de4416ab316c8261eb232",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 274,
+    "eligiblePathBytes": 299725,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 341,
+    "eligiblePathBytes": 368706,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 201,
+     ".mts": 73,
+     ".cts": 0,
+     ".tsx": 45,
+     ".js": 5,
+     ".mjs": 17,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 9,
+   "fullName": "vercel/chatbot",
+   "revision": "a8989b522fa3672a2ae52f053105e40993b36ca1",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 52,
+    "eligiblePathBytes": 111617,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 147,
+    "eligiblePathBytes": 597776,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 52,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 93,
+     ".js": 1,
+     ".mjs": 1,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 10,
+   "fullName": "vuejs/vitepress",
+   "revision": "31a7a19ba1d2e66f95d15bf8626f266209665d44",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 93,
+    "eligiblePathBytes": 458506,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 97,
+    "eligiblePathBytes": 462262,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 93,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 0,
+     ".js": 4,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 11,
+   "fullName": "tailwindlabs/headlessui",
+   "revision": "eea57cf46fd6767ed1059012f7073b88eb159fba",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 164,
+    "eligiblePathBytes": 648121,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 322,
+    "eligiblePathBytes": 1268823,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 164,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 140,
+     ".js": 12,
+     ".mjs": 0,
+     ".cjs": 6,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 12,
+   "fullName": "pavlobu/deskreen",
+   "revision": "b5dc3d4d1a74ec38091d36578fd84174db3792bc",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 114,
+    "eligiblePathBytes": 208983,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 162,
+    "eligiblePathBytes": 378150,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 114,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 45,
+     ".js": 3,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 13,
+   "fullName": "fullcalendar/fullcalendar",
+   "revision": "4c1aa07702f76cea681aa4d3849f0c45c20ea124",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 644,
+    "eligiblePathBytes": 1857519,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 718,
+    "eligiblePathBytes": 2392241,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 644,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 69,
+     ".js": 1,
+     ".mjs": 0,
+     ".cjs": 4,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {
+     "compiled-sibling": 1
+    }
+   }
+  },
+  {
+   "position": 14,
+   "fullName": "bvaughn/react-virtualized",
+   "revision": "5b294ff47df7133fc69724fb3645f42fba76aaf8",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 72,
+    "eligiblePathBytes": 224062,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 153,
+    "eligiblePathBytes": 587905,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 72,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 76,
+     ".js": 5,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 15,
+   "fullName": "typescript-cheatsheets/react",
+   "revision": "c550e41b98f7ec20d993eb3c2acc4cbf6eac2e29",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 1,
+    "eligiblePathBytes": 5859,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 4,
+    "eligiblePathBytes": 16616,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 1,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 1,
+     ".js": 1,
+     ".mjs": 1,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 16,
+   "fullName": "oldj/SwitchHosts",
+   "revision": "ea0e23600d081aab824ab27a6faefeb509312b19",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 58,
+    "eligiblePathBytes": 473403,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 116,
+    "eligiblePathBytes": 826730,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 56,
+     ".mts": 2,
+     ".cts": 0,
+     ".tsx": 53,
+     ".js": 1,
+     ".mjs": 4,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 17,
+   "fullName": "socketio/socket.io",
+   "revision": "9ed4e11549a1d6606cb67bcb4fcc92fd0dff27f9",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 78,
+    "eligiblePathBytes": 513561,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 102,
+    "eligiblePathBytes": 735619,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 78,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 0,
+     ".js": 22,
+     ".mjs": 2,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {
+     "compiled-sibling": 2,
+     "minified-name": 9
+    }
+   }
+  },
+  {
+   "position": 18,
+   "fullName": "alan2207/bulletproof-react",
+   "revision": "9506629ed003a561c6627735480cce4994244bb4",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 150,
+    "eligiblePathBytes": 143933,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 382,
+    "eligiblePathBytes": 539519,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 150,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 213,
+     ".js": 3,
+     ".mjs": 4,
+     ".cjs": 12,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 19,
+   "fullName": "felixrieseberg/windows95",
+   "revision": "051065e5ae815203a0a9038e01eefdf3c10519f1",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 33,
+    "eligiblePathBytes": 195901,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 48,
+    "eligiblePathBytes": 600453,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 33,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 5,
+     ".js": 10,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 1
+    }
+   }
+  },
+  {
+   "position": 20,
+   "fullName": "maotoumao/MusicFree",
+   "revision": "1726da1ec57b26c7144869d7604ccaaf03823975",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 339,
+    "eligiblePathBytes": 2094011,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 581,
+    "eligiblePathBytes": 3743598,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 339,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 230,
+     ".js": 4,
+     ".mjs": 8,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 21,
+   "fullName": "radix-ui/primitives",
+   "revision": "25b1c1f207a7b19afb78864ede88ca09a54b8552",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 117,
+    "eligiblePathBytes": 73390,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 275,
+    "eligiblePathBytes": 1734205,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 114,
+     ".mts": 3,
+     ".cts": 0,
+     ".tsx": 151,
+     ".js": 4,
+     ".mjs": 3,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 22,
+   "fullName": "conventional-changelog/commitlint",
+   "revision": "5ed9a2bcbd94f456b8c24147480981d5b768a00b",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 118,
+    "eligiblePathBytes": 177264,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 140,
+    "eligiblePathBytes": 201043,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 118,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 0,
+     ".js": 20,
+     ".mjs": 0,
+     ".cjs": 2,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 1
+    }
+   }
+  },
+  {
+   "position": 23,
+   "fullName": "JedWatson/react-select",
+   "revision": "4b6948078684bee394e09dd8e7cdc2d7f89e0fad",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 58,
+    "eligiblePathBytes": 100489,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 180,
+    "eligiblePathBytes": 497343,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 58,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 118,
+     ".js": 4,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 24,
+   "fullName": "catppuccin/catppuccin",
+   "revision": "d09787dd98ca6fba08af5ef2ae94a7e09f17daca",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 7,
+    "eligiblePathBytes": 13944,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 10,
+    "eligiblePathBytes": 15714,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 7,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 1,
+     ".js": 1,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 1
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 25,
+   "fullName": "Molunerfinn/PicGo",
+   "revision": "54240ebb0f86fb4a72df1e7a0746e4d18becb440",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 184,
+    "eligiblePathBytes": 553245,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 346,
+    "eligiblePathBytes": 1259909,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 184,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 151,
+     ".js": 11,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 26,
+   "fullName": "rrweb-io/rrweb",
+   "revision": "d15f2e1126ab74a39e847b05e7c0b6f6c3b09b96",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 115,
+    "eligiblePathBytes": 639033,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 140,
+    "eligiblePathBytes": 848968,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 115,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 11,
+     ".js": 14,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 27,
+   "fullName": "codex-team/editor.js",
+   "revision": "870405a8320c2198f37cfd0534c19dbe095b02f6",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 127,
+    "eligiblePathBytes": 562335,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 129,
+    "eligiblePathBytes": 565644,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 127,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 0,
+     ".js": 2,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 28,
+   "fullName": "airbnb/visx",
+   "revision": "485c0359664ee8e612992defb16e1f035ed40b23",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 373,
+    "eligiblePathBytes": 879066,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 886,
+    "eligiblePathBytes": 1997396,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 373,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 504,
+     ".js": 9,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 29,
+   "fullName": "vueuse/vueuse",
+   "revision": "6680e578f1499c2071dcbf2c8e94dd0aa235745c",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 406,
+    "eligiblePathBytes": 864687,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 408,
+    "eligiblePathBytes": 870711,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 406,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 0,
+     ".js": 1,
+     ".mjs": 1,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {
+     "compiled-sibling": 1
+    }
+   }
+  },
+  {
+   "position": 30,
+   "fullName": "fastapi/full-stack-fastapi-template",
+   "revision": "a79cf1cd4c4b3884b24a9361844726736ae423fb",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 26,
+    "eligiblePathBytes": 95992,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 96,
+    "eligiblePathBytes": 281299,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 26,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 70,
+     ".js": 0,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 31,
+   "fullName": "sindresorhus/type-fest",
+   "revision": "50dae0b4fd17fadf8ce5fbd5a2cea5d1f09deef6",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 324,
+    "eligiblePathBytes": 3781560,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 336,
+    "eligiblePathBytes": 3854775,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 324,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 0,
+     ".js": 12,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 32,
+   "fullName": "adonisjs/core",
+   "revision": "75708040aeeffe44c7d8c96c7c2abdb127970a41",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 136,
+    "eligiblePathBytes": 335715,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 137,
+    "eligiblePathBytes": 335822,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 136,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 0,
+     ".js": 1,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 33,
+   "fullName": "docmost/docmost",
+   "revision": "9974682ab98b9bf1f7eb4f7f62fc475e07738c4a",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 1185,
+    "eligiblePathBytes": 3605561,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 1942,
+    "eligiblePathBytes": 6763895,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 1185,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 754,
+     ".js": 1,
+     ".mjs": 2,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 34,
+   "fullName": "typeorm/typeorm",
+   "revision": "a68efbacdfceca3f2b76ffcbdf7de7c1ab8b09a5",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 570,
+    "eligiblePathBytes": 4613548,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 583,
+    "eligiblePathBytes": 4658323,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 570,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 5,
+     ".js": 2,
+     ".mjs": 6,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  },
+  {
+   "position": 35,
+   "fullName": "react-bootstrap/react-bootstrap",
+   "revision": "d5ebc9cf46b55f9383368c494d7902e707026e20",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 28,
+    "eligiblePathBytes": 32435,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 185,
+    "eligiblePathBytes": 369287,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 27,
+     ".mts": 1,
+     ".cts": 0,
+     ".tsx": 154,
+     ".js": 2,
+     ".mjs": 1,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   }
+  }
+ ]
+}
