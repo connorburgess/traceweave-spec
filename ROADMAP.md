@@ -366,7 +366,7 @@ These are local backlog IDs, not published GitHub issues. The gate tables above 
 
 ## Deferred ideas (not counted as gates)
 
-- **CI/CD signing integration — deferred by the owner, 2026-11-26.** Revisit automatic signing of source content and release artifacts, with an optional commit trailer referencing a signed registration record, when the research and evidence supporting the existing roadmap are further along. This is a backlog idea only: no implementation, hosted service, trailer format, default behavior or new gate is approved. Prioritize substantiating existing proposals and resolving review findings before expanding scope.
+- **CI/CD signing integration — deferred by the owner on 2026-11-26; taken off the deferred list on 2026-12-07.** The owner started the integration on 2026-12-07, choosing keyless signing via GitHub OIDC, with nothing hosted and nothing live. The design draft is [ci-signing-design.md](research/drafts/ci-signing-design.md): what is signed, the keyless identity binding, the optional commit trailer, the threat model, the action's interface, proposed CI.0–CI.8 gates, and questions for the owner. The owner approves the design before anything ships. Until then no CI gate is adopted, no gate count changes, and no implementation, hosted service, trailer format or default behaviour is approved. The 2026-11-26 deferral text read: revisit automatic signing of source content and release artifacts, with an optional commit trailer referencing a signed registration record, when the research and evidence supporting the existing roadmap are further along.
 
 ## Needs the owner
 
