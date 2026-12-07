@@ -82,3 +82,12 @@ Sign, then request a token whose audience is SHA-256 of the signature. Under tha
 - **Audience confusion:** an exact single-string match with the `traceweave-ci-v1:` prefix, plus a 300-second lifetime in the example, limits misuse to relying parties that ignore `aud` and `exp`. §2.5 says so.
 
 The remaining exposure is the request-token pair (S5), not the key or the JWT.
+
+## Dispositions on this branch
+
+| Finding | Commit |
+| --- | --- |
+| S1, S2, S3, S8, S9 | `be26273` (verifier policy and checks, §2.4) |
+| S4, S5 | `e2cb03c` (threat model, §4) |
+| S6, S7 | `12c6da7` (§2.2 step 5, §2.6, CI.4) |
+| N1–N9 | No change; left for the author and for the owner at CI.0 |
