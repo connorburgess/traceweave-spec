@@ -1,7 +1,7 @@
 {
   "caseVersion": "traceweave-ci-signing-case-draft-1",
   "change": "policy observedTo 2026-12-02; time evidence 2026-12-04",
-  "description": "A token signed with a key last observed on 2026-12-02 claims an iat inside its window, but independent time evidence shows the signature existed only by 2026-12-04, after observedTo plus the maximum lifetime.",
+  "description": "A token signed with a key last observed on 2026-12-02 claims an iat inside its window, but the time evidence in the bound bundle shows the signature existed only by 2026-12-04, after observedTo plus the maximum lifetime.",
   "design": "§2.4 step 4 and 'Leaked retired keys'; review S9, N6",
   "expected": {
     "ciIdentity": "ci-issuer-key-window",
@@ -10,7 +10,7 @@
   "inputs": {
     "artifacts": {},
     "binding": "cases/negative/time-evidence-after-key-window.binding.json",
-    "bundle": "records/commit-push.bundle.json",
+    "bundle": "records/time-evidence-after-key-window.bundle.json",
     "manifests": {
       "git-tree-manifest": "records/commit-push.git-tree-manifest"
     },
@@ -18,6 +18,7 @@
     "producerJwks": null,
     "repository": "repository/git-objects.json",
     "timeEvidence": {
+      "evidenceIndex": 0,
       "signatureNotAfter": "2026-12-04T00:00:00Z"
     }
   },

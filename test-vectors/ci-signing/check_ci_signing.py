@@ -48,7 +48,7 @@ BINDING_MEMBERS = {"bindingVersion", "bundleSha256", "statementSha256", "signatu
 ENTRY_MEMBERS = {"issuer", "jwks", "repositoryId", "repositoryOwnerId", "workflowRefs", "jobWorkflowRefs",
                  "jobWorkflowShas", "refs", "events", "runnerEnvironments", "maxTokenLifetimeSeconds"}
 JWK_MEMBERS = {"kid", "kty", "n", "e", "keySha256", "observedFrom", "observedTo"}
-HEADER_MEMBERS = {"alg", "kid", "typ"}
+HEADER_MEMBERS = {"alg", "kid", "typ", "x5t"}
 CASE_MEMBERS = {"caseVersion", "notice", "description", "design", "inputs", "expected", "change"}
 INPUT_MEMBERS = {"bundle", "binding", "policy", "manifests", "artifacts", "repository", "producerJwks", "timeEvidence"}
 AUDIENCE_PREFIX = "traceweave-ci-v1:"
@@ -61,14 +61,8 @@ CODES = [
     "ci-issuer-key-window", "ci-repository", "ci-workflow", "ci-ref", "ci-event", "ci-runner", "ci-commit-mismatch",
     "subject-mismatch", "ci-manifest-mismatch",
 ]
-# Codes the design does not name. It says an invalid policy is invalid, and that iss must equal the policy issuer,
-# without naming a code for either; these names follow the implementation prototype. Reported as design gaps.
-CODES_NOT_IN_DESIGN = {"ci-policy", "ci-issuer"}
 # Draft-5 codes the design reuses by reference ("draft-5 step 6"); they are checked against the registration spec.
 DRAFT5_CODES = {"subject-mismatch"}
-# Codes the design names that no fixture can carry. ci-claims-mismatch is for "copied claims" in the binding, but the
-# binding is a closed object with no member to copy them into (binding-extra-member is ci-binding-shape). A design gap.
-DESIGN_CODES_UNREACHABLE = {"ci-claims-mismatch"}
 # Negatives the review's note N6 (and the design's CI.1 row) asks for, by case name.
 REQUIRED_NEGATIVES = {
     "header-alg-none", "header-alg-hs256", "unknown-kid", "producer-supplied-jwks", "aud-names-key", "aud-array",
@@ -80,9 +74,14 @@ REQUIRED_NEGATIVES = {
     "tag-run-under-heads-workflow-ref", "policy-ref-pattern-inner-wildcard", "job-workflow-sha-mismatch",
     "policy-cross-repository-job-workflow-without-sha", "aud-percent-encoded", "header-member-jwk", "header-member-jku",
     "header-member-x5c", "header-member-x5u", "header-member-crit", "token-padded-segments",
+    # rulings on the design gaps: x5t, OR-combined entries, the release tag, filtered manifests, in-run time evidence
+    "header-x5t-mismatch", "header-x5t-malformed", "two-entries-first-entry-code", "two-entries-first-entry-code-reversed",
+    "release-manifest-tag-not-token-ref", "manifest-filtered-entry-omitted",
 }
 REQUIRED_POSITIVES = {"commit-push", "release-published", "tag-push", "commit-push-key-first-seen-late",
-                      "commit-push-key-last-seen-early"}
+                      "commit-push-key-last-seen-early", "commit-push-header-x5t", "commit-push-header-x5t-not-pinned",
+                      "commit-push-second-entry-matches", "commit-push-filtered", "commit-push-time-evidence-in-run",
+                      "commit-push-late-evidence-not-in-bundle"}
 
 
 class Refused(Exception):
@@ -318,6 +317,13 @@ def rsa_numbers(jwk: dict, wrong: set) -> tuple[int, int]:
     return n, e
 
 
+def thumbprint_ok(value, wrong: set) -> bool:
+    try:
+        return len(b64url(value, wrong)) == 20
+    except ValueError:
+        return False
+
+
 def workflow_path_ok(value) -> bool:
     if not isinstance(value, str) or "@" in value:
         return False
@@ -362,8 +368,10 @@ def read_policy(policy, wrong: set) -> list[dict]:
             raise Refused("ci-policy", "jwks is empty")
         keys: dict[str, dict] = {}
         for jwk in entry["jwks"]:
-            if not isinstance(jwk, dict) or set(jwk) != JWK_MEMBERS or not isinstance(jwk["kid"], str) or not jwk["kid"]:
-                raise Refused("ci-policy", "a jwks entry is not {kid, kty, n, e, keySha256, observedFrom, observedTo} (review S1)")
+            if not isinstance(jwk, dict) or set(jwk) - {"x5t"} != JWK_MEMBERS or not isinstance(jwk["kid"], str) or not jwk["kid"]:
+                raise Refused("ci-policy", "a jwks entry is not {kid, kty, n, e, keySha256, observedFrom, observedTo, x5t?} (review S1)")
+            if "x5t" in jwk and not thumbprint_ok(jwk["x5t"], wrong):
+                raise Refused("ci-policy", "x5t is the unpadded base64url of a 20-byte SHA-1 thumbprint")
             if jwk["kty"] != "RSA":
                 raise Refused("ci-policy", "kty must be RSA")
             n, e = rsa_numbers(jwk, wrong)
@@ -378,7 +386,7 @@ def read_policy(policy, wrong: set) -> list[dict]:
                 raise Refused("ci-policy", "observedTo is before observedFrom")
             if jwk["kid"] in keys and keys[jwk["kid"]]["sha"] != digest:
                 raise Refused("ci-policy", f"kid {jwk['kid']!r} names two different keys")
-            keys.setdefault(jwk["kid"], {"n": n, "e": e, "sha": digest, "from": start, "to": end})
+            keys.setdefault(jwk["kid"], {"n": n, "e": e, "sha": digest, "from": start, "to": end, "x5t": jwk.get("x5t")})
         out.append({**entry, "keys": keys})
     return out
 
@@ -435,7 +443,7 @@ def check_binding(binding_bytes: bytes, bundle_bytes: bytes, wrong: set):
         subjects = [(s["name"], s["digest"]["sha256"]) for s in statement["subject"]]
     except (Refused, KeyError, TypeError) as e:
         raise Refused("ci-bundle-mismatch", f"statement subjects unreadable: {e}")
-    return binding, signature, subjects
+    return binding, signature, subjects, bundle
 
 
 # ---------------------------------------------------------------- step 2: the token
@@ -460,19 +468,25 @@ def parse_token(token: str, wrong: set):
         raise Refused("ci-token-alg", f"alg {header.get('alg')!r} is not RS256")
     if not isinstance(header.get("kid"), str):
         raise Refused("ci-token-alg", "kid is required")
+    if "x5t" in header and not thumbprint_ok(header["x5t"], wrong):
+        raise Refused("ci-token-alg", "x5t is not the base64url of a 20-byte SHA-1 thumbprint")
     return header, claims, f"{segments[0]}.{segments[1]}".encode("ascii"), signature
 
 
-def issuer_key(entry: dict, kid: str, producer, wrong: set) -> dict:
+def issuer_key(entry: dict, header: dict, producer, wrong: set) -> dict:
+    kid = header["kid"]
     if kid in entry["keys"]:
-        return entry["keys"][kid]
+        pinned = entry["keys"][kid]
+        if "x5t" in header and pinned["x5t"] is not None and header["x5t"] != pinned["x5t"] and "x5t-ignored" not in wrong:
+            raise Refused("ci-unknown-issuer-key", "the header's x5t is not the pinned key's x5t")
+        return pinned
     shipped = None
     if isinstance(producer, dict) and isinstance(producer.get("keys"), list):
         shipped = next((k for k in producer["keys"] if isinstance(k, dict) and k.get("kid") == kid), None)
     if shipped is not None:
         if "trust-producer-jwks" in wrong:
             n, e = int.from_bytes(b64url(shipped["n"], wrong), "big"), int.from_bytes(b64url(shipped["e"], wrong), "big")
-            return {"n": n, "e": e, "sha": spki_digest(n, e), "from": 0, "to": 2 ** 40}
+            return {"n": n, "e": e, "sha": spki_digest(n, e), "from": 0, "to": 2 ** 40, "x5t": None}
         raise Refused("ci-jwks-unpinned", "the kid is only in a JWKS shipped with the record; it is never trusted")
     raise Refused("ci-unknown-issuer-key", f"kid {kid!r} is not in the verifier's JWKS snapshot")
 
@@ -558,7 +572,7 @@ def parse_tree_manifest(data: bytes) -> dict:
     """Strict reader for traceweave-git-tree-manifest-v1 (design section 1.2). Raises ValueError."""
     head, blank, body = data.partition(b"\n\n")
     lines = head.split(b"\n")
-    if not blank or len(lines) != 5 or lines[0] != b"traceweave-git-tree-manifest-v1":
+    if not blank or len(lines) < 5 or lines[0] != b"traceweave-git-tree-manifest-v1":
         raise ValueError("header")
     fmt = {b"object-format sha1": 40, b"object-format sha256": 64}.get(lines[1])
     fields = {}
@@ -567,8 +581,16 @@ def parse_tree_manifest(data: bytes) -> dict:
         if not line.startswith(name) or fmt is None or len(value) != fmt or not re.fullmatch(r"[0-9a-f]+", value):
             raise ValueError(name.decode().strip())
         fields[name.decode().strip()] = value
-    if lines[4] not in (b"paths all", b"paths filtered"):
+    filters = [line[len(b"filter "):] for line in lines[5:]]
+    if lines[4] == b"paths all" and not filters:
+        pass
+    elif lines[4] == b"paths filtered" and filters:
+        if not all(lines[5 + i].startswith(b"filter ") and f and b"\x00" not in f and not f.startswith(b"/")
+                   for i, f in enumerate(filters)) or filters != sorted(set(filters)):
+            raise ValueError("filter lines are non-empty, relative, unique and sorted by raw bytes")
+    else:
         raise ValueError("paths")
+    fields["filters"] = filters
     if body and not body.endswith(b"\x00"):
         raise ValueError("records are NUL-terminated")
     previous = None
@@ -635,7 +657,7 @@ def load_objects(doc) -> dict:
     return store
 
 
-def rebuild_manifest(store: dict, commit: str, wrong: set) -> bytes:
+def rebuild_manifest(store: dict, commit: str, wrong: set, filters=()) -> bytes:
     """What `git ls-tree -r -z` and `git cat-file` give at `commit`, as manifest bytes (design section 1.2)."""
     kind, body = store.get(commit, (None, b""))
     if kind != "commit" or not body.startswith(b"tree ") or body[45:46] != b"\n":
@@ -663,8 +685,11 @@ def rebuild_manifest(store: dict, commit: str, wrong: set) -> bytes:
 
     walk(tree, b"")
     blobs = {path: oid for path, mode, oid in rows if mode != b"160000"}
+    if filters and "filter-ignored" not in wrong:
+        rows = [r for r in rows if any(r[0] == f or (f.endswith(b"/") and r[0].startswith(f)) for f in filters)]
+    paths = b"paths filtered\n" + b"".join(b"filter " + f + b"\n" for f in filters) if filters else b"paths all\n"
     out = [b"traceweave-git-tree-manifest-v1\nobject-format sha1\ncommit " + commit.encode() + b"\ntree " + tree.encode()
-           + b"\npaths all\n\n"]
+           + b"\n" + paths + b"\n"]
     for path, mode, oid in sorted(rows):
         if mode == b"160000":
             out.append(b"160000 gitlink:" + oid.encode() + b" - " + path + b"\x00")
@@ -702,6 +727,8 @@ def check_subjects(subjects, claims, manifests: dict, artifacts: dict, store, wr
             raise Refused("ci-manifest-mismatch", f"release manifest: {e}")
         if release["commit"] != sha:
             raise Refused("ci-commit-mismatch", "the release manifest's commit is not the token's sha")
+        if claims.get("ref") != "refs/tags/" + release["tag"] and "release-tag-ignored" not in wrong:
+            raise Refused("ci-manifest-mismatch", "the release manifest's tag is not the token's ref")
         listed = set(names) - {"release-manifest", "git-tree-manifest"}
         if set(release["records"]) != listed:
             raise Refused("ci-manifest-mismatch", "the release manifest does not list exactly the artifact subjects")
@@ -718,6 +745,7 @@ def check_subjects(subjects, claims, manifests: dict, artifacts: dict, store, wr
     manifest = manifests.get("git-tree-manifest")
     if manifest is None and store is None:
         raise Refused("ci-commit-mismatch", "the tree manifest needs its bytes or a clone")
+    header = {"filters": []}
     if manifest is not None:
         try:
             header = parse_tree_manifest(manifest)
@@ -728,7 +756,7 @@ def check_subjects(subjects, claims, manifests: dict, artifacts: dict, store, wr
     if store is None:
         return mode, "not-rebuilt"
     try:
-        rebuilt = rebuild_manifest(store, sha, wrong)
+        rebuilt = rebuild_manifest(store, sha, wrong, header["filters"])
     except (ValueError, KeyError) as e:
         raise Refused("ci-manifest-mismatch", f"cannot rebuild at {sha}: {e}")
     if manifest is None and hashlib.sha256(rebuilt).hexdigest() != digests["git-tree-manifest"]:
@@ -736,6 +764,25 @@ def check_subjects(subjects, claims, manifests: dict, artifacts: dict, store, wr
     if manifest is not None and rebuilt != manifest:
         raise Refused("ci-manifest-mismatch", "the manifest differs from the one rebuilt from the clone")
     return mode, "rebuilt"
+
+
+def in_run_evidence(given, bundle: dict, index: int, signature: bytes, wrong: set):
+    """Design section 2.4 step 4 (review S9): the key window refuses only on independent time evidence obtained
+    during the run, that is, evidence in the bundle the binding names (bundleSha256 fixes it) whose target is the
+    bound signature. `signatureNotAfter` is that evidence's draft-5 section 10 bound, taken as given. Evidence
+    supplied any other way (a later renewal, a separate file) is never used to refuse."""
+    if given is None:
+        return None
+    position = given.get("evidenceIndex")
+    if position is None:
+        return epoch(given["signatureNotAfter"]) if "separate-evidence-refuses" in wrong else None
+    evidences = bundle.get("timeEvidence")
+    item = evidences[position] if isinstance(evidences, list) and is_int(position) and 0 <= position < len(evidences) else None
+    target = item.get("target") if isinstance(item, dict) else None
+    if not isinstance(target, dict) or target.get("kind") != "dsse-signature" or target.get("signatureIndex") != index \
+            or target.get("sha256") != hashlib.sha256(signature).hexdigest():
+        return None
+    return epoch(given["signatureNotAfter"])
 
 
 # ---------------------------------------------------------------- one record
@@ -756,7 +803,7 @@ def verify(inputs: dict, wrong: frozenset = frozenset()) -> dict:
 
 def _verify(inputs: dict, wrong: set) -> dict:
     entries = read_policy(strict_json(inside(inputs["policy"]).read_bytes(), "ci-policy"), wrong)
-    binding, signature, subjects = check_binding(inside(inputs["binding"]).read_bytes(),
+    binding, signature, subjects, bundle = check_binding(inside(inputs["binding"]).read_bytes(),
                                                  inside(inputs["bundle"]).read_bytes(), wrong)
     header, claims, signed, token_signature = parse_token(binding["token"], wrong)
     producer = None
@@ -765,19 +812,17 @@ def _verify(inputs: dict, wrong: set) -> dict:
             producer = strict_json(inside(inputs["producerJwks"]).read_bytes(), "ci-jwks-unpinned")
         except Refused:
             producer = None
-    evidence = None
-    if inputs["timeEvidence"] is not None:
-        evidence = epoch(inputs["timeEvidence"]["signatureNotAfter"])
+    evidence = in_run_evidence(inputs["timeEvidence"], bundle, binding["signatureIndex"], signature, wrong)
     first_refusal = None
     for entry in entries:
         try:
-            key = issuer_key(entry, header["kid"], producer, wrong)
+            key = issuer_key(entry, header, producer, wrong)
             if not rs256_valid(key["n"], key["e"], signed, token_signature):
                 raise Refused("ci-token-signature", "RS256 over header.payload does not verify")
             window = check_claims(claims, entry, key, signature, entry["maxTokenLifetimeSeconds"], evidence, wrong)
             break
         except Refused as e:
-            first_refusal = first_refusal or e
+            first_refusal = e if "or-last-code" in wrong else first_refusal or e
     else:
         raise first_refusal
     manifests = {name: inside(rel).read_bytes() for name, rel in inputs["manifests"].items()}
@@ -878,6 +923,11 @@ WRONG_IMPLEMENTATIONS = {
     "events-policy-only": "lets a policy allow pull_request*, workflow_run or issue_comment",
     "bundle-digest-reserialized": "hashes the re-serialized bundle instead of the file bytes",
     "follow-symlinks": "follows symlinks when rebuilding the manifest",
+    "filter-ignored": "rebuilds a filtered manifest without applying its recorded filter",
+    "x5t-ignored": "ignores an x5t that differs from the pinned key's",
+    "release-tag-ignored": "does not compare the release manifest's tag with the token's ref",
+    "or-last-code": "reports the last entry's code when no ciIdentities entry passes",
+    "separate-evidence-refuses": "lets time evidence outside the bound bundle refuse the key window",
 }
 
 
@@ -889,11 +939,11 @@ def drift(cases) -> list[str]:
     positives = {name for kind, name, _ in cases if kind == "positive"}
     for code in CODES:
         source = registration if code in DRAFT5_CODES else design
-        if code not in CODES_NOT_IN_DESIGN and f"`{code}`" not in source:
+        if f"`{code}`" not in source:
             failures.append(f"code {code} is not named in the design (or, for a draft-5 code, the registration spec)")
         if code not in negatives.values():
             failures.append(f"code {code} has no negative case")
-    for code in sorted(set(re.findall(r"`(ci-[a-z-]+)`", design)) - set(CODES) - DESIGN_CODES_UNREACHABLE):
+    for code in sorted(set(re.findall(r"`(ci-[a-z-]+)`", design)) - set(CODES)):
         if code != "ci-binding" and not code.startswith("ci-v1"):
             failures.append(f"design code {code} is not checked here")
     for name, code in negatives.items():

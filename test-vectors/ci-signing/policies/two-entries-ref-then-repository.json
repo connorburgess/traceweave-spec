@@ -1,0 +1,66 @@
+{
+  "ciIdentities": [
+    {
+      "events": [
+        "push"
+      ],
+      "issuer": "https://token.actions.githubusercontent.com",
+      "jobWorkflowRefs": [],
+      "jobWorkflowShas": [],
+      "jwks": [
+        {
+          "e": "AQAB",
+          "keySha256": "f1ef154c977a140f3ede79fe2d34b6b874b44199bf2b3cbeae891c686de9f4df",
+          "kid": "TEST-ONLY-ci1-issuer-key-1",
+          "kty": "RSA",
+          "n": "q8rr9Rib_kImggYFqQyOm5zXdOxTjqWGd6B1dgYLcjzFqRi9LE82jm5DYU7705IWX-JMdXzwBFzJ1tjzyiwr9ULTO_sH3V8rAM_CsaweGO3O7-4P0dvd4DO9-QJPNpfy-o47MwhCogc4i6WnKNdhBa4KDBbp9kOZU5crb3TSlzjuXv5ChK035IShKEV1C9dMVWd-MF6FsadCL_yI1CQ5mBQ7wzNiNJDk1DUZNT7qO0UbC1yVOcbBK4KzSmcGZkn3PzXJ9F-n5MR4JE1DjZZ1ihbyrwqCi2w96awDXFkFyVWlwUCLruHj6y9g0kr70bQD88UmP0TtbHutGKfDF2pj8Q",
+          "observedFrom": "2026-12-01T00:00:00Z",
+          "observedTo": "2026-12-31T00:00:00Z"
+        }
+      ],
+      "maxTokenLifetimeSeconds": 3600,
+      "refs": [
+        "refs/heads/release"
+      ],
+      "repositoryId": "200002",
+      "repositoryOwnerId": "100001",
+      "runnerEnvironments": [
+        "github-hosted"
+      ],
+      "workflowRefs": [
+        "example-org/example-repo/.github/workflows/traceweave-sign-v1.yml"
+      ]
+    },
+    {
+      "events": [
+        "push"
+      ],
+      "issuer": "https://token.actions.githubusercontent.com",
+      "jobWorkflowRefs": [],
+      "jobWorkflowShas": [],
+      "jwks": [
+        {
+          "e": "AQAB",
+          "keySha256": "f1ef154c977a140f3ede79fe2d34b6b874b44199bf2b3cbeae891c686de9f4df",
+          "kid": "TEST-ONLY-ci1-issuer-key-1",
+          "kty": "RSA",
+          "n": "q8rr9Rib_kImggYFqQyOm5zXdOxTjqWGd6B1dgYLcjzFqRi9LE82jm5DYU7705IWX-JMdXzwBFzJ1tjzyiwr9ULTO_sH3V8rAM_CsaweGO3O7-4P0dvd4DO9-QJPNpfy-o47MwhCogc4i6WnKNdhBa4KDBbp9kOZU5crb3TSlzjuXv5ChK035IShKEV1C9dMVWd-MF6FsadCL_yI1CQ5mBQ7wzNiNJDk1DUZNT7qO0UbC1yVOcbBK4KzSmcGZkn3PzXJ9F-n5MR4JE1DjZZ1ihbyrwqCi2w96awDXFkFyVWlwUCLruHj6y9g0kr70bQD88UmP0TtbHutGKfDF2pj8Q",
+          "observedFrom": "2026-12-01T00:00:00Z",
+          "observedTo": "2026-12-31T00:00:00Z"
+        }
+      ],
+      "maxTokenLifetimeSeconds": 3600,
+      "refs": [
+        "refs/heads/main"
+      ],
+      "repositoryId": "299999",
+      "repositoryOwnerId": "100001",
+      "runnerEnvironments": [
+        "github-hosted"
+      ],
+      "workflowRefs": [
+        "example-org/example-repo/.github/workflows/traceweave-sign-v1.yml"
+      ]
+    }
+  ]
+}

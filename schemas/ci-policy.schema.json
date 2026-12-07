@@ -38,7 +38,8 @@
         "e": {"$ref": "#/$defs/base64url"},
         "keySha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the DER SubjectPublicKeyInfo built from n and e."},
         "observedFrom": {"$ref": "#/$defs/time", "description": "When this verifier first saw the key."},
-        "observedTo": {"$ref": "#/$defs/time", "description": "When this verifier last saw the key."}
+        "observedTo": {"$ref": "#/$defs/time", "description": "When this verifier last saw the key."},
+        "x5t": {"type": "string", "pattern": "^[A-Za-z0-9_-]{27}$", "description": "Optional: the published key's SHA-1 certificate thumbprint, unpadded base64url. A token header's x5t must equal it when both are present."}
       }
     },
     "numericId": {"type": "string", "pattern": "^[0-9]+$"},

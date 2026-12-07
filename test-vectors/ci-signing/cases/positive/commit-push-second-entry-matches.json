@@ -1,7 +1,7 @@
 {
   "caseVersion": "traceweave-ci-signing-case-draft-1",
-  "description": "Boundary: independent time evidence bounds the signature at exactly observedTo plus the maximum token lifetime, which is not later than it: verified, window reported.",
-  "design": "§2.4 step 4 and 'Leaked retired keys'; review S9",
+  "description": "The policy's first entry names another repository id; the second matches. Entries are OR-combined.",
+  "design": "§2.4 policy rules",
   "expected": {
     "audience": "traceweave-ci-v1:0e2b113c54cb2cfc02e169ebd80ca9fadb54be252919bc2f52980e85d75bc16d",
     "ciIdentity": "verified",
@@ -21,7 +21,7 @@
     },
     "issuerAssertedNotAfter": "2026-12-03T09:15:00Z",
     "issuerKeySha256": "f1ef154c977a140f3ede79fe2d34b6b874b44199bf2b3cbeae891c686de9f4df",
-    "issuerKeyWindow": "after-last-observation",
+    "issuerKeyWindow": "inside",
     "mode": "commit",
     "reportVersion": "traceweave-ci-signing-report-draft-1",
     "signerTrust": "trusted-ci-identity",
@@ -29,17 +29,15 @@
   },
   "inputs": {
     "artifacts": {},
-    "binding": "cases/positive/commit-push-time-evidence-inside.binding.json",
+    "binding": "cases/positive/commit-push-second-entry-matches.binding.json",
     "bundle": "records/commit-push.bundle.json",
     "manifests": {
       "git-tree-manifest": "records/commit-push.git-tree-manifest"
     },
-    "policy": "policies/commit-key-last-seen-early.json",
+    "policy": "policies/two-entries-second-matches.json",
     "producerJwks": null,
     "repository": "repository/git-objects.json",
-    "timeEvidence": {
-      "signatureNotAfter": "2026-12-02T01:00:00Z"
-    }
+    "timeEvidence": null
   },
   "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
 }

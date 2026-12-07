@@ -1,20 +1,20 @@
 {
   "caseVersion": "traceweave-ci-signing-case-draft-1",
-  "change": "header gains x5t",
-  "description": "The header carries an x5t thumbprint (see the README: GitHub's own headers may carry x5t); it may hold only alg, kid and typ. Signed by the issuer key, so only the header rule fails.",
-  "design": "§2.4 step 2; review S8, N6",
+  "change": "two failing entries: repository, then ref",
+  "description": "Neither entry passes; the first entry's code (ci-repository) is reported.",
+  "design": "§2.4 policy rules",
   "expected": {
-    "ciIdentity": "ci-token-alg",
+    "ciIdentity": "ci-repository",
     "reportVersion": "traceweave-ci-signing-report-draft-1"
   },
   "inputs": {
     "artifacts": {},
-    "binding": "cases/negative/header-member-x5t.binding.json",
+    "binding": "cases/negative/two-entries-first-entry-code.binding.json",
     "bundle": "records/commit-push.bundle.json",
     "manifests": {
       "git-tree-manifest": "records/commit-push.git-tree-manifest"
     },
-    "policy": "policies/commit.json",
+    "policy": "policies/two-entries-repository-then-ref.json",
     "producerJwks": null,
     "repository": "repository/git-objects.json",
     "timeEvidence": null

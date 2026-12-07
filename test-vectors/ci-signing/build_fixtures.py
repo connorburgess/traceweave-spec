@@ -306,14 +306,22 @@ def flatten(entries: dict, prefix: bytes = b"") -> list[tuple[bytes, str, bytes 
 
 
 def tree_manifest(entries: dict, commit: str, tree: str, *, follow_links=False, sort_key=None,
-                  drop_gitlinks=False, blob_override=None) -> bytes:
-    """traceweave-git-tree-manifest-v1 (design section 1.2), built from the declared entries.
-    The keyword arguments produce the deliberately wrong manifests of the negative cases."""
+                  drop_gitlinks=False, blob_override=None, filters=None, drop_paths=()) -> bytes:
+    """traceweave-git-tree-manifest-v1 (design section 1.2), built from the declared entries. With `filters`, the
+    header records the filter and only matching entries are listed (an entry ending in '/' is a directory prefix,
+    any other entry an exact path). The other keyword arguments make the deliberately wrong manifests."""
     rows = flatten(entries)
     files = {p: c for p, m, c in rows if m != "160000"}
     rows.sort(key=sort_key or (lambda r: r[0]))
-    out = [f"traceweave-git-tree-manifest-v1\nobject-format sha1\ncommit {commit}\ntree {tree}\npaths all\n\n".encode()]
+    if filters:
+        rows = [r for r in rows if any(r[0] == f or (f.endswith(b"/") and r[0].startswith(f)) for f in filters)]
+        head = b"paths filtered\n" + b"".join(b"filter " + f + b"\n" for f in sorted(filters))
+    else:
+        head = b"paths all\n"
+    out = [f"traceweave-git-tree-manifest-v1\nobject-format sha1\ncommit {commit}\ntree {tree}\n".encode() + head + b"\n"]
     for path, mode, content in rows:
+        if path in drop_paths:
+            continue
         if mode == "160000":
             if not drop_gitlinks:
                 out.append(b"160000 gitlink:%s - %s\x00" % (content.encode(), path))
@@ -378,7 +386,30 @@ def statement(subjects: list[tuple[str, bytes]], content_kind: str, case: str) -
     })
 
 
-def bundle(statement_bytes: bytes, case: str, *, sig_transform=None, public_override=None) -> tuple[bytes, bytes, bytes]:
+def placeholder_rfc3161(sig: bytes, gen_time: str) -> dict:
+    """A draft-5 RFC 3161 placeholder over the raw signature bytes (registration section 6), the evidence an action
+    obtains during the run and writes into the bundle before the binding names it. Its draft-5 bound is
+    genTime + accuracy."""
+    digest = sha256(sig)
+    return {
+        "evidenceVersion": "traceweave-time-evidence-draft-5",
+        "type": "rfc3161",
+        "placeholder": True,
+        "notice": "PLACEHOLDER. Not a real time-stamp token, proof, log entry or cosignature. No service issued it and it cannot be verified. Times in it are invented for illustration.",
+        "target": {"kind": "dsse-signature", "signatureIndex": 0, "sha256": digest},
+        "root": {"kind": "tsa-certificate-chain", "anchorSha256": sha256(b"TEST-ONLY ci1 placeholder TSA root")},
+        "token": f"PLACEHOLDER-NOT-A-RFC3161-OBJECT-{digest[:12]}-ci1-tsa-{gen_time}",
+        "rfc3161": {
+            "genTime": gen_time, "policyOid": "2.999.1", "nonce": "c11c0de000000001", "requestNonce": "c11c0de000000001",
+            "signerCertificate": {"notBefore": "2026-01-01T00:00:00Z", "notAfter": "2031-01-01T00:00:00Z",
+                                  "sha256": sha256(b"TEST-ONLY ci1 placeholder TSA certificate")},
+            "accuracySeconds": 1,
+        },
+    }
+
+
+def bundle(statement_bytes: bytes, case: str, *, sig_transform=None, public_override=None,
+           evidence_time=None) -> tuple[bytes, bytes, bytes]:
     """(bundle file bytes, raw signature bytes, raw public key). The envelope signs PAE over the statement."""
     s = seed(case)
     _, _, pub = ed_keys(s)
@@ -396,7 +427,7 @@ def bundle(statement_bytes: bytes, case: str, *, sig_transform=None, public_over
             "signatures": [{"keyid": keyid, "sig": base64.b64encode(sig).decode()}],
         },
         "verificationMaterial": {"publicKeys": [{"alg": "ed25519", "keyid": keyid, "publicKeyHex": pub.hex()}]},
-        "timeEvidence": [],
+        "timeEvidence": [placeholder_rfc3161(sig, evidence_time)] if evidence_time else [],
     })
     return data, sig, pub
 
@@ -506,6 +537,12 @@ def jwk_entry(kid: str, key: dict, observed_from="2026-12-01T00:00:00Z", observe
 
 def policy(jwks: list[dict], *, workflows=(COMMIT_WORKFLOW,), job_workflows=(), job_shas=(),
            refs=("refs/heads/main",), events=("push",), runners=("github-hosted",), max_lifetime=3600, **over) -> bytes:
+    return pretty({"ciIdentities": [policy_entry(jwks, workflows=workflows, job_workflows=job_workflows, job_shas=job_shas,
+                                                 refs=refs, events=events, runners=runners, max_lifetime=max_lifetime, **over)]})
+
+
+def policy_entry(jwks, *, workflows=(COMMIT_WORKFLOW,), job_workflows=(), job_shas=(), refs=("refs/heads/main",),
+                 events=("push",), runners=("github-hosted",), max_lifetime=3600, **over) -> dict:
     entry = {
         "issuer": ISSUER,
         "jwks": jwks,
@@ -520,7 +557,7 @@ def policy(jwks: list[dict], *, workflows=(COMMIT_WORKFLOW,), job_workflows=(), 
         "maxTokenLifetimeSeconds": max_lifetime,
     }
     entry.update(over)
-    return pretty({"ciIdentities": [entry]})
+    return entry
 
 
 # ---------------------------------------------------------------- the build
@@ -670,11 +707,60 @@ def main(argv):
          bundle_rel=bundle_commit, binding_bytes=binding(b_commit, st_commit, pub_commit, token_commit),
          policy_rel=p_seen_early, manifests=commit_manifests,
          expected=report(claims_commit, mode="commit", window="after-last-observation"), design="§2.4 step 4; review S9")
-    case("positive", "commit-push-time-evidence-inside", "Boundary: independent time evidence bounds the signature at exactly observedTo plus the maximum token lifetime, which is not later than it: verified, window reported.",
+    # S9: time evidence counts for the key-window refusal only when it is in the bound bundle (obtained during the run)
+    def evidence_bundle(name, gen_time):
+        b_ev, sig_ev, _ = bundle(st_commit, "commit-push", evidence_time=gen_time)
+        assert sig_ev == sig_commit  # same statement and seed: the token names the same signature
+        return b_ev, emit(f"records/{name}.bundle.json", b_ev)
+
+    in_run = utc(IAT + 59)  # the action's time evidence, a minute into the run; its draft-5 bound adds 1 s accuracy
+    b_ev, rel_ev = evidence_bundle("commit-push-time-evidence-in-run", in_run)
+    case("positive", "commit-push-time-evidence-in-run", "The bundle carries time evidence over the bound signature, obtained during the run, inside the key window: verified.",
+         bundle_rel=rel_ev, binding_bytes=binding(b_ev, st_commit, pub_commit, token_commit), policy_rel=p_commit,
+         manifests=commit_manifests, time_evidence={"signatureNotAfter": utc(IAT + 60), "evidenceIndex": 0},
+         expected=report(claims_commit, mode="commit"), design="§2.2 step 3a; §2.4 step 4; review S9")
+    p_at_limit = emit("policies/commit-key-last-seen-one-lifetime-before-evidence.json", policy(
+        [jwk_entry(kid, issuer, observed_from="2026-11-01T00:00:00Z", observed_to=utc(IAT + 60 - 3600))]))
+    case("positive", "commit-push-time-evidence-at-limit", "Boundary: the in-run time evidence bound is exactly observedTo plus the maximum token lifetime, which is not later than it: verified, window reported.",
+         bundle_rel=rel_ev, binding_bytes=binding(b_ev, st_commit, pub_commit, token_commit), policy_rel=p_at_limit,
+         manifests=commit_manifests, time_evidence={"signatureNotAfter": utc(IAT + 60), "evidenceIndex": 0},
+         expected=report(claims_commit, mode="commit", window="after-last-observation"), design="§2.4 step 4; review S9")
+    case("positive", "commit-push-late-evidence-not-in-bundle", "Time evidence obtained after the run (here a 2027 bound, supplied beside the record, not in the bound bundle) never refuses: verified, window reported.",
          bundle_rel=bundle_commit, binding_bytes=binding(b_commit, st_commit, pub_commit, token_commit),
-         policy_rel=p_seen_early, manifests=commit_manifests, time_evidence={"signatureNotAfter": "2026-12-02T01:00:00Z"},
-         expected=report(claims_commit, mode="commit", window="after-last-observation"),
-         design="§2.4 step 4 and 'Leaked retired keys'; review S9")
+         policy_rel=p_seen_early, manifests=commit_manifests,
+         time_evidence={"signatureNotAfter": "2027-06-01T00:00:00Z", "evidenceIndex": None},
+         expected=report(claims_commit, mode="commit", window="after-last-observation"), design="§2.4 step 4; review S9")
+
+    # x5t (design section 2.4 step 2): optional; compared with the pinned key's x5t when the policy has one
+    issuer_x5t = b64u(hashlib.sha1(b"TEST-ONLY certificate for the ci1 issuer key").digest())
+    p_x5t = emit("policies/commit-with-x5t.json", policy([jwk_entry(kid, issuer, x5t=issuer_x5t)]))
+    token_x5t = jws(compact(header(kid, x5t=issuer_x5t)), compact(claims_commit), issuer)
+    case("positive", "commit-push-header-x5t", "The header carries x5t, as GitHub's do, and it equals the pinned key's x5t.",
+         bundle_rel=bundle_commit, binding_bytes=binding(b_commit, st_commit, pub_commit, token_x5t),
+         policy_rel=p_x5t, manifests=commit_manifests, expected=report(claims_commit, mode="commit"), design="§2.4 step 2")
+    case("positive", "commit-push-header-x5t-not-pinned", "The header carries x5t and the pinned key has none (as for one archived GitHub key): x5t is ignored.",
+         bundle_rel=bundle_commit, binding_bytes=binding(b_commit, st_commit, pub_commit, token_x5t),
+         policy_rel=p_commit, manifests=commit_manifests, expected=report(claims_commit, mode="commit"), design="§2.4 step 2")
+
+    # several ciIdentities entries are OR-combined, in policy order
+    p_second = emit("policies/two-entries-second-matches.json", pretty({"ciIdentities": [
+        policy_entry([good_jwk], repositoryId="299999"), policy_entry([good_jwk])]}))
+    case("positive", "commit-push-second-entry-matches", "The policy's first entry names another repository id; the second matches. Entries are OR-combined.",
+         bundle_rel=bundle_commit, binding_bytes=binding(b_commit, st_commit, pub_commit, token_commit),
+         policy_rel=p_second, manifests=commit_manifests, expected=report(claims_commit, mode="commit"), design="§2.4 policy rules")
+
+    # a filtered tree manifest: the filter is recorded in the header and a rebuild applies it
+    filters = [b"README.md", b"src/", b"vendor/"]
+    m1_filtered = tree_manifest(tree1, c1, t1, filters=filters)
+    st_filtered = statement([("git-tree-manifest", m1_filtered)], "git-tree-manifest", "commit-push-filtered")
+    b_filtered, sig_filtered, pub_filtered = bundle(st_filtered, "commit-push-filtered")
+    rel_filtered = emit("records/commit-push-filtered.bundle.json", b_filtered)
+    claims_filtered = claims(sha=c1, aud=audience(sig_filtered), run_id="7000000004")
+    case("positive", "commit-push-filtered", "Commit mode with paths filtered to README.md, src/ and vendor/: the rebuild applies the recorded filter and compares bytes.",
+         bundle_rel=rel_filtered, binding_bytes=binding(b_filtered, st_filtered, pub_filtered,
+                                                         jws(hdr, compact(claims_filtered), issuer)),
+         policy_rel=p_commit, manifests={"git-tree-manifest": emit("records/commit-push-filtered.git-tree-manifest", m1_filtered)},
+         expected=report(claims_filtered, mode="commit"), design="§1.2 path filter; §2.4 step 6")
     token_no_typ = jws(compact({"alg": "RS256", "kid": kid}), compact(claims_commit), issuer)
     case("positive", "commit-push-header-without-typ", "The JWS header holds only alg and kid; typ is optional.",
          bundle_rel=bundle_commit, binding_bytes=binding(b_commit, st_commit, pub_commit, token_no_typ),
@@ -846,10 +932,14 @@ def main(argv):
         ("x5u", "https://attacker.example/cert.pem", "an x5u URL"),
         ("x5c", ["MIIBTESTONLYNOTACERTIFICATE"], "an x5c chain"),
         ("crit", ["exp"], "a crit list"),
-        ("x5t", b64u(hashlib.sha1(b"TEST-ONLY certificate").digest()), "an x5t thumbprint (see the README: GitHub's own headers may carry x5t)"),
     ):
-        neg(f"header-member-{member}", "ci-token-alg", f"The header carries {extra}; it may hold only alg, kid and typ. Signed by the issuer key, so only the header rule fails.",
+        neg(f"header-member-{member}", "ci-token-alg", f"The header carries {extra}; it may hold only alg, kid, typ and x5t. Signed by the issuer key, so only the header rule fails.",
             design="§2.4 step 2; review S8, N6", change=f"header gains {member}", hdr_bytes=compact(header(kid, **{member: value})))
+    other_x5t = b64u(hashlib.sha1(b"TEST-ONLY some other certificate").digest())
+    neg("header-x5t-mismatch", "ci-unknown-issuer-key", "The header's x5t is not the pinned key's x5t, so the header does not name a pinned key. Signed by the issuer key.",
+        design="§2.4 step 2", change="header x5t of another certificate", hdr_bytes=compact(header(kid, x5t=other_x5t)), policy_rel=p_x5t)
+    neg("header-x5t-malformed", "ci-token-alg", "The header's x5t is not the base64url of a 20-byte SHA-1 thumbprint.",
+        design="§2.4 step 2", change="header x5t is hex", hdr_bytes=compact(header(kid, x5t=hashlib.sha1(b"x").hexdigest())))
     neg("header-without-kid", "ci-token-alg", "The header has no kid.", design="§2.4 step 2; review S8",
         change="header without kid", hdr_bytes=compact({"alg": "RS256", "typ": "JWT"}))
 
@@ -897,10 +987,12 @@ def main(argv):
     # ci-issuer-key-window
     forged_iat = 1796083200 + 3600  # 2026-12-01T01:00:00Z, inside the window the forger read from the policy
     cl_forged = claims(sha=c1, aud=aud_commit, iat=forged_iat)
+    b_late, rel_late = evidence_bundle("time-evidence-after-key-window", "2026-12-03T23:59:59Z")
     neg("time-evidence-after-key-window", "ci-issuer-key-window",
-        "A token signed with a key last observed on 2026-12-02 claims an iat inside its window, but independent time evidence shows the signature existed only by 2026-12-04, after observedTo plus the maximum lifetime.",
+        "A token signed with a key last observed on 2026-12-02 claims an iat inside its window, but the time evidence in the bound bundle shows the signature existed only by 2026-12-04, after observedTo plus the maximum lifetime.",
         design="§2.4 step 4 and 'Leaked retired keys'; review S9, N6", change="policy observedTo 2026-12-02; time evidence 2026-12-04",
-        cl=cl_forged, policy_rel=p_seen_early, time_evidence={"signatureNotAfter": "2026-12-04T00:00:00Z"})
+        cl=cl_forged, policy_rel=p_seen_early, bundle_bytes=b_late, bundle_rel=rel_late,
+        time_evidence={"signatureNotAfter": "2026-12-04T00:00:00Z", "evidenceIndex": 0})
 
     # ci-repository
     neg("repository-id-other", "ci-repository", "repository_id differs while the repository name, owner and workflow path all match: names never decide.",
@@ -1008,6 +1100,25 @@ def main(argv):
         st=st_bad, pub=pub_bad, sig=sig_bad,
         manifests={"release-manifest": emit("records/invalid/release-manifest-digest-other.release-manifest", rm_bad)},
         artifacts=release_artifacts)
+
+    p_first_repo = emit("policies/two-entries-repository-then-ref.json", pretty({"ciIdentities": [
+        policy_entry([good_jwk], repositoryId="299999"), policy_entry([good_jwk], refs=("refs/heads/release",))]}))
+    p_first_ref = emit("policies/two-entries-ref-then-repository.json", pretty({"ciIdentities": [
+        policy_entry([good_jwk], refs=("refs/heads/release",)), policy_entry([good_jwk], repositoryId="299999")]}))
+    neg("two-entries-first-entry-code", "ci-repository", "Neither entry passes; the first entry's code (ci-repository) is reported.",
+        design="§2.4 policy rules", change="two failing entries: repository, then ref", binding_bytes=good_binding, policy_rel=p_first_repo)
+    neg("two-entries-first-entry-code-reversed", "ci-ref", "The same two entries in the other order: the first entry's code is now ci-ref.",
+        design="§2.4 policy rules", change="two failing entries: ref, then repository", binding_bytes=good_binding, policy_rel=p_first_ref)
+
+    neg("release-manifest-tag-not-token-ref", "ci-manifest-mismatch", "A release run at refs/tags/v1.2.1 presents the v1.2.0 record, whose release manifest's tag is v1.2.0: the tag must equal the token's ref.",
+        design="§1.3; §2.4 step 6", change="token ref refs/tags/v1.2.1 for the v1.2.0 release manifest",
+        cl=claims(sha=c2, aud=audience(sig_release), ref="refs/tags/v1.2.1", event="release", workflow=RELEASE_WORKFLOW,
+                  job_workflow=f"{REUSABLE_WORKFLOW}@refs/tags/v1", job_sha=REUSABLE_SHA, run_id="7000000002"),
+        policy_rel=p_release, bundle_bytes=b_release, bundle_rel=bundle_release, st=st_release, pub=pub_release,
+        sig=sig_release, manifests=release_manifests, artifacts=release_artifacts)
+    wrong_manifest("manifest-filtered-entry-omitted", "A filtered manifest whose recorded filter covers README.md but which leaves README.md out.",
+                   "README.md record dropped under filter README.md", "§1.2 path filter; §2.4 step 6",
+                   tree_manifest(tree1, c1, t1, filters=filters, drop_paths=(b"README.md",)))
 
     # subject-mismatch (draft-5 step 6, reused by §2.4 step 6)
     neg("manifest-bytes-not-subject", "subject-mismatch", "The supplied manifest is commit two's, which does not hash to the signed subject.",

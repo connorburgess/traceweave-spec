@@ -1,7 +1,7 @@
 {
   "caseVersion": "traceweave-ci-signing-case-draft-1",
   "change": "header gains crit",
-  "description": "The header carries a crit list; it may hold only alg, kid and typ. Signed by the issuer key, so only the header rule fails.",
+  "description": "The header carries a crit list; it may hold only alg, kid, typ and x5t. Signed by the issuer key, so only the header rule fails.",
   "design": "§2.4 step 2; review S8, N6",
   "expected": {
     "ciIdentity": "ci-token-alg",

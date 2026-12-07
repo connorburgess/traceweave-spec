@@ -1,6 +1,6 @@
 {
   "bindingVersion": "traceweave-ci-binding-draft-1",
-  "bundleSha256": "bdbeba05fc24a679d7b8419d4c244915eb4bb56e182802aed19a98ba5d5dc317",
+  "bundleSha256": "e5e9c18fb22bf5ba88209c614524f762932158f8e10abee82a68141537998ae2",
   "keySha256": "3987bb4ae0e8822d99fce59bb980866189fd37faadf99977e9a125c123bacd3c",
   "provider": "github-actions",
   "signatureIndex": 0,
