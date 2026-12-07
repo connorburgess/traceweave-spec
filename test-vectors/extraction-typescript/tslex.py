@@ -1,4 +1,4 @@
-"""Reference lexer for the draft ts-tokens / tsx-tokens profiles (draft-2).
+"""Reference lexer for the draft ts-tokens / tsx-tokens profiles (profile revision draft-3).
 
 Written from the profile text (profiles/typescript.md §3-§6) for the
 checker. It is NOT how the vectors were made: their token streams are
@@ -116,6 +116,7 @@ class Lexer:
         self.stack = []         # dicts with key 'k' in ( [ { ${ jbrace tag elem
         self.expr_end = False
         self.nl_before = False  # a line terminator lies between the previous token and this one
+        self.jsx_opens = []     # offsets of every '<' that pushed 'tag' from normal mode (§5.11 measurement)
 
     # ------------------------------------------------------------ policies (§4.9, §5)
     def line_breaks(self):
@@ -156,6 +157,14 @@ class Lexer:
 
     def nonoctal_fraction_separators_ok(self):
         return True
+
+    def lookahead_reserved(self, word):
+        """§5.2 step 2: a reserved first name makes the '<' JSX (the 38 ReservedWords only)."""
+        return word in RESERVED_WORDS
+
+    def jsx_string_end(self, i, q):
+        """§5.3: a jsx-string ends at the next same quote; no escapes. -1 if unterminated."""
+        return self.s.find(q, i + 1)
 
     # ------------------------------------------------------------ helpers
     def at(self, i):
@@ -305,6 +314,7 @@ class Lexer:
         if c == "/" and not self.expr_end:
             return self.regex(i)
         if c == "<" and self.jsx and not self.expr_end and not self.generic_arrow(i):
+            self.jsx_opens.append(i)
             self.emit("punct", i, i + 1)
             self.stack.append({"k": "tag", "at": i, "closing": False, "started": False, "slash": False})
             return i + 1
@@ -370,7 +380,7 @@ class Lexer:
             e = name(j)
             if e is None:
                 return False
-        elif w1 in RESERVED_WORDS:
+        elif self.lookahead_reserved(w1):
             return False
         j = self.skip_trivia(e, errors=False)
         if j < 0:
@@ -650,7 +660,7 @@ class Lexer:
             self.expr_end = False
             return i + 1
         if c in "\"'":
-            j = s.find(c, i + 1)
+            j = self.jsx_string_end(i, c)
             if j < 0:
                 raise LexError("unterminated-literal", i)
             self.emit("jsx-string", i, j + 1)

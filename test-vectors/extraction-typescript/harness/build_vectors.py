@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ts.json, tsx.json and limits-ts.json (draft-2) from the hand-written sources.
+"""Build ts.json, tsx.json, limits-ts.json and limits-tsx.json (profileVersion draft-2) from the hand-written sources.
 
 This adds spans, k-grams, hashes and winnowing to hand-derived token streams.
 It does not lex: a token's span is the first occurrence of its hand-written
@@ -114,7 +114,9 @@ def write(name, profile, cfgfile, limit, items):
            "normalizedExclusions": [{"class": "punct", "text": ";"}],
            "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes "
                           "every input with tslex.py and harness/crosscheck.js compares them with the TypeScript "
-                          "6.0.3 parser and scanner.",
+                          "6.0.3 parser and scanner." + (
+                              " Vectors tagged not-crosschecked (profile revision draft-3) were derived by hand "
+                              "and have not been compared with TypeScript." if profile == "tsx-tokens" else ""),
            "vectors": [build(*it, profile, limit) for it in items]}
     (OUT / name).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {name}: {len(items)} vectors, config {cfgfile} sha256={doc['configSha256']}")
@@ -124,3 +126,4 @@ if __name__ == "__main__":
     write("ts.json", "ts-tokens", "config-ts.json", 1048576, src.TS)
     write("tsx.json", "tsx-tokens", "config-tsx.json", 1048576, src.TSX)
     write("limits-ts.json", "ts-tokens", "config-ts-limit16.json", 16, src.LIMITS)
+    write("limits-tsx.json", "tsx-tokens", "config-tsx-limit16.json", 16, src.LIMITS_TSX)
