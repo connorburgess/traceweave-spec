@@ -1,0 +1,100 @@
+vectors-ref.jsonl {
+"inputs": 30,
+"rust-go": "hash 240/240 quality 30/30",
+"rust-cpp": "hash 240/240 quality 30/30",
+"rust-ref": "hash 238/240 quality 30/30",
+"go-cpp": "hash 240/240 quality 30/30",
+"go-ref": "hash 238/240 quality 30/30",
+"cpp-ref": "hash 238/240 quality 30/30"
+}
+  diff ('rust', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('rust', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+  diff ('go', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('go', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+  diff ('cpp', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('cpp', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+vectors-mk.jsonl {
+"inputs": 30,
+"rust-go": "hash 240/240 quality 30/30",
+"rust-cpp": "hash 238/240 quality 30/30",
+"rust-ref": "hash 238/240 quality 30/30",
+"go-cpp": "hash 238/240 quality 30/30",
+"go-ref": "hash 238/240 quality 30/30",
+"cpp-ref": "hash 240/240 quality 30/30"
+}
+  diff ('rust', 'cpp', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('rust', 'cpp', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+  diff ('rust', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('rust', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+  diff ('go', 'cpp', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('go', 'cpp', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+  diff ('go', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('go', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+vectors-o3off.jsonl {
+"inputs": 30,
+"rust-go": "hash 240/240 quality 30/30",
+"rust-cpp": "hash 240/240 quality 30/30",
+"rust-ref": "hash 238/240 quality 30/30",
+"go-cpp": "hash 240/240 quality 30/30",
+"go-ref": "hash 238/240 quality 30/30",
+"cpp-ref": "hash 238/240 quality 30/30"
+}
+  diff ('rust', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('rust', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+  diff ('go', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('go', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+  diff ('cpp', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('cpp', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+vectors-o2on.jsonl {
+"inputs": 30,
+"rust-go": "hash 240/240 quality 30/30",
+"rust-cpp": "hash 238/240 quality 30/30",
+"rust-ref": "hash 238/240 quality 30/30",
+"go-cpp": "hash 238/240 quality 30/30",
+"go-ref": "hash 238/240 quality 30/30",
+"cpp-ref": "hash 240/240 quality 30/30"
+}
+  diff ('rust', 'cpp', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('rust', 'cpp', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+  diff ('rust', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('rust', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+  diff ('go', 'cpp', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('go', 'cpp', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+  diff ('go', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'rot180', 2, 3)
+  diff ('go', 'ref', 'reg-test-input/labelme-subset/q0003.jpg', 'flipm', 2, 3)
+synthetic-ref.jsonl {
+"inputs": 1400,
+"rust-go": "hash 11200/11200 quality 1400/1400",
+"rust-cpp": "hash 11200/11200 quality 1400/1400",
+"rust-ref": "hash 10240/10242 quality 1400/1400",
+"go-cpp": "hash 11200/11200 quality 1400/1400",
+"go-ref": "hash 10240/10242 quality 1400/1400",
+"cpp-ref": "hash 10240/10242 quality 1400/1400"
+}
+  diff ('rust', 'ref', 's0000089.jpeg30', 'rot270', 2, 69)
+  diff ('rust', 'ref', 's0000089.jpeg30', 'flipx', 2, 69)
+  diff ('go', 'ref', 's0000089.jpeg30', 'rot270', 2, 69)
+  diff ('go', 'ref', 's0000089.jpeg30', 'flipx', 2, 69)
+  diff ('cpp', 'ref', 's0000089.jpeg30', 'rot270', 2, 69)
+  diff ('cpp', 'ref', 's0000089.jpeg30', 'flipx', 2, 69)
+synthetic-mk.jsonl {
+"inputs": 1400,
+"rust-go": "hash 11200/11200 quality 1400/1400",
+"rust-cpp": "hash 11198/11200 quality 1400/1400",
+"rust-ref": "hash 10240/10242 quality 1400/1400",
+"go-cpp": "hash 11198/11200 quality 1400/1400",
+"go-ref": "hash 10240/10242 quality 1400/1400",
+"cpp-ref": "hash 10238/10242 quality 1400/1400"
+}
+  diff ('rust', 'cpp', 's0000075.crop50', 'rot90', 2, 72)
+  diff ('rust', 'cpp', 's0000075.crop50', 'flipy', 2, 72)
+  diff ('rust', 'ref', 's0000089.jpeg30', 'rot270', 2, 69)
+  diff ('rust', 'ref', 's0000089.jpeg30', 'flipx', 2, 69)
+  diff ('go', 'cpp', 's0000075.crop50', 'rot90', 2, 72)
+  diff ('go', 'cpp', 's0000075.crop50', 'flipy', 2, 72)
+  diff ('go', 'ref', 's0000089.jpeg30', 'rot270', 2, 69)
+  diff ('go', 'ref', 's0000089.jpeg30', 'flipx', 2, 69)
+  diff ('cpp', 'ref', 's0000075.crop50', 'rot90', 2, 72)
+  diff ('cpp', 'ref', 's0000075.crop50', 'flipy', 2, 72)
+  diff ('cpp', 'ref', 's0000089.jpeg30', 'rot270', 2, 69)
+  diff ('cpp', 'ref', 's0000089.jpeg30', 'flipx', 2, 69)

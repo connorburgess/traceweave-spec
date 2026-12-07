@@ -25,7 +25,7 @@ Traceweave is an open, non-commercial specification for recognising your own wor
 **Experimental draft `0.1.0-draft.1`**, open and non-commercial. Progress is tracked against verifiable gates in [ROADMAP.md](ROADMAP.md):
 
 - **Core M0–M5:** **34 of 47** gates met — including all M0–M2 extraction, catalogue, and report contracts, `M2E.0` (source-code embedding omitted from the next release), the M3.0 false-alarm budget, and all 6/6 M4 offline-first registration gates (`traceweave-registration-draft-5`, promoted vectors + independent Rust/Go parity, commitment/disclosure review, verifier-local trust policy, and in-toto adapter fixtures).
-- **Profiles & extensions:** **32 of 55** gates met, plus **2 recorded negative results** (`TXT.4` repeated-structure prose ambiguity in Stage 1; `TXT.8` Unicode text marks erased by standard folding).
+- **Profiles & extensions:** **33 of 55** gates met, plus **2 recorded negative results** (`TXT.4` repeated-structure prose ambiguity in Stage 1; `TXT.8` Unicode text marks erased by standard folding).
 - **Frozen Stage-1 profiles:** `go-tokens`, `rust2024-tokens`, `ts-tokens`, `py-tokens`, and `text-plain` all have published hand-derived test vectors. Two independent reference implementations (Go and Rust, in a separate repository) plus a zero-import WebAssembly build reproduce the applicable frozen Stage-1 extraction and matching vectors byte-for-byte.
 
 **Epistemic boundaries (read first):**
@@ -83,7 +83,7 @@ For full scenarios and architecture trade-offs, read the [use cases](docs/use-ca
 | TypeScript / JS | `ts-tokens` | Frozen Stage-1 | Published vectors; Go & Rust parity (`TS.3` met); `tsx-tokens` deferred draft |
 | Python | `py-tokens` | Frozen Stage-1 | Promoted `draft-1`; Go & Rust parity (`PY.1`–`PY.3` met); `PY.4` awaits M3 |
 | Plain text | `text-plain` | Frozen Stage-1 | Published vectors; Go & Rust parity (`TXT.3` met); `text-markdown` draft; `TXT.4` & `TXT.8` negative results recorded |
-| Still images | `IMGF` / `IMG` | Research only | Synthetic PDQ/ISCC contract check (`IMGF.2`–`IMGF.4`); image marks are finding-aid only (`IMG.0`–`IMG.4`) |
+| Still images | `IMGF` / `IMG` | Research only | Synthetic PDQ/ISCC contract check (`IMGF.2`–`IMGF.4`); C++ (built with `-ffp-contract=off`), Rust & Go PDQ agree on one host (`IMGF.5`); image marks are finding-aid only (`IMG.0`–`IMG.4`) |
 | C2PA 2.5 mapping | `org.traceweave.*` | Draft proposal | Mapping & fixtures checked (`C2PA.1` draft); no compatibility claimed (`C2PA.3`) |
 | Audio, video & binary | — | Scoping / research | [Audio/video scoping](research/lanes/15-audio-video-scoping.md); [other content profiles](profiles/README.md) |
 

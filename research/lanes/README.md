@@ -4,7 +4,7 @@ Read the [Go plan](go-carrier-plan.md), [Rust plan](rust-carrier-plan.md) and [c
 
 Go and Rust have separate carrier-feasibility lanes. Both preserve the embedded-mark use case and share the evaluation requirements in [the detection review](../03-detection-evaluation-initial-review.md). This first increment produces candidate comparisons and bounded experiment plans; it does not select a normative algorithm.
 
-Each lane owns its language plan and an external research prompt within it. Private pilot applications remain outside this work. The coordinator reconciles shared interfaces, capacity assumptions and evaluation before implementation or publication.
+Each lane owns its language plan and an external research prompt within it. Private pilot applications remain outside this work. Shared interfaces, capacity assumptions and evaluation are reconciled across lanes before implementation or publication.
 
 Required comparisons: eligibility and unmarkable inputs; clean recovery; wrong-key/identity controls; unmarked and independent same-task programs; attack validity versus evasion; fragments and transplantation; localization; runtime; explicit error units and denominators. Language-specific semantics and safety exclusions must remain explicit.
 
@@ -26,8 +26,8 @@ See the [coordinator reconciliation](../fragment-policy-checkpoint.md), [Go frag
 
 ## Assignments
 
-Current assignments are by gate ID in the [work queue](../work-queue.md) and the [roadmap](../../ROADMAP.md). The implementation repository holds the I1 extractors on local branches; a differential test is in progress and I2 is next. A lane finishing is a progress record, not a closed gate.
+Current assignments are by gate ID in the [work queue](../work-queue.md) and the [roadmap](../../ROADMAP.md); the roadmap's implementation track status records I1 and I2 as exited for core gates. A lane finishing is a progress record, not a closed gate.
 
 ## Lane 16
 
-[Binary and compiled artifacts](16-binary-evidence-review.md): a draft primary-source review for BIN.1, covering whether source marks survive compilation and how binary similarity has been measured. It sets out options for BIN.2 and decides nothing. Its non-author [audit and re-check](16-report-audit.md) found that BIN.1 can close on the revised text.
+[Binary and compiled artifacts](16-binary-evidence-review.md): the primary-source review for BIN.1 (BIN.1 met 2026-12-06), covering whether source marks survive compilation and how binary similarity has been measured. It sets out options for BIN.2 and decides nothing. Its non-author [audit and re-check](16-report-audit.md) found that BIN.1 can close on the revised text.
