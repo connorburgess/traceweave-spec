@@ -12,7 +12,7 @@
    "text": ";"
   }
  ],
- "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes every input with tslex.py and harness/crosscheck.js compares them with the TypeScript 6.0.3 parser and scanner. Vectors tagged crosschecked-ts-6.0.3 (profile revision draft-3) were derived by hand and then compared with TypeScript 6.0.3 by the non-author review; a vector still tagged not-crosschecked disagrees with TypeScript in a way the profile does not yet document.",
+ "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes every input with tslex.py and harness/crosscheck.js compares them with the TypeScript 6.0.3 parser and scanner. Vectors tagged crosschecked-ts-6.0.3 (profile revision draft-3) were derived by hand and then compared with TypeScript 6.0.3 by the non-author review. Vectors tagged not-crosschecked were added after that review and have not been run against TypeScript.",
  "vectors": [
   {
    "id": "tsx-element",
@@ -16080,9 +16080,10 @@
    "derivation": "hand",
    "tags": [
     "jsx",
-    "not-crosschecked"
+    "departure",
+    "crosschecked-ts-6.0.3"
    ],
-   "description": "After an element ends in normal mode, '<' is the less-than operator.",
+   "description": "D-18: after an element ends in normal mode, '<' is the less-than operator (TypeScript opens a second element).",
    "inputBase64": "b2sgPSA8YS8+IDwgYjsK",
    "inputText": "ok = <a/> < b;\n",
    "pairedRejection": "tsx-err-jsx-lt-merge",
@@ -19241,6 +19242,27 @@
     "error": {
      "code": "illegal-character",
      "offset": 13
+    }
+   }
+  },
+  {
+   "id": "tsx-err-await-generic",
+   "derivation": "hand",
+   "tags": [
+    "error",
+    "jsx",
+    "generics",
+    "departure",
+    "not-crosschecked"
+   ],
+   "description": "D-20: 'await' is reserved in the look-ahead, so '<await,>' is JSX and ',' is illegal (TypeScript: a generic outside async functions).",
+   "inputBase64": "Y29uc3QgZyA9IDxhd2FpdCw+KHgpID0+IHg7Cg==",
+   "inputText": "const g = <await,>(x) => x;\n",
+   "result": {
+    "status": "error",
+    "error": {
+     "code": "illegal-character",
+     "offset": 16
     }
    }
   },
