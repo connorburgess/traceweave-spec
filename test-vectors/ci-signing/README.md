@@ -177,10 +177,11 @@ These were run once while making the fixtures. Their tools are not in this repos
 - **OpenSSL 4.1.0.** It accepts the test-only key (`openssl rsa -check`). `openssl dgst -sha256 -sign` gave signature bytes identical to the builder's. `openssl dgst -verify` accepts the commit run's token.
 - **Draft-5.** `test-vectors/registration/check_registration.py`'s `check_bundle` accepts every positive bundle with its subjects and possession digests checked, and refuses the three bad-signature bundles (`signature-invalid`).
 - **Draft-5, with evidence.** The same checker also accepts the three bundles that carry in-run placeholder time evidence.
-- **The prototype verifier** (`verify_ci.py` at `d947d71`, its functions called directly, without its CLI). It agrees with the expected code on 80 of 96 cases. The differences:
-  - It does not yet have several features: release mode, time evidence, the Ed25519 check (which it leaves to its CLI, not run here), `x5t`, filtered manifests and the release tag check.
-  - It disagrees on three points: `header-alg-none` (it refuses the empty signature segment as `ci-binding-shape` before reading `alg`); `manifest-commit-not-token-sha` (it rebuilds before comparing commits, so it gives `ci-manifest-mismatch`); and `producer-supplied-jwks` (it never refuses with `ci-jwks-unpinned`).
-  - Its own code reports `ci-identity-no-match` when several entries all fail, where the design now reports the first entry's code. This comparison harness tried only the first entry, so that point comes from reading the code, not from a run.
+- **The prototype verifier.**
+  - At `d947d71`, with its functions called directly and without its CLI, it agreed on 80 of 96 cases. It lacked several features: release mode, time evidence, `x5t`, filtered manifests and the release tag check. It also disagreed on three points: `alg: none` with an empty signature segment, comparing commits before rebuilding, and `ci-jwks-unpinned`.
+  - Its implementation commit `d3cb72c` aligns it with the design as updated here. That commit is on the branch `ci-signing-action` of the implementation repository, and was local and not yet pushed when this was written.
+  - At `d3cb72c`, run end to end by its `tools/ci-signing-action/run_ci1_fixtures.py`, it agrees on **96 of 96** cases. That run compares whole reports and exit codes. Manifests are rebuilt by the prototype's git-based builder, after the object store is written into a fresh repository that passes `git fsck --strict`. The Ed25519 step is done by `traceweave verify-registration`.
+  - The prototype's author reported that result, and it was rerun separately with another `traceweave` build. The prototype, like this checker, takes the time-evidence bound as given rather than deriving it from the bundle.
 
 ## Design gaps, closed
 
