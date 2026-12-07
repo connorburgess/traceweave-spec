@@ -1,0 +1,23 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "change": "The filter lines are not sorted by raw bytes.",
+  "description": "The filter lines are not sorted by raw bytes. The manifest hashes to its subject and names the right commit.",
+  "design": "§1.2 path filter; §2.4 step 6.5; review finding 3",
+  "expected": {
+    "ciIdentity": "ci-manifest-mismatch",
+    "reportVersion": "traceweave-ci-signing-report-draft-1"
+  },
+  "inputs": {
+    "artifacts": {},
+    "binding": "cases/negative/manifest-filter-lines-unsorted.binding.json",
+    "bundle": "records/invalid/manifest-filter-lines-unsorted.bundle.json",
+    "manifests": {
+      "git-tree-manifest": "records/invalid/manifest-filter-lines-unsorted.git-tree-manifest"
+    },
+    "policy": "policies/commit.json",
+    "producerJwks": null,
+    "repository": null,
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

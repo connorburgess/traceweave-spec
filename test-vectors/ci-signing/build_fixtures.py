@@ -805,7 +805,8 @@ def main(argv):
     # ================================================================ negatives
     def neg(name, code, description, *, design, change, token=None, cl=None, hdr_bytes=None, policy_rel=p_commit,
             bundle_bytes=b_commit, bundle_rel=bundle_commit, st=st_commit, pub=pub_commit, sig=sig_commit,
-            binding_bytes=None, manifests=None, artifacts=None, producer=None, time_evidence=None, key=issuer, **jwsopts):
+            binding_bytes=None, manifests=None, artifacts=None, producer=None, time_evidence=None, key=issuer,
+            repository=True, **jwsopts):
         if binding_bytes is None:
             if token is None:
                 cl = cl if cl is not None else claims(sha=c1, aud=audience(sig))
@@ -813,7 +814,7 @@ def main(argv):
             binding_bytes = binding(bundle_bytes, st, pub, token)
         case("negative", name, description, bundle_rel=bundle_rel, binding_bytes=binding_bytes, policy_rel=policy_rel,
              manifests=commit_manifests if manifests is None else manifests, artifacts=artifacts, producer=producer,
-             time_evidence=time_evidence, expected=refused(code), design=design, change=change)
+             time_evidence=time_evidence, expected=refused(code), design=design, change=change, repository=repository)
 
     good_binding = binding(b_commit, st_commit, pub_commit, token_commit)
 
@@ -1119,6 +1120,76 @@ def main(argv):
     wrong_manifest("manifest-filtered-entry-omitted", "A filtered manifest whose recorded filter covers README.md but which leaves README.md out.",
                    "README.md record dropped under filter README.md", "§1.2 path filter; §2.4 step 6",
                    tree_manifest(tree1, c1, t1, filters=filters, drop_paths=(b"README.md",)))
+
+    # Review finding 3: one negative per rule that no earlier case tested.
+    # (a)-(c) release-manifest records: each manifest hashes to its subject and names the right commit and tag
+    def raw_release_manifest(records):
+        out = [f"traceweave-release-manifest-v1\ntag v1.2.1\ncommit {c2}\n\n".encode()]
+        for subject, digest, length, asset, asset_label in records:
+            out.append(b"%s %s %d\x00%s\x00%s\x00" % (subject.encode(), digest.encode(), length, asset.encode(), asset_label.encode()))
+        return b"".join(out)
+
+    true_records = [(label(n), sha256(c), len(c), n, lab) for n, lab, c in sorted(assets, key=lambda a: label(a[0]).encode())]
+
+    def bad_release(name, description, change, records):
+        rm = raw_release_manifest(records)
+        st_r = statement(rel_subjects + [("release-manifest", rm)], "release-artifact", name)
+        b_r, sig_r, pub_r = bundle(st_r, name)
+        neg(name, "ci-manifest-mismatch", description, design="§1.3; §2.4 step 6.4; review finding 3", change=change,
+            cl=claims(sha=c2, aud=audience(sig_r), ref="refs/tags/v1.2.1", event="push", workflow=RELEASE_WORKFLOW,
+                      job_workflow=f"{REUSABLE_WORKFLOW}@refs/tags/v1", job_sha=REUSABLE_SHA, run_id="7000000003"),
+            policy_rel=p_release, bundle_bytes=b_r, bundle_rel=emit(f"records/invalid/{name}.bundle.json", b_r),
+            st=st_r, pub=pub_r, sig=sig_r,
+            manifests={"release-manifest": emit(f"records/invalid/{name}.release-manifest", rm)}, artifacts=release_artifacts)
+
+    renamed = [r if i else (r[0], r[1], r[2], "Other-Archive-Name.tar.gz", r[4]) for i, r in enumerate(true_records)]
+    bad_release("release-record-name-not-asset-label", "A release record's subject name is not the label of its asset name (Other-Archive-Name.tar.gz labels as other-archive-name.tar.gz).",
+                "first record's asset name changed, subject name kept", renamed)
+    longer = [r if i else (r[0], r[1], r[2] + 1, r[3], r[4]) for i, r in enumerate(true_records)]
+    bad_release("release-record-length-mismatch", "A release record's length is one more than the supplied artifact's bytes; its digest is right.",
+                "first record's length + 1", longer)
+    bad_release("release-records-missing-artifact", "The release records leave out one artifact subject (the checksums file).",
+                "checksums record dropped", [r for r in true_records if r[0] != label(assets[1][0])])
+    extra = sorted(true_records + [("zz-extra.bin", sha256(b"TEST-ONLY extra"), 15, "zz-extra.bin", "")], key=lambda r: r[0].encode())
+    bad_release("release-records-extra-artifact", "The release records name one artifact that is not a subject.",
+                "an extra zz-extra.bin record", extra)
+
+    # (d) and (e) policy keys: keySha256 is recomputed for the changed key, so only the rule under test fails
+    for name, exponent, why in (("policy-exponent-even", 65536, "an even public exponent"), ("policy-exponent-below-3", 1, "a public exponent of 1")):
+        changed = {"n": issuer["n"], "e": exponent}
+        bad_policy(name, name[len("policy-"):], f"The pinned key has {why}; e must be odd and at least 3.",
+                   policy([jwk_entry(kid, changed)]), "§2.4 policy rules; review finding 3", f"jwks[0].e is {exponent}")
+    bad_policy("policy-observed-to-before-from", "observed-to-before-from", "observedTo is before observedFrom.",
+               policy([jwk_entry(kid, issuer, observed_from="2026-12-31T00:00:00Z", observed_to="2026-12-01T00:00:00Z")]),
+               "§2.4 policy rules; review finding 3", "observedFrom 2026-12-31, observedTo 2026-12-01")
+
+    # (f) malformed filter headers. No clone is supplied, so only the manifest reader can refuse them.
+    full_filtered = tree_manifest(tree1, c1, t1, filters=filters)
+    head, _, body = full_filtered.partition(b"\n\n")
+    for name, new_head, description in (
+        ("manifest-filter-lines-unsorted", head.replace(b"filter README.md\nfilter src/", b"filter src/\nfilter README.md"),
+         "The filter lines are not sorted by raw bytes."),
+        ("manifest-filter-line-duplicate", head.replace(b"filter src/\n", b"filter src/\nfilter src/\n"),
+         "A filter line is repeated."),
+        ("manifest-filtered-without-filter", head.split(b"\nfilter ", 1)[0],
+         "paths filtered with no filter line."),
+    ):
+        assert new_head != head
+        bad = new_head + b"\n\n" + body
+        st_f = statement([("git-tree-manifest", bad)], "git-tree-manifest", name)
+        b_f, sig_f, pub_f = bundle(st_f, name)
+        neg(name, "ci-manifest-mismatch", description + " The manifest hashes to its subject and names the right commit.",
+            design="§1.2 path filter; §2.4 step 6.5; review finding 3", change=description, bundle_bytes=b_f,
+            bundle_rel=emit(f"records/invalid/{name}.bundle.json", b_f), st=st_f, pub=pub_f, sig=sig_f,
+            manifests={"git-tree-manifest": emit(f"records/invalid/{name}.git-tree-manifest", bad)}, repository=False)
+
+    # (g) a clone-only rebuild: no manifest bytes, and the signed subject is not what the clone gives
+    wrong = tree_manifest(tree1, c1, t1, follow_links=True)
+    st_g = statement([("git-tree-manifest", wrong)], "git-tree-manifest", "clone-only-rebuild-not-subject")
+    b_g, sig_g, pub_g = bundle(st_g, "clone-only-rebuild-not-subject")
+    neg("clone-only-rebuild-not-subject", "subject-mismatch", "Only a clone is supplied. The signed subject is a manifest that followed a symlink, so the rebuilt manifest does not hash to it.",
+        design="§2.4 step 6.5; review finding 3", change="no manifest bytes; subject is the symlink-followed manifest", bundle_bytes=b_g,
+        bundle_rel=emit("records/invalid/clone-only-rebuild-not-subject.bundle.json", b_g), st=st_g, pub=pub_g, sig=sig_g, manifests={})
 
     # subject-mismatch (draft-5 step 6, reused by §2.4 step 6)
     neg("manifest-bytes-not-subject", "subject-mismatch", "The supplied manifest is commit two's, which does not hash to the signed subject.",
