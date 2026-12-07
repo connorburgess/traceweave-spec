@@ -258,7 +258,7 @@ The binding is not signed. Everything in it is either a digest the verifier reco
 - **That the workflow was benign.** Every step in the job could request a token with any audience, so the binding shows "something running in this job", not "this action, unmodified" (§4).
 - **That a time is independently proved.** `iat` is a single source, GitHub's, and is not RFC 3161 or OpenTimestamps evidence. By default it is reported as `issuerAssertedNotAfter` and **not counted** toward the draft-5 quorum (§6.4). Whether a policy may list GitHub's issuer as a time root in its own independence group is owner question Q3.
 
-**Proposed rendering lines,** added to the §11 allow-list only after a non-author reads them (CI.6):
+**Proposed rendering lines,** added to the §11 allow-list after a non-author review (CI.6, met 2026-12-07; now in [registration-record.md](../../spec/registration-record.md) §11):
 - `CI identity: workflow <workflow_ref> in repository <repository> (id <repository_id>), event <event_name>, ref <ref>, commit <sha>, run <run_id> attempt <run_attempt>.`
 - `GitHub says it issued the token naming this signature at <iat>. That is GitHub's clock alone, not independent time evidence.`
 - A required fixed sentence: `A CI identity names a workflow run, not a person who wrote the content; a signing time is not a creation time.`
