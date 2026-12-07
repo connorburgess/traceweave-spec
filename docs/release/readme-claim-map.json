@@ -1,5 +1,5 @@
 {
-  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The consumer-facing README rewrite of 2026-12-07 changed the inventory and exclusions; that new inventory needs non-author re-review before it carries the M5.2 approval.",
+  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The consumer-facing README rewrite of 2026-12-07 changed the inventory and exclusions; the 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07.",
   "exclusionRules": [
     "heading",
     "link-only",
@@ -7,7 +7,7 @@
     "picture",
     "table-header"
   ],
-  "approval": "Pending: non-author re-review of the 2026-12-07 README rewrite inventory and exclusions. Earlier approval history (exact commit 07c98cad440e3797d0ddc0c4b8c2bfb06a36dbd7; research/reviews/m5-readiness-e7e7149-review.md, research/reviews/m5-readiness-07c98ca-review.md and later count/status reconciliations) covers the previous inventory only.",
+  "approval": "Approved 2026-12-07 by non-author review of the 74-unit inventory and 50 excluded source lines at exact commit 13fcd94 (research/reviews/readme-claim-map-review-20261207.md; first pass at 6856355 not approved, findings F1-F3 fixed in 13fcd94). Earlier approval history (exact commit 07c98cad440e3797d0ddc0c4b8c2bfb06a36dbd7; research/reviews/m5-readiness-e7e7149-review.md, research/reviews/m5-readiness-07c98ca-review.md and later count/status reconciliations) covers the previous inventory only.",
   "excluded": [
     {
       "line": 1,
