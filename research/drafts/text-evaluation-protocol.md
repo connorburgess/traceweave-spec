@@ -76,22 +76,22 @@ A case is **detected** (primary) when it is a hit in `exact` or `folded`; `skele
 
 ## 2. Order of work
 
-Each step is a commit (spec repository `[S]` or implementation repository `[I]`). Gate IDs in brackets.
+Each step is a commit in the spec repository (`S`) or implementation repository (`I`). Gate IDs in brackets.
 
-| Step | Content | Needs |
-| --- | --- | --- |
-| 0 | This draft reviewed by a non-author; owner decisions `OD-TXT-1`–`OD-TXT-8` recorded in §14; **selection-rules digest filled in** (§3 and §4 frozen); candidate corpus manifest proposal prepared without downloading corpus prose | owner [TXT.0] |
-| 1 | Operational false-alarm budget `p/q` recorded in the spec repository (`OD-TXT-2`) | owner |
-| 2 | Acquisition approved for the default open/public-domain prose manifest (and separately, if ever requested, PAN-PC-10 under `TXT.5`) | owner [TXT.5 if PAN] |
-| 3 | Acquisition: pinned fetch of approved manifest entries into `TRACEWEAVE_EVAL_DIR`; fail-closed licence/checksum recheck; content eligibility and cross-group deduplication (§3.5, §4.1). **Not while higher-priority M3 / TS.4 jobs are running** | steps 0–2 |
-| 4 | Final group assignment and split file `eval/txt0/splits.tsv` + digest committed | step 3 |
-| 5 | Fold-S outcome count and timing pilot (§5.4); pre-declared grid rule applied; run budget fixed | step 4 |
-| 6 | Harness rulings recorded (if any, keeping selection-rules digest unchanged); **protocol digest filled in** (this file frozen); then tuning on fold S / fold E only | steps 1, 5 |
-| 7 | Freeze file `eval/txt0/freeze.json`, `eval/txt0/tuning-table.json` and alarm-audit assignment committed together (§8, §12a) | step 6 |
-| 8 | Held-out positive cases generated; held-out extraction, comparison and metrics | step 7 |
-| 9 | Held-out report and counts committed (`eval/txt0/results/heldout/`, the "first held-out result commit") | step 8 [TXT.6] |
-| 10 | Independent rerun from clean clone (§13) | step 9 |
-| 11 | Verdict computed by script (§12); alarm audit labelled afterwards (§12a) | steps 1, 9 |
+| Step | Repo | Content | Needs |
+| --- | --- | --- | --- |
+| 0 | S | This draft reviewed by a non-author; owner decisions `OD-TXT-1`–`OD-TXT-8` recorded in §14; **selection-rules digest filled in** (§3 and §4 frozen); candidate corpus manifest proposal prepared without downloading corpus prose | owner [TXT.0] |
+| 1 | S | Operational false-alarm budget `p/q` recorded in the spec repository (`OD-TXT-2`) | owner |
+| 2 | S | Acquisition approved for the default open/public-domain prose manifest (and separately, if ever requested, PAN-PC-10 under `TXT.5`) | owner [TXT.5 if PAN] |
+| 3 | I | Acquisition: pinned fetch of approved manifest entries into `TRACEWEAVE_EVAL_DIR`; fail-closed licence/checksum recheck; content eligibility and cross-group deduplication (§3.5, §4.1). **Not while higher-priority M3 / TS.4 jobs are running** | steps 0–2 |
+| 4 | I | Final group assignment and split file `eval/txt0/splits.tsv` + digest committed | step 3 |
+| 5 | I | Fold-S outcome count and timing pilot (§5.4); pre-declared grid rule applied; run budget fixed | step 4 |
+| 6 | S+I | Harness rulings recorded (if any, keeping selection-rules digest unchanged); **protocol digest filled in** (this file frozen); then tuning on fold S / fold E only | steps 1, 5 |
+| 7 | I | Freeze file `eval/txt0/freeze.json`, `eval/txt0/tuning-table.json` and alarm-audit assignment committed together (§8, §12a) | step 6 |
+| 8 | I | Held-out positive cases generated; held-out extraction, comparison and metrics | step 7 |
+| 9 | I | Held-out report and counts committed (`eval/txt0/results/heldout/`, the "first held-out result commit") | step 8 [TXT.6] |
+| 10 | I | Independent rerun from clean clone (§13) | step 9 |
+| 11 | S+I | Verdict computed by script (§12); alarm audit labelled afterwards (§12a) | steps 1, 9 |
 
 **Two-stage freeze.**
 - **Step 0 freezes §3 and §4** via the selection-rules digest. No later revision may change §3 or §4 without minting a new selection-rules version, recomputing the manifest, and renewing acquisition approval.
@@ -118,14 +118,15 @@ This protocol strictly separates two corpus tracks so that open, reproducibly li
 
 When the owner approves corpus preparation (step 0), a committed **pool snapshot** and **walk record** select documents mechanically without hand-picking:
 1. **Pool snapshot:** a deterministic list of candidate works/documents from the approved source families, each carrying: `sourceFamily`, `sourceUrl`, `pinnedRevisionOrChecksum` (commit SHA, release tag + archive SHA-256, or immutable content digest), `authorId`, `workId`, `genre`, `language` (BCP-47 tag; default `en`, with optional non-Latin/CJK diagnostic slice if approved), and `licenceId`.
-2. **Order:** sort candidate groups by `SHA-256("traceweave-txt0-select-v1\n" || lowercase(groupId))` ascending.
-3. **Walk:** visit groups in order, applying the first failing rule:
+2. **Order:** sort candidate groups by `SHA-256("traceweave-txt0-select-v1\n" || groupId)` ascending, where `groupId` is canonical lowercase (§4.1). Within a group containing multiple candidate documents, visit documents in bytewise-ascending `(workId, docId)` order.
+3. **Walk:** visit groups in order and each group's candidate documents in `(workId, docId)` order, applying the first failing rule to each document:
    - excluded source or development-exposed origin (§3.5) → `excluded-source`;
    - missing or disallowed licence (§3.3) → `licence-missing` / `licence-unclassified` / `licence-not-allowed`;
    - unresolvable pinned revision or checksum → `revision-unresolved`;
    - document fails byte-size or content eligibility (§3.4) → `oversize` / `invalid-utf8` / `nul` / `under-16-tokens`;
    - acquisition-time duplicate or cross-group leak (§4.1) → `duplicate-bytes` / `duplicate-token-stream`;
    - otherwise `accepted`.
+   A failing document rejects only that document; the group is rejected (and replaced under §4.3) only if fewer than the target number of eligible documents per group remain (at least `1` under `OD-TXT-2` option (a)).
 4. **Target scale (proposed, subject to `OD-TXT-2`):** `48` distinct author/work groups (`24` tuning: `12` fold S + `12` fold E; `24` held-out), with `1` primary document per group (yielding `24 × 23 / 2 = 276` unordered cross-group held-out negative searches, and `12` truly independent disjoint group pairs), or `2` documents per group (`48` held-out documents, `1,104` cross-group pairs, with group-clustered bounds in §11). Exact scale is chosen at `OD-TXT-2`.
 
 ### 3.3 Licence verification (fail closed)
@@ -145,7 +146,7 @@ Every candidate document MUST satisfy:
 **Eligibility cannot hide alarms.** As in M3 §3.4:
 - the extractor commit used at acquisition (`acquisitionLexingCommit` in `eval/txt0/acquisition.json`) MUST equal the lexing commit frozen in `eval/txt0/freeze.json` (§8);
 - excluded documents are counted per source family and per reason (`oversize`, `lex-error`, `under-16-tokens`, `duplicate-bytes`, `duplicate-token-stream`, `path-unsafe`, `path-case-collision`) in `counts.json` and beside the verdict;
-- **exclusion bound:** if, over the held-out split, `lex-error` plus `under-16-tokens` exclusions exceed **5%** of documents passing the path and size rules, or exceed **25%** in any single source family, the verdict script exits `2` (`error`, no verdict).
+- **exclusion bound (exact integer arithmetic):** let `passed` be the count of held-out documents passing the path and size rules, and `passed_f` the count for held-out source family `f`. If `passed == 0`, or `(lex_error + under_16) × 20 > passed` (> 5% over the held-out split), or for any held-out source family `f`, `passed_f == 0` or `(lex_error_f + under_16_f) × 4 > passed_f` (> 25%), the verdict script exits `2` (`error`, no verdict).
 
 ### 3.5 Exclusions and storage
 
@@ -159,9 +160,9 @@ Every candidate document MUST satisfy:
 
 Prose corpora suffer from severe cross-split leakage when multiple chapters, editions, anthologies, or same-author works land on opposite sides of a split. This protocol enforces three mechanical guards at acquisition:
 
-1. **Group definition (`groupId`).** Every document is assigned a canonical `groupId` derived from its normalized primary author identifier (`author:<canonical-author>`) or, for anonymous/collective/institutional works, its canonical work-family and source origin (`work:<source-family>:<work-family>`). All chapters, editions, excerpts, and distinct works by the same author share **one `groupId`** and therefore lie strictly in the same split (`tuning` or `held-out`). A `same-author-different-work` diagnostic control (§7) pairs two distinct works *inside* the same held-out group without ever leaking across splits.
-2. **Cross-group exact-byte deduplication (`duplicate-bytes`).** A candidate document *X* of at least `512` bytes whose SHA-256 equals that of any already-accepted document *Y* in another group is rejected (later in walk order rejected; earlier kept). Within a single group, duplicate SHA-256 files keep only the bytewise-first path (since catalogues forbid duplicate `sha256`), and dropped paths are counted.
-3. **Cross-group exact folded-token-stream deduplication (`duplicate-token-stream`).** For every eligible document with at least `32` tokens, compute its **folded-token-stream digest**:
+1. **Group definition (`groupId`).** Every document is assigned a canonical lowercase `groupId` derived from its normalized primary author identifier (`author:<canonical-author>`) or, for anonymous/collective/institutional works, its canonical work-family and source origin (`work:<source-family>:<work-family>`). All chapters, editions, excerpts, and distinct works by the same author share **one `groupId`** and therefore lie strictly in the same split (`tuning` or `held-out`). A `same-author-different-work` diagnostic control (§7) pairs two distinct works *inside* the same held-out group without ever leaking across splits.
+2. **Cross-group exact-byte deduplication (`duplicate-bytes`).** Every eligible candidate document *X* whose SHA-256 equals that of any already-accepted document *Y* in another group is rejected (later in walk order rejected; earlier kept). Within a single group, duplicate SHA-256 files keep only the bytewise-first `(workId, docId)` (since catalogues forbid duplicate `sha256`), and dropped paths are counted.
+3. **Cross-group exact folded-token-stream deduplication (`duplicate-token-stream`).** For every eligible document (≥ `16` tokens, matching the §3.4 eligibility floor), compute its **folded-token-stream digest**:
    ```
    SHA-256( LP("word") || LP(folded_value_0) || LP("word") || LP(folded_value_1) || ... )
    ```
@@ -184,12 +185,12 @@ split TAB groupId TAB workId TAB docId TAB sourceFamily TAB pinnedRevisionOrChec
 ```
 Its SHA-256 is the **split digest**. A verifier script recomputes it and asserts strict disjointness of `groupId` between `held-out`, `fold-S` and `fold-E`.
 
-## 5. Tuning (tuning split only)
+## 5. Tuning
 
 ### 5.1 Suppression catalogue construction (fold S only)
 
 For a suppression threshold *T* (`none`, `2`, `3`, `5`), a hash in channel `c` ∈ `{exact, folded, skeleton}` is **frequent** when it appears among the fingerprints of eligible documents from at least *T* distinct **fold-S groups**.
-- For each frequent hash, take its first occurrence in `(groupId, docId, position)` order and slice the k-gram's exact UTF-8 byte span `[start, end)` from that fold-S document into a **snippet artifact**.
+- For each frequent hash, take its first occurrence in `(groupId, docId, position)` order and slice the k-gram's exact UTF-8 byte span `[tokens[pos].start, tokens[pos + k - 1].end)` from that fold-S document into a **snippet artifact**.
 - Extract the snippet with `text-plain` at the same `(k, window)`; keep it if its fingerprints in channel `c` contain the target hash. (In `text-plain`, `W`/`C` k-gram spans have no syntax-delimiter errors, so snippet extraction is expected to succeed cleanly.)
 - **Whole-file fallback (M3 Ruling A26):** if a snippet fails to reproduce the frequent hash (for example due to edge-case boundary interaction), add the whole fold-S document of its first occurrence once to the suppression catalogue. Collateral-hash counts (frequent hashes, kept snippets, fallback documents, collateral hashes per channel) are reported in the tuning table, in `freeze.json`, and beside the verdict.
 - **Empty catalogues:** if no hash is frequent at threshold *T*, that *T* acts as `none` (recorded as `empty`), and ties prefer `none`.
@@ -215,7 +216,7 @@ Fixed in advance; `192` configurations (`288` if the §5.4 pre-declared fold-S g
 
 On fold E, generate positive cases (§6, namespace `tuning`) and run all unordered cross-group fold-E negative searches. For each configuration compute:
 - `a = A_E / N_E` (primary false alarms per unordered fold-E negative search, §1);
-- `r` = unweighted mean, over `(transformation, bucket)` cells with at least `10` generated cases, of `detected / generated` (or `0` if no cell has `≥ 10` cases).
+- `r` = unweighted mean, over `(transformation, bucket)` cells with at least `10` generated cases, of `detected / generated` (or `0` if no cell has `≥ 10` cases). Under `OD-TXT-3` (a) (primary alarm modes `exact ∪ folded`), `confusable-homoglyph` is a `skeleton`-only diagnostic cell and is **excluded** from `r` (reported separately in `tuning-table.json`); under `OD-TXT-3` (b) (primary modes `exact ∪ folded ∪ skeleton`), primary `detected` widens to `exact ∪ folded ∪ skeleton` and `confusable-homoglyph` enters `r`.
 
 Selection (exact integer arithmetic for the margin):
 1. **Eligible configurations:** `A_E × (2 × q) ≤ N_E × p` (half the pre-registered budget `p/q`, as a tuning-to-held-out drift margin).
@@ -231,7 +232,7 @@ The full per-configuration table `eval/txt0/tuning-table.json` is committed in t
 - **Run budget and grid reduction:** if estimated tuning wall time (including both Go and Rust CLIs and 1-in-50 direct checks) exceeds **24 hours**, shrink the grid deterministically before any fold-E outcome is computed by dropping, in order: `window = 16`, then `k = 8`, then `k = 12`, then `window = 8` (retaining both ends `k = 5` and `k = 16`). If still over 24 hours, refuse (exit `2`).
 - **Disk and free-space margin:** every stage refuses to start (exit `2`) with less than `TRACEWEAVE_EVAL_MIN_FREE_GB` free on the corpus volume (default **20 GB**, operator minimum **10 GB**, recorded in `identity.json`), rechecked every 50 child processes.
 - **Memory watchdog:** sample RSS of the harness and all child processes at least once per second; kill and abort (exit `2`) if total RSS exceeds **75%** of physical memory.
-- **Abort rules:** tuning or held-out execution aborts with exit `2`, `status: "aborted"` in `run.json`/`identity.json`, and **no verdict** if: wall time exceeds **3×** the recorded pilot estimate; the memory watchdog fires; free disk falls below margin; or any seed-sharing, pair-caching, pair-completeness, or Go/Rust byte-equality check fails. Resuming an aborted held-out run requires a new protocol version.
+- **Abort rules:** tuning or held-out execution aborts with exit `2`, `status: "aborted"` in `run.json`/`identity.json`, and **no verdict** if: wall time exceeds **3×** the recorded pilot estimate; the memory watchdog fires; free disk falls below margin; or any seed-sharing, pair-caching, or pair-completeness check fails. A Go/Rust byte-equality mismatch stops execution immediately with exit `1` (`status: "diverged"` in `run.json`/`identity.json`, **no verdict**), distinct from exit `2` aborts (§8, §12). Resuming an aborted or diverged held-out run requires a new protocol version.
 
 ## 6. Positive set (prose transformation ladder)
 
@@ -240,11 +241,10 @@ All case generation is **purely deterministic and mechanical**, using only UTF-8
 ### 6.1 Unit definitions and length buckets
 
 Let `tokens` be the `text-plain` exact token stream of a document (`class = "word"`, half-open UTF-8 byte spans `[start, end)`).
-- **Paragraph boundary:** any blank-line separator matching `\r?\n[ \t]*\r?\n` in raw bytes, plus start-of-file (`0`) and end-of-file (`len(bytes)`).
-- **Paragraph unit:** the contiguous bytes between two adjacent paragraph boundaries that contain at least one `text-plain` token.
-- **Sentence/clause boundary (for excerpt extraction):** the end of any token immediately followed by `.`, `!`, `?`, `;` or a paragraph boundary, or any token boundary when cutting an exact-bucket passage.
-- **Excerpt unit:** for a target length bucket `[lo, hi]`, any contiguous token run `[i, j]` (`lo ≤ j − i + 1 ≤ hi`) whose byte slice is `[tokens[i].start, tokens[j].end)`, preferring runs that begin at a paragraph or sentence start; if none exists in a file for that bucket, any token run starting at token `i` with `lo ≤ count ≤ hi`.
-- **Document unit:** the entire eligible document.
+- **Paragraph boundary (structural):** any blank-line separator matching `\r?\n[ \t]*\r?\n` in raw bytes, plus start-of-file (`0`) and end-of-file (`len(bytes)`). A **paragraph** is the contiguous bytes between two adjacent paragraph boundaries that contain at least one `text-plain` token; paragraphs are structural building blocks (used for host insertion boundaries and `paragraph-reorder`), not a separate sampled `unitKind`.
+- **Sentence/clause end (structural):** any token index `j` immediately followed (before the next token, or at EOF) by `.`, `!`, `?`, `;` or a paragraph boundary.
+- **Sampled `unitKind` 1 — `excerpt` (buckets `B0`–`B6`):** for a document and target bucket `[lo, hi]`, enumerate all contiguous token runs `[i, j]` (`lo ≤ j − i + 1 ≤ hi`) whose byte slice is `[tokens[i].start, tokens[j].end)` where token `i` begins at a paragraph boundary or immediately after a sentence/clause end; if no such run exists in the document for `[lo, hi]`, fall back to all contiguous token runs `[i, j]` with exact length `j − i + 1 = lo`. Sort candidates bytewise by `(docId, start, end)`.
+- **Sampled `unitKind` 2 — `document`:** the entire eligible document, bucketed by its exact token count after selection (primarily `B7`, plus any smaller whole documents).
 
 **Length buckets** (source-side `exact` token count, fixed independently of `k` and `window`):
 
@@ -253,7 +253,7 @@ Let `tokens` be the `text-plain` exact token stream of a document (`class = "wor
 | Tokens | `8–14` | `15–31` | `32–63` | `64–127` | `128–255` | `256–511` | `512–1,023` | `≥ 1,024` |
 | Orientation | below shipped `k+w−1 = 15` | at/just above `15` | short passage | short paragraph | long paragraph | multi-paragraph | section | long/whole doc |
 
-**Targets:** `30` units per `(unitKind, bucket)` cell (at most `3` units per source group per cell; no repeated `(sourceDoc, start, end)` within a cell). Cells that cannot reach `30` report their actual count without relaxing eligibility.
+**Targets:** `30` units per `(excerpt, B0..B6)` cell and `30` `document` units overall (bucketed after selection), with at most `3` units per source group per cell and no repeated `(sourceDoc, start, end)` within a cell. Cells that cannot reach `30` report their actual count without relaxing eligibility.
 
 ### 6.2 Deterministic choice
 
@@ -261,22 +261,24 @@ Every choice uses:
 ```
 u(id, j) = uint64be(SHA-256("tw-txt0-gen-v1|" || namespace || "|" || id || "|" || decimal j)[0:8])
 ```
-selecting item `u mod n` from a bytewise-sorted candidate list, with `namespace` ∈ `{tuning, held-out}`. Each sampled unit is transformed by every applicable transformation in §6.3 (a paired design, §11) and inserted at a paragraph boundary of a different-group same-split host document, bounded by `\n\n` before and after.
+selecting item `u mod n` from a bytewise-sorted candidate list, with `namespace` ∈ `{tuning, held-out}`. For each sampled `excerpt` unit, the host document is chosen from different-group same-split eligible documents having at least `5×` the excerpt's token count (falling back to the largest available different-group host document if none reaches `5×`, with the host/excerpt token ratio recorded in `cases.jsonl`). Each sampled unit is transformed by every applicable transformation in §6.3 on that **same** chosen host document and paragraph boundary (a strict paired design, §11), bounded by `\n\n` before and after.
 
 ### 6.3 Prose transformation ladder
 
+In the table below, `all` means every sampled unit (`excerpt` `B0`–`B6` and `document`). `multi-paragraph (B4–B7)` filters sampled `excerpt`/`document` units in `B4`–`B7` that contain `≥ 2` paragraphs (not a separate `unitKind`).
+
 | ID | Applies to | Mechanical definition | Expected primary channel / behaviour |
 | --- | --- | --- | --- |
-| `verbatim` | excerpt (`B0`–`B6`), document (`B7`) | Unit bytes unchanged, inserted at host paragraph boundary (`\n\n` delimiters) | `exact`, `folded`, `skeleton` match (above locality) |
-| `whitespace-rewrap` | all | Replace every run of whitespace (`S` characters matching Unicode `White_Space`) between tokens with single spaces, hard-wrap lines at column `60` using `\r\n`, and double every 5th inter-word space. Token stream identical | `exact`, `folded`, `skeleton` identical hashes to `verbatim` |
-| `punct-unicode-nfkc` | all | Deterministic Unicode/punctuation edits: replace ASCII `"` with alternating `“`/`”`, ASCII `'` with `’`, `--` with `—`; replace `fi`/`fl` with `ﬁ`/`ﬂ` (`U+FB01`/`U+FB02`); toggle ASCII uppercase on every 4th word; convert NFC accented Latin letters to NFD; insert `U+200B` (ZWSP) after the first code point of every 10th word of length ≥ 4 | Breaks `exact`; `folded` and `skeleton` remain invariant ([profiles/text.md §8](../../profiles/text.md#8-channels-and-the-fold)) |
-| `confusable-homoglyph` | excerpt (`B1`–`B5`) | Replace ASCII `a, c, e, o, p` with pinned UTS #39 Cyrillic confusables `а, с, е, о, р` in every 3rd word | Breaks `exact` and `folded`; diagnostic test of `skeleton` recovery |
-| `boilerplate-affix` | excerpt (`B1`–`B6`), document (`B7`) | Prepend a fixed 40-token public-domain archive header and append a fixed 40-token colophon around the inserted unit (header/colophon bytes committed in protocol harness, excluded from ground-truth span) | Tests span localization accuracy and suppression interaction without widening ground-truth spans |
-| `excerpt-extract` | excerpt (`B0`–`B6`) | Contiguous source excerpt embedded in a different-group host document of at least `5×` the excerpt's token count (if available; host/excerpt ratio recorded) | Measures directional fragment containment vs whole-document similarity (M2.5 / UC-8) |
-| `paragraph-reorder` | multi-paragraph (`B4`–`B7`) | Split unit at paragraph boundaries; reverse paragraph order. Ground truth: one `{source, candidate}` segment per moved paragraph. Units with `< 2` paragraphs are `not-applicable` | Tests multi-region localization and gap merging across reordered paragraphs |
-| `lexical-sub` | excerpt (`B1`–`B6`) | Deterministic light lexical substitution using a fixed, version-pinned, committed plain-English synonym table (e.g., `1-in-12` eligible content words replaced by a fixed single-word synonym; table SHA-256 frozen in `freeze.json`, `OD-TXT-7`). No LLM or stemmer | Stress-tests k-gram survival under light lexical editing near the locality threshold |
-| `ocr-typo-noise` | excerpt (`B1`–`B6`) | Deterministic OCR-like character corruption applied to `1-in-20` words of length ≥ 4 (seeded by `u()`): apply first matching OCR pair (`m`↔`rn`, `l`↔`1`, `O`↔`0`, `cl`↔`d`, `ri`↔`n`), else transpose adjacent middle characters | Stress-tests k-gram survival under real-world scan/OCR noise |
-| `compound` | excerpt (`B1`–`B6`) | Chained `whitespace-rewrap` → `punct-unicode-nfkc` → `boilerplate-affix` (plus `paragraph-reorder` when ≥ 2 paragraphs) | Combined non-lexical prose pipeline |
+| `verbatim` | `all` | Unit bytes unchanged, inserted at host paragraph boundary (`\n\n` delimiters) | `exact`, `folded`, `skeleton` match (above locality) |
+| `whitespace-rewrap` | `all` | Split unit on paragraph boundaries (`\r?\n[ \t]*\r?\n`), preserving `\n\n` between paragraphs. Within each paragraph: (1) strip leading/trailing `White_Space` and collapse every internal `White_Space` run to one ASCII space (`0x20`); (2) double the space immediately after every 5th token (0-based token indices `4, 9, 14, …` within the paragraph); (3) greedy left-to-right line-wrap at column `60` measured in Unicode scalar values (a non-whitespace run `> 60` scalar values stays intact on its own line), joining wrapped lines with `\r\n`. Token stream identical | `exact`, `folded`, `skeleton` identical hashes to `verbatim`; preserves paragraph boundaries |
+| `punct-unicode-nfkc` | `all` | Deterministic edits with 0-based indexing: replace ASCII `"` alternating `“` (even occurrence `0, 2, …`) and `”` (odd `1, 3, …`), every ASCII `'` with `’`, every `--` with `—`; replace lowercase ASCII `fi`/`fl` left-to-right non-overlapping with `ﬁ`/`ﬂ` (`U+FB01`/`U+FB02`); toggle ASCII case (`a–z` ↔ `A–Z`) on every 4th token (0-based token indices `3, 7, 11, …`); convert precomposed Latin-1/Latin-Extended NFC code points to NFD; insert `U+200B` (ZWSP) after the first Unicode scalar value of every 10th token (0-based token indices `9, 19, 29, …`) whose length is `≥ 4` scalar values (skip if `< 4`) | Breaks `exact`; `folded` and `skeleton` remain invariant ([profiles/text.md §8](../../profiles/text.md#8-channels-and-the-fold)) |
+| `confusable-homoglyph` | `excerpt` (`B1`–`B5`) | On every 3rd token (0-based token indices `2, 5, 8, …`), replace lowercase ASCII `a, c, e, o, p` with Cyrillic `а, с, е, о, р` (`U+0430, U+0441, U+0435, U+043E, U+0440`) and uppercase ASCII `A, C, E, O, P` with Cyrillic `А, С, Е, О, Р` (`U+0410, U+0421, U+0415, U+041E, U+0420`) | Breaks `exact` and `folded`; diagnostic test of `skeleton` recovery (excluded from §5.3 `r` under `OD-TXT-3` (a)) |
+| `boilerplate-affix` | `excerpt` (`B1`–`B6`), `document` | Wrap the unit as `header + "\n\n" + unit + "\n\n" + colophon` using a fixed, committed 40-token public-domain archive header and 40-token colophon; ground-truth candidate span covers only `unit` | Tests span localization accuracy and suppression interaction without widening ground-truth spans |
+| `excerpt-extract` | `excerpt` (`B0`–`B6`) | Paired view of `verbatim` on the §6.2 host document whenever `hostTokens ≥ 5 × excerptTokens` (marked `not-applicable` if the selected host is `< 5×`; never swaps hosts) | Measures directional fragment containment vs whole-document similarity (M2.5 / UC-8) |
+| `paragraph-reorder` | `multi-paragraph` (`B4`–`B7`) | Split unit on `\r?\n[ \t]*\r?\n`, reverse the paragraph list, and join with `\n\n`. Ground truth: one `{source, candidate}` segment per moved paragraph. Units with `< 2` paragraphs are `not-applicable` | Tests multi-region localization and gap merging across reordered paragraphs |
+| `lexical-sub` | `excerpt` (`B1`–`B6`) | Scan tokens left-to-right; among tokens whose `folded` value is a key in the committed, SHA-256-pinned synonym table (`OD-TXT-7`), replace every 12th eligible token (0-based eligible indices `11, 23, 35, …`) with its mapped single-word synonym, preserving all-caps if original is all-uppercase, title-case if original starts with uppercase, else lowercase. No LLM or stemmer | Stress-tests k-gram survival under light lexical editing near the locality threshold |
+| `ocr-typo-noise` | `excerpt` (`B1`–`B6`) | For each 0-based token index `t` with length `L ≥ 4` scalar values, select token `t` when `u(caseId \|\| "\|ocr", t) mod 20 = 0`; on selected tokens apply the first matching directional substitution left-to-right (`m`→`rn`, `rn`→`m`, `l`→`1`, `1`→`l`, `O`→`0`, `0`→`O`, `cl`→`d`, `ri`→`n`), else transpose characters at 0-based scalar indices `⌊L/2⌋ − 1` and `⌊L/2⌋` | Stress-tests k-gram survival under scan/OCR noise (note: `m`↔`rn`, `l`↔`1`, `O`↔`0` collide under UTS #39 `skeleton`, [profiles/text.md §8](../../profiles/text.md#8-channels-and-the-fold), giving a `folded` vs `skeleton` contrast) |
+| `compound` | `excerpt` (`B1`–`B6`) | Chained in fixed order: `paragraph-reorder` (if `≥ 2` paragraphs) → `whitespace-rewrap` (preserving `\n\n`) → `punct-unicode-nfkc` → `boilerplate-affix` | Combined non-lexical prose pipeline |
 
 ### 6.4 Ground-truth record
 
@@ -287,7 +289,7 @@ Committed as canonical JSON Lines `eval/txt0/results/<namespace>/cases.jsonl` (d
 
 1. **Primary negative set (`unrelated`).** Every unordered pair `{R, C}` of held-out eligible documents from **different** `groupId`s, with no planted content. Every `unrelated` pair enters `N` and `A` for the §12 verdict.
 2. **Same-genre stratum (`same-genre`).** Subset of `unrelated` where *R* and *C* share the same manifest `genre` tag. Counted in the primary verdict **and** reported as its own stratum.
-3. **Same-author, different-work control (`same-author-different-work`).** For held-out groups containing at least two distinct works (`workId_1 ≠ workId_2`) by the same author, unordered pairs of distinct works within that group. Reported separately as a style/idiom/recurring-phrase false-alarm diagnostic; **excluded** from the cross-group primary verdict by default (`OD-TXT-6`).
+3. **Same-author, different-work control (`same-author-different-work`).** For held-out groups containing at least two distinct works (`workId_1 ≠ workId_2`) by the same author, unordered pairs of distinct works within that group (reference before candidate by bytewise-ascending `(workId, docId)`). Under `OD-TXT-2` option (a) (`1` doc/group), this control yields `0` pairs unless additional works per held-out author are admitted in the manifest; when present, it is reported separately as a style/idiom/recurring-phrase false-alarm diagnostic and **excluded** from the cross-group primary verdict by default (`OD-TXT-6`).
 4. **Boilerplate control (`boilerplate-control`).** A fixed synthetic negative pair set formed by affixing the same archive header/colophon to unrelated held-out document pairs, evaluated with and without the frozen fold-S suppression catalogue to verify that suppression changes boilerplate-only matches to `common-only` without hiding real passages. Reported separately; never alters `A` or `N`.
 
 ## 8. Freeze and git ancestry
@@ -301,6 +303,7 @@ Before step 8 (held-out generation), the implementation repository commits `eval
 - the pre-registered false-alarm budget as an exact rational `p/q` (`OD-TXT-2`) and the spec commit recording it;
 - the acquisition/frozen lexing commit (must equal `eval/txt0/acquisition.json`), the generator commit, and the `synonymTableSha256`;
 - the pilot digest, grid-rule branch, any grid reduction, and run-time estimates;
+- the SHA-256 of `eval/txt0/tuning-table.json` (committed in the same commit);
 - the alarm-audit labeller names (§12a) and reproduction resource tolerance (§13).
 
 **Ancestry and clean-tree check** (from a clean clone of the implementation repository):
@@ -350,18 +353,18 @@ Counts go to `eval/txt0/results/heldout/counts.json` (canonical JSON, integers o
 1. **Point estimate:** `a = A / N` (exact fraction and decimal).
 2. **Exact Clopper–Pearson 95% interval on `A / N`:** two-sided 95% and one-sided 95% upper bound, explicitly labelled **"assumes independence, which does not hold"**.
 3. **Clustered / leave-one-group-out range:** minimum and maximum of `A / N` after dropping each held-out `groupId` and all searches containing it in turn (and leave-one-document-out when a group has `> 1` document).
-4. **Disjoint-group-pair bound (true independence):** pair held-out groups once each in split-hash order (`1st` with `2nd`, `3rd` with `4th`, …) — taking the first document of each group — and report the exact one-sided Clopper–Pearson 95% upper bound on those `⌊G_H / 2⌋` disjoint searches alone (for `G_H = 24`, `12` disjoint searches: `0.221` at `0` alarms, `0.339` at `1` alarm).
+4. **Disjoint-group-pair bound (true independence):** pair held-out groups once each in split-hash order (`1st` with `2nd`, `3rd` with `4th`, …) — taking the bytewise-first `docId` of each group — and report the exact one-sided Clopper–Pearson 95% upper bound on those `⌊G_H / 2⌋` disjoint searches alone (for `G_H = 24`, `12` disjoint searches: `0.221` at `0` alarms, `0.339` at `1` alarm).
 5. **Recall per cell:** Wilson 95% interval on `detected / generated`, distinct source-group count, and **leave-one-group-out range**. Cells with `< 10` cases are flagged `"fewer than 10 cases"`.
 6. **Paired transformation comparisons:** discordant-pair counts (detected under A and not B, and the reverse) on shared units.
 
 ## 12. Exact integer decision rule and exit codes
 
-Inputs: `eval/txt0/results/heldout/searches.jsonl`, `counts.json`, and `eligibility.json` read via `git show` from the **first held-out result commit** (refusing a dirty work tree with exit `2`), plus `eval/txt0/freeze.json` with exact rational budget `p/q`.
+Inputs: `eval/txt0/results/heldout/searches.jsonl`, `counts.json`, `eligibility.json`, and `eval/txt0/freeze.json` (with exact rational budget `p/q`), all read via `git show` from the **first held-out result commit** `$FIRST` (never from the working tree; a dirty work tree exits `2`).
 
 1. Recompute `A` and `N` directly from `searches.jsonl` (and cross-check against private gzipped report bodies where present; any mismatch is exit `2`). Require recomputed counts to equal `counts.json` (mismatch: exit `2`).
-2. Recompute pair-completeness counts/digests (§9) and exclusion bounds (§3.4); any failure is exit `2`.
-3. Verify the §8 git-ancestry checks, protocol/split/manifest digests, and lexing-commit equality; any failure is exit `2`.
-4. Evaluate the exact integer decision rule:
+2. Recompute pair-completeness counts/digests (§9) and exact integer exclusion bounds (§3.4); any failure is exit `2`.
+3. Verify the §8 git-ancestry checks, protocol/split/manifest/`tuning-table.json` digests, and lexing-commit equality; any failure is exit `2`.
+4. Require `N > 0` (else exit `2`) and evaluate the exact integer decision rule:
    - **`met` (exit `0`):** `A × q ≤ N × p`
    - **`negative-result` (exit `3`):** `A × q > N × p`
 
@@ -429,8 +432,8 @@ Exact binomial operating characteristics on `N = 276` unordered cross-group pair
 ### 14.3 `OD-TXT-3`: Primary alarm channel scope
 
 - **Options:**
-  - **(a) Recommended:** Primary alarm modes = `exact` and `folded` (with `skeleton` always computed, reported separately, and audited; `confusable-homoglyph` evaluated on `skeleton`). Prevents intentional UTS #39 cross-script collisions from dominating Latin/multi-script false alarms while keeping `skeleton` fully visible.
-  - **(b):** Primary alarm modes = all three declared modes (`exact`, `folded`, `skeleton`).
+  - **(a) Recommended:** Primary alarm modes = `exact` and `folded` (with `skeleton` always computed, reported separately, and audited; `confusable-homoglyph` evaluated on `skeleton` and excluded from §5.3 `r`). Prevents intentional UTS #39 cross-script collisions from dominating Latin/multi-script false alarms while keeping `skeleton` fully visible.
+  - **(b):** Primary alarm modes = all three declared modes (`exact`, `folded`, `skeleton`), widening primary `detected` to `exact ∪ folded ∪ skeleton` and including `confusable-homoglyph` in §5.3 `r`.
 
 ### 14.4 `OD-TXT-4`: Corpus track approval (`open-prose` vs PAN-PC-10 `TXT.5`)
 
