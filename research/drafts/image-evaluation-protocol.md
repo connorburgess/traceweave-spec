@@ -40,7 +40,7 @@ Both still-image fingerprint extractors from `traceweave-image-fingerprint` are 
    - 256-bit hash (16 × 16-bit words, vendor hex order), 0–100 quality score, quality abstention `low-quality` at `quality <= 49`, 8 dihedral query variants (`orig`, `rot90`, `rot180`, `rot270`, `flipx`, `flipy`, `flipp`, `flipm`), catalogue stores `orig` only, query distance = minimum Hamming distance over the 8 query variants.
    - **IMGF.5 arithmetic baseline:** [IMGF.5](../reviews/imgf5-assessment-20261206.md) and its [independent recheck](../reviews/imgf5-recheck-20261206.md) established exact agreement (240/240 IMGF.2 vector hashes, 30/30 quality; 11,200/11,200 frozen synthetic hashes, 1,400/1,400 quality) on macOS arm64 across three independent implementations on identical decoded RGB: ThreatExchange C++ at `9f627fb1…` built with `-std=c++11 -O2 -fno-fast-math -ffp-contract=off`, Rust `tw-pdq`, and Go `pdq` (`3f8db38`). Those three differ by 2 bits on 4/10,482 compared hashes from the vendored ThreatExchange Python reference. **Decision D3 (§14.3)** pins which arithmetic is authoritative for IMGF.6 before freeze (recommended: contraction-off C++ / Rust `tw-pdq` / Go `pdq`, cross-checked byte-for-byte between Rust and Go).
 2. **ISCC Content-Code Image v0 (64-bit DCT hash)** ([extraction-profile-image.md](extraction-profile-image.md) §5; [extraction-profile-image-draft3.md](extraction-profile-image-draft3.md)):
-   - Border trim (tolerant trim, tolerance 16, max 16 passes), exact integer greyscale `L = floor((19595*R + 38470*G + 7471*B + 32768) / 65536)`, exact IEEE-754 binary64 / fixed-point `2^22` bicubic resize to 32×32 (`traceweave-iscc-normalization-draft-1`, `draft-3` extraction config SHA-256 `38b2dc7c534cc93e321160a9bba1f885e0106f8212760559d0c744f4ddb8654d`), `iscc-core` 1.5.0 `soft_hash_image_v0` (64 bits, DC included), no quality abstention, 8 dihedral query variants on the 32×32 array, minimum Hamming distance over the 8 variants.
+   - Proposed default (subject to **Decision D3 (§14.3)**): border trim (tolerant trim, tolerance 16, max 16 passes), exact integer greyscale `L = floor((19595*R + 38470*G + 7471*B + 32768) / 65536)`, exact IEEE-754 binary64 / fixed-point `2^22` bicubic resize to 32×32 (`traceweave-iscc-normalization-draft-1`, `draft-3` extraction config SHA-256 `38b2dc7c534cc93e321160a9bba1f885e0106f8212760559d0c744f4ddb8654d`), `iscc-core` 1.5.0 `soft_hash_image_v0` (64 bits, DC included), no quality abstention, 8 dihedral query variants on the 32×32 array, minimum Hamming distance over the 8 variants. If the owner selects D3(b) (`draft-2` Pillow-13.0.0-defined normalization), this clause, §7 item 3, and the extraction config digest are updated before the Step 6 protocol freeze.
    - **No combined verdict:** PDQ and ISCC are reported side by side. Distances are never added, multiplied, or combined into a joint score ([lane 08](../lanes/08-evidence-review.md), [extraction-profile-image.md](extraction-profile-image.md) §6).
 
 ### 0.4 External context (not our measurement) and what IMGF.6 does not claim
@@ -80,17 +80,17 @@ Each step is a commit (spec repository `[S]` or implementation repository `[I]`)
 | 0 | Non-author review of this protocol draft; owner records decisions D1–D7 (§14); **selection-rules digest** (§3–§4) filled in and committed. | S | Owner (D1–D7) |
 | 1 | Candidate corpus manifest constructed from public metadata snapshots (no image bytes downloaded yet); licence & grouping verifier (`verify_image_manifest.py`) reviewed and passing; owner approves manifest & acquisition. | I / S | Step 0, Owner |
 | 2 | **Acquisition (online, once):** download pinned image bytes into `TRACEWEAVE_EVAL_DIR/corpus/` (outside all git trees); verify per-file `sha256`, `byteLength`, and fail-closed licence metadata; run decode-only eligibility check (no perceptual hashes computed on held-out images). | I | Step 1; M3 / TS.4 boundary (D7) |
-| 3 | **Grouping & split:** apply cross-group exact-byte and exact-pixel deduplication (§4.1); compute deterministic `splits.tsv` and commit its SHA-256 digest (`eval/imgf6/splits.tsv`). | I | Step 2 |
+| 3 | **Grouping & split:** apply global (within-group and cross-group) exact-byte and exact-pixel deduplication before the per-group cap (§4.1); compute deterministic `splits.tsv` and commit its SHA-256 digest (`eval/imgf6/splits.tsv`). | I | Step 2 |
 | 4 | **Timing & memory pilot (tuning split only):** run extraction, transformation generation, and search on the tuning split to verify runtime, peak RSS, and disk margins (§9). No held-out image is hashed or transformed. | I | Step 3 |
 | 5 | **Harness rulings (if any):** resolve any implementation ambiguities found before tuning in a new draft that leaves the selection-rules digest unchanged; non-author review. | S | Step 4 |
-| 6 | **Protocol freeze:** fill in the self-excluding **protocol digest** in this file and commit. That commit MUST be a git ancestor (`git merge-base --is-ancestor`) of the freeze file and first held-out result commit. | S | Steps 0–5 |
+| 6 | **Protocol freeze:** fill in the self-excluding **protocol digest** in this file and commit in `[S]`. That commit is pinned in `freeze.json` and checked for ancestry inside `[S]`, while `[I]` checks `splits.tsv` and `freeze.json` ancestry and immutability inside `[I]` (§8). | S | Steps 0–5 |
 | 7 | **Tuning & threshold freeze (tuning split only):** evaluate the pre-declared threshold grid (§5) on tuning negatives and tuning positives; select $(T_{\text{pdq}}, T_{\text{iscc}})$ mechanically; commit `eval/imgf6/freeze.json` and `eval/imgf6/tuning-table.json`. | I | Step 6 |
 | 8 | **Held-out run (offline):** under OS network denial (`sandbox-exec` deny-network or `scripts/offline`, probe failing first), extract held-out catalogue, held-out negatives, and deterministically generated held-out positives; run both Rust and Go PDQ bridges (exact parity check) and pinned ISCC extractor; produce canonical outputs. | I | Step 7 |
 | 9 | **First held-out result commit:** commit `counts.json`, `searches.jsonl`, `positives.jsonl.gz`, `eligibility.json`, `identity.json`, and `resources.json` under `eval/imgf6/results/heldout/`. | I | Step 8 |
 | 10 | **Independent reproduction:** a second person reruns from the frozen commit and pinned manifest on their own corpus root and confirms byte-identical counts and query records (§13). | I | Step 9 |
 | 11 | **Verdict & post-verdict alarm audit:** run `imgf6-verdict` against the first held-out result commit (read via `git show`, clean tree); then perform the post-verdict alarm audit (§12a) and record the IMGF.6 outcome in `ROADMAP.md`. | S / I | Steps 9–10 |
 
-**Held-out isolation rule:** Before Step 7 is committed, **no held-out image is hashed by PDQ or ISCC, no held-out transformation is generated, and no held-out distance is computed.** Step 2–3 may read held-out bytes solely to verify `sha256`, `byteLength`, decode eligibility (§3.3), and exact decoded-pixel SHA-256 for cross-group duplicate removal (§4.1).
+**Held-out isolation rule:** Before Step 7 is committed, **no held-out image is hashed by PDQ or ISCC, no held-out transformation is generated, and no held-out distance is computed.** Step 2–3 may read held-out bytes solely to verify `sha256`, `byteLength`, decode eligibility (§3.3), and exact decoded-pixel SHA-256 for global exact-duplicate removal (§4.1).
 
 ---
 
@@ -142,7 +142,7 @@ An acquired image is **eligible** if and only if:
 7. Mode is in `{L, LA, P, RGB, RGBA}` (CMYK, YCCK, YCbCr, 1-bit, PA, 16-bit excluded as `unsupported-mode`);
 8. Oriented shorter side $\ge 32$ pixels.
 
-**Exclusion bound:** Every excluded candidate is counted by reason code in `eligibility.json`. If more than **5%** of acquired candidates (after format/size pre-filtering in the manifest) fail decode eligibility, `imgf6-verdict` exits 2 (error), preventing silent filtering of hard inputs.
+**Exclusion bound:** Every excluded candidate is counted by reason code in `eligibility.json`. In the exclusion bound (`excluded * 20 > acquired_candidates`, §12), `excluded` counts **only decode rejections and Step 2 `decode-timeout` failures** (not §4.1 exact-duplicate removals, which are counted and reported separately in `eligibility.json`). If more than **5%** of acquired candidates (after format/size pre-filtering in the manifest) fail decode eligibility, `imgf6-verdict` exits 2 (error), preventing silent filtering of hard inputs.
 
 ---
 
@@ -153,32 +153,33 @@ An acquired image is **eligible** if and only if:
 Real-image archives contain burst shots, bracketed exposures, crops of the same photograph, and visually near-identical studio shots from the same photographer or upload batch. Assigning individual images randomly would leak near-duplicates across tuning/held-out splits or between the enrolled catalogue and negative queries, artificially inflating false matches or overfitting thresholds.
 
 Therefore:
-1. **Group key:** `group_id = lowercase(source) + ":" + normalized_creator_key`. Where a source record lacks a creator/photographer ID, it falls back to `source + ":collection:" + collection_or_album_id`; records with neither creator nor collection metadata are rejected at manifest walk time (`missing-group-key`).
-2. **Per-group cap:** To prevent one prolific uploader from dominating the corpus or a single group from swinging the verdict, each group contributes at most **$K_{\max} = 5$** eligible images (selected deterministically by lowest `SHA-256("traceweave-imgf6-within-group-v1\n" || group_id || "\n" || sourceId)`).
-3. **Cross-group exact deduplication (at Step 3, before hashing):**
-   - If two images in different groups have identical raw-file `sha256` OR identical decoded-oriented RGB `pixelSha256` (`SHA-256("{W}x{H}x3:" || rgb_bytes)`), the later image in deterministic selection order is removed (`cross-group-duplicate`) and counted in `eligibility.json`.
+1. **Group key:** `group_id = lowercase(source) + ":" + normalized_creator_key`, where `normalized_creator_key` is computed by Unicode NFKC normalization, lowercasing, stripping leading and trailing ASCII whitespace, and collapsing internal ASCII whitespace runs to a single space (`0x20`) (an empty result is treated as missing). Where a source record lacks a creator/photographer ID, it falls back to `source + ":collection:" + normalized_collection_id`; records with neither creator nor collection metadata are rejected at manifest walk time (`missing-group-key`). *(Note for Option S1 in §14.2: museum archives where many works lack individual creator IDs must not collapse an entire department into one `collection:` group capped at 5 images; Step 1 manifest construction must restrict S1 to records with individual artist/photographer IDs or use accession/batch sub-grouping.)*
+2. **Global exact deduplication (at Step 3, before hashing and before the per-group cap):**
+   - Sort all decode-eligible acquired images globally by `SHA-256("traceweave-imgf6-global-order-v1\n" || group_id || "\n" || sourceId)` as lowercase hex, ascending (ties broken by `(group_id, sourceId)` UTF-8 byte order).
+   - Visit images in that global order. If an image has the same raw-file `sha256` OR the same decoded-oriented RGB `pixelSha256` (`SHA-256("{W}x{H}x3:" || rgb_bytes)`) as any earlier surviving image — whether in the **same group** or a **different group** — drop it and record `within-group-duplicate` or `cross-group-duplicate` in `eligibility.json`. Removing within-group exact duplicates prevents identical catalogue entries from turning derived positive queries into `ambiguous` misses and prevents double-counting in held-out negatives.
    - Near-duplicates uploaded by *different* accounts are **not** filtered by PDQ/ISCC (filtering by the detector under test would bias the false-match rate); any such pair that collides in held-out testing counts as a false alarm and is labelled post-verdict in the alarm audit (§12a).
+3. **Per-group cap:** After global exact deduplication, to prevent one prolific uploader from dominating the corpus or a single group from swinging the verdict, each group retains at most **$K_{\max} = 5$** surviving eligible images, taking the first 5 in the global order defined in step 2 (`SHA-256("traceweave-imgf6-global-order-v1\n" || group_id || "\n" || sourceId)` ascending).
 
 ### 4.2 Deterministic split assignment
 
-Sort all surviving groups by `SHA-256("traceweave-imgf6-split-v1\n" || group_id)` as lowercase hex, ascending. Partition groups into four **strictly disjoint** sets with zero group overlap:
+Let $G$ be the total number of surviving groups after §4.1. Sort all $G$ groups by `SHA-256("traceweave-imgf6-split-v1\n" || group_id)` as lowercase hex, ascending (0-indexed `0 .. G-1`), and partition them into four **strictly disjoint** sets with zero group overlap using exact integer cut indices `c1 = (15 * G) // 100`, `c2 = (30 * G) // 100`, and `c3 = (65 * G) // 100`:
 
-| Partition | Share of groups (proposed) | Role |
+| Partition | Index range (exact) | Role |
 | --- | --- | --- |
-| **Tuning catalogue** | 15% of groups | Enrolled originals for tuning threshold search (§5) |
-| **Tuning negatives** | 15% of groups | Unrelated negative queries for tuning (§5) |
-| **Held-out catalogue** | 35% of groups (target $M$ images) | Enrolled originals for IMGF.6 measurement and §6 positives |
-| **Held-out negatives** | 35% of groups (target $N$ images) | Unrelated negative queries for the IMGF.6 verdict (§12) |
+| **Tuning catalogue** | `[0, c1)` (~15% of groups) | Enrolled originals for tuning threshold search (§5) |
+| **Tuning negatives** | `[c1, c2)` (~15% of groups) | Unrelated negative queries for tuning (§5) |
+| **Held-out catalogue** | `[c2, c3)` (~35% of groups; target $M$ images) | Enrolled originals for IMGF.6 measurement and §6 positives |
+| **Held-out negatives** | `[c3, G)` (~35% of groups; target $N$ images) | Unrelated negative queries for the IMGF.6 verdict (§12) |
 
 Exact target counts $(M, N)$ are tied to the owner-chosen false-alarm budget in **D1 (§14.1)** (default proposal: **$M = 2{,}000$** held-out enrolled catalogue images and **$N = 2{,}000$** held-out unrelated negative queries, with tuning split scaled proportionally at $M_{\text{tune}} \approx 850$, $N_{\text{tune}} \approx 850$). `eval/imgf6/splits.tsv` records `(image_id, group_id, partition, stratum)` and its SHA-256 digest is committed at Step 3.
 
 ### 4.3 Stratified negative queries
 
-Every held-out negative query is evaluated against the entire held-out enrolled catalogue of size $M$. In addition to the overall held-out false-alarm count $A / N$, the report breaks down false alarms across four pre-declared strata (each with its own denominator):
+Every held-out negative query is evaluated against the entire held-out enrolled catalogue of size $M$. In addition to the overall held-out false-alarm count $A / N$, the report breaks down false alarms across four pre-declared views, each with its explicit denominator:
 
-1. **Cross-category unrelated:** negative queries whose `stratum` differs from the matched catalogue entry's `stratum` (or overall queries in general strata).
-2. **Same-category unrelated (hard negatives):** matches where the negative query and the falsely matched catalogue entry share the same `stratum` (e.g., two unrelated `architecture-urban` or `object-product` photographs from different photographers).
-3. **Near-floor quality / low-texture boundary:** eligible negative queries with PDQ quality in `[50, 69]` (just above the `quality <= 49` abstention floor), reported separately to expose whether low-texture real images drive false collisions in PDQ or ISCC.
+1. **Per-stratum alarm counts:** for each closed `stratum` $s$ (§3.3), alarming queries in stratum $s$ divided by $N_s$ (eligible held-out negative queries in stratum $s$, where $\sum_s N_s = N$).
+2. **Same-category vs cross-category alarming queries:** (a) queries matching at least one catalogue entry in the **same** `stratum` (hard negatives, e.g., two unrelated `architecture-urban` or `object-product` photographs from different photographers) divided by $N$; and (b) queries matching at least one catalogue entry in a **different** `stratum` divided by $N$. Because a single alarming query may match entries in both same and different strata, these two counts can overlap (while `no-match` queries appear in neither).
+3. **Near-floor quality / low-texture boundary:** alarming queries with PDQ quality in `[50, 69]` (just above the `quality <= 49` abstention floor) divided by $N_{\text{low-q}}$ (all eligible held-out negative queries with PDQ quality in `[50, 69]`), reported separately to expose whether low-texture real images drive false collisions in PDQ or ISCC.
 4. **Negative-control synthetic/degenerate set (§6.2):** reported strictly outside $A / N$ as a separate sanity/boundary table.
 
 The primary IMGF.6 verdict (§12) always uses the full unstratified held-out negative count $A / N$; stratification is diagnostic and never excludes any alarm.
@@ -198,10 +199,10 @@ Threshold calibration runs **exclusively on the tuning split** (Steps 6–7), af
 
 For each extractor independently:
 1. Evaluate all tuning negative queries ($N_{\text{tune}}$) against the tuning catalogue ($M_{\text{tune}}$) across every candidate threshold $T$ in the grid (distances are computed once and thresholded for each $T$).
-2. Admit only thresholds $T$ whose tuning false-alarm count satisfies the conservative tuning budget:
-   $$A_{\text{tune}}(T) \times q \le N_{\text{tune}} \times p$$
-   (using exact integer arithmetic with the owner-selected budget $p / q$).
-3. Among admitted thresholds, select the $T$ that maximizes macro-averaged recall across the core non-adversarial transformation rungs (`jpeg90`–`jpeg30`, `resize50`, `resize25`, `crop90`, `brightness+15`, `contrast+20`, `flip-h`, `rot90`, `overlay-corner`) on a deterministic subset of 200 tuning catalogue originals.
+2. Admit only thresholds $T$ whose tuning false-alarm count satisfies the catalogue-size-scaled tuning budget:
+   $$A_{\text{tune}}(T) \times q \times M_{\text{target}} \le N_{\text{tune}} \times p \times M_{\text{tune}}$$
+   (exact integer arithmetic, where $p / q$ and $M_{\text{target}}$ are the owner-selected budget and held-out catalogue target from D1, and $M_{\text{tune}}$ is the enrolled tuning catalogue count for that extractor). Scaling by $M_{\text{target}} / M_{\text{tune}}$ ($\approx 2.33\times$ under the 15%/35% split) accounts for the approximately linear growth of per-query false-match rate with catalogue size (§15), preventing a threshold from passing on the smaller tuning catalogue only to exceed $p / q$ on the held-out catalogue.
+3. Among admitted thresholds, select the $T$ that maximizes macro-averaged recall across the 12 core non-adversarial transformation rungs (`jpeg90`, `jpeg75`, `jpeg50`, `jpeg30`, `resize50`, `resize25`, `crop90`, `brightness+15`, `contrast+20`, `flip-h`, `rot90`, `overlay-corner`) on a deterministic stratified subset of $P_{\text{tune}} = \min(200, M_{\text{tune,eligible}})$ eligible tuning catalogue originals (drawn before PDQ `low-quality` filtering using the exact largest-remainder allocation of §6.1 with within-stratum sort key `SHA-256("traceweave-imgf6-tune-pos-v1\n" || image_id)` ascending).
 4. **Tie-breaker:** smallest $T$ (strictest threshold).
 5. **Fallback if no $T$ meets the tuning budget:** select the smallest $T$ in the grid (strictest threshold) and record `tuningFallback: true` in `freeze.json`. The protocol still proceeds to held-out evaluation and computes the honest verdict (which may be `negative-result`).
 
@@ -213,33 +214,35 @@ The full tuning table (`tuning-table.json`, listing $A_{\text{tune}}$, $N_{\text
 
 ### 6.1 Positive transformation ladder
 
-Applied to a deterministic stratified subset of **$P = 500$** held-out enrolled catalogue originals (selected by lowest `SHA-256("traceweave-imgf6-pos-v1\n" || image_id)` across strata; if $M < 500$, all $M$ originals). Each transformed output is encoded to file bytes by pinned Pillow/libjpeg-turbo/codec versions with no EXIF, ICC, or text metadata, then passed through the full profile decode stage (§3.3) before extraction.
+Applied to a deterministic stratified subset of **$P = \min(500, M_{\text{eligible}})$** **eligible** held-out catalogue originals (drawn *before* PDQ `low-quality` filtering, so PDQ and ISCC are evaluated on the exact same $P$ images). Stratum counts use exact integer largest-remainder allocation: for each stratum $s$ with $M_s$ eligible held-out catalogue originals ($M_{\text{eligible}} = \sum_s M_s$), assign $\lfloor (P \cdot M_s) / M_{\text{eligible}} \rfloor$ slots, then distribute the remaining $P - \sum_s \lfloor (P \cdot M_s) / M_{\text{eligible}} \rfloor$ slots one each in descending order of `(P * M_s) mod M_eligible` (ties broken by stratum name in ASCII order). Within each stratum $s$, select the first $n_s$ images sorted by `SHA-256("traceweave-imgf6-pos-v1\n" || image_id)` ascending.
+
+**Input & encoder rules:** Every transform operates on the **post-§3.3 decoded, EXIF-oriented, alpha-flattened `H×W×3` `uint8` RGB array** (never raw file bytes, so `RGBA`/`L`/`P` PNGs and EXIF-rotated JPEGs are handled uniformly). Each transformed output is encoded to file bytes by pinned Pillow/libjpeg-turbo/codec versions with no EXIF, ICC, or text metadata, then passed through the full profile decode stage (§3.3) before extraction. All PNG outputs use `compress_level=6, optimize=False` unless noted; all `Image.resize` calls pass `reducing_gap=None`.
 
 | Family | Rung ID | Exact deterministic definition | Output format |
 | --- | --- | --- | --- |
 | **Lossless / format** | `png-rt` | Lossless PNG re-encode (`compress_level=1`, `optimize=False`) | PNG |
-| **Lossless / format** | `jpeg-to-png` / `png-to-jpeg95` | Format conversion: JPEG originals → PNG (`compress_level=6`); PNG originals → baseline JPEG (`quality=95`, 4:2:0) | PNG / JPEG |
-| **Format (WebP)** | `webp-q80-to-png` | Encode to lossy WebP (`quality=80`, `method=4`, pinned libwebp), then decode and re-encode as PNG (`compress_level=6`) to isolate WebP compression distortion under `draft-3` JPEG/PNG decode. *(Native WebP input tested per D4.)* | PNG (or WebP under D4b) |
-| **JPEG quality ladder** | `jpeg90`, `jpeg75`, `jpeg50`, `jpeg30` | Baseline JPEG: `quality=q`, `subsampling=2` (4:2:0), `optimize=False`, `progressive=False` | JPEG |
-| **Resize / downscale** | `downscale50`, `downscale25` | Direct downscale to `(max(32, W//2), max(32, H//2))` and `(max(32, W//4), max(32, H//4))` with `LANCZOS` | PNG |
-| **Resize round-trip** | `resize50`, `resize25` | Downscale to `(W//2, H//2)` / `(W//4, H//4)` with `LANCZOS`, then upscale back to `(W, H)` with `BICUBIC` (matching `e-img-f-2`) | PNG |
-| **Mild & deep crop** | `crop95`, `crop90`, `crop75`, `crop50` | Centre crop keeping area fraction $a \in \{0.95, 0.90, 0.75, 0.50\}$: side factor $s = \sqrt{a}$, `cw = floor(W*s + 0.5)`, `ch = floor(H*s + 0.5)`, centred (`left = floor((W - cw)/2)`, `top = floor((H - ch)/2)`). Floors at 32 px. | PNG |
-| **Photometric** | `brightness+15`, `brightness-15` | Per-channel exact integer scale: `clip(floor((c * 115 + 50) / 100), 0, 255)` and `clip(floor((c * 85 + 50) / 100), 0, 255)` | PNG |
-| **Photometric** | `contrast+20`, `contrast-20` | Per-channel exact integer contrast around 128: `clip(floor(((c - 128) * 120 + 50) / 100) + 128, 0, 255)` and `... * 80 ...` | PNG |
-| **Dihedral geometry** | `flip-h`, `rot90`, `rot180` | Exact horizontal mirror (`FLIP_LEFT_RIGHT`), 90° CCW, and 180° rotation (tests 8-variant dihedral search) | PNG |
-| **Non-dihedral rotation** | `rot5`, `rot15` | Counter-clockwise rotation by 5° and 15° (`BICUBIC`, `expand=False`, fill RGB `(128, 128, 128)`) — known-limit stress rungs | PNG |
-| **Watermark / overlay** | `overlay-corner` | Deterministic opaque rectangle in bottom-right corner covering 5% of image area (width `floor(W * 0.25)`, height `floor(H * 0.20)`), solid RGB `(235, 235, 235)` with a 2 px dark border `(30, 30, 30)` | PNG |
-| **Watermark / overlay** | `overlay-banner` | Semi-transparent horizontal band centred vertically, full width, height `floor(H * 0.12)`, blended at exact integer alpha 30% (`out = (c * 70 + 255 * 30 + 50) // 100`) | PNG |
-| **Screenshot border** | `screenshot-sim` | Paste onto `(W+80)x(H+80)` RGB `(240, 240, 240)` canvas at `(40, 40)`, then `BICUBIC` resize to `((8*(W+80)+5)//10, (8*(H+80)+5)//10)` (matching `e-img-f-2`) | PNG |
+| **Lossless / format** | `format-convert` | Cross-format conversion: JPEG originals → PNG (`compress_level=6, optimize=False`); PNG originals → baseline JPEG (`quality=95, subsampling=2, optimize=False, progressive=False`). Reported as one rung (denominator $P$) and broken out by source format as `jpeg-to-png` ($P_{\text{jpeg}}$) and `png-to-jpeg95` ($P_{\text{png}}$), where $P_{\text{jpeg}} + P_{\text{png}} = P$. | PNG / JPEG |
+| **Format (WebP)** | `webp-q80-to-png` | Encode to lossy WebP (`quality=80`, `method=4`, pinned libwebp), then decode and re-encode as PNG (`compress_level=6, optimize=False`) to isolate WebP compression distortion under `draft-3` JPEG/PNG decode. *(Native WebP input tested per D4.)* | PNG (or WebP under D4b) |
+| **JPEG quality ladder** | `jpeg90`, `jpeg75`, `jpeg50`, `jpeg30` (4 rungs) | Baseline JPEG: `quality=q`, `subsampling=2` (4:2:0), `optimize=False`, `progressive=False` | JPEG |
+| **Resize / downscale** | `downscale50`, `downscale25` (2 rungs) | Direct downscale to `(max(32, W//2), max(32, H//2))` and `(max(32, W//4), max(32, H//4))` with `LANCZOS`, `reducing_gap=None` | PNG |
+| **Resize round-trip** | `resize50`, `resize25` (2 rungs) | Downscale to `(max(32, W//2), max(32, H//2))` / `(max(32, W//4), max(32, H//4))` with `LANCZOS`, then upscale back to `(W, H)` with `BICUBIC`, both `reducing_gap=None` (matching `e-img-f-2`) | PNG |
+| **Mild & deep crop** | `crop95`, `crop90`, `crop75`, `crop50` (4 rungs) | Centre crop keeping area fraction $a \in \{0.95, 0.90, 0.75, 0.50\}$: side factor $s = \sqrt{a}$, `cw = max(32, floor(W*s + 0.5))`, `ch = max(32, floor(H*s + 0.5))`, centred (`left = floor((W - cw)/2)`, `top = floor((H - ch)/2)`). | PNG |
+| **Photometric** | `brightness+15`, `brightness-15` (2 rungs) | Per-channel exact integer scale: `clip(floor((c * 115 + 50) / 100), 0, 255)` and `clip(floor((c * 85 + 50) / 100), 0, 255)` | PNG |
+| **Photometric** | `contrast+20`, `contrast-20` (2 rungs) | Per-channel exact integer contrast around 128: `clip(floor(((c - 128) * 120 + 50) / 100) + 128, 0, 255)` and `... * 80 ...` | PNG |
+| **Dihedral geometry** | `flip-h`, `rot90`, `rot180` (3 rungs) | Exact `Image.Transpose.FLIP_LEFT_RIGHT`, `Image.Transpose.ROTATE_90`, and `Image.Transpose.ROTATE_180` (not `Image.rotate`; tests 8-variant dihedral search) | PNG |
+| **Non-dihedral rotation** | `rot5`, `rot15` (2 rungs) | Counter-clockwise rotation by 5° and 15° (`Image.rotate(..., resample=BICUBIC, expand=False, fillcolor=(128, 128, 128))`) — known-limit stress rungs | PNG |
+| **Watermark / overlay** | `overlay-corner` | Deterministic opaque rectangle in bottom-right corner (`bw = max(5, floor(W * 0.25))`, `bh = max(5, floor(H * 0.20))`, ~5% area), solid RGB `(235, 235, 235)` with an **inner** 2 px dark border `(30, 30, 30)` | PNG |
+| **Watermark / overlay** | `overlay-banner` | Semi-transparent horizontal band centred vertically (`bh = max(1, floor(H * 0.12))`, `top = floor((H - bh) / 2)`), full width, blended at exact integer alpha 30% (`out = (c * 70 + 255 * 30 + 50) // 100`) | PNG |
+| **Screenshot border** | `screenshot-sim` | Paste onto `(W+80)x(H+80)` RGB `(240, 240, 240)` canvas at `(40, 40)`, then `BICUBIC` resize (`reducing_gap=None`) to `((8*(W+80)+5)//10, (8*(H+80)+5)//10)` (matching `e-img-f-2`) | PNG |
 
-Total positive queries: $P \times 24 = 12{,}000$ (at $P = 500$), each searched against the full $M$-entry held-out catalogue. Every rung reports hit count, wrong-top match, ambiguous, no-match, abstentions by code, wrong-entry-within-threshold count, and full distance histogram, all with exact denominator $P$.
+Total positive queries across all **27** rungs: $P \times 27 = 13{,}500$ (at $P = 500$), each searched against the full $M$-entry held-out catalogue. Every rung reports hit count, wrong-top match, ambiguous, no-match, abstentions by code, wrong-entry-within-threshold count, and full distance histogram, all with exact denominator $P$ (plus $P_{\text{jpeg}}$ and $P_{\text{png}}$ sub-rows for `format-convert`).
 
 ### 6.2 Negative controls and adversarial / boundary fixtures
 
 Reported in a separate control table (never mixed into the held-out negative verdict denominator $N$):
 
 1. **Degenerate / low-texture controls (20 synthetic fixtures):** solid colour fills (black, white, mid-grey, RGB primaries), smooth single-axis gradients, and low-contrast noise. Verifies that PDQ abstains `low-quality` (quality $\le 49$) while recording whether ISCC (which has no quality floor) collides with any enrolled natural image.
-2. **Decode-boundary rejection controls (10 fixtures):** 16-bit PNG, 2-bit grey PNG, CMYK JPEG, animated multi-frame PNG, truncated JPEG, 16×16 `too-small` PNG, native WebP (expected `unsupported-format` under `draft-3`), and >64 MiB header/length check. Verifies every decode abstention code fires cleanly.
+2. **Decode-boundary rejection controls (10 fixtures):** (1) 16-bit PNG (`unsupported-bit-depth`), (2) 2-bit grey PNG (`unsupported-bit-depth`), (3) CMYK JPEG (`unsupported-mode`), (4) YCCK JPEG (`unsupported-mode`), (5) animated multi-frame PNG (`multi-frame`), (6) truncated JPEG (`undecodable`), (7) 16×16 PNG (`too-small`), (8) >50,000,000-pixel PNG (`too-many-pixels`), (9) >64 MiB input (`input-too-large`), and (10) native WebP (`unsupported-format` under `draft-3`). Verifies every decode abstention code fires cleanly.
 3. **Adversarial / known-evasion positive controls (50 held-out originals):** combined `rot15` + `crop50` + `overlay-banner` — confirms the harness records misses honestly rather than leaking IDs or overfitting.
 
 ---
@@ -250,17 +253,19 @@ Before and during the held-out run (Step 8), the harness enforces:
 
 1. **Fresh reference-vector check (IMGF.2):** re-runs `check_vectors.py` against the 30 pinned `pdq/data` vectors and `iscc-core` 1.5.0 conformance vectors before hashing any corpus image; requires clean tree afterward.
 2. **PDQ two-implementation exact parity (IMGF.5):** every held-out catalogue entry and every held-out negative query (and a deterministic 1-in-20 sample of positive queries, plus 100% of any positive query that hits or abstains) is hashed on identical decoded RGB frames by **both** stamped Rust `tw-pdq` and stamped Go `pdq` binaries built from the pinned implementation commit. Any single-bit hash or quality divergence is a fatal error (exit 2, no verdict).
-3. **ISCC exact normalization check:** uses the `draft-3` explicit integer/binary64 normalization (`traceweave-iscc-normalization-draft-1`, checked against the 15+1 `draft-3` fixtures before the run starts).
+3. **ISCC exact normalization check:** under D3(a) (proposed default), uses the `draft-3` explicit integer/binary64 normalization (`traceweave-iscc-normalization-draft-1`, checked against the 15+1 `draft-3` fixtures before the run starts). If the owner selects D3(b) (`draft-2`), this clause is updated before Step 6 freeze to pin Pillow 13.0.0 normalization.
 4. **Offline execution proof:** Steps 7–8 run under OS network denial (`sandbox-exec` deny-network on macOS, or `scripts/offline` on Linux), with the loopback bind/connect probe (`127.0.0.1:0` and `127.0.0.1:1`) confirmed refused with `EPERM`/`EACCES` before any image is read.
-5. **Determinism check:** two independent processes on a 100-image held-out smoke check (or full rerun at Step 10) must produce byte-identical canonical `catalogue.json` and `queries.jsonl` outputs.
+5. **Determinism check:** two independent processes on a 100-image held-out smoke check (or full rerun at Step 10) must produce byte-identical `counts.json`, `searches.jsonl`, decompressed `positives.jsonl.gz`, and private `catalogue.json` outputs (§10).
 
 ---
 
 ## 8. Freeze, ancestry, and identity record
 
-Matching [evaluation-protocol.md](evaluation-protocol.md) §8:
+Matching [evaluation-protocol.md](evaluation-protocol.md) §8, ancestry checks are scoped within each repository's own commit graph:
 
-1. **Ancestry:** `git merge-base --is-ancestor <protocol-freeze-commit> <freeze-json-commit>` and `git merge-base --is-ancestor <freeze-json-commit> <first-heldout-result-commit>` must both exit 0.
+1. **Ancestry and immutability:**
+   - **In `[S]` (`traceweave-spec`):** `git merge-base --is-ancestor "$PROTO_FREEZE" "$SPEC_COMMIT"` exits 0 (where `$PROTO_FREEZE` is the Step 6 protocol freeze commit and `$SPEC_COMMIT` is the spec commit recorded in `freeze.json`), and `research/drafts/image-evaluation-protocol.md` at `$SPEC_COMMIT` hashes to the exact self-excluding protocol digest recorded in `freeze.json`.
+   - **In `[I]` (`traceweave`):** `git merge-base --is-ancestor "$SPLIT" "$FIRST"` and `git merge-base --is-ancestor "$FREEZE" "$FIRST"` both exit 0 (where `$SPLIT` is the Step 3 split commit, `$FREEZE` is the Step 7 freeze commit, and `$FIRST` is the Step 9 first held-out result commit), AND `git diff --quiet "$FREEZE" "$FIRST" -- eval/imgf6/freeze.json eval/imgf6/splits.tsv eval/imgf6/manifest.json eval/imgf6/acquisition.json` exits 0 so frozen artifacts cannot be altered between freeze and the first held-out result commit.
 2. **Clean tree:** the harness refuses to run tuning or held-out evaluation if `git status --porcelain --untracked-files=all` is non-empty.
 3. **Identity record (`eval/imgf6/results/heldout/identity.json`):** records spec commit, implementation commit, protocol version (`imgf6-eval-draft-1`), selection-rules digest, self-excluding protocol digest, extraction and matching config digests, corpus root path (redacted to placeholder in committed public summaries), manifest SHA-256, `splits.tsv` SHA-256, `freeze.json` SHA-256, Rust/Go/Python/Pillow/libjpeg-turbo/iscc-core versions, network probe result, and `crossHost: not-tested` (unless a second platform is run).
 
@@ -272,11 +277,11 @@ All CPU work runs sequentially under `nice -n 19` with no GPU. Exact figures are
 
 | Resource | Preliminary estimate (at $M=2{,}000, N=2{,}000, P=500$) | Abort / enforcement rule |
 | --- | --- | --- |
-| **Corpus disk** | ~2–8 GB raw real images (assuming 0.5–1.5 MB average JPEG/PNG across ~5,700 total images across tuning + held-out) | Refuses to start if free disk on `TRACEWEAVE_EVAL_DIR` volume is below **20 GB** default (**10 GB** hard minimum); aborts mid-run if free disk drops below margin. |
+| **Corpus disk** | ~2–8 GB raw real images (assuming 0.5–1.5 MB average JPEG/PNG across ~5,700 total images across tuning + held-out) | Refuses to start if free disk on `TRACEWEAVE_EVAL_DIR` volume is below **20 GB** default (**10 GB** hard minimum); aborts mid-run (exit 2) if free disk drops below margin. |
 | **Derived outputs** | ~50–200 MB canonical catalogues, query JSONL (deterministic gzip), and summaries | Transformed positive images are generated in memory or temporary files deleted immediately after extraction; never persisted to git. |
-| **Extraction count** | ~16,000 held-out extractions ($2{,}000$ catalogue + $2{,}000$ negatives + $12{,}000$ positives); ~1,700 tuning catalogue+negatives + 2,400 tuning positives | Per-image decode + hash timeout: **30 s** (timed-out image recorded as `decode-timeout` and counted against the 5% eligibility bound). |
-| **Wall clock** | ~15–60 min for held-out run (dominated by Pillow decode + transformation encoding; Rust/Go PDQ and bitwise Hamming search over $M=2{,}000$ take <1 ms/query) | Hard wall-clock abort at **4 hours** per phase (tuning or held-out). Aborted run writes `status: aborted-time-limit` with no counts and exits 3. |
-| **Peak memory (RSS)** | < 1.5 GB (streaming extraction, in-memory catalogue hashes < 1 MB) | Memory watchdog kills and aborts (no verdict) if process tree exceeds **75%** of host RAM (or 8 GB hard cap, whichever is lower). |
+| **Extraction count** | **17,500** held-out extractions ($2{,}000$ catalogue + $2{,}000$ negatives + $13{,}500$ positives across 27 rungs), plus 80 control fixtures (§6.2); ~1,700 tuning catalogue+negatives + 2,400 tuning positives (200 × 12 core rungs) | Per-image decode + hash timeout: **30 s**. During Step 2 eligibility, a timed-out image is recorded as `decode-timeout` and counted against the 5% eligibility bound (§3.3). During Step 8 (after eligibility and `splits.tsv` are frozen), any 30 s per-image timeout is a **fatal error (exit 2, no verdict)** rather than mutating `eligibility.json`. |
+| **Wall clock** | ~20–70 min for held-out run (dominated by Pillow decode + transformation encoding; Rust/Go PDQ and bitwise Hamming search over $M=2{,}000$ take <1 ms/query) | Hard wall-clock abort at **4 hours** per phase (tuning or held-out). Aborted run writes `status: aborted-time-limit` with no counts and **exits 2** (never colliding with `negative-result` exit 3). |
+| **Peak memory (RSS)** | < 1.5 GB (streaming extraction, in-memory catalogue hashes < 1 MB) | Memory watchdog kills and aborts (exit 2, no verdict) if process tree exceeds **75%** of host RAM (or 8 GB hard cap, whichever is lower). |
 
 Two consecutive aborts pause execution and require an owner decision; an aborted run is never a verdict.
 
@@ -284,7 +289,7 @@ Two consecutive aborts pause execution and require an owner decision; an aborted
 
 ## 10. Recorded outputs and metrics
 
-Committed under `eval/imgf6/results/heldout/` (never containing raw image bytes, pixels, or local absolute paths):
+Committed under `eval/imgf6/results/heldout/` (never containing raw image bytes, pixels, or local absolute paths; the private `catalogue.json` stays under `TRACEWEAVE_EVAL_DIR/derived/` and is compared byte-for-byte during §13 reproduction):
 
 - `counts.json`: canonical JSON (sorted keys, no whitespace, integers only) holding every count and denominator for PDQ and ISCC separately:
   - Eligibility counts per partition and rejection reason;
@@ -321,18 +326,23 @@ Negative queries within the same `group_id` (up to $K_{\max} = 5$ images per pho
 
 Inputs: `searches.jsonl`, `counts.json`, `eligibility.json`, and `identity.json` read directly from the **first held-out result commit** via `git show` (refusing a dirty working tree, exit 2), together with `freeze.json` (whose rational budget $p / q$ must equal the owner decision in §14.1).
 
-1. **Re-derive, do not trust summary:** recompute $A_{\text{ext}}$, $N_{\text{ext}}$, and PDQ `low-quality` abstention count $L_{\text{pdq}}$ directly from `searches.jsonl`, and recompute the decode exclusion rate from `eligibility.json`. Any mismatch against `counts.json` exits 2.
+1. **Re-derive, do not trust summary:** recompute $A_{\text{ext}}$, $N_{\text{ext}}$, $M_{\text{enrolled,ext}}$, held-out catalogue PDQ `low-quality` abstentions $L_{\text{cat,pdq}}$, and held-out negative PDQ `low-quality` abstentions $L_{\text{neg,pdq}}$ directly from `searches.jsonl` and catalogue summary records, and recompute the decode exclusion rate from `eligibility.json`. Any mismatch against `counts.json` exits 2.
 2. **Error conditions (exit 2, no verdict):**
-   - $N_{\text{ext}} = 0$ or $M_{\text{enrolled}} = 0$;
-   - failed ancestry, freeze-digest, or code-identity check (§8);
-   - decode exclusion rate $> 5\%$ (`excluded * 20 > acquired_candidates`);
-   - PDQ `low-quality` abstention rate on held-out negatives $> 5\%$ (`L_pdq * 20 > N_total_neg`, subject to D5);
+   - $N_{\text{ext}} = 0$ or $M_{\text{enrolled,ext}} = 0$;
+   - failed repo-scoped ancestry, immutability, freeze-digest, or code-identity check (§8);
+   - Step 2 decode exclusion rate $> 5\%$ (`excluded * 20 > acquired_candidates`, where `excluded` covers decode rejections and Step 2 `decode-timeout` only, excluding §4.1 deduplication removals);
+   - any Step 8 per-image timeout (§9);
+   - PDQ `low-quality` abstention rate $> 5\%$ on held-out negatives (`L_neg_pdq * 20 > N_total_neg`) OR $> 5\%$ on the held-out catalogue (`L_cat_pdq * 20 > M_total_cat`, symmetric cap preventing silent catalogue shrinkage; subject to D5);
    - any Rust/Go PDQ parity divergence ($> 0$) or reference-vector failure;
    - aborted run status.
 3. **Exact integer decision rule (computed separately for `pdq` and `iscc`):**
-   - **`met`** (exit 0) iff $A_{\text{ext}} \times q \le N_{\text{ext}} \times p$ (where $N_{\text{ext}}$ is all eligible non-abstaining held-out negative queries, and abstentions are bounded by the 5% cap above — or, if D5 selects strict inclusion, $N_{\text{ext}}$ is all eligible held-out negative queries and abstentions count as alarms);
+   - **`met`** (exit 0) iff $A_{\text{ext}} \times q \le N_{\text{ext}} \times p$ (where $N_{\text{ext}}$ is all eligible non-abstaining held-out negative queries, and abstentions are bounded by the 5% caps above — or, if D5 selects strict inclusion, $N_{\text{ext}}$ is all eligible held-out negative queries and abstentions count as alarms);
    - **`negative-result`** (exit 3) iff $A_{\text{ext}} \times q > N_{\text{ext}} \times p$.
-4. **No recall floor:** §6 positive recall is printed beside the verdict without altering exit status.
+   - Every rendering of the verdict MUST report $M_{\text{enrolled,ext}}$ beside $M_{\text{total,cat}}$ for each extractor.
+4. **Invocation and exit-code precedence:**
+   - Single-extractor mode (`imgf6-verdict --extractor pdq|iscc`): prints that extractor's verdict JSON and exits `0` (`met`), `3` (`negative-result`), or `2` (`error`).
+   - Combined mode (`imgf6-verdict`, default): prints both independent per-extractor verdicts in canonical JSON (`{"pdq": ..., "iscc": ...}`) and exits by strict precedence: **any `error` → exit `2`; else both `met` → exit `0`; else any `negative-result` → exit `3`**. Combined exit status never merges the two extractors' metrics or verdicts.
+5. **No recall floor:** §6 positive recall is printed beside the verdict without altering exit status.
 
 ---
 
@@ -382,7 +392,7 @@ Operating characteristics under exact binomial calculations (assuming independen
 
 ### 14.2 D2: Corpus source, licence allowlist, and acquisition approval
 
-- **Source:** Choose among **Option S1** (CC0-only multi-archive: Wikimedia Commons CC0 + Smithsonian Open Access CC0 + Met Open Access CC0), **Option S2** (Wikimedia Commons CC0 + CC-BY-4.0 structured photographic pool), or **Option S3** (metadata-pinned Open Images / Flickr CC0+CC-BY subset). **Recommendation:** S1 (pure `CC0-1.0` + `PDM-1.0`) for cleanest licensing, or S2 if S1 has insufficient photographic diversity across strata.
+- **Source:** Choose among **Option S1** (CC0-only multi-archive: Wikimedia Commons CC0 + Smithsonian Open Access CC0 + Met Open Access CC0 — noting §4.1's requirement that museum records lacking individual creator IDs must not collapse an entire department into one 5-image `collection:` group), **Option S2** (Wikimedia Commons CC0 + CC-BY-4.0 structured photographic pool), or **Option S3** (metadata-pinned Open Images / Flickr CC0+CC-BY subset). **Recommendation:** S1 (pure `CC0-1.0` + `PDM-1.0`) for cleanest licensing, or S2 if S1 has insufficient photographic diversity across strata.
 - **Storage root:** `TRACEWEAVE_EVAL_DIR` = `~/traceweave-eval-imgf6` (absolute path outside all git working trees, never synced to public storage).
 - **Acquisition approval:** Explicit owner sign-off is required both here (source/allowlist) and again at Step 1 once the metadata-only manifest is generated and reviewed, before any image bytes are downloaded.
 
@@ -407,9 +417,9 @@ Operating characteristics under exact binomial calculations (assuming independen
 ### 14.5 D5: Per-extractor gate verdict and PDQ `low-quality` abstention handling
 
 - **Per-extractor verdict:** **Recommended:** report PDQ and ISCC verdicts separately (no combined verdict, matching lane 08). IMGF.6 closes once both extractors have committed, independently reproduced `met` or `negative-result` outcomes.
-- **PDQ `low-quality` abstentions on held-out negatives:** Choose:
-  - **(a) Recommended:** exclude `low-quality` from $N_{\text{pdq}}$ only up to a hard 5% cap (`L_pdq * 20 <= N_total_neg`; exceeding 5% is exit 2 error) and report $L_{\text{pdq}}$ prominently beside the verdict; or
-  - **(b)** count every `low-quality` abstention on an eligible held-out negative as an alarm (strict M3 §1 rule).
+- **PDQ `low-quality` abstentions on held-out negatives and catalogue:** Choose:
+  - **(a) Recommended:** exclude `low-quality` from $N_{\text{pdq}}$ and $M_{\text{enrolled,pdq}}$ only up to symmetric hard 5% caps (`L_neg_pdq * 20 <= N_total_neg` AND `L_cat_pdq * 20 <= M_total_cat`; exceeding either is exit 2 error) and report $L_{\text{neg,pdq}}$, $L_{\text{cat,pdq}}$, and $M_{\text{enrolled,pdq}}$ prominently beside the verdict; or
+  - **(b)** count every `low-quality` abstention on an eligible held-out negative as an alarm (strict M3 §1 rule), while keeping the symmetric 5% catalogue abstention cap.
 
 **Status:** Open (owner decision required).
 
