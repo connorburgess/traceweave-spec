@@ -1,22 +1,10 @@
-# Traceweave M3 results report: token-fingerprint baseline on Go and Rust
+# Traceweave M3 results: does the local code-reuse check work on real Go and Rust projects?
 
-Status: **Complete results draft for owner review. Not published.** Every M3 runbook step (0–17) has run. No roadmap gate status is changed by this report.
-Protocol: `m3-eval-draft-10` ([evaluation-protocol.md](evaluation-protocol.md)), self-excluding SHA-256 digest `1dbc75fd626021dcc1145e2f1bab2af830aa40bc4016b15e33469bc3eebfea64` (frozen at spec commit `43471fe`, merged at `265a7b7`).
-M3.0 budget decision: `1/20` false alarms per unordered repository search (spec commit `04849f9`, 2026-11-23).
-Implementation binaries: stamped Rust and Go CLIs at `fc1fba631d554cb56d063368d6da27b324fbb619` (vendored spec pin `4c410b8d219ce070bd7016badb6af0d586c2cd8d`; `eval/acquisition.json: acquisitionLexingCommit`, `implementationCommits`).
-M3.2 split digest: `7f1d1e9727dd666c2097678ac5105ac50a76586d6ad5389424ee4780b5ddd074` (`eval/splits.tsv.sha256`, `eval/group-split.json: splitDigest`).
-Roadmap gates covered: M3.0–M3.6 ([ROADMAP.md](../../ROADMAP.md#m3--measure-usefulness)).
+*Draft for review. Not published.*
 
-**Where the numbers come from.** Every figure in this report is copied or derived from records committed on the `m3-eval-run` branch of the implementation repository (`connorburgess/traceweave`), at these commits:
+Traceweave is an open specification for checking whether work was reused, with evidence anyone can re-check. This report gives the results of M3 ("Measure usefulness"), the roadmap milestone that tested Traceweave's code-reuse check on real open-source code. It asked two things: how often the check raises a false alarm on unrelated projects, and how much copied code it finds.
 
-| Record | Commit | Files |
-| --- | --- | --- |
-| Tuning table and freeze (RUNBOOK steps 9–10) | `fa86d7661742b6ef412ad8d972ddf30b2030b31e` | `eval/tuning-table.json`, `eval/freeze.json` |
-| First held-out result commit (steps 11–13) | `61662443123ce257ea7044668619b48803eb61ac` | `eval/results/heldout/`: `counts.json`, `metrics.md`, `run.json`, `resources.json`, `identity.json`, `searches.jsonl`, `pairs.jsonl.gz`, held-out case files |
-| M3.6 verdict (step 15) | `5434837082853ce649cd773a26da3bb69dd84990` | `eval/results/heldout/verdict.json` |
-| Post-verdict alarm audit (step 16) | `5308bb788198e612206bd7048df656a87e9809a8` | `eval/results/heldout/alarm-audit.jsonl` |
-
-That branch is not yet on any remote. The records sit at those commits in the local run checkout and will be published with this report. Earlier records (steps 0–8) are cited by path as in the methods below. Figures marked *derived* are computed here from the committed records (exact arithmetic or the exact binomial formulas of `evaluation-protocol.md` §11); everything else is copied as recorded. The M3.5 reproduction (step 17) wrote no file into its clone by design (§2.8); its result is cited from the reproducer's completion record and run log and the operator's run ledger entry of 2026-12-09, which are local operator records, not repository commits.
+The summary below is the short answer. The sections after it are the technical detail, and the exact records behind every number are listed in [Section 6, Records and reproducibility](#6-records-and-reproducibility).
 
 ---
 
@@ -35,17 +23,46 @@ That branch is not yet on any remote. The records sit at those commits in the lo
 - **Renaming variables** cut detection sharply: at 128–255 tokens, 16 of 65 Go and 31 of 58 Rust cases were found.
 - **Other edits cost less than renaming.** Counted over the same copied pieces, reformatting Rust code, splitting a piece in two, and reversing the order of a file's top-level items each lost fewer detections than renaming did.
 
-**Rerun from scratch.** A separate automated rerun on the same laptop started from a fresh copy of the records and a fresh download of every project, and reproduced the result files byte for byte (the M3.5 check). It was not run by a second person or on a second machine, and it used the same prebuilt programs. So it shows that the pipeline gives the same answer every time from the same inputs. It does not show that the result holds on another machine.
+**Rerun from scratch.** A separate automated rerun on the same laptop started from a fresh copy of the records and a fresh download of every project, and reproduced the result files byte for byte. It was not run by a second person or on a second machine, and it used the same prebuilt programs. So it shows that the pipeline gives the same answer every time from the same inputs. It does not show that the result holds on another machine.
 
-**Cost.** Applying the locked settings to the unseen projects took 3 hours 49 minutes on one Apple M5 Pro laptop (18 cores, 48 GiB memory), and the largest single comparison used about 19 GiB of memory. Choosing the settings beforehand took much longer: about 38 hours of computing for tuning and about 11 hours for the pilot before it.
+**Cost.** Running the locked check on the unseen projects took a few hours on a single laptop. Choosing the settings beforehand took much longer. Section 4.7 gives the timings, the memory use and the machine.
 
 **What this does and does not show.** It shows the check stayed inside its false-alarm limit, set in advance, on these 24 unseen open-source projects, with the settings fixed beforehand. It does not give the chance that any one match in real use is a false alarm. 24 projects is a small sample, both alarms involve one project, and one unusual project could change the outcome. The planted copies are mechanical edits, not real or deliberately disguised copying. Both alarm labellers were AI models, not people. The rerun was automated and on the same machine. Section 5 lists the limits in full.
+
+## How to read this report
+
+Everything after this point is technical. The sections are:
+
+- **Section 1** states the question and how the check works.
+- **Section 2** gives the method: how the projects were chosen, how copies were planted, and how alarms were counted.
+- **Section 3** lists every place the run departed from the plan written beforehand.
+- **Section 4** has the full results, and **Section 5** says what they do and do not show.
+- **Section 6** lists the records behind every number: commit ids, file digests and how to check them.
+- **Appendix A** has the complete result tables.
+
+Terms used from here on:
+
+| Term | Meaning |
+| --- | --- |
+| Baseline | The check under test. It breaks code into tokens, hashes short runs of them into *fingerprints*, and reports a match when two files share enough fingerprints ([Section 1](#1-what-m3-asks-and-why)). |
+| Protocol | The evaluation plan, written and fixed before the test ([evaluation-protocol.md](evaluation-protocol.md)). A bare "§" number, as in "§11", means a section of the protocol. This report's own sections are written "Section 4.3". "Ruling A26" and similar labels are numbered clarifications recorded in the protocol. |
+| Tuning and held-out | The two halves of the 48 projects. The tuning half was used to choose settings. The held-out half was not touched until the settings were locked. |
+| Fold S and fold E | The two halves of the tuning projects. Fold S supplied the list of common code to ignore. Fold E was used to pick the settings. |
+| Freeze | The commit that locked the settings and the plan before any held-out project was examined. |
+| Negative search | One comparison of two held-out projects in the same language that are unrelated by construction. There were 132. |
+| Alarm | A negative search that returned anything other than "compared, no match". Matches, abstentions and failed comparisons all count. |
+| Budget | The false-alarm limit set before the test: 1 alarm per 20 searches (`1/20`). |
+| Positive case | A piece of code planted from one project into another, unchanged or mechanically edited, to see whether the check finds it. |
+| Recall | The share of positive cases the check found. |
+| Suppression catalogue | The list of fingerprints treated as common code and ignored, built from fold S. |
+| Harness | The scripts that ran the evaluation (`eval/` in the implementation repository). |
+| M3.0 to M3.6 | The roadmap's checkpoints for this milestone ([ROADMAP.md](../../ROADMAP.md#m3--measure-usefulness)): M3.0 the budget, M3.1 the list of projects, M3.2 the tuning/held-out split, M3.3 proof that the freeze came before the results, M3.4 the held-out results, M3.5 the rerun, M3.6 the verdict. |
 
 ---
 
 ## 1. What M3 asks and why
 
-Traceweave specifies a local, offline-first baseline for finding reused source-code fragments without uploading code to a third party. Earlier milestones (M1 and M2; gates M1.1–M1.6 and M2.1–M2.11 met in [ROADMAP.md](../../ROADMAP.md)) verified that two independent implementations (Rust and Go) tokenize Go (`go-tokens`, `draft-1`) and Rust (`rust2024-tokens`, `draft-1`) source identically, build identical local fingerprint catalogues, and produce byte-identical comparison reports on hand-derived synthetic vectors. Passing synthetic vectors proves determinism and parity; it does not prove that the detector is useful on real repositories.
+Traceweave specifies a check for finding reused pieces of source code that runs locally and offline, so no code is uploaded to a third party. It works by fingerprinting: each file is broken into tokens, short runs of tokens are hashed, and two files that share enough of those hashes are reported as a match. This report calls that check the **token-fingerprint baseline**, or "the baseline". Earlier milestones (M1 and M2; gates M1.1–M1.6 and M2.1–M2.11 met in [ROADMAP.md](../../ROADMAP.md)) verified that two independent implementations (Rust and Go) tokenize Go (`go-tokens`, `draft-1`) and Rust (`rust2024-tokens`, `draft-1`) source identically, build identical local fingerprint catalogues, and produce byte-identical comparison reports on hand-derived synthetic vectors. Passing those hand-made test inputs shows that the two implementations agree and give the same answer every time. It does not show that the check is useful on real repositories.
 
 M3 ("Measure usefulness") tests the token-fingerprint baseline on real open-source Go and Rust codebases. In plain terms, the system under test works in four stages:
 
@@ -66,7 +83,7 @@ Three boundaries apply to every figure in this report (`evaluation-protocol.md` 
 
 ## 2. Methods
 
-All protocol rules, corpus selection queries, grouping criteria, transformation definitions, parameter grids, selection tie-breakers, verdict arithmetic, and audit procedures were fixed in `evaluation-protocol.md` (`m3-eval-draft-10`) before tuning began. Step numbers cited below refer to the operator sequence in `eval/RUNBOOK.md` unless protocol §2 is named explicitly. On the `m3-eval-run` branch of the implementation repository, both the Rust and Go CLIs run every extraction, catalogue build, and comparison and must agree byte for byte (any disagreement exits 1; `evaluation-protocol.md` §8, ruling A2).
+All protocol rules, corpus selection queries, grouping criteria, transformation definitions, parameter grids, selection tie-breakers, verdict arithmetic, and audit procedures were fixed in `evaluation-protocol.md` (`m3-eval-draft-10`) before tuning began. Stages of the run are named here by what they do; their step numbers in the run sequence (`eval/RUNBOOK.md`) are listed in [Section 6.4](#64-run-stages-and-their-runbook-step-numbers). On the `m3-eval-run` branch of the implementation repository, both the Rust and Go CLIs run every extraction, catalogue build, and comparison and must agree byte for byte (any disagreement exits 1; `evaluation-protocol.md` §8, ruling A2).
 
 ### 2.1 Corpus selection, eligibility, and split
 
@@ -78,7 +95,7 @@ All protocol rules, corpus selection queries, grouping criteria, transformation 
 - repositories failing root licence classification under `m3-licence-classifier-v1` against a permissive-only allowlist (`MIT`, `Apache-2.0`, `BSD-3-Clause`, `BSD-2-Clause`, `ISC`, `0BSD`, `Unlicense`, `Zlib`; `eval/manifest.json: selection.licenceAllowlist`);
 - repositories with fewer than 10 eligible paths or more than 20 MiB (`20,971,520` bytes) of eligible paths (`eval/manifest.json: selection.minEligiblePaths`, `selection.maxEligiblePathBytes`).
 
-**Blob-only acquisition and fail-closed licence recheck.** Accepted revisions are pinned by 40-hex commit SHA and shallow-fetched (`git fetch --depth 1 --no-tags`) into `TRACEWEAVE_EVAL_DIR`, outside every version-controlled working tree (`evaluation-protocol.md` §3.6, §14.3). Every measured byte—source files, licence files, `go.mod`, and `Cargo.toml`—is read directly from committed git blobs via `git cat-file` under an isolated git environment with network protocols restricted to HTTPS, hooks and LFS disabled, and fixed timeouts (`1,800` s fetch, `120` s `ls-remote`, `600` s local; `evaluation-protocol.md` §3.6). No repository code, build script, or package manager is executed. At RUNBOOK step 2, acquisition recomputed the SHA-256 and classification of all `55` root licence files across the initial `48` proposed entries and passed with exit 0 (`eval/licence-recheck.json: result`, `verifyManifest`); any mismatch would have halted acquisition for owner re-approval. Because `40` of those `48` initial entries survived into the final corpus while `8` were replaced mechanically at RUNBOOK step 4 (`4` Go, `4` Rust), `eval/licence-recheck.json` does not cover the `8` replacements; their root licence files were instead classified from committed blob text at acquisition (`eval/acquisition.json: repositories[*].licenceFiles`, `origin: replacement`, ruling A22). No corpus source is redistributed in any repository.
+**Blob-only acquisition and fail-closed licence recheck.** Accepted revisions are pinned by 40-hex commit SHA and shallow-fetched (`git fetch --depth 1 --no-tags`) into `TRACEWEAVE_EVAL_DIR`, outside every version-controlled working tree (`evaluation-protocol.md` §3.6, §14.3). Every measured byte—source files, licence files, `go.mod`, and `Cargo.toml`—is read directly from committed git blobs via `git cat-file` under an isolated git environment with network protocols restricted to HTTPS, hooks and LFS disabled, and fixed timeouts (`1,800` s fetch, `120` s `ls-remote`, `600` s local; `evaluation-protocol.md` §3.6). No repository code, build script, or package manager is executed. At acquisition, the licence recheck recomputed the SHA-256 and classification of all `55` root licence files across the initial `48` proposed entries and passed with exit 0 (`eval/licence-recheck.json: result`, `verifyManifest`); any mismatch would have halted acquisition for owner re-approval. Because `40` of those `48` initial entries survived into the final corpus while `8` were replaced mechanically at the grouping-and-split stage (`4` Go, `4` Rust), `eval/licence-recheck.json` does not cover the `8` replacements; their root licence files were instead classified from committed blob text at acquisition (`eval/acquisition.json: repositories[*].licenceFiles`, `origin: replacement`, ruling A22). No corpus source is redistributed in any repository.
 
 **File eligibility rules.** Path rules exclude non-target extensions, Go `_test.go` and `.pb.go`, Rust `build.rs`, files under excluded directories (`vendor`, `testdata`, `third_party`, `third-party`, `examples`, `example`, `test`, `tests`, `node_modules`, plus `target`, `benches`, `fuzz` in Rust) or directories starting with `.` (and in Go also directories starting with `_` and file names starting with `.` or `_`), symlinks, submodules, non-UTF-8 paths, `path-unsafe` components, Unicode 17.0.0 full-case-folded `path-case-collision` groups, and files exceeding `maxInputBytes` = `1,048,576` bytes (`evaluation-protocol.md` §3.3–§3.4; `eval/manifest.json: selection.maxFileBytes`). Inline Rust `#[cfg(test)]` modules remain in because removing them would require a parser (`evaluation-protocol.md` §3.4). Passing files then face three content rules in order: generated-file headers (`generated`), tokenizer failure (`lex-error`), and fewer than 16 tokens (`under-16-tokens`), followed by within-repository exact-SHA-256 deduplication keeping the bytewise-first path (`evaluation-protocol.md` §1, §3.4).
 
@@ -86,7 +103,7 @@ To prevent eligibility filtering from hiding alarms (since `not-compared` pairs 
 
 **Acquisition-time grouping and mechanical replacements.** To ensure negative pairs are unrelated by construction, each accepted repository is checked pairwise against every same-language repository accepted earlier in the walk for direct dependency links (`go.mod` `module`/`require` paths in Go; `Cargo.toml` crate names or GitHub URLs in Rust), duplicate eligible files (≥ `1,024` bytes with equal SHA-256, or ≥ `64` tokens with equal exact-channel token digest), or a fork-network link (`evaluation-protocol.md` §4.1). Independently of pairwise checks, any repository with fewer than `10` eligible files after the content rules is rejected per repository as `too-few-eligible-files` (`evaluation-protocol.md` §3.1 rule 8, §3.3, walk fact `eligibleFileCountAfterContentRules`, ruling A25). Whenever an acquisition-time rule fires, the later repository in walk order is rejected and replaced mechanically by continuing the walk, capped at `8` replacements per language (`eval/manifest.json: acquisition.replacementLimitPerLanguage`).
 
-In RUNBOOK step 4 (`eval/group-split.json`, `eval/manifest.json`), `4` originally proposed Go entries and `4` originally proposed Rust entries were replaced due to `dependency-linked` edges; across the full continuing walks (`38` visited Go repositories, `52` visited Rust repositories; `eval/manifest.json: walks`), `7` Go repositories and `7` Rust repositories were rejected as `dependency-linked` (each within the 8-per-language limit), alongside licence rejections on candidate replacements (`2` `licence-not-allowed` and `1` `licence-unclassified` in Go; `4` `licence-not-allowed` in Rust; `eval/group-split.json: findings`), and `0` `duplicate-content` rejections. The resulting acquired corpus contains `48` single-owner repositories (`24` Go, `24` Rust; licences: `31` `MIT`, `10` `Apache-2.0`, `6` `Apache-2.0 AND MIT`, `1` `BSD-3-Clause`; `eval/manifest.json: entries`), totalling `6,997` eligible paths and `54,768,667` eligible path bytes (`eval/manifest.json: totals.all`), and `6,556` eligible files after content rules and within-repository deduplication (`3,812` Go and `2,744` Rust, summed across the 48 accepted entries in `eval/eligibility.json: repositories[*].exclusions.eligibleFiles`).
+At the grouping-and-split stage (`eval/group-split.json`, `eval/manifest.json`), `4` originally proposed Go entries and `4` originally proposed Rust entries were replaced due to `dependency-linked` edges; across the full continuing walks (`38` visited Go repositories, `52` visited Rust repositories; `eval/manifest.json: walks`), `7` Go repositories and `7` Rust repositories were rejected as `dependency-linked` (each within the 8-per-language limit), alongside licence rejections on candidate replacements (`2` `licence-not-allowed` and `1` `licence-unclassified` in Go; `4` `licence-not-allowed` in Rust; `eval/group-split.json: findings`), and `0` `duplicate-content` rejections. The resulting acquired corpus contains `48` single-owner repositories (`24` Go, `24` Rust; licences: `31` `MIT`, `10` `Apache-2.0`, `6` `Apache-2.0 AND MIT`, `1` `BSD-3-Clause`; `eval/manifest.json: entries`), totalling `6,997` eligible paths and `54,768,667` eligible path bytes (`eval/manifest.json: totals.all`), and `6,556` eligible files after content rules and within-repository deduplication (`3,812` Go and `2,744` Rust, summed across the 48 accepted entries in `eval/eligibility.json: repositories[*].exclusions.eligibleFiles`).
 
 **Split and tuning folds.** Because every surviving group is one owner, groups are sorted per language by `SHA-256("traceweave-m3-split-v1\n" || language || "\n" || group)` (`evaluation-protocol.md` §4.2). The first `12` groups per language form the `held-out` split and the remaining `12` form the `tuning` split (`eval/manifest.json: totals`, `eval/splits.tsv`), committed with M3.2 split digest `7f1d1e9727dd666c2097678ac5105ac50a76586d6ad5389424ee4780b5ddd074` (`eval/splits.tsv.sha256`). Within `tuning`, groups are sorted by `SHA-256("traceweave-m3-fold-v1\n" || language || "\n" || group)` into two disjoint folds of `6` repositories per language: **fold S** (suppression catalogue source and pilot) and **fold E** (tuning evaluation and configuration selection; `evaluation-protocol.md` §5.1, `eval/pilot.json: foldS`). Before the freeze commit, no held-out file is fingerprinted, catalogued, generated into positive cases, or compared (`evaluation-protocol.md` §2; lexing for eligibility runs `extract` and discards fingerprints unread under ruling A1).
 
@@ -126,7 +143,7 @@ Three transformation limits are stated beside every recall result (`evaluation-p
 
 **Scoring.** A case is a **hit** in a mode if the ground-truth `(source file, modified host file)` pair has mode outcome `match` and at least one non-ambiguous reportable region overlaps a ground-truth segment by at least `1` byte on both reference and candidate sides; a case is **detected** if it is a hit in either mode (`evaluation-protocol.md` §1). Because 1-byte overlap is lenient, every cell reports the **covered fraction** distribution (minimum, quartiles, maximum) over detected cases. Misses are classified by a fixed precedence (`extraction-error`, `insufficient-tokens`, `seed-limit-exceeded`, `ambiguous`, `below-minimum-evidence`, `common-only`, `no-shared-fingerprints`, `truncated`, `mislocalized`). Any match on another file pair or non-overlapping reportable region on the ground-truth pair is counted as `spurious` (`evaluation-protocol.md` §10, ruling A14). Transformation pairs are compared using discordant-pair counts on shared units (`evaluation-protocol.md` §11).
 
-On tuning fold E, RUNBOOK step 7 generated `1,362` of `1,464` attempted Go cases (`102` `generation-failed`) and `1,502` of `1,642` attempted Rust cases (`140` `generation-failed`), using `rustfmt 1.9.0-stable (8bab26f4f6 2026-07-14)` (`eval/tuning/cases-Go-tuning.jsonl`, `eval/tuning/cases-Rust-tuning.jsonl`). Held-out positive cases are generated only after the M3.3 freeze.
+On tuning fold E, case generation produced `1,362` of `1,464` attempted Go cases (`102` `generation-failed`) and `1,502` of `1,642` attempted Rust cases (`140` `generation-failed`), using `rustfmt 1.9.0-stable (8bab26f4f6 2026-07-14)` (`eval/tuning/cases-Go-tuning.jsonl`, `eval/tuning/cases-Rust-tuning.jsonl`). Held-out positive cases are generated only after the M3.3 freeze.
 
 ### 2.3 Negative searches (132)
 
@@ -155,7 +172,7 @@ For each frequent hash, the builder extracts the exact byte span of its first oc
 
 Because marking additional hashes common can only keep or reduce distinct non-common hash counts per region, **alarms and recall are both monotone non-increasing as suppression grows** (`evaluation-protocol.md` §5.2). Two safeguards keep collateral suppression visible: configuration selection maximizes recall within the fold-E alarm bound (penalizing excessive collateral suppression), and every suppression catalogue's counts (frequent hashes, kept snippets, dropped snippets, fallback files, and collateral hashes per channel) are reported in the tuning table, in `freeze.json`, and beside the M3.6 verdict.
 
-In RUNBOOK step 8 (`eval/tuning/suppression.json`), `72` suppression catalogues (`36` Go and `36` Rust across `12` `(k, window)` settings × `3` non-`none` thresholds *T* ∈ {`2`, `3`, `5`}) were built from fold S, with `0` empty catalogues. Across the 36 Go catalogues, kept snippets ranged from `100` to `21,163`, dropped snippets from `33` to `5,085`, fallback files from `23` to `671`, and collateral hashes from `1,865` to `274,271` (`exact`) and `268` to `135,789` (`normalized`). Across the 36 Rust catalogues, kept snippets ranged from `20` to `2,025`, dropped snippets from `29` to `5,959`, fallback files from `10` to `234`, and collateral hashes from `2,523` to `117,198` (`exact`) and `699` to `69,716` (`normalized`). For example, at the two corners of the `(k, window)` grid (`eval/tuning/suppression.json: catalogues`):
+At the suppression-catalogue build (`eval/tuning/suppression.json`), `72` suppression catalogues (`36` Go and `36` Rust across `12` `(k, window)` settings × `3` non-`none` thresholds *T* ∈ {`2`, `3`, `5`}) were built from fold S, with `0` empty catalogues. Across the 36 Go catalogues, kept snippets ranged from `100` to `21,163`, dropped snippets from `33` to `5,085`, fallback files from `23` to `671`, and collateral hashes from `1,865` to `274,271` (`exact`) and `268` to `135,789` (`normalized`). Across the 36 Rust catalogues, kept snippets ranged from `20` to `2,025`, dropped snippets from `29` to `5,959`, fallback files from `10` to `234`, and collateral hashes from `2,523` to `117,198` (`exact`) and `699` to `69,716` (`normalized`). For example, at the two corners of the `(k, window)` grid (`eval/tuning/suppression.json: catalogues`):
 
 | Language | `k` | `window` | *T* | Frequent (`exact` / `normalized`) | Kept snippets | Dropped snippets | Fallback files | Collateral (`exact` / `normalized`) |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | --- |
@@ -172,7 +189,7 @@ In RUNBOOK step 8 (`eval/tuning/suppression.json`), `72` suppression catalogues 
 
 **Parameter grid.** The pre-specified grid spans `k` ∈ {`5`, `8`, `12`, `16`}, `window` ∈ {`4`, `8`, `16`} with `mergeGap = window`, `minRegionDistinctHashes` ∈ {`2`, `3`, `4`, `6`}, and suppression threshold *T* ∈ {`none`, `2`, `3`, `5`}, yielding **192 configurations** (12 `(k, window)` settings × 16 post-region settings; `evaluation-protocol.md` §5.3).
 
-**Fold-S pilot, pre-declared grid rule, and run budget.** Before the protocol digest was frozen and before any fold-E outcome was computed, RUNBOOK step 5 ran all `15` unordered fold-S searches per language (`30` total) with **no suppression** (*T* = `none`) across all `48` `(k, window, minRegionDistinctHashes)` combinations per language, plus batched wall-time, peak-RSS, and match-heavy self-comparison timing on `1,000` sampled file pairs per language (`eval/pilot.json`, `eval/pilot-fold-s.md`; host: `Apple M5 Pro`, `18` cores, `51,539,607,552` bytes RAM, `Darwin` `arm64`).
+**Fold-S pilot, pre-declared grid rule, and run budget.** Before the protocol digest was frozen and before any fold-E outcome was computed, the pilot ran all `15` unordered fold-S searches per language (`30` total) with **no suppression** (*T* = `none`) across all `48` `(k, window, minRegionDistinctHashes)` combinations per language, plus batched wall-time, peak-RSS, and match-heavy self-comparison timing on `1,000` sampled file pairs per language (`eval/pilot.json`, `eval/pilot-fold-s.md`; host: `Apple M5 Pro`, `18` cores, `51,539,607,552` bytes RAM, `Darwin` `arm64`).
 
 - **Pre-declared grid rule (§5.5):** `minRegionDistinctHashes` values `8` and `12` are added (expanding the grid to 288) if and only if the most conservative unsuppressed setting (`k = 16`, `window = 16`, `minRegionDistinctHashes = 6`, `T = none`) alarms on more than half of fold-S searches in either language (`alarms × 2 > searches`). On fold S it alarmed on **`3/15` Go** searches and **`5/15` Rust** searches (`eval/pilot.json: conservativeConfiguration.alarms`). Neither exceeded half (`7.5`), so the grid remained at **192** (`eval/pilot.json: gridBranch`).
 - **Run budget (§5.5):** Against the `86,400` s (24-hour) tuning budget, the pilot estimated tuning at `49,407` s (~13.7 h) and held-out execution at `51,654` s (~14.3 h), so `fitsBudget: true` and `gridReduction: []` (all 12 `(k, window)` settings retained; `eval/pilot.json: estimates`, `fitsBudget`, `gridReduction`).
@@ -198,7 +215,7 @@ The M3.6 verdict is computed mechanically in exact integer arithmetic over the `
 
 - **`met` (exit 0):** `A × 20 ≤ N` (with `N = 132`, at most **`6` alarmed searches**);
 - **`negative-result` (exit 3):** `A × 20 > N` (with `N = 132`, **`7` or more alarmed searches**);
-- **`error` (exit 2, no verdict):** `N = 0`, dirty work tree, modified post-commit result files, failed M3.3 ancestry or lexing-commit equality, exceeded §3.4 exclusion bound (> 5% per language or > 25% in a single held-out repository), any non-zero symmetry or pair-caching difference, any pair-completeness mismatch, missing or mismatched body cross-check, or an aborted run.
+- **`error` (exit 2, no verdict):** `N = 0`, dirty work tree, modified post-commit result files, failed M3.3 ancestry or lexing-commit equality, exceeded protocol §3.4 exclusion bound (> 5% per language or > 25% in a single held-out repository), any non-zero symmetry or pair-caching difference, any pair-completeness mismatch, missing or mismatched body cross-check, or an aborted run.
 
 No recall pass/fail floor is applied; recall is reported without a pass line.
 
@@ -217,7 +234,7 @@ No recall pass/fail floor is applied; recall is reported without a pass line.
 
 Thus, a `met` verdict at 6 alarms remains compatible with a true rate near 9% even under independence, and the 12-pair disjoint design cannot bound a rate below ~0.22 with 95% confidence. Demonstrating a 0.01 rate at 95% confidence would require ~300 independent searches (~600 repositories under the disjoint design; `evaluation-protocol.md` §11).
 
-**Recomputation from primary records (`eval/m36-verdict.py`).** The verdict script never trusts summary numbers. Reading exclusively from the **first held-out result commit** via `git show` on a clean work tree (ruling B7), it re-derives the 132 expected searches from `eval/splits.tsv`, recomputes `A`, `N`, pair-completeness digests for every negative search and positive case, check-rate IDs, the fold-S list, and the §3.4 exclusion bound from primary records, and requires exact agreement with `counts.json`. Where private report bodies are present under `TRACEWEAVE_EVAL_DIR` (required by default in `eval/m36-verdict.py`, or explicitly waived via `--bodies-unavailable` and recorded in `verdict.json`), it also verifies every body's SHA-256 and re-classifies every search with a second, separately written implementation of the alarm rule (ruling O4).
+**Recomputation from primary records (`eval/m36-verdict.py`).** The verdict script never trusts summary numbers. Reading exclusively from the **first held-out result commit** via `git show` on a clean work tree (ruling B7), it re-derives the 132 expected searches from `eval/splits.tsv`, recomputes `A`, `N`, pair-completeness digests for every negative search and positive case, check-rate IDs, the fold-S list, and the protocol §3.4 exclusion bound from primary records, and requires exact agreement with `counts.json`. Where private report bodies are present under `TRACEWEAVE_EVAL_DIR` (required by default in `eval/m36-verdict.py`, or explicitly waived via `--bodies-unavailable` and recorded in `verdict.json`), it also verifies every body's SHA-256 and re-classifies every search with a second, separately written implementation of the alarm rule (ruling O4).
 
 ### 2.7 Post-verdict alarm audit (§12a)
 
@@ -251,25 +268,25 @@ To satisfy M3.5 (`evaluation-protocol.md` §13), a second person clones the impl
 
 This section lists every place where the run departed from the frozen protocol's wording, and one pilot result that readers should see beside the verdict. The items fall on two sides of the freeze:
 
-- **Before the freeze.** The harness changes in §3.1 and §3.2 and the naming of the labellers in §3.3 were made before the M3.3 freeze commit (`fa86d76`), and so before any held-out file was fingerprinted, catalogued, transformed or compared. The pilot result in §3.5 also predates the freeze.
-- **After the verdict.** The way the reproduction was carried out (§3.4) and the label basis for one audit item (§3.6) came after the first held-out result commit (`6166244`) and the verdict (`5434837`). They concern how two post-verdict steps were done. Neither can change the alarm count or the verdict.
+- **Before the freeze.** The harness changes in Sections 3.1 and 3.2 and the naming of the labellers in Section 3.3 were made before the M3.3 freeze commit (`fa86d76`), and so before any held-out file was fingerprinted, catalogued, transformed or compared. The pilot result in Section 3.5 also predates the freeze.
+- **After the verdict.** The way the reproduction was carried out (Section 3.4) and the label basis for one audit item (Section 3.6) came after the first held-out result commit (`6166244`) and the verdict (`5434837`). They concern how two post-verdict steps were done. Neither can change the alarm count or the verdict.
 
-Nothing in the method was changed after held-out results existed: no protocol rule, threshold, labeller or harness file (owner commitment of 2026-12-06).
+Nothing in the method was changed after held-out results existed: no protocol rule, threshold, labeller or harness file (a commitment the project owner recorded on 2026-12-06).
 
 ### 3.1 The two harness fixes made during the run
 
-Two scripts under `eval/` on `m3-eval-run` were changed between runbook steps, before the freeze. Both changes were reviewed before use. Neither changed a protocol rule, an eligibility filter, case generation, scoring, the alarm definition, the selection rule or the system under test. Both Rust and Go CLI binaries stayed pinned to stamped commit `fc1fba631d554cb56d063368d6da27b324fbb619` throughout (`eval/acquisition.json`, `eval/eligibility.json`, `eval/pilot.json`, `eval/tuning/suppression.json`, `eval/results/heldout/identity.json: implementationCommit`).
+Two scripts under `eval/` on `m3-eval-run` were changed between stages of the run, before the freeze. Both changes were reviewed before use. Neither changed a protocol rule, an eligibility filter, case generation, scoring, the alarm definition, the selection rule or the system under test. Both Rust and Go CLI binaries stayed pinned to stamped commit `fc1fba631d554cb56d063368d6da27b324fbb619` throughout (`eval/acquisition.json`, `eval/eligibility.json`, `eval/pilot.json`, `eval/tuning/suppression.json`, `eval/results/heldout/identity.json: implementationCommit`).
 
-1. **Pilot checkpoint and resume (commit `e22460d`, 2026-12-05).** The RUNBOOK step-5 pilot runs for about 11 hours and originally kept all results in memory until the end. `e22460d` saves each finished `(language, k, window)` setting to a checkpoint unit under `$TRACEWEAVE_EVAL_DIR/derived/pilot-checkpoint`, bound to the harness commit, clean-tree state, both binaries, fold S and the input records, and resumes from finished settings. The counts and the fold-S table do not depend on the order of settings or on resuming. The commit also added an exclusive lock, Rust/Go agreement proofs on cached catalogues, and signal handling.
-2. **Suppression-catalogue build under the OS argument-length limit (commit `794bb47`, 2026-12-06).** RUNBOOK step 8 passed every probe snippet to `build-catalogue` as an absolute `--source` path. On this corpus the command line exceeded the macOS `ARG_MAX` of 1 MiB and failed with `E2BIG`. `794bb47` builds the scratch probe catalogue in chunks and runs the final build from the snippet directory with short relative names. Snippet IDs and their order are unchanged, so the catalogue bytes are unchanged. It also checks argument and environment size before every build.
+1. **Pilot checkpoint and resume (commit `e22460d`, 2026-12-05).** The fold-S pilot runs for about 11 hours and originally kept all results in memory until the end. `e22460d` saves each finished `(language, k, window)` setting to a checkpoint unit under `$TRACEWEAVE_EVAL_DIR/derived/pilot-checkpoint`, bound to the harness commit, clean-tree state, both binaries, fold S and the input records, and resumes from finished settings. The counts and the fold-S table do not depend on the order of settings or on resuming. The commit also added an exclusive lock, Rust/Go agreement proofs on cached catalogues, and signal handling.
+2. **Suppression-catalogue build under the OS argument-length limit (commit `794bb47`, 2026-12-06).** The suppression-catalogue build passed every probe snippet to `build-catalogue` as an absolute `--source` path. On this corpus the command line exceeded the macOS `ARG_MAX` of 1 MiB and failed with `E2BIG`. `794bb47` builds the scratch probe catalogue in chunks and runs the final build from the snippet directory with short relative names. Snippet IDs and their order are unchanged, so the catalogue bytes are unchanged. It also checks argument and environment size before every build.
 
-Two further harness changes are listed for completeness. Commit `9ec4f43` (2026-12-02, between RUNBOOK steps 4 and 5) made the pilot and tuning grid stream one chunk and one configuration at a time instead of buffering them all in memory. The tuning commits in [Section 3.2](#32-tuning-ran-without-the-wall-time-abort) added a checkpoint and removed tuning's time limit.
+Two further harness changes are listed for completeness. Commit `9ec4f43` (2026-12-02, between the grouping-and-split stage and the pilot) made the pilot and tuning grid stream one chunk and one configuration at a time instead of buffering them all in memory. The tuning commits in [Section 3.2](#32-tuning-ran-without-the-wall-time-abort) added a checkpoint and removed tuning's time limit.
 
-**RUNBOOK step-4 `harness.clean: false` recording-order quirk.** `eval/group-split.json` records `harness.clean: false` at commit `0d69108` (the parent of RUNBOOK step-4 commit `7bd827e`). This is a recording-order quirk in `eval/group-split.py`, not a dirty run: the script checks for a clean work tree at line 77 before doing any work, writes its outputs at lines 243–247, and only then calls `harness_identity()` at line 248, which sees its own just-written outputs as uncommitted changes.
+**`harness.clean: false` recorded at the grouping-and-split stage.** `eval/group-split.json` records `harness.clean: false` at commit `0d69108` (the parent of the grouping-and-split commit `7bd827e`). This is a recording-order quirk in `eval/group-split.py`, not a dirty run: the script checks for a clean work tree at line 77 before doing any work, writes its outputs at lines 243–247, and only then calls `harness_identity()` at line 248, which sees its own just-written outputs as uncommitted changes.
 
 ### 3.2 Tuning ran without the wall-time abort
 
-Protocol §5.5 aborts any run whose wall time passes 3× its pilot estimate. For tuning (RUNBOOK step 9) that limit was 3 × `49,407` s (`eval/pilot.json: estimates.tuningSeconds`). On 2026-12-07 the owner removed the limit for tuning only. The deviation is recorded in `eval/tuning-no-wall-time-abort.md` and in `eval/tuning-table.json: wallTimeAbort` (`enabled: false`, with the rule and the dated decision); `freeze.json` binds the table by digest. Scope: step 9 only, tuning data only, before the freeze. The memory and free-space aborts stayed in force, and the held-out run (step 12) kept its 3× wall-time abort.
+Protocol §5.5 aborts any run whose wall time passes 3× its pilot estimate. For tuning that limit was 3 × `49,407` s (`eval/pilot.json: estimates.tuningSeconds`). On 2026-12-07 the project owner removed the limit for tuning only. The deviation is recorded in `eval/tuning-no-wall-time-abort.md` and in `eval/tuning-table.json: wallTimeAbort` (`enabled: false`, with the rule and the dated decision); `freeze.json` binds the table by digest. Scope: the tuning stage only, on tuning data only, before the freeze. The memory and free-space aborts stayed in force, and the held-out run kept its 3× wall-time abort.
 
 The change is in commits `fccfec8` (no deadline in `tune.py`), `80e9e8b` (the deviation note), `77add63` (per-setting tuning checkpoint and resume) and `52e0eac` (runbook and comment alignment). The frozen generator commit is `52e0eac` (`eval/freeze.json: generatorCommit`).
 
@@ -286,18 +303,18 @@ Neither model wrote the evaluation harness. Each wrote its labels to its own pri
 
 ### 3.4 How the M3.5 reproduction differs from the protocol's wording
 
-Protocol §13 describes a second person rebuilding the binaries in a clean directory. The reproduction (RUNBOOK step 17) passed every check the protocol lists, but it was an automated rerun on the same machine, not an independent one in that sense. It differed from the protocol's wording in four ways:
+Protocol §13 describes a second person rebuilding the binaries in a clean directory. The reproduction passed every check the protocol lists, but it was an automated rerun on the same machine, not an independent one in that sense. It differed from the protocol's wording in four ways:
 
-- **Operator.** It was run by a separate automated operator, not by a second person.
+- **Who ran it.** It was run by a separate automated operator, not by a second person.
 - **Machine.** It ran on the same machine as the original run, so the resource comparison is same-host and does not test another platform.
 - **Binaries.** It used the existing stamped binaries and did not rebuild them. The binary paths and SHA-256 digests are in the reproducer's preflight record, and its acquisition step logged lexing commit `fc1fba631d554cb56d063368d6da27b324fbb619`, the frozen implementation commit.
 - **Case generator.** It used the harness's own case generator. §13 allows a reproducer to build an independent generator from §6 if they wish; none was built.
 
-What was fresh: a new clone of the local implementation repository at the first held-out result commit (the run branch is not yet on a remote, so the clone could not come from GitHub), an empty data directory, and a new fetch of all 48 corpus repositories from GitHub.
+What was fresh: a new clone of the local implementation repository at the first held-out result commit ([Section 6.3](#63-where-the-numbers-come-from) says where the run records are kept), an empty data directory, and a new fetch of all 48 corpus repositories from GitHub.
 
 ### 3.5 Pilot false-alarm signal before suppression
 
-Before tuning, the RUNBOOK step-5 fold-S pilot (`15` unordered searches per language, `30` pooled, **with no suppression**; `eval/pilot.json: outcomeCount`, `eval/pilot-fold-s.md`) alarmed on **8 or more of 30 searches** at every `(k, window, minRegionDistinctHashes)` setting:
+Before tuning, the fold-S pilot (`15` unordered searches per language, `30` pooled, **with no suppression**; `eval/pilot.json: outcomeCount`, `eval/pilot-fold-s.md`) alarmed on **8 or more of 30 searches** at every `(k, window, minRegionDistinctHashes)` setting:
 
 - At `k = 5`, every `window = 4` and `window = 8` setting alarmed on **`15/15` Go** and **`15/15` Rust** searches for every `minRegionDistinctHashes` value (`2`, `3`, `4`, `6`). At `k = 5, window = 16, minRegionDistinctHashes = 6`, unsuppressed alarms were `12/15` Go and `6/15` Rust (`18/30` pooled).
 - The lowest pooled count was **`8/30`**, at the most conservative setting (`k = 16, window = 16, minRegionDistinctHashes = 6`: `3/15` Go, `5/15` Rust).
@@ -316,7 +333,7 @@ This affects the label only. The alarm was counted from the report's outcome (`m
 
 ## 4. Results
 
-Sources for this section: the tuning and freeze records at `fa86d76`, the first held-out result commit `6166244`, the verdict at `5434837` and the alarm audit at `5308bb7` (see the table at the top). Paths below are relative to `eval/` on `m3-eval-run`; `heldout/` means `eval/results/heldout/`.
+Sources for this section: the tuning and freeze records at `fa86d76`, the first held-out result commit `6166244`, the verdict at `5434837` and the alarm audit at `5308bb7` (full commit ids are in [Section 6.3](#63-where-the-numbers-come-from)). Paths below are relative to `eval/` on `m3-eval-run`; `heldout/` means `eval/results/heldout/`.
 
 ### 4.1 Tuning selection and frozen configuration (M3.3)
 
@@ -348,7 +365,7 @@ Sources for this section: the tuning and freeze records at `fa86d76`, the first 
 
 Hashes: `freeze.json: languages.<lang>.suppressionCatalogueSha256`. Counts: `heldout/counts.json: suppression.<lang>`.
 
-**M3.3 ancestry.** RUNBOOK step 14 ran `eval/ancestry.py` on the run checkout and it exited 0 (`holds`), as recorded in the operator's run ledger for 2026-12-09; the script's stdout is not committed. The facts it checks can be re-read from git, and were re-checked for this report: the first commits introducing `eval/freeze.json` (`fa86d76`) and `eval/splits.tsv` (`7bd827e`) are both ancestors of the first held-out result commit `6166244` (`git merge-base --is-ancestor`); `freeze.json`, `splits.tsv`, `manifest.json` and `acquisition.json` are identical between `fa86d76` and `6166244` (`git diff --quiet`); and `acquisition.json: acquisitionLexingCommit` at `6166244` is `fc1fba631d554cb56d063368d6da27b324fbb619`, equal to `freeze.json: implementationCommit`.
+**M3.3 ancestry.** After the held-out run, `eval/ancestry.py` was run on the run checkout and exited 0 (`holds`). The script's stdout is not committed; the source for its exit status is given in [Section 6.5](#65-results-whose-source-is-not-a-repository-commit). The facts it checks can be re-read from git, and were re-checked for this report: the first commits introducing `eval/freeze.json` (`fa86d76`) and `eval/splits.tsv` (`7bd827e`) are both ancestors of the first held-out result commit `6166244` (`git merge-base --is-ancestor`); `freeze.json`, `splits.tsv`, `manifest.json` and `acquisition.json` are identical between `fa86d76` and `6166244` (`git diff --quiet`); and `acquisition.json: acquisitionLexingCommit` at `6166244` is `fc1fba631d554cb56d063368d6da27b324fbb619`, equal to `freeze.json: implementationCommit`.
 
 ### 4.2 M3.6 usefulness verdict
 
@@ -384,7 +401,7 @@ Hashes: `freeze.json: languages.<lang>.suppressionCatalogueSha256`. Counts: `hel
 
 Go and Rust columns: `heldout/metrics.md` (sections "False alarms per repository search") and `heldout/counts.json: languages.<lang>.negative`. Pooled column: *derived* from `counts.json: languages.<lang>.negative.perSearch`, `disjoint` and `pairs` with the exact formulas of protocol §11. The pooled disjoint bound equals the protocol's pre-computed `0.221` at 0 alarms ([Section 2.6](#26-the-m36-budget-1-in-20-and-verdict-computation)).
 
-Both alarmed searches are in Rust and share one repository, `actix/actix-web`. Dropping it alone removes both alarms; that is why the Rust leave-one-out range reaches `0.0000`. Under the protocol, this one-repository concentration is exactly the dependence the repository-level views are there to show (§2.3).
+Both alarmed searches are in Rust and share one repository, `actix/actix-web`. Dropping it alone removes both alarms; that is why the Rust leave-one-out range reaches `0.0000`. Under the protocol, this one-repository concentration is exactly the dependence the repository-level views are there to show (Section 2.3).
 
 | Alarmed search (reference → candidate) | Labels | Reason | Pairs alarmed | Reportable regions |
 | --- | --- | --- | ---: | ---: |
@@ -493,7 +510,7 @@ The Rust positive `candidate-extraction-error` abstentions are pairs whose trans
 | Reference-file batching: max pairs per comparison / batched comparisons | `14,843` / `120` | `heldout/run.json: batching` |
 | Pair completeness: comparisons / expected pairs / assembled pairs / cases checked | `390` / `7,266,023` / `7,266,023` / `4,758` | `heldout/run.json: pairCompleteness` |
 | Verdict re-check of pair completeness: negative expected / observed in bodies / positive cases | `2,350,921` / `2,350,921` / `4,758` | `heldout/verdict.json` |
-| M3.3 ancestry (`eval/ancestry.py`, RUNBOOK step 14) | exit 0, `holds` (stdout not committed; facts re-checked with git, [Section 4.1](#41-tuning-selection-and-frozen-configuration-m33)) | operator's run ledger, 2026-12-09 |
+| M3.3 ancestry (`eval/ancestry.py`) | exit 0, `holds` (stdout not committed; facts re-checked with git, [Section 4.1](#41-tuning-selection-and-frozen-configuration-m33)) | the run's log entry of 2026-12-09 ([Section 6.5](#65-results-whose-source-is-not-a-repository-commit)) |
 | Free-space margin recorded | `10` GB | `heldout/identity.json: freeSpaceMarginGb` |
 
 ### 4.7 Runtime and peak memory
@@ -505,6 +522,8 @@ The Rust positive `candidate-extraction-error` abstentions are pairs whose trans
 | Total held-out wall time vs. frozen estimate | 13,734,288 ms (3 h 48 m 54 s) vs. 51,654 s estimate (ratio 0.27; *derived*) | `resources.json: wallMsTotal`; `freeze.json: estimates.heldoutSeconds` |
 | Maximum child peak RSS | 20,331,102,208 bytes (18.93 GiB) | `resources.json: maxRssBytes` |
 | Harness peak RSS | 29,586,440,192 bytes (27.55 GiB) | `resources.json: harnessMaxRssBytes` |
+
+In round terms: applying the frozen settings to the held-out projects took 3 hours 49 minutes on one Apple M5 Pro laptop (18 cores, 48 GiB memory), and the largest single comparison used about 19 GiB of memory. Choosing the settings beforehand took much longer: about 38 hours of computing for tuning ([Section 4.1](#41-tuning-selection-and-frozen-configuration-m33)) and about 11 hours for the pilot before it ([Section 2.5](#25-tuning-pilot-and-freeze-m33)). Timings mean little without the machine, which is why the host is given above.
 
 The held-out run stayed under its 3× wall-time abort and under the 75%-of-memory watchdog (38,654,705,664 bytes; *derived*), and it completed without an abort (`identity.json: failure: null`).
 
@@ -540,7 +559,7 @@ The two items, with L1's reasons abridged from the committed rows (byte ranges a
 
 ### 4.9 Reproduction (M3.5): automated rerun on the same machine
 
-`eval/reproduce.py` writes no file into the clone and prints per-step results to standard output. The result below is cited from the reproducer's completion record and run log (RUNBOOK step 17, 2026-12-09T04:20:55Z to 08:27:43Z, 4 h 06 m 48 s, exit code `0`, clone left clean, no commits) and the operator's run ledger entry of 2026-12-09. These are local operator records. The rerun was automated, on the same machine and with the same prebuilt binaries; [Section 3.4](#34-how-the-m35-reproduction-differs-from-the-protocols-wording) lists how it differed from the protocol's wording.
+`eval/reproduce.py` writes no file into the clone and prints per-step results to standard output. The result below is the reproduction's own recorded outcome (2026-12-09T04:20:55Z to 08:27:43Z, 4 h 06 m 48 s, exit code `0`, clone left clean, no commits). It is not a repository commit; [Section 6.5](#65-results-whose-source-is-not-a-repository-commit) gives the exact source. The rerun was automated, on the same machine and with the same prebuilt binaries; [Section 3.4](#34-how-the-m35-reproduction-differs-from-the-protocols-wording) lists how it differed from the protocol's wording.
 
 How to read the table: `reproduce.py` prints an `M3.5 FAIL` line for every step that fails or does not match and then exits non-zero. It prints `M3.5: reproduced` and exits 0 only if no step failed. It prints no separate "passed" or "matched" line for steps 1 and 4, and no per-file line for steps 5 and 6. For those rows, "passed", "matched" and "byte-identical" follow from exit 0, the final `M3.5: reproduced` line and the absence of any `M3.5 FAIL` line. Counts and digests in the table are as printed in the run log.
 
@@ -567,16 +586,85 @@ How to read the table: `reproduce.py` prints an `M3.5 FAIL` line for every step 
 
 **What they do not show.**
 
-- **Not a per-match probability.** `2/132` is a count over this benchmark. It is not the chance that a given match in real use is false (§0).
+- **Not a per-match probability.** `2/132` is a count over this benchmark. It is not the chance that a given match in real use is false (protocol §0).
 - **Small, dependent sample.** The 132 searches come from 24 repositories, each in 11 searches. Both alarms share one repository (`actix/actix-web`). Treated as independent, the 95% interval for the pooled rate is [0.0018, 0.0537], and its upper end is above the 0.05 budget. The disjoint-search design, which avoids the dependence, can only bound the rate below `0.221` with 12 searches. The result is consistent with a true rate under the budget; it does not prove one.
 - **Scope of the corpus.** Popular (≥ 2,000 stars), active, permissively licensed Go and Rust repositories on GitHub. Not private code, small projects or other languages.
 - **Lexical, mechanical positives.** Positive cases are mechanical edits that need not compile. They are not real-world copying and not deliberate evasion. Go has no formatter cell. Rust `rename` is coarse.
-- **What the alarm labels mean.** Two AI models labelled the two alarms and agreed. No human labelled them, and AI-to-AI agreement on two items is weak evidence. One alarm was judged `real-shared-code`: the projects do share similar code. Under the protocol it is still a false alarm, because the negative set assumes held-out repositories in different groups are unrelated. The acquisition checks for dependency links, duplicate files and forks did not catch it, likely because edited copies across owners pass those checks (§2.1, "Residual leaks").
-- **Region listing cap.** For one alarm the report's 1,000-region listing cap hid the reportable regions from the audit item, and they had to be recovered from catalogues (§4.8). A user reading such a report would not see the evidence regions directly.
-- **Commit order, not secrecy.** Git ancestry shows the freeze came before the held-out results. It cannot prove that no held-out data was examined off-record before the freeze (§2.5).
-- **Reproduction scope.** The reproduction ran on the same machine with the same pre-built binaries and the same case generator, by an automated operator (§3.4). It shows the pipeline is deterministic from committed inputs. It is not a cross-platform reproduction, the binaries were not rebuilt, and no second person ran it.
+- **What the alarm labels mean.** Two AI models labelled the two alarms and agreed. No human labelled them, and AI-to-AI agreement on two items is weak evidence. One alarm was judged `real-shared-code`: the projects do share similar code. Under the protocol it is still a false alarm, because the negative set assumes held-out repositories in different groups are unrelated. The acquisition checks for dependency links, duplicate files and forks did not catch it, likely because edited copies across owners pass those checks (Section 2.1, "Residual leaks").
+- **Region listing cap.** For one alarm the report's 1,000-region listing cap hid the reportable regions from the audit item, and they had to be recovered from catalogues (Section 4.8). A user reading such a report would not see the evidence regions directly.
+- **Commit order, not secrecy.** Git ancestry shows the freeze came before the held-out results. It cannot prove that no held-out data was examined off-record before the freeze (Section 2.5).
+- **Reproduction scope.** The reproduction ran on the same machine with the same pre-built binaries and the same case generator, by an automated operator (Section 3.4). It shows the pipeline is deterministic from committed inputs. It is not a cross-platform reproduction, the binaries were not rebuilt, and no second person ran it.
 
 The stricter `1/100` target is deferred under M3.0 to a corpus of about 100 repositories per language, now that this evaluation met `1/20`. That is a decision for the roadmap, not for this report.
+
+---
+
+## 6. Records and reproducibility
+
+This section gives the exact records behind the report: its status, the fixed inputs, the commits every number comes from, and how the numbers were checked.
+
+### 6.1 Status
+
+- Status: **Complete results draft for review by the project owner. Not published.** Every step of the M3 run sequence (`eval/RUNBOOK.md`, steps 0–17) has run. No roadmap gate status is changed by this report.
+- Roadmap gates covered: M3.0–M3.6 ([ROADMAP.md](../../ROADMAP.md#m3--measure-usefulness)).
+
+### 6.2 Fixed inputs
+
+- Protocol: `m3-eval-draft-10` ([evaluation-protocol.md](evaluation-protocol.md)), self-excluding SHA-256 digest `1dbc75fd626021dcc1145e2f1bab2af830aa40bc4016b15e33469bc3eebfea64` (frozen at spec commit `43471fe`, merged at `265a7b7`).
+- M3.0 budget decision: `1/20` false alarms per unordered repository search (spec commit `04849f9`, 2026-11-23).
+- Implementation binaries: stamped Rust and Go CLIs at `fc1fba631d554cb56d063368d6da27b324fbb619` (vendored spec pin `4c410b8d219ce070bd7016badb6af0d586c2cd8d`; `eval/acquisition.json: acquisitionLexingCommit`, `implementationCommits`).
+- M3.2 split digest: `7f1d1e9727dd666c2097678ac5105ac50a76586d6ad5389424ee4780b5ddd074` (`eval/splits.tsv.sha256`, `eval/group-split.json: splitDigest`).
+
+### 6.3 Where the numbers come from
+
+Every figure in this report is copied or derived from records committed on the `m3-eval-run` branch of the implementation repository (`connorburgess/traceweave`), at these commits:
+
+| Record | Commit | Files |
+| --- | --- | --- |
+| Tuning table and freeze (RUNBOOK steps 9–10) | `fa86d7661742b6ef412ad8d972ddf30b2030b31e` | `eval/tuning-table.json`, `eval/freeze.json` |
+| First held-out result commit (steps 11–13) | `61662443123ce257ea7044668619b48803eb61ac` | `eval/results/heldout/`: `counts.json`, `metrics.md`, `run.json`, `resources.json`, `identity.json`, `searches.jsonl`, `pairs.jsonl.gz`, held-out case files |
+| M3.6 verdict (step 15) | `5434837082853ce649cd773a26da3bb69dd84990` | `eval/results/heldout/verdict.json` |
+| Post-verdict alarm audit (step 16) | `5308bb788198e612206bd7048df656a87e9809a8` | `eval/results/heldout/alarm-audit.jsonl` |
+
+Earlier records (steps 0–8) are cited by path in the methods ([Section 2](#2-methods)). Figures marked *derived* are computed here from the committed records (exact arithmetic or the exact binomial formulas of `evaluation-protocol.md` §11); everything else is copied as recorded.
+
+**Pre-publication note.** That branch is not yet on any remote. The records sit at those commits in the local run checkout and will be published with this report.
+
+### 6.4 Run stages and their runbook step numbers
+
+The report names each stage of the run by what it does. The run sequence in `eval/RUNBOOK.md` numbers them as follows:
+
+| Stage as named in this report | `eval/RUNBOOK.md` step |
+| --- | --- |
+| Acquisition and fail-closed licence recheck ([Section 2.1](#21-corpus-selection-eligibility-and-split)) | 2 |
+| Grouping and split, including mechanical replacements (Section 2.1; commit `7bd827e`) | 4 |
+| Fold-S pilot ([Section 2.5](#25-tuning-pilot-and-freeze-m33), [Section 3.5](#35-pilot-false-alarm-signal-before-suppression)) | 5 |
+| Tuning positive-case generation on fold E ([Section 2.2](#22-positive-cases)) | 7 |
+| Suppression-catalogue build ([Section 2.4](#24-suppression-catalogue)) | 8 |
+| Tuning ([Section 3.2](#32-tuning-ran-without-the-wall-time-abort), [Section 4.1](#41-tuning-selection-and-frozen-configuration-m33)) | 9 |
+| Freeze (Section 4.1) | 10 |
+| Held-out run and first held-out result commit ([Section 4.2](#42-m36-usefulness-verdict)) | 11–13 (the held-out run itself is step 12) |
+| M3.3 ancestry check (Section 4.1, [Section 4.6](#46-execution-integrity-checks)) | 14 |
+| M3.6 verdict (Section 4.2) | 15 |
+| Post-verdict alarm audit ([Section 4.8](#48-post-verdict-alarm-audit-12a)) | 16 |
+| M3.5 reproduction ([Section 4.9](#49-reproduction-m35-automated-rerun-on-the-same-machine)) | 17 |
+
+Commit `9ec4f43` ([Section 3.1](#31-the-two-harness-fixes-made-during-the-run)) falls between steps 4 and 5.
+
+### 6.5 Results whose source is not a repository commit
+
+Three results are cited from records kept with the run. They are local records, not repository commits.
+
+- **M3.5 reproduction (step 17).** `eval/reproduce.py` wrote no file into its clone, by design (Section 4.9). Its result is cited from the reproduction's completion record and run log, and from the run's dated log entry of 2026-12-09.
+- **M3.3 ancestry check (step 14).** The exit status of `eval/ancestry.py` (`0`, `holds`) is cited from the run's dated log entry of 2026-12-09; the script's stdout is not committed. The facts the script checks were re-read from git for this report (Section 4.1).
+- **Pooled interval cross-check.** The pooled Clopper–Pearson interval [0.0018, 0.0537] matches the figure recorded in the run's log at the verdict step (step 15).
+
+### 6.6 How the numbers were checked
+
+- Copied figures were read from the committed files with `git show <commit>:<path>` in the run checkout, not from the working tree.
+- *Derived* figures (pooled intervals, leave-one-repository-out range and disjoint bound; sums across buckets, modes and repositories; GiB and time conversions; the held-out wall-time ratio) were computed from `counts.json`, `resources.json` and `freeze.json` with exact integer arithmetic or the exact binomial formulas of protocol §11.
+- SHA-256 of committed records at `5308bb7`: `counts.json` `5ddedb79c884340d951e316434abe4d56098598e9d9db284742983180ebecd60` (equal to `verdict.json: countsSha256`), `verdict.json` `356ca689ee03fdd08da1f007a5021ab8f6c95dd12ba2efe93f334ddbb75c7687`, `run.json` `94d46414315c93c6c2175ed6aa28bb6e0f4a382969e87213815fc72242f13dd2`, `alarm-audit.jsonl` `283dbdd29a84d42baa79a0d586a4ea05e7437033a70862f1568ef16b528558eb`.
+- Private corpus files, labeller files and report bodies are kept outside the repository and are not quoted or copied here. The only alarm content stated is the labels and reasons committed in `alarm-audit.jsonl`.
 
 ---
 
@@ -849,12 +937,3 @@ Spurious matches in positive comparisons: 78/2260 (0.035).
 | ws | B7 | ambiguous 1/13 |
 
 Spurious matches in positive comparisons: 160/2498 (0.064).
-
----
-
-## Appendix B. Records and how the numbers were checked
-
-- Copied figures were read from the committed files with `git show <commit>:<path>` in the run checkout, not from the working tree.
-- *Derived* figures (pooled intervals, leave-one-repository-out range and disjoint bound; sums across buckets, modes and repositories; GiB and time conversions; the held-out wall-time ratio) were computed from `counts.json`, `resources.json` and `freeze.json` with exact integer arithmetic or the exact binomial formulas of protocol §11. The pooled Clopper–Pearson interval [0.0018, 0.0537] matches the figure recorded by the operator at RUNBOOK step 15.
-- SHA-256 of committed records at `5308bb7`: `counts.json` `5ddedb79c884340d951e316434abe4d56098598e9d9db284742983180ebecd60` (equal to `verdict.json: countsSha256`), `verdict.json` `356ca689ee03fdd08da1f007a5021ab8f6c95dd12ba2efe93f334ddbb75c7687`, `run.json` `94d46414315c93c6c2175ed6aa28bb6e0f4a382969e87213815fc72242f13dd2`, `alarm-audit.jsonl` `283dbdd29a84d42baa79a0d586a4ea05e7437033a70862f1568ef16b528558eb`.
-- Private corpus files, labeller files and report bodies are kept outside the repository and are not quoted or copied here. The only alarm content stated is the labels and reasons committed in `alarm-audit.jsonl`.
