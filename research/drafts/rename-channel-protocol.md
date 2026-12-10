@@ -1,6 +1,6 @@
 # Rename-channel protocol: a per-channel `k` for the normalized channel, tested on fresh Go and Rust data
 
-Protocol version: `rename-channel-draft-2`. Status: **draft; not frozen; nothing run** (2026-12-11). No corpus file has been read, lexed, fingerprinted or compared for this protocol, tuning or otherwise, and no fresh repository has been selected or fetched. The tuning-fold sweep (§5) and every later step wait for the conditions of §11. No roadmap gate is attached (Q2, §13).
+Protocol version: `rename-channel-draft-2`. Status: **draft; not frozen; nothing run** (2026-12-11). No corpus file has been read, lexed, fingerprinted or compared for this protocol, tuning or otherwise, and no fresh repository has been selected or fetched. The tuning-fold sweep (§5) and every later step wait for the conditions of §11. No roadmap gate is attached (Q2, decided). The owner answered Q1–Q4 on 2026-12-11 (§13).
 
 Two digests, both filled in **by one commit at §11 step 5**, after the sweep has fixed N and before any fresh repository is listed, walked or fetched (§2.4):
 - **Selection-rules digest** (SHA-256): `0000000000000000000000000000000000000000000000000000000000000000` (all zeros: **not frozen**). The SHA-256 of the bytes of this file from the first byte of the first line whose entire content (before its LF) is exactly `## 3. Fresh evaluation data`, up to, not including, the first byte of the first line whose entire content is exactly `## 4. Design`. The fresh manifest repeats it, so the walk can check its own rules without hashing the whole file. Recompute with `awk '$0=="## 3. Fresh evaluation data"{p=1} $0=="## 4. Design"{exit} p' research/drafts/rename-channel-protocol.md | shasum -a 256`.
@@ -8,7 +8,7 @@ Two digests, both filled in **by one commit at §11 step 5**, after the sweep ha
 
 This is a research protocol. It changes nothing in `spec/`, `schemas/`, `profiles/`, `test-vectors/` or `ROADMAP.md`, and no gate status. It builds on the frozen [M3 evaluation protocol](evaluation-protocol.md) `m3-eval-draft-10` (digest `1dbc75fd626021dcc1145e2f1bab2af830aa40bc4016b15e33469bc3eebfea64`, frozen at spec commit `43471fe`), cited below as "M3 §n", and takes conventions from the frozen [STRUCT.1/KEYED.1 protocol](struct-keyed-protocol.md) `struct-keyed-draft-3` (digest `0e2ee97999ec9a06e12562bc2eaee8ba61186ce65ceb66abbb9a325a67152e03`), cited as "SK §n", and the frozen [scanner comparison protocol](scanner-comparison-protocol.md) `scanner-cmp-draft-3` (digest `d74a02cd4c92da93d690b7747f6172a9056cbece11a70a00dfb76359072de53a`), cited as "SC §n". Where this draft says "as M3 §n", that section applies unchanged with the substitutions named.
 
-**Authority.** Asked how to improve detection of renamed copies, the owner delegated the approach to the coordinator on 2026-12-11 ("up to your rec"; decision recorded outside this repository). The coordinator's plan under that delegation has three phases: **A**, a read-only diagnosis on tuning-fold records only (done, §2.2); **B**, a design, which this protocol pre-registers; **C**, a frozen protocol tested on fresh data, never on the already-seen M3 held-out set. Heavy runs join the one-at-a-time queue; nothing here changes M3's freeze, results or verdict. Acquiring fresh repositories needs the owner's approval (Q1).
+**Authority.** Asked how to improve detection of renamed copies, the owner delegated the approach to the coordinator on 2026-12-11 ("up to your rec"; decision recorded outside this repository). The coordinator's plan under that delegation has three phases: **A**, a read-only diagnosis on tuning-fold records only (done, §2.2); **B**, a design, which this protocol pre-registers; **C**, a frozen protocol tested on fresh data, never on the already-seen M3 held-out set. Heavy runs join the one-at-a-time queue; nothing here changes M3's freeze, results or verdict. On 2026-12-11 the owner answered the four questions of §13 (relayed by the coordinator): the fresh set is 12 repositories per language from M3's continued walk once STRUCT.1/KEYED.1's step 12 shows neither study exploratory, otherwise option (b′) (Q1); descriptive, no roadmap gate (Q2); "normalized ≤ 1/40, union ≤ 1/20" (Q3); hard caps of 30 h for the sweep and 30 h for the fresh run, with the queue order STRUCT.1/KEYED.1 held-out run, then the scanner comparison, then this sweep (Q4).
 
 ## Changes from draft-1
 
@@ -16,7 +16,7 @@ From the non-author review of draft-1 (PR #50, 2026-12-11). Each finding and whe
 
 | Item | Resolution | Where |
 | --- | --- | --- |
-| 1. Fresh pool conflicts with STRUCT.1/KEYED.1's only confirmation set (SK §2.4); counts stale | Option (a), the continued M3 walk, is used only after SK step 12 has finished with neither study exploratory (exit 4); otherwise, or if the owner wants the study sooner, option (b′): a pool that excludes every repository of M3's committed pools (search ranks 101–300), with the population shift stated as a limit. Remaining counts corrected to **62 Go and 48 Rust** from M3's committed walk record | §3.1, §11 step 7, §12, Q1 |
+| 1. Fresh pool conflicts with STRUCT.1/KEYED.1's only confirmation set (SK §2.4); counts stale | Option (a), the continued M3 walk, is used only after SK step 12 has finished with neither study exploratory (exit 4); otherwise option (b′): a pool that excludes every repository of M3's committed pools (search ranks 101–300), with the population shift stated as a limit. Remaining counts corrected to **62 Go and 48 Rust** from M3's committed walk record | §3.1, §11 step 7, §12, Q1 |
 | 2. §8 called any generator change an error, but §6.1 adds `rename-wide` | The error is now: M3's transformations under the generator in use differ from M3's (H6 test), or the generator commit differs from `eval/rename1/freeze.json` | §8, H6 |
 | 3. H2's `git diff --quiet` over `eval/results/heldout/` fails by construction (M3 steps 15–16 added files there) | H2 checks that no existing file there was changed, deleted, renamed or retyped (`--diff-filter=MDRT`) | H2 |
 | 4. Protocol digest froze later than needed | Both digests filled in by one commit at step 5, before the walk | header, §2.4, §11 |
@@ -28,8 +28,9 @@ From the non-author review of draft-1 (PR #50, 2026-12-11). Each finding and whe
 | Smaller: §3.2 rule 3 wording | A fork is rejected; the rule no longer reads as a precondition | §3.2 |
 | Smaller: §2.2 binaries and replay | Extraction and catalogues by the frozen binaries; comparison replayed in a Python re-implementation | §2.2 |
 | Smaller: §2.5 ruling during the run | A question needing a ruling after the first fresh fingerprinting step stops the run (exit 2) | §2.5 |
-| Smaller: queue position | The sweep defaults to **after** the scanner comparison; before it only if the owner says so (Q4) | §9, Q4 |
+| Smaller: queue position | The sweep runs **after** the scanner comparison (owner, Q4) | §9, Q4 |
 | Reviewer's disclosure | Added to the exposure record | §2.4 |
+| Owner answers, 2026-12-11 | Q1–Q4 recorded as decided; 24 per language dropped; queue order fixed | Authority, §3, §9, §11, §12, §13 |
 
 ## 0. What is measured
 
@@ -112,7 +113,7 @@ As SK §2.5, with its own file, `research/drafts/rename-channel-rulings.md`, cre
 
 ## 3. Fresh evaluation data
 
-The actual repository list is **not** given here. Which pool to walk, and how many repositories per language, is the owner's decision (Q1), as is approval to fetch them. This section states what any fresh set must satisfy; whichever option is chosen, the rules below apply as written and are frozen by the selection-rules digest.
+The actual repository list is **not** given here: it is the outcome of the walk. The owner decided the pool and the size (Q1, 2026-12-11): **12 repositories per language**, from option (a) when its condition below holds, otherwise from option (b′). This section states what the fresh set must satisfy; under either option the rules below apply as written and are frozen by the selection-rules digest.
 
 ### 3.1 Selection rule
 
@@ -120,10 +121,10 @@ Mechanical, as M3 §3.1: a committed pool snapshot (for option (a), M3's committ
 
 **Conflict with STRUCT.1/KEYED.1.** SK §2.4 names the M3 walk continued past its last accepted repository as the only held-out set available under M3's rules if either of those studies becomes exploratory (a late freeze, or a post-freeze change that is not a valid ruling). Whether that happens is settled only at SK step 12 (decision scripts and independent review, including the standing of SK's rulings). Using that pool here first would spend it. So:
 
-- **Option (a), continue M3's walk (draft default), only after SK step 12.** Used only when SK step 12 has finished and neither STRUCT.1 nor KEYED.1 returned exit 4. The pool is M3's committed snapshot and order (salt `traceweave-m3-select-v1`). The walk resumes at the first repository after the last one M3's walk visited, per language, and continues in the same order with M3's rules 1–9 and the additional rules of §3.2. M3's committed walk record (`eval/manifest.json`, implementation commit `7bd827e`) visited 38 Go and 52 Rust of the 100 pool repositories per language, so **62 Go and 48 Rust remain**. M3 accepted 24 of 38 visited (Go) and 24 of 52 (Rust), and §3.2 adds rejection rules, so 12 accepted Rust repositories may take about 30 of the 48. Facts not recorded in M3's walk record (revision, licence files, path counts) are resolved at the new resolution date and recorded with it.
-- **Option (b′), a pool disjoint from M3's.** Used when either SK study returned exit 4 (the continued walk is then reserved for SK), or when the owner wants this study before SK step 12. The pool query of M3 §3.1 rule 1, with the date bounds moved to the new snapshot date (`created:` three years before it, `pushed:` within one year), sorted by stars descending, retrieved once per language as **results ranked 101–300** and committed verbatim; then every repository that appears in **either language's** M3 committed pool snapshot is removed. Order by `SHA-256("traceweave-rename1-select-v1\n" || lowercase(full_name))`; M3's rules 1–9 and §3.2. A new top-100 snapshot is not used: weeks after M3's 2026-11-22 snapshot it would be nearly the same pool and would expose repositories SK's continued walk could later need. **Limit, stated:** ranks 101–300 are less-starred repositories than M3's, so the fresh population differs from M3's held-out population (smaller projects, possibly less boilerplate-heavy frameworks); the report states this beside every comparison with M3's figures.
+- **Option (a), continue M3's walk (owner's choice, Q1), only after SK step 12.** Used only when SK step 12 has finished and neither STRUCT.1 nor KEYED.1 returned exit 4. The pool is M3's committed snapshot and order (salt `traceweave-m3-select-v1`). The walk resumes at the first repository after the last one M3's walk visited, per language, and continues in the same order with M3's rules 1–9 and the additional rules of §3.2. M3's committed walk record (`eval/manifest.json`, implementation commit `7bd827e`) visited 38 Go and 52 Rust of the 100 pool repositories per language, so **62 Go and 48 Rust remain**. M3 accepted 24 of 38 visited (Go) and 24 of 52 (Rust), and §3.2 adds rejection rules, so 12 accepted Rust repositories may take about 30 of the 48. Facts not recorded in M3's walk record (revision, licence files, path counts) are resolved at the new resolution date and recorded with it.
+- **Option (b′), a pool disjoint from M3's.** Used when either SK study returned exit 4 (the continued walk is then reserved for SK). The pool query of M3 §3.1 rule 1, with the date bounds moved to the new snapshot date (`created:` three years before it, `pushed:` within one year), sorted by stars descending, retrieved once per language as **results ranked 101–300** and committed verbatim; then every repository that appears in **either language's** M3 committed pool snapshot is removed. Order by `SHA-256("traceweave-rename1-select-v1\n" || lowercase(full_name))`; M3's rules 1–9 and §3.2. A new top-100 snapshot is not used: weeks after M3's 2026-11-22 snapshot it would be nearly the same pool and would expose repositories SK's continued walk could later need. **Limit, stated:** ranks 101–300 are less-starred repositories than M3's, so the fresh population differs from M3's held-out population (smaller projects, possibly less boilerplate-heavy frameworks); the report states this beside every comparison with M3's figures.
 
-**Stop** when the approved number of repositories per language is accepted (Q1). If the pool is exhausted first, the walk stops there, the shortfall is recorded, and the owner decides whether to proceed with fewer.
+**Stop** when **12** repositories per language are accepted (Q1). If the pool is exhausted first, the walk stops there, the shortfall is recorded, and the owner decides whether to proceed with fewer.
 
 ### 3.2 No overlap with M3's 48 repositories
 
@@ -159,12 +160,12 @@ As M3 §3.6: each repository pinned to the 40-hex default-branch head resolved w
 
 ### 3.7 Why not score on the planned TypeScript and Python corpora instead
 
-The [TS/PY protocol](evaluation-protocol-ts-py.md) (`m3-eval-tspy-draft-5`, not frozen) plans unseen TypeScript and Python held-out sets. Using them instead of a fresh Go/Rust set was considered and is not the draft default, for these reasons:
+The [TS/PY protocol](evaluation-protocol-ts-py.md) (`m3-eval-tspy-draft-5`, not frozen) plans unseen TypeScript and Python held-out sets. Using them instead of a fresh Go/Rust set was considered and was not chosen (Q1), for these reasons:
 - **It would answer a different question.** The question is whether M3's frozen Go/Rust exact channel, plus a per-channel normalized `k`, beats M3's frozen Go/Rust configuration. TS/PY has its own profiles (`ts-tokens`, `tsx-tokens`, a Python profile), its own normalizers and boilerplate, and its own tuning; there is no "k5-w16-m6-T3 exact channel, frozen" there to hold fixed.
 - **It would spend TS.4/PY.4's held-out sets.** Any second system scored on them adds an adaptive look at sets whose first purpose is the TS.4/PY.4 verdicts (SK §2.2's reuse argument; here without a gate that requires it).
 - **It is not available sooner.** Acquisition there also waits for an owner approval to be renewed and for the M3 boundary (TS/PY §2).
 
-**What it would offer, as an option for the owner (Q1 (c)).** Because the TS/PY protocol is not yet frozen, a per-channel normalized `k` could be added to **its tuning grid** before its freeze, so TS.4/PY.4 select it or not on their own tuning folds. That is a replication of the idea in other languages, not a test of this design, and it is a change to that protocol, decided there.
+**What it would offer (Q1 (c), not chosen).** Because the TS/PY protocol is not yet frozen, a per-channel normalized `k` could be added to **its tuning grid** before its freeze, so TS.4/PY.4 select it or not on their own tuning folds. That is a replication of the idea in other languages, not a test of this design, and it is a change to that protocol, decided there.
 
 ## 4. Design
 
@@ -230,7 +231,7 @@ For each of the 96 configurations, pooled over Go and Rust (M3 A28):
 - *r*_RC = the unweighted mean of detected/cases for C over the fold-E cells (language × transformation × bucket, unit kinds merged, at least 10 cases; M3 §5.4) whose transformation is `rename` or `compound`;
 - *r*_all = the same over all fold-E cells with at least 10 cases.
 
-1. **Eligible** when `a_C × 40 ≤ N_E` (M3 §5.4's halved budget, for the union) **and** `a_n × 80 ≤ N_E` (the normalized channel's share under the draft split, Q3 (a), "normalized ≤ 1/40, union ≤ 1/20", halved for tuning as M3 §5.4 halves the union budget). With N_E = 30 both mean **zero alarms**, and since B's exact channel has 0 fold-E alarm searches at its frozen configuration, every split option of Q3 gives the same eligible set on fold E. The split matters on the fresh set (§8).
+1. **Eligible** when `a_C × 40 ≤ N_E` (M3 §5.4's halved budget, for the union) **and** `a_n × 80 ≤ N_E` (the normalized channel's share under the split the owner chose, Q3 (a), "normalized ≤ 1/40, union ≤ 1/20", halved for tuning as M3 §5.4 halves the union budget). With N_E = 30 both mean **zero alarms**, and since B's exact channel has 0 fold-E alarm searches at its frozen configuration, every split option of Q3 gives the same eligible set on fold E. The split matters on the fresh set (§8).
 2. **Choose the strictest near-best configuration.** Let *r*\* be the largest *r*_RC among eligible configurations. Among eligible configurations with *r*_RC ≥ *r*\* − **0.02**, choose the strictest, in this order: larger *m*ₙ; then *T*ₙ in the order 3, 5, none; then larger *r*_RC; then larger `window`ₙ; then smaller `k`ₙ.
 
    *Why.* Every eligible configuration shows zero alarms on 30 searches, which cannot rank them by false-alarm rate (§12), so maximising *r*_RC alone would favour the loosest evidence rule that happened to show zero, where fresh false alarms are most likely. The rule gives up at most 0.02 of tuning *r*_RC, the same scale as §8's loss line, to take the most conservative configuration. The strictness order puts first the two parameters whose effect on alarms is known in advance: raising *m*ₙ can only turn a reportable region into a non-reportable one (contract §5.6), and *T* 3's frequent hashes include *T* 5's, while *T* none suppresses nothing (M3 §5.2). `k` and `window` come last because their effect on alarms is empirical and, in Phase A, not monotone (`k` 16 alarmed where `k` 12 did not; `window` 8 alarmed more than `window` 16). The alternative the review offered, also requiring zero normalized alarms at the next looser *m*ₙ, was not chosen: it guards only one parameter and leaves *T*ₙ none as free as before.
@@ -287,7 +288,7 @@ Intervals and dependence as M3 §11 (Wilson per cell with the leave-one-reposito
 
 The per-channel `k` is **shown to help** when all hold:
 1. **Union within budget:** `A_C × 20 ≤ N`.
-2. **Normalized share within budget (Q3 (a), draft):** `A_n × 40 ≤ N`. Since every C alarm is an exact-channel alarm of B or a normalized-channel alarm of N, this also bounds the increase: `A_C ≤ A_B + A_n`.
+2. **Normalized share within budget (Q3 (a), owner-decided):** `A_n × 40 ≤ N`. Since every C alarm is an exact-channel alarm of B or a normalized-channel alarm of N, this also bounds the increase: `A_C ≤ A_B + A_n`.
 3. **Gain:** Δ*r*_RC ≥ **0.05** (the smallest material difference of SK §4.6, owner-decided there as a judgement).
 4. **Not chance:** the exact one-sided sign test over units gives P(X ≥ *U*₊) < 0.05 with X ~ Bin(*U*₊ + *U*₋, ½); if *U*₊ + *U*₋ = 0 this fails.
 5. **Not one repository:** for each fresh source repository in turn, drop its cases, recompute both *r*_RC over *C*_RC (omitting from both means only a cell left with no cases), and Δ*r*_RC > 0 every time. If dropping a repository leaves no cell of *C*_RC with cases, this condition fails (SK ruling R14, stated here).
@@ -329,13 +330,13 @@ M3's tuning run took **67,467 s** against an estimate of **49,407 s** (1.37 time
 
 **Fresh held-out run (§6).** Two comparison configurations per search and case, B and N, each by both implementations.
 - **12 per language** (132 searches, M3's held-out size). M3's held-out estimate of 51,654 s was at a setting 2.3–2.6 times slower per pair than B's, so B at M3's size is about 6 hours by estimate (plus fixed costs); N adds 0.44–0.71 of that. The fresh run is therefore about **8.5–10 hours by estimate**, about 12–14 hours if it overruns as M3's tuning did (1.37 times): within the cap below.
-- **24 per language** (552 searches) is about 3.5 times the work, about 30–35 hours by estimate before any overrun (40–48 hours at a 1.37-times overrun): **very likely incompatible with the 30-hour cap** (Q1, Q4).
+- 24 per language was considered and dropped by the owner (Q1): about 3.5 times the work, very likely beyond the cap.
 - The run's estimate is made by the pilot's fit on the fresh set's counts, after acquisition and before the run; it is compared with the cap before the run starts. M3 §5.5's 3-times-estimate abort applies to the fresh run as well as the cap; whichever comes first stops it.
 - **Hard cap: 30 hours** of machine time for the fresh run, measured likewise. If the estimate exceeds it, the run refuses before starting (exit 2) and the owner decides; at the cap, the run stops and nothing is scored (no partial set of searches or cases).
-- **Total for the study: at most 60 hours** of machine time, plus acquisition (network fetches and lexing, not a heavy job by M3's measure). Whether the owner approves these caps is Q4.
+- **Total for the study: at most 60 hours** of machine time, plus acquisition (network fetches and lexing, not a heavy job by M3's measure). The owner approved these caps on 2026-12-11 (Q4).
 
 **Schedule.** Every heavy job here is one job in the single machine queue, never alongside another evaluation run, single sequential processes at `nice -n 19`, no synthetic load.
-- **Sweep: after the scanner comparison (default).** The owner set the order "structural study first, then the comparison" for the scanner comparison (SC §2.1 rule 1); putting this sweep between them would delay that owner-approved study by up to 30 hours. So, unless the owner says otherwise (Q4), the sweep runs after the scanner comparison's last heavy job (SC §3 step 8). If the owner places it earlier, it runs after the STRUCT.1/KEYED.1 held-out run and before the scanner comparison's pilot (SC §3 step 5); either way it changes no text of that protocol, only where the queue places this job.
+- **Sweep: after the scanner comparison (owner, Q4).** The owner fixed the queue order on 2026-12-11: the STRUCT.1/KEYED.1 held-out run, then the scanner comparison, then this sweep. The sweep starts only after the scanner comparison's last heavy job (SC §3 step 8) has ended; this changes no text of that protocol.
 - **Fresh run:** after this protocol's freeze, the owner's acquisition approval, the conditions of §3.1 for the chosen pool option, and the acquisition itself; then it takes its place in the queue.
 
 **Disk.** Catalogues for the N settings and their bodies on the evaluation volume, deleted per setting as M3 §5.5 (a few GB transient); the free-space margin of M3 §5.5 applies.
@@ -357,11 +358,11 @@ M3's tuning run took **67,467 s** against an estimate of **49,407 s** (1.37 time
 | Step | Content | Needs |
 | --- | --- | --- |
 | 1 | This draft reviewed by a non-author; findings dispositioned | — |
-| 2 | Owner answers to Q2, Q3, Q4 (text-changing); Q1 may follow | step 1 |
+| 2 | Owner answers to Q1–Q4: **done**, 2026-12-11 (§13) | step 1 |
 | 3 | Harness (§10), tests on synthetic inputs only | step 1 |
-| 4 | Pilot and sweep on M3's tuning split (§5, §9); sweep table committed; N selected | step 3; queue position of §9 (default: after the scanner comparison); machine free |
+| 4 | Pilot and sweep on M3's tuning split (§5, §9); sweep table committed; N selected | step 3; STRUCT.1/KEYED.1 held-out run and the scanner comparison finished (§9, Q4); machine free |
 | 5 | If §5.4 rule 3, or the sweep was capped before the B recompute finished: study ends, reported. Otherwise "Changes after the sweep" written, then **both digests filled in by one commit** with the §2.4 statement (frozen) | step 4 |
-| 6 | Owner decision and approval on the fresh set (Q1) | step 5 |
+| 6 | Pool option fixed by §3.1's condition: (a) if SK step 12 has finished with neither study at exit 4, otherwise (b′); the owner's Q1 answer covers 12 per language either way | step 5 |
 | 7 | Fresh walk and acquisition (§3); fresh manifest, split and acquisition records committed | step 6; for option (a), SK step 12 finished with neither STRUCT.1 nor KEYED.1 at exit 4 (§3.1) |
 | 8 | `eval/rename1/freeze.json` committed; fresh cases generated; fresh run estimate | step 7 |
 | 9 | Fresh run (§6); results committed (the "first fresh result commit") | step 8; machine free |
@@ -370,7 +371,7 @@ M3's tuning run took **67,467 s** against an estimate of **49,407 s** (1.37 time
 ## 12. Risks and limits
 
 - **Fold E cannot bound false alarms.** 0 alarms in 15 searches per language is compatible with a per-search rate of about 0.22 (one-sided 95%). The sweep selects among many configurations that all show zero, so the fresh set carries the whole false-alarm question; condition 2 of §8 is the safeguard.
-- **The fresh set is small.** With 12 repositories per language the fresh set has M3's limits (M3 §11): about 24 repositories' worth of independent information on false alarms, and a met budget compatible with a true rate near 9%. 24 per language narrows the disjoint-search bound but costs about 3.5 times the fresh run's machine time, very likely beyond the cap (§9), and under option (a) it would likely exhaust the Rust pool (Q1).
+- **The fresh set is small.** With 12 repositories per language the fresh set has M3's limits (M3 §11): about 24 repositories' worth of independent information on false alarms, and a met budget compatible with a true rate near 9%. The owner chose 12 per language (Q1); 24 would have narrowed the disjoint-search bound but was very likely beyond the cap (§9) and, under option (a), the Rust pool.
 - **Selection bias in the design.** The grid, the `k` range and the candidate itself were chosen after Phase A looked at fold E, and the authors had seen M3's held-out aggregates. Fresh data addresses the first; the second is stated (§2.1).
 - **Residual overlap.** Edited copies of M3 code in the fresh set are not caught by §3.2 (stated there).
 - **Pool exhaustion and reuse.** Option (a) consumes M3's continued walk (62 Go and 48 Rust repositories remain), which SK §2.4 names as the only fresh confirmation set available under M3's rules for STRUCT.1/KEYED.1 if either becomes exploratory. So option (a) waits for SK step 12 (§3.1); if either SK study is exploratory, the walk is reserved for SK and this study uses option (b′), whose less-starred population is a stated limit. Waiting for SK step 12 can delay this study's fresh run by however long SK takes.
@@ -380,25 +381,20 @@ M3's tuning run took **67,467 s** against an estimate of **49,407 s** (1.37 time
 
 ## 13. Open owner questions
 
-Q2–Q4 change text and are needed before the protocol freeze (step 5); Q1 is needed before step 7 and only if the sweep selects a configuration.
+All four are decided. The owner answered on 2026-12-11, relayed by the coordinator; the options and the author's views are kept as history.
 
-- **Q1. Fresh corpus: source and size.** Acquisition needs your approval.
-  - Source: **(a)** continue M3's committed walk (same snapshot and order; **62 Go and 48 Rust** pool repositories remain before the §3.2 rejections), acquired only after STRUCT.1/KEYED.1's step 12 shows neither study exploratory, and otherwise falling back to (b′); **(b′)** now: a new snapshot of search ranks 101–300 with every repository of M3's pools removed (§3.1), less-starred projects than M3's, stated as a limit; **(c)** no fresh Go/Rust set: instead propose a per-channel normalized `k` for the TS/PY protocol's tuning grid before that protocol freezes (§3.7), and leave this study's §8 unrun.
-  - Size: **12 per language** (M3's held-out size; 132 searches; about 8.5–10 hours by estimate from M3's committed timings, 12–14 hours with M3's tuning overrun; within Q4's 30-hour fresh-run cap) or **24 per language** (552 searches; about 3.5 times the work, about 30–35 hours by estimate before any overrun, so **very likely incompatible with Q4's cap**; under (a) it would also likely exhaust the Rust pool, where M3 accepted 24 of 52 visited).
-  - Author: (a) at 12 per language, approved now in advance but acted on only if the sweep selects a configuration (step 5) and SK step 12 shows neither study exploratory; (b′) if you want the result sooner than SK step 12, accepting the population shift. (c) answers a different question. The review recommends the same.
-- **Q2. Gate or descriptive.**
-  - **(a)** Descriptive: §8 decides only whether a contract proposal for a per-channel `k` is made; no roadmap gate (draft).
-  - **(b)** A new roadmap R row (for example "per-channel normalized `k` improves rename recall at the M3 budget"), closed met or negative-result by §8.
-  - Author: (a). The decision's consequence is a spec proposal that gets its own review either way, and a gate would add a roadmap change for a research follow-up the owner delegated.
-- **Q3. Budget split between the channels** (§8 condition 2; on fold E every option is the same, §5.4).
-  - **(a)** Normalized ≤ 1/40, union ≤ 1/20: the normalized channel's own alarms within `1/40` (`A_n × 40 ≤ N`) and the union within `1/20` (`A_C × 20 ≤ N`); the exact channel may use the rest of the `1/20` (draft).
-  - **(b)** Union only: `A_C × 20 ≤ N`, no separate share.
-  - **(c)** Relative to the baseline: union within `1/20` and `A_C ≤ A_B + 1` (one search of slack, as SK §5.5).
-  - Author: (a). It follows the research notes' advice to split the budget because the channels' rates add, it caps the new channel's cost before the exact channel's fresh rate is known, and unlike (c) it does not depend on how many alarms B happens to have. The review recommends (a).
-- **Q4. Machine time and queue position.**
-  - Caps: approve hard caps of **30 hours** for the sweep (pilot included) and **30 hours** for the fresh run, **60 hours** in all, each stage stopped at its cap with anything unfinished reported as not run (§9). By M3's committed timings the sweep is expected at roughly 10–20 hours and the fresh run at 12 per language at 8.5–10 hours (12–14 with M3's tuning overrun); 24 per language would very likely exceed the fresh-run cap.
-  - Queue position of the sweep: **(i)** after the scanner comparison's last heavy job (draft default, keeping your order "structural study first, then the comparison" for the scanner study undelayed); or **(ii)** after the STRUCT.1/KEYED.1 held-out run and before the scanner comparison's pilot, which delays the scanner comparison by up to 30 hours.
-  - Author: approve the caps; (i) unless you want this result first.
+- **Q1. Fresh corpus: source and size. Decided (owner, 2026-12-11): option (a) at 12 per language, acquired only after SK step 12 shows neither study exploratory; otherwise option (b′). 24 per language dropped.**
+  - Options were: **(a)** continue M3's committed walk (same snapshot and order; **62 Go and 48 Rust** pool repositories remain before the §3.2 rejections), acquired only after STRUCT.1/KEYED.1's step 12 shows neither study exploratory, otherwise (b′); **(b′)** now: a new snapshot of search ranks 101–300 with every repository of M3's pools removed (§3.1), less-starred projects than M3's, stated as a limit; **(c)** no fresh Go/Rust set: instead propose a per-channel normalized `k` for the TS/PY protocol's tuning grid before that protocol freezes (§3.7), and leave this study's §8 unrun.
+  - Size options were **12 per language** (M3's held-out size; 132 searches; about 8.5–10 hours by estimate from M3's committed timings, 12–14 hours with M3's tuning overrun; within the 30-hour fresh-run cap) or **24 per language** (552 searches; about 3.5 times the work, very likely beyond the cap; under (a) it would also likely exhaust the Rust pool).
+  - Author and review: (a) at 12 per language; (b′) only for a sooner result.
+- **Q2. Gate or descriptive. Decided (owner, 2026-12-11): (a), descriptive, no roadmap gate.** §8 decides only whether a contract proposal for a per-channel `k` is made.
+  - Options were (a) descriptive, or (b) a new roadmap R row (for example "per-channel normalized `k` improves rename recall at the M3 budget"), closed met or negative-result by §8.
+  - Author and review: (a). The decision's consequence is a spec proposal that gets its own review either way.
+- **Q3. Budget split between the channels. Decided (owner, 2026-12-11): (a), "normalized ≤ 1/40, union ≤ 1/20".** The normalized channel's own alarms within `1/40` (`A_n × 40 ≤ N`) and the union within `1/20` (`A_C × 20 ≤ N`); the exact channel may use the rest of the `1/20` (§8 conditions 1–2; on fold E every option gives the same eligible set, §5.4).
+  - Options were (a) as above; (b) union only, `A_C × 20 ≤ N`; (c) union within `1/20` and `A_C ≤ A_B + 1` (one search of slack, as SK §5.5).
+  - Author and review: (a). The channels' rates add, so the new channel's cost is capped before the exact channel's fresh rate is known, and unlike (c) it does not depend on how many alarms B happens to have.
+- **Q4. Machine time and queue position. Decided (owner, 2026-12-11): hard caps of 30 hours for the sweep (pilot included) and 30 hours for the fresh run, 60 hours in all; queue order STRUCT.1/KEYED.1 held-out run, then the scanner comparison, then this sweep.** Each stage stops at its cap with anything unfinished reported as not run (§9). By M3's committed timings the sweep is expected at roughly 10–20 hours and the fresh run at 12 per language at 8.5–10 hours (12–14 with M3's tuning overrun).
+  - The queue option not chosen was to run the sweep between the STRUCT.1/KEYED.1 held-out run and the scanner comparison's pilot, which would have delayed the scanner comparison by up to 30 hours.
 
 ## 14. Sources
 
