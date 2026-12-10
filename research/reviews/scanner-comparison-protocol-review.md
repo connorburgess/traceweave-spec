@@ -6,13 +6,13 @@ Reviewed 2026-12-10: [research/drafts/scanner-comparison-protocol.md](../drafts/
 - The pinned tools on `/Volumes/PortableSSD/traceweave-tools/` and its README: the Dolos install (`package.json`, `package-lock.json`, `@dodona/dolos-lib` 3.6.0 `dist/lib/{dolos,options,report}.js` and `tokenizer/codeTokenizer.js`, `@dodona/dolos-core` 1.2.2 `dist/algorithm/{pair,fingerprintIndex}.js`), the `scripts/` files, and the smoke inputs and outputs under `smoke/`.
 - One rerun of the existing smoke test, at `nice -n 19` under `scripts/nonet.sb`, with `HOME` and temporary directories on the volume. It used the Go inputs only: `dolos-pairs.mjs` at `k` 23, `w` 17, and JPlag `-l go -t 8 -n -1 --encoding=UTF-8`. The JPlag result went to `smoke/out/review-rerun.jplag`. Both reproduced §4.6: Dolos `similarity` 0.4235, `overlap` 36, `longest` 18, fragment rows 5–15 / 21–31; JPlag `AVG` 0.4742, `MAX` 0.575, `LONGEST_MATCH` 23, `f2.go` `TOO_SMALL`.
 - SHA-256 rechecks of the lockfile (`e4057ab2…`), the jar (`5f2c21e8…`) and the three parser sources (`3dbf6ed1…`, `9602518f…`, `9609a2f9…`). All equal the draft.
-- Repository metadata from the GitHub API, read-only: `scanoss/engine`, `scanoss/ldb`, `scanoss/minr` and `scanoss/scanoss.py`, their licences and READMEs (for S6).
+- Repository metadata from the GitHub API, read-only: `scanoss/engine`, `scanoss/ldb`, `scanoss/minr` and `scanoss/scanoss.py`, their licences and READMEs (for N8, formerly S6).
 
 Nothing was run on any M3 corpus file.
 
 **Reviewer exposure statement (for the §2.1 rule 3 commit).** I have read no M3, STRUCT.1 or KEYED.1 held-out output: no counts, records, report bodies, logs or progress output. The only M3 status I read is the ROADMAP rows M3.3–M3.6, which say "open".
 
-**Verdict: fix then freeze.** B1 and B2 are text changes. B1 bounds the pilot, which as written could run for as long as the tuning it is meant to budget. B2 keeps resource failures caused by the harness from being scored as scanner alarms. Make S1–S7 before the freeze too. Each is cheap now, and most would be out of the §2.2 ruling class afterwards.
+**Verdict: fix then freeze.** B1 and B2 are text changes. B1 bounds the pilot, which as written could run for as long as the tuning it is meant to budget. B2 keeps resource failures caused by the harness from being scored as scanner alarms. Make S1–S4 and S7 before the freeze too. Each is cheap now, and most would be out of the §2.2 ruling class afterwards.
 
 Severity, as in the SK review: **blocking** = fix before the digest is filled in; **should-fix** = fix before the freeze if possible; **note** = state it or leave it, at the author's choice.
 
@@ -29,6 +29,14 @@ These were checked and need no change:
 - **Side mapping by id, not output order** (§1). This is needed: in the smoke `newold` archive one comparison file is `old_b3.go-new_a0.go.json`, with the old submission first.
 - **Licences.** JPlag (GPL-3.0) is only executed and its output only parsed. Dolos and its 36-package tree are permissive: by the `license` fields of the installed `package.json` files, 32 MIT, 2 ISC and 1 BSD-3-Clause (35 of the 36 lockfile packages read); see N3. Temurin is only executed. No output containing corpus source is committed (§6.4). §4.4 is right.
 - **No network** is enforced by mechanism (`sandbox-exec` with `(deny network*)`, refusal if unavailable), not by assumption. Both tools ran under it.
+
+## Against the owner's answers to §12 (2026-12-10)
+
+The coordinator relayed the owner's answers on 2026-12-10: Q1 descriptive only, no gate; Q2 no SCANOSS; Q3 no boilerplate template for the scanners, stated as a limit; Q4 and Q5 the protocol's defaults. This review was revised against them:
+- **S5 is now N7.** S5 asked for a tool-default frequency-filter option in Q3. Q3 is decided, so the item is now a note on what the stated limit should say.
+- **S6 is now N8.** S6 asked for Q2's option (b) to be reframed. Q2 is decided, so the item is now a note correcting the reason the draft records.
+- **N7 and N8 are withdrawn.** N7 was about Q4's framing and N8 said Q1 and Q5 were fair; all three are answered. N9 replaces them.
+- **Nothing else changes.** No other finding depended on Q1–Q5, so the verdict stays "fix then freeze": 2 blocking, 5 should-fix (S1–S4, S7), 9 notes.
 
 ## Findings
 
@@ -109,23 +117,6 @@ These were checked and need no change:
   2. State the combined machine-time envelope for pilot, both tunings and held-out, and whether the owner's approval covers it. If it does not, add a question.
   3. Write the reduction per tool: J: `t` 12, then merging on; D: (12, 17), then (23, 8); each "until that tool's estimate fits". State why this order, for example that it keeps both ends of each tool's sensitivity range, as M3 does.
 
-**S5. Q3 omits the tools' own frequency filter, which is Dolos's command-line default (§5.1, §4.1, §12 Q3).**
-- *Problem.*
-  - The draft turns off Dolos's fingerprint-frequency filter. The command line's default is `-M 0.9` (§4.1). The reason given is that filtered scores depend on the other files in a run, which would break the two-file shortcut for positives.
-  - That is a real constraint of the shortcut, but not of the study: positives can be run in M3's shape (all source-repository files against all modified-host files), as §6.2 check 2 already does for 1 in 50 cases.
-  - Q3 offers only (a) nothing, or (b) a template that we build. It does not offer each tool's own shipped mechanism at its default. That is the option closest to "the tool as its authors intend", which §0's "What this is not" says the study cannot claim to measure.
-  - As written, the scanners are compared without any boilerplate mechanism while TW keeps its suppression catalogue. §11 states the limit, but the owner is not given the alternative.
-- *Fix.* Add option (c) to Q3: a "tool default" arm with Dolos at `-M 0.9` and JPlag unchanged (frequency analysis is off by default). Run its positives in M3's shape, and drop the invariance-based shortcut for that arm. Give its cost from the pilot. State the author's recommendation and why. Q3 then fairly presents the trade-off: closer to the tools as shipped, at the cost of more machine time.
-
-**S6. Q2's description of SCANOSS is inaccurate (§12 Q2, §0 Authority).**
-- *Problem.* Q2 says SCANOSS's "matching engine is GPL-2.0 and its knowledge base is a service, so only fingerprinting could run locally", and that "without the engine there is no SCANOSS matcher to compare". The engine is available, though, and so is a local knowledge base:
-  - `scanoss/engine` is GPL-2.0.
-  - Its README says "You can create your own knowledgebase with the minr command".
-  - `scanoss/ldb` is GPL-2.0. `scanoss/minr`'s README: "Minr downloads, indexes and imports source code metadata into the knowledge base".
-  - By the draft's own §4.4 reasoning, a GPL engine run as a separate local program is no more an obstacle than JPlag's GPL-3.0.
-- *Why it matters.* M3 §18 names a "SCANOSS-style" winnowing scanner. The owner should decide Q2 on accurate options.
-- *Fix.* Reframe (b) as: build the SCANOSS engine, LDB and minr from pinned commits on the volume; mine each search's reference side into a local knowledge base; scan the candidate side. State the costs: three C builds, an LDB per search or per repository, an output keyed to components and files rather than to file pairs (so the §1 score and hit rule need a mapping), and `minr`'s licence, which the API reports as unset, to be checked from its `licenses/` directory. The author may still recommend (a), on cost and output-shape grounds rather than unavailability. I did not build or run any SCANOSS component. These are repository facts only.
-
 **S7. Which files the scanners see is ambiguous where M3 deduplicates (§1, §6.2 check 1).**
 - *Problem.*
   - §1 says every system sees "exactly M3's eligible files (M3 §3.4)".
@@ -162,9 +153,20 @@ These were checked and need no change:
 
 **N6. Asymmetry in what each system was tuned for.** TW's configuration was selected on byte-rule *r* (M3 §5.4). The scanners are selected on line-rule *r*. This slightly favours the scanners under the line rule used for comparison. One line in §11.
 
-**N7. Q4 has no lettered options and no default.** Unlike Q1–Q3, Q4 gives no lettered options and no stated default. Frame it as (a) `P` = 1 (draft) or (b) `P` = *n* if the pilot's held-out estimate exceeds a stated number of hours. Then the owner can answer before the pilot rather than after it.
+**N7 (was S5). Q3 is answered (a); state what that limit includes (§5.1, §11).** The owner chose no boilerplate template for the scanners, stated as a limit. The limit should also say that Dolos runs without its command-line default fingerprint-frequency filter (`-M 0.9`, §4.1). That default is a boilerplate mechanism of the tool's own, not a template of ours, so a reader of §11 should know it is off and why: scores would otherwise depend on the other files in a run, which the two-file positive runs rely on. This is a text addition only; it does not reopen Q3.
 
-**N8. Q1, Q5.** Both are fairly framed. Q1's default (a) fits M3 §18's "measurement" wording. Nothing to change.
+**N8 (was S6). Q2 is answered (a); correct the stated reason (§12 Q2).** The owner chose no SCANOSS. The recorded reason, that SCANOSS's "knowledge base is a service, so only fingerprinting could run locally", is inaccurate:
+- `scanoss/engine` is GPL-2.0, and its README says "You can create your own knowledgebase with the minr command".
+- `scanoss/ldb` is GPL-2.0, and `scanoss/minr`'s README says "Minr downloads, indexes and imports source code metadata into the knowledge base".
+- So a local engine with a self-built knowledge base is possible. Its costs are three C builds, a knowledge base per search, and output keyed to components rather than to file pairs.
+
+When the answer is written into the draft, give the owner's decision as the reason, or these costs, and drop the unavailability claim. I did not build or run any SCANOSS component; these are repository facts only.
+
+**N9. Q1, Q4, Q5.** These are answered with the draft's defaults: no gate, `P` = 1, and the lockfile in the implementation repository. None of the findings above depends on a different answer:
+- S2's before/after label is a label, not a gate.
+- B2 and S4 hold at `P` = 1, because thread count changes neither memory per pair nor the pairs computed.
+
+The answers should replace the open questions in §12 with dated decisions before the digest is filled in, as §3 step 2 requires.
 
 ## Summary for the author
 
@@ -176,6 +178,4 @@ These were checked and need no change:
 | S2 | §2.1 | Adopt SK's exposure point and the before/after label; M3.4 is still open |
 | S3 | §1 | Any scanner region localises a pair-level score; add an attributable-hit rule |
 | S4 | §6.1 | Cost is linear in expected pairs but tools compute all pairs; 24 h is per tool; reduction wording |
-| S5 | §5.1, Q3 | Q3 omits the tools' own default frequency filter (Dolos `-M 0.9`) as an option |
-| S6 | Q2 | SCANOSS engine, LDB and minr allow a local knowledge base; reframe option (b) |
 | S7 | §1, §6.2 | State that scanners see M3's deduplicated catalogue file set; compare pair-set digests |
