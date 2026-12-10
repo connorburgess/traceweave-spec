@@ -302,52 +302,58 @@ The frozen configuration ([Section 4.1](#41-tuning-selection-and-frozen-configur
 
 ---
 
-## 4. Results (held-out run pending)
+## 4. Results
 
-*As of 2026-12-06, the tuning job is running and no held-out evaluation has been executed. All values below are placeholders naming the committed artifact and JSON/JSONL field path (or exact derivation) that will supply them.*
+Sources for this section: the tuning and freeze records at `fa86d76`, the first held-out result commit `6166244`, the verdict at `5434837` and the alarm audit at `5308bb7` (see the table at the top). Paths below are relative to `eval/` on `m3-eval-run`; `heldout/` means `eval/results/heldout/`.
 
 ### 4.1 Tuning selection and frozen configuration (M3.3)
 
-| Field | Value |
-| --- | --- |
-| Freeze commit | `{{identity.json: freezeCommit}}` |
-| `freeze.json` SHA-256 | `{{identity.json: freezeSha256}}` |
-| Selected `(k, window, minRegionDistinctHashes, T)` | `({{freeze.json: selected.k}}, {{freeze.json: selected.window}}, {{freeze.json: selected.minRegionDistinctHashes}}, {{freeze.json: selected.T}})` |
-| Selection rule triggered (2 = eligible, 3 = fallback) | `{{freeze.json: selectionRule}}` |
-| Fold-E negative searches (`Go` / `Rust` / `pooled`) | `{{tuning-table.json: foldESearches.Go}}` / `{{tuning-table.json: foldESearches.Rust}}` / `{{tuning-table.json: foldESearches.pooled}}` |
-| Selected config fold-E alarms (`Go` / `Rust` / `pooled`) | `{{tuning-table.json: configurations[selected==true].alarms.Go.alarmed}}` / `{{tuning-table.json: configurations[selected==true].alarms.Rust.alarmed}}` / `{{tuning-table.json: configurations[selected==true].alarms.pooled.alarmed}}` |
-| Selected config fold-E unweighted mean recall `r` (`[num, den]`, `cellsWithTenCases`) | `{{tuning-table.json: configurations[selected==true].r}}` (`{{tuning-table.json: configurations[selected==true].cellsWithTenCases}}` cells) |
-| Tuning wall time vs. pilot estimate (s) | `{{tuning-table.json: wallSeconds}}` / `{{tuning-table.json: estimateSeconds}}` |
-| Tuning seed-sharing direct-check differences / checked pairs | `{{tuning-table.json: seedSharingCheck.differences}}` / `{{tuning-table.json: seedSharingCheck.checkedPairs}}` |
-| Generator commit frozen | `{{freeze.json: generatorCommit}}` |
-| Pinned `rustfmt` version | `{{freeze.json: rustfmtVersion}}` |
-| Go extraction / comparison config SHA-256 | `{{freeze.json: languages.Go.extractionConfigSha256}}` / `{{freeze.json: languages.Go.comparisonConfigSha256}}` |
-| Rust extraction / comparison config SHA-256 | `{{freeze.json: languages.Rust.extractionConfigSha256}}` / `{{freeze.json: languages.Rust.comparisonConfigSha256}}` |
+| Field | Value | Source |
+| --- | --- | --- |
+| Freeze commit | `fa86d7661742b6ef412ad8d972ddf30b2030b31e` | `heldout/identity.json: freezeCommit` |
+| `freeze.json` SHA-256 | `b3e748dcd6ca4cedd41aae64ff775c49c4f05cce13b5d1eeec6396bd892ca8ba` | `heldout/identity.json: freezeSha256` |
+| Selected `(k, window, minRegionDistinctHashes, T)` | `(5, 16, 6, 3)`, label `k5-w16-m6-T3` (`mergeGap = 16`) | `freeze.json: selected`; comparison config |
+| Selection rule | `2` (an eligible configuration existed; no fallback) | `freeze.json: selectionRule` |
+| Configurations evaluated / eligible (0 fold-E alarms) | `192` / `2` (`k5-w16-m6-T3` and `k5-w16-m6-T2`) | `tuning-table.json: configurations` (*derived*: count of rows with `alarms.pooled.alarmed = 0`) |
+| Fold-E negative searches (Go / Rust / pooled) | `15` / `15` / `30` | `tuning-table.json: foldESearches` |
+| Selected configuration's fold-E alarms (Go / Rust / pooled) | `0/15` / `0/15` / `0/30` | `tuning-table.json: configurations[selected].alarms` |
+| Selected configuration's fold-E mean recall `r` | `1616223349319/4775425993800` (≈ `0.3384`) over `93` cells with ≥ 10 cases; runner-up `k5-w16-m6-T2`: ≈ `0.3254` | `tuning-table.json: configurations[*].r`, `cellsWithTenCases` |
+| Tuning wall time (last attempt) / pilot estimate | `67,467` s / `49,407` s; all attempts' setting time `135,889` s (see [Section 3.2](#32-tuning-ran-without-the-wall-time-abort)) | `tuning-table.json: wallSeconds`, `estimateSeconds`, `checkpoint` |
+| Tuning seed-sharing check: differences / checked pairs | `0` / `118,956` | `tuning-table.json: seedSharingCheck` |
+| Tuning pair completeness: assembled / expected pairs (comparisons) | `6,019,368` / `6,019,368` (`4,176`) | `tuning-table.json: pairCompleteness` |
+| Generator commit frozen | `52e0eac126d42beab0367641cb8289dadf3ee39b` | `freeze.json: generatorCommit` |
+| Pinned `rustfmt` | `rustfmt 1.9.0-stable (8bab26f4f6 2026-07-14)` | `freeze.json: rustfmtVersion` |
+| Go extraction / comparison config SHA-256 | `711f88d26328d9767ab019c79534be2837d11bd6549f2aeb8c5d8d1291b75632` / `1e77132bc93e57e07d2833da56d7fa54eb88ad7932d52d8e2ba2b91f8b4c0dfd` | `freeze.json: languages.Go` |
+| Rust extraction / comparison config SHA-256 | `4e7be47d92732b27ecf96e699efcb3f2f05343157f9a0d441cd3299a66d437f0` / `653faee10863741faa139ef72df68900df2987ba5d3f7076216c593198b3dd3a` | `freeze.json: languages.Rust` |
+| Alarm-audit labellers named before the held-out run | L1 `Claude Fable 5.2 (automated labeller)`; L2 `Antigravity Gemini 4 Neon High (automated labeller)` | `freeze.json: alarmAudit` |
 
-**Frozen suppression catalogues (printed beside the M3.6 verdict; §5.2):**
+**Frozen suppression catalogues (*T* = 3, built from fold S only; printed beside the verdict as §5.2 requires):**
 
 | Language | Catalogue SHA-256 | Empty | Frequent (`exact` / `normalized`) | Kept snippets | Dropped snippets | Fallback files | Collateral (`exact` / `normalized`) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Go | `{{freeze.json: languages.Go.suppressionCatalogueSha256}}` | `{{counts.json: suppression.Go.empty}}` | `{{counts.json: suppression.Go.frequentHashes.exact}}` / `{{counts.json: suppression.Go.frequentHashes.normalized}}` | `{{counts.json: suppression.Go.snippetsKept}}` | `{{counts.json: suppression.Go.snippetDropped}}` | `{{counts.json: suppression.Go.fallbackFiles}}` | `{{counts.json: suppression.Go.collateralHashes.exact}}` / `{{counts.json: suppression.Go.collateralHashes.normalized}}` |
-| Rust | `{{freeze.json: languages.Rust.suppressionCatalogueSha256}}` | `{{counts.json: suppression.Rust.empty}}` | `{{counts.json: suppression.Rust.frequentHashes.exact}}` / `{{counts.json: suppression.Rust.frequentHashes.normalized}}` | `{{counts.json: suppression.Rust.snippetsKept}}` | `{{counts.json: suppression.Rust.snippetDropped}}` | `{{counts.json: suppression.Rust.fallbackFiles}}` | `{{counts.json: suppression.Rust.collateralHashes.exact}}` / `{{counts.json: suppression.Rust.collateralHashes.normalized}}` |
+| --- | --- | --- | --- | ---: | ---: | ---: | --- |
+| Go | `93440fa92785455dd6622c32857f8cb957caf3a66004ec4d1c78c6fa98e2b82e` | no | 733 / 972 | 1,474 | 214 | 124 | 10,510 / 685 |
+| Rust | `01acf6f1dbf2ad5ac5c8815bfbc84a4b2ae3483742c94a52ccb395df7d7978f8` | no | 295 / 618 | 286 | 624 | 103 | 12,896 / 1,415 |
 
-*Note: if the frozen configuration selects `T = none`, `counts.json: suppression.<lang>` contains no entry for that configuration (`eval/tuning/suppression.json` holds only `T ∈ {2, 3, 5}`); in that case each row reads "no suppression (`T = none`)" with `freeze.json: languages.<lang>.suppressionCatalogueSha256` = `"none"`.*
+Hashes: `freeze.json: languages.<lang>.suppressionCatalogueSha256`. Counts: `heldout/counts.json: suppression.<lang>`.
+
+**M3.3 ancestry.** RUNBOOK step 14 ran `eval/ancestry.py` on the run checkout and it exited 0 (`holds`), as recorded in the coordinator run ledger for 2026-12-09; the script's stdout is not committed. The facts it checks can be re-read from git, and were re-checked for this report: the first commits introducing `eval/freeze.json` (`fa86d76`) and `eval/splits.tsv` (`7bd827e`) are both ancestors of the first held-out result commit `6166244` (`git merge-base --is-ancestor`); `freeze.json`, `splits.tsv`, `manifest.json` and `acquisition.json` are identical between `fa86d76` and `6166244` (`git diff --quiet`); and `acquisition.json: acquisitionLexingCommit` at `6166244` is `fc1fba631d554cb56d063368d6da27b324fbb619`, equal to `freeze.json: implementationCommit`.
 
 ### 4.2 M3.6 usefulness verdict
 
-| Field | Value |
-| --- | --- |
-| First held-out result commit (`FIRST`, protocol §8) | `{{git log --reverse --format=%H -- eval/results/heldout \| head -n 1}}` |
-| Held-out run started at (`HEAD` before commit) | `{{identity.json: head}}` |
-| Run status | `{{counts.json: runStatus}}` (`{{identity.json: status}}`) |
-| **M3.6 verdict** (`met` / `negative-result` / `error`) | **`{{verdict.json: verdict}}`** (exit status `{{verdict.json: exitStatus}}`) |
-| Held-out alarmed searches (`A / N`) | `{{verdict.json: alarmedSearches}}` / `{{verdict.json: searches}}` (`{{counts.json: verdictInputs.alarmedSearches}}` / `{{counts.json: verdictInputs.searches}}`) |
-| Budget (`p/q`) | `{{verdict.json: budget}}` (met iff `A × 20 ≤ N`) |
-| Section 3.4 exclusion bound exceeded | `{{counts.json: verdictInputs.exclusionBoundExceeded}}` |
-| Report bodies cross-checked / missing (`--bodies-unavailable`) | `{{verdict.json: bodiesChecked}}` / `{{verdict.json: bodiesMissing}}` (`{{verdict.json: bodiesUnavailableFlag}}`) |
-| `counts.json` SHA-256 | `{{verdict.json: countsSha256}}` |
-| Recorded verdict errors | `{{verdict.json: errors}}` |
-| Operating characteristics reminder (`N = 132`, independence assumed) | Met iff `A ≤ 6`; 1-sided 95% upper bound `0.0224` at `A = 0`, `0.0877` at `A = 6`; `P(met)` = `0.951` (½×), `0.508` (1×), `0.018` (2×) |
+| Field | Value | Source |
+| --- | --- | --- |
+| First held-out result commit (`FIRST`, protocol §8) | `61662443123ce257ea7044668619b48803eb61ac` | `git log --reverse -- eval/results/heldout` |
+| Held-out run started at (`HEAD`) | `fa86d7661742b6ef412ad8d972ddf30b2030b31e` (clean tree) | `heldout/identity.json: head`, `cleanTree` |
+| Run status | `complete` | `heldout/counts.json: runStatus`, `identity.json: status` |
+| **M3.6 verdict** | **`met`** (exit status `0`) | `heldout/verdict.json: verdict`, `exitStatus` |
+| Held-out alarmed searches (`A / N`) | **`2 / 132`** | `verdict.json: alarmedSearches`, `searches`; `counts.json: verdictInputs` |
+| Budget | `1/20`: met iff `A × 20 ≤ N`; here `40 ≤ 132` | `verdict.json: budget` |
+| §3.4 exclusion bound exceeded | no (`0`) | `counts.json: verdictInputs.exclusionBoundExceeded` |
+| Report bodies cross-checked / missing | `132` / `0` (`--bodies-unavailable` not used) | `verdict.json: bodiesChecked`, `bodiesMissing`, `bodiesUnavailableFlag` |
+| Negative pairs expected / observed in bodies | `2,350,921` / `2,350,921` | `verdict.json: pairsExpected`, `pairsObservedInBodies` |
+| Positive cases pair-checked | `4,758` | `verdict.json: positiveCasesPairChecked` |
+| `counts.json` SHA-256 | `5ddedb79c884340d951e316434abe4d56098598e9d9db284742983180ebecd60` | `verdict.json: countsSha256` |
+| Recorded verdict errors | none (`[]`) | `verdict.json: errors` |
 
 ### 4.3 Held-out false alarms per repository search (negative set)
 
@@ -355,117 +361,182 @@ The frozen configuration ([Section 4.1](#41-tuning-selection-and-frozen-configur
 
 | Figure | Go | Rust | Pooled (Go + Rust) |
 | --- | --- | --- | --- |
-| Alarmed searches (`A / N`) | `{{counts.json: languages.Go.negative.alarmedSearches}}` / `{{counts.json: languages.Go.negative.searches}}` | `{{counts.json: languages.Rust.negative.alarmedSearches}}` / `{{counts.json: languages.Rust.negative.searches}}` | `{{counts.json: verdictInputs.alarmedSearches}}` / `{{counts.json: verdictInputs.searches}}` |
-| Clopper–Pearson 95% *(assumes independence, which does not hold)* | `{{metrics.md: Go Clopper-Pearson 95%}}` | `{{metrics.md: Rust Clopper-Pearson 95%}}` | `{{derived from counts.json: exact 2-sided Clopper-Pearson 95% on verdictInputs.alarmedSearches / verdictInputs.searches}}` |
-| Leave-one-repository-out range of `a` | `{{metrics.md: Go LOO range}}` | `{{metrics.md: Rust LOO range}}` | `{{derived from counts.json: min/max of A_{-r}/N_{-r} dropping each of 24 repos from Go+Rust negative.perSearch}}` |
-| Disjoint-search alarms (`alarmed / searches`) | `{{counts.json: languages.Go.negative.disjoint.alarmed}}` / `{{counts.json: languages.Go.negative.disjoint.searches}}` (6 searches) | `{{counts.json: languages.Rust.negative.disjoint.alarmed}}` / `{{counts.json: languages.Rust.negative.disjoint.searches}}` (6 searches) | `{{derived from counts.json: sum of Go+Rust negative.disjoint alarmed / searches (12 searches)}}` |
-| Disjoint-search one-sided 95% upper bound | `{{metrics.md: Go disjoint bound (6 searches)}}` | `{{metrics.md: Rust disjoint bound (6 searches)}}` | `{{derived from counts.json: exact 1-sided Clopper-Pearson 95% upper bound on pooled 12 disjoint searches}}` |
-| Distinct repositories appearing in alarms | `{{counts.json: languages.Go.negative.repositoriesInAlarms}}` / `{{counts.json: languages.Go.negative.heldOutRepositories}}` | `{{counts.json: languages.Rust.negative.repositoriesInAlarms}}` / `{{counts.json: languages.Rust.negative.heldOutRepositories}}` | `{{derived from counts.json: pooled repositoriesInAlarms/heldOutRepositories}}` |
-| Pair-level false matches (any alarm reason) | `{{counts.json: languages.Go.negative.pairs.alarmed}}` / `{{counts.json: languages.Go.negative.pairs.total}}` | `{{counts.json: languages.Rust.negative.pairs.alarmed}}` / `{{counts.json: languages.Rust.negative.pairs.total}}` | `{{derived from counts.json: pooled pairs.alarmed/pairs.total}}` |
+| Alarmed searches (`A / N`) | `0 / 66` | `2 / 66` | `2 / 132` |
+| Clopper–Pearson 95% *(assumes independence, which does not hold)* | [0.0000, 0.0544] | [0.0037, 0.1052] | [0.0018, 0.0537] (*derived*) |
+| One-sided 95% upper bound *(assumes independence)* | – | – | 0.0469 (*derived*) |
+| Leave-one-repository-out range of `a` | [0.0000, 0.0000] | [0.0000, 0.0364] | [0.0000, 0.0165] (*derived*, 24 repositories) |
+| Disjoint-search alarms | `0 / 6` | `0 / 6` | `0 / 12` (*derived*) |
+| Disjoint-search one-sided 95% upper bound | 0.393 | 0.393 | 0.221 (*derived*) |
+| Repositories appearing in alarms | `0 / 12` | `3 / 12` | `3 / 24` |
+| Pair-level false matches (any alarm reason) | `0 / 1,026,730` | `2 / 1,324,191` | `2 / 2,350,921` |
+
+Go and Rust columns: `heldout/metrics.md` (sections "False alarms per repository search") and `heldout/counts.json: languages.<lang>.negative`. Pooled column: *derived* from `counts.json: languages.<lang>.negative.perSearch`, `disjoint` and `pairs` with the exact formulas of protocol §11. The pooled disjoint bound equals the protocol's pre-computed `0.221` at 0 alarms ([Section 2.6](#26-the-m36-budget-1-in-20-and-verdict-computation)).
+
+Both alarmed searches are in Rust and share one repository, `actix/actix-web`. Dropping it alone removes both alarms; that is why the Rust leave-one-out range reaches `0.0000`. Under the protocol, this one-repository concentration is exactly the dependence the repository-level views are there to show (§2.3).
+
+| Alarmed search (reference → candidate) | Labels | Reason | Pairs alarmed | Reportable regions |
+| --- | --- | --- | ---: | ---: |
+| `Rust: cloudflare/pingora → actix/actix-web` | `unrelated`, `same-stack` | `match:exact` | 1 | 1 |
+| `Rust: tokio-rs/axum → actix/actix-web` | `unrelated`, `same-stack` | `match:exact` | 1 | 3 |
+
+Sources: searches, labels and reasons from `heldout/counts.json: languages.Rust.negative.perSearch` and `byReason`; pairs and regions per search from the region spans stated in `heldout/alarm-audit.jsonl`. Their totals (2 `match` pairs, 4 reportable regions) equal the *derived* sums of `counts.json: languages.Rust.negative.candidateVolume.matchPairs` and `reportableRegions`.
 
 #### Breakdown by search label, mode, and alarm reason
 
 | Breakdown | Go (`alarmed / searches`) | Rust (`alarmed / searches`) |
 | --- | --- | --- |
-| Label: `unrelated` | `{{counts.json: languages.Go.negative.byLabel.unrelated.alarmed}}` / `{{counts.json: languages.Go.negative.byLabel.unrelated.searches}}` | `{{counts.json: languages.Rust.negative.byLabel.unrelated.alarmed}}` / `{{counts.json: languages.Rust.negative.byLabel.unrelated.searches}}` |
-| Label: `same-domain` | `{{counts.json: languages.Go.negative.byLabel.same-domain.alarmed}}` / `{{counts.json: languages.Go.negative.byLabel.same-domain.searches}}` | `{{counts.json: languages.Rust.negative.byLabel.same-domain.alarmed}}` / `{{counts.json: languages.Rust.negative.byLabel.same-domain.searches}}` |
-| Label: `same-stack` | `{{counts.json: languages.Go.negative.byLabel.same-stack.alarmed}}` / `{{counts.json: languages.Go.negative.byLabel.same-stack.searches}}` | `{{counts.json: languages.Rust.negative.byLabel.same-stack.alarmed}}` / `{{counts.json: languages.Rust.negative.byLabel.same-stack.searches}}` |
-| Mode: `exact` | `{{counts.json: languages.Go.negative.byMode.exact}}` / `{{counts.json: languages.Go.negative.searches}}` | `{{counts.json: languages.Rust.negative.byMode.exact}}` / `{{counts.json: languages.Rust.negative.searches}}` |
-| Mode: `normalized` | `{{counts.json: languages.Go.negative.byMode.normalized}}` / `{{counts.json: languages.Go.negative.searches}}` | `{{counts.json: languages.Rust.negative.byMode.normalized}}` / `{{counts.json: languages.Rust.negative.searches}}` |
-| Search-level alarm reasons (`byReason`) | `{{counts.json: languages.Go.negative.byReason}}` | `{{counts.json: languages.Rust.negative.byReason}}` |
-| Pair-level alarm reasons (`pairs.byReason`) | `{{counts.json: languages.Go.negative.pairs.byReason}}` | `{{counts.json: languages.Rust.negative.pairs.byReason}}` |
+| Label: `unrelated` | 0 / 66 | 2 / 66 |
+| Label: `same-domain` | 0 / 8 | 0 / 0 |
+| Label: `same-stack` | 0 / 53 | 2 / 66 |
+| Mode: `exact` | 0 / 66 | 2 / 66 |
+| Mode: `normalized` | 0 / 66 | 0 / 66 |
+| Search-level alarm reasons | none | `match:exact`: 2 |
+| Pair-level alarm reasons | none | `match:exact`: 2 |
+
+Source: `heldout/counts.json: languages.<lang>.negative.byLabel`, `byMode`, `byReason`, `pairs.byReason`. No negative search had an abstention, a `not-compared` pair or a rejected body; every alarm is a `match` (see [Section 4.5](#45-abstentions-candidate-volume-extraction-outcomes-and-excluded-files)).
 
 ### 4.4 Held-out positive-case recall, covered fraction, and miss reasons
 
-*Caveats restated beside every positive-case table (§0, §3.4, §6.3): generated cases are not compilable copies, so recall reflects lexical robustness only; Go has no formatter cell; Rust `rename` (and therefore Rust `compound`) can rename types and enum variants and misses inner pattern bindings; inline Rust `#[cfg(test)]` modules remain in the corpus; cells with fewer than 10 generated cases are marked accordingly.*
+*Caveats that apply to every table here (§0, §3.4, §6.3): generated cases are not compilable copies, so recall measures lexical robustness only. Go has no formatter cell. Rust `rename`, and therefore Rust `compound`, can rename types and enum variants and misses inner pattern bindings. Inline Rust `#[cfg(test)]` modules remain in the corpus. Unit kinds (file, function, partial) are merged within each bucket, as in the protocol's cells. Cells with fewer than 10 generated cases are flagged in [Appendix A](#appendix-a-full-recall-tables).*
 
-#### Go recall by transformation × bucket (union of modes and per mode)
+**Held-out cases.** Go: `2,260` generated of `2,422` attempted (`162` generation failures). Rust: `2,498` generated of `2,752` attempted (`254` failures). Failure reasons (*derived* by summing `counts.json: languages.<lang>.positive.cells[*].failureReasons`): Go `rename: no binding` 153 (`rename` 79, `compound` 74), `split-mix: host file has fewer than two boundaries` 9. Rust `rename: no binding` 159 (`rename` 80, `compound` 79), `fmt: rustfmt exit 1` 91 (`fmt` 54, `compound` 37), `split-mix: host file has fewer than two boundaries` 4.
 
-| Transformation | Bucket | Attempted | Generated | Detected (union) | Wilson 95% | Exact | Normalized | Distinct source repos | LOO range | Covered fraction (min, q1, med, q3, max) | Note |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `{{counts.json: languages.Go.positive.cells.<t\|b>.transformation}}` | `{{counts.json: languages.Go.positive.cells.<t\|b>.bucket}}` | `{{counts.json: languages.Go.positive.cells.<t\|b>.attempted}}` | `{{counts.json: languages.Go.positive.cells.<t\|b>.generated}}` | `{{counts.json: languages.Go.positive.cells.<t\|b>.detected}}` | `{{metrics.md: Go <t\|b> Wilson 95%}}` | `{{counts.json: languages.Go.positive.cells.<t\|b>.detectedExact}}` | `{{counts.json: languages.Go.positive.cells.<t\|b>.detectedNormalized}}` | `{{counts.json: languages.Go.positive.cells.<t\|b>.sourceRepositories (len)}}` | `{{metrics.md: Go <t\|b> LOO range}}` | `{{metrics.md: Go <t\|b> covered quartiles}}` | `{{metrics.md: Go <t\|b> note}}` |
+The matrices below give detected/generated cases per transformation and size bucket, union of the two modes. Every cell is copied from `heldout/counts.json: languages.<lang>.positive.cells["<transformation>|<bucket>"]` (`detected`, `generated`); the "All buckets" column and the bottom row are *derived* sums and are not protocol figures, because they mix buckets of different sizes. "–" means no cell (no unit of that kind and size). Bucket token ranges: B0 4–7, B1 8–15, B2 16–31, B3 32–63, B4 64–127, B5 128–255, B6 256–1,023, B7 ≥ 1,024.
 
-#### Rust recall by transformation × bucket (union of modes and per mode)
+#### Go: detected / generated (union of modes)
 
-*Note: `fmt` and `compound` rows also report identity-output counts (`identity.identityCases`, `identity.identityDetected`) and recall excluding identity cases; `rename` and `compound` are subject to the lexical coarseness caveat above.*
+| Transformation | B0 | B1 | B2 | B3 | B4 | B5 | B6 | B7 | All buckets |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `verbatim` | 0/30 | 0/30 | 0/61 | 7/61 | 50/65 | 63/69 | 37/40 | 3/4 | 160/360 |
+| `ws` | 0/30 | 0/30 | 0/61 | 7/61 | 50/65 | 63/69 | 37/40 | 3/4 | 160/360 |
+| `comments-strip` | 0/30 | 0/30 | 0/61 | 7/61 | 50/65 | 63/69 | 37/40 | 3/4 | 160/360 |
+| `comments-add` | 0/30 | 0/30 | 0/61 | 7/61 | 50/65 | 63/69 | 37/40 | 3/4 | 160/360 |
+| `rename` | 0/9 | 0/7 | 0/46 | 1/49 | 9/61 | 16/65 | 22/40 | 4/4 | 52/281 |
+| `reorder` | – | – | – | – | 1/3 | 4/5 | 9/10 | 4/4 | 18/22 |
+| `split-mix` | 0/2 | 0/11 | 0/48 | 0/58 | 10/54 | 48/58 | 29/30 | – | 87/261 |
+| `compound` | 0/9 | 0/7 | 0/46 | 1/49 | 9/58 | 12/57 | 13/30 | – | 35/256 |
+| All transformations | 0/140 | 0/145 | 0/384 | 30/400 | 229/436 | 332/461 | 221/270 | 20/24 | 832/2260 |
 
-| Transformation | Bucket | Attempted | Generated | Detected (union) | Wilson 95% | Exact | Normalized | Distinct source repos | LOO range | Covered fraction (min, q1, med, q3, max) | Identity / Note |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `{{counts.json: languages.Rust.positive.cells.<t\|b>.transformation}}` | `{{counts.json: languages.Rust.positive.cells.<t\|b>.bucket}}` | `{{counts.json: languages.Rust.positive.cells.<t\|b>.attempted}}` | `{{counts.json: languages.Rust.positive.cells.<t\|b>.generated}}` | `{{counts.json: languages.Rust.positive.cells.<t\|b>.detected}}` | `{{metrics.md: Rust <t\|b> Wilson 95%}}` | `{{counts.json: languages.Rust.positive.cells.<t\|b>.detectedExact}}` | `{{counts.json: languages.Rust.positive.cells.<t\|b>.detectedNormalized}}` | `{{counts.json: languages.Rust.positive.cells.<t\|b>.sourceRepositories (len)}}` | `{{metrics.md: Rust <t\|b> LOO range}}` | `{{metrics.md: Rust <t\|b> covered quartiles}}` | `{{counts.json: languages.Rust.positive.cells.<t\|b>.identity}}` / `{{metrics.md: Rust <t\|b> note}}` |
+#### Rust: detected / generated (union of modes)
 
-#### Miss reasons, spurious matches, and paired transformation comparisons
+| Transformation | B0 | B1 | B2 | B3 | B4 | B5 | B6 | B7 | All buckets |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `verbatim` | 0/30 | 0/30 | 0/60 | 4/60 | 38/64 | 55/60 | 38/43 | 12/13 | 147/360 |
+| `ws` | 0/30 | 0/30 | 0/60 | 4/60 | 38/64 | 55/60 | 38/43 | 12/13 | 147/360 |
+| `comments-strip` | 0/30 | 0/30 | 0/60 | 4/60 | 38/64 | 55/60 | 38/43 | 12/13 | 147/360 |
+| `comments-add` | 0/30 | 0/30 | 0/60 | 4/60 | 38/64 | 55/60 | 38/43 | 12/13 | 147/360 |
+| `fmt` | 0/22 | 0/21 | 0/56 | 0/53 | 22/53 | 35/46 | 37/43 | 12/12 | 106/306 |
+| `rename` | 0/9 | 0/9 | 0/43 | 2/47 | 15/58 | 31/58 | 30/43 | 13/13 | 91/280 |
+| `reorder` | – | – | – | – | 0/3 | – | 9/11 | 12/13 | 21/27 |
+| `split-mix` | 0/2 | 0/3 | 0/30 | 2/53 | 14/56 | 51/58 | 23/29 | – | 90/231 |
+| `compound` | 0/7 | 0/6 | 0/41 | 0/43 | 10/46 | 17/43 | 13/28 | – | 40/214 |
+| All transformations | 0/160 | 0/159 | 0/410 | 20/436 | 213/472 | 354/445 | 264/326 | 85/90 | 936/2498 |
 
-| Figure | Go | Rust |
+**What the matrices show.**
+
+- **Size dominates.** No case under 32 exact tokens (B0–B2) was detected in either language, for any transformation. The frozen configuration requires at least `6` distinct non-common fingerprints in a region, and winnowing with `window = 16` keeps only a fraction of the k-grams, so short fragments rarely carry enough evidence. The miss reasons below agree: short fragments fail as `below-minimum-evidence` or `common-only`.
+- **Token-preserving edits change nothing.** `ws`, `comments-strip` and `comments-add` have exactly the detected counts of `verbatim` in every cell, and the paired comparison finds no discordant unit (`0` and `0` of `360` shared units for each against `verbatim`, in both languages).
+- **Renaming is the largest loss among single edits.** On shared units, `verbatim` detected 98 Go units that `rename` missed and `rename` detected 1 that `verbatim` missed (of 281); in Rust, 55 and 3 (of 280).
+- **Mode.** Almost every detection is in the `exact` channel (Go: `821` of `832` detected cases have an exact-mode hit, `66` a normalized-mode hit; Rust: `907` and `199` of `936`; *derived* sums of `detectedExact` and `detectedNormalized`, which overlap). The `normalized` channel, which ignores identifier names, detected few cases overall and few renamed copies (`rename`: Go `11` of `281`, Rust `31` of `280`).
+
+**Paired comparisons against `verbatim`** (`counts.json: languages.<lang>.positive.discordance["<A>|<B>"]`; units detected only under each transformation, of shared units):
+
+| Pair | Go: only A / only B / shared | Rust: only A / only B / shared |
 | --- | --- | --- |
-| Miss reasons by cell (union / exact / normalized) | `{{counts.json: languages.Go.positive.cells.<t\|b>.missReasons*}}` | `{{counts.json: languages.Rust.positive.cells.<t\|b>.missReasons*}}` |
-| Generation failure reasons by cell | `{{counts.json: languages.Go.positive.cells.<t\|b>.failureReasons}}` | `{{counts.json: languages.Rust.positive.cells.<t\|b>.failureReasons}}` |
-| Spurious matches in positive comparisons (`spurious / comparisons`) | `{{counts.json: languages.Go.positive.spurious}}` / `{{counts.json: languages.Go.positive.comparisons}}` | `{{counts.json: languages.Rust.positive.spurious}}` / `{{counts.json: languages.Rust.positive.comparisons}}` |
-| Paired discordant-pair counts (`A\|B`: `sharedUnits`, `detectedAOnly`, `detectedBOnly`) | `{{counts.json: languages.Go.positive.discordance}}` | `{{counts.json: languages.Rust.positive.discordance}}` |
+| `comments-add` vs `verbatim` | 0 / 0 / 360 | 0 / 0 / 360 |
+| `comments-strip` vs `verbatim` | 0 / 0 / 360 | 0 / 0 / 360 |
+| `verbatim` vs `ws` | 0 / 0 / 360 | 0 / 0 / 360 |
+| `rename` vs `verbatim` | 1 / 98 / 281 | 3 / 55 / 280 |
+| `compound` vs `verbatim` | 0 / 91 / 256 | 1 / 56 / 214 |
+| `split-mix` vs `verbatim` | 4 / 43 / 261 | 3 / 26 / 231 |
+| `reorder` vs `verbatim` | 1 / 4 / 22 | 1 / 5 / 27 |
+| `fmt` vs `verbatim` | – | 2 / 23 / 306 |
+
+**Miss reasons.** Misses below B3 are almost all `below-minimum-evidence` or `common-only` (the shared fingerprints were too few, or all were in the suppression catalogue); a few Go B0 cases had `no-shared-fingerprints`. From B5 upward the few remaining misses of token-preserving cases are mostly `ambiguous` abstentions. Rust `reorder` and `split-mix` have `extraction-error` misses (2 and 9 cases), where the transformed host file failed to tokenize. Full per-cell miss reasons are in [Appendix A](#appendix-a-full-recall-tables) (`heldout/metrics.md`, "Miss reasons (union)").
+
+**Spurious matches in positive comparisons** (a match on another file pair, or a non-overlapping region on the ground-truth pair; §10): Go `78 / 2,260` comparisons (0.035), Rust `160 / 2,498` (0.064) (`counts.json: languages.<lang>.positive.spurious`, `comparisons`).
 
 ### 4.5 Abstentions, candidate volume, extraction outcomes, and excluded files
 
-| Figure | Go | Rust |
-| --- | --- | --- |
-| Negative-search abstentions (pairs / pair-modes) | `{{counts.json: languages.Go.negative.abstentions.pairs}}` (`/{{counts.json: languages.Go.negative.abstentions.pairsTotal}}`); `{{counts.json: languages.Go.negative.abstentions.pairModes}}` (`/{{counts.json: languages.Go.negative.abstentions.comparedPairModes}}`) | `{{counts.json: languages.Rust.negative.abstentions.pairs}}` (`/{{counts.json: languages.Rust.negative.abstentions.pairsTotal}}`); `{{counts.json: languages.Rust.negative.abstentions.pairModes}}` (`/{{counts.json: languages.Rust.negative.abstentions.comparedPairModes}}`) |
-| Positive-comparison abstentions (`byCode` / `pairs`, `comparedPairModes`) | `{{counts.json: languages.Go.positive.abstentions.byCode}}` (`/{{counts.json: languages.Go.positive.abstentions.pairs}}`, `{{counts.json: languages.Go.positive.abstentions.comparedPairModes}}`) | `{{counts.json: languages.Rust.positive.abstentions.byCode}}` (`/{{counts.json: languages.Rust.positive.abstentions.pairs}}`, `{{counts.json: languages.Rust.positive.abstentions.comparedPairModes}}`) |
-| Negative candidate volume: `match` pairs (mean, med, p95, max over `comparisons`) | `{{derived from counts.json: languages.Go.negative.candidateVolume.matchPairs}}` | `{{derived from counts.json: languages.Rust.negative.candidateVolume.matchPairs}}` |
-| Negative candidate volume: reportable regions (mean, med, p95, max over `comparisons`) | `{{derived from counts.json: languages.Go.negative.candidateVolume.reportableRegions}}` | `{{derived from counts.json: languages.Rust.negative.candidateVolume.reportableRegions}}` |
-| Positive candidate volume: `match` pairs & reportable regions (mean, med, p95, max) | `{{derived from counts.json: languages.Go.positive.candidateVolume}}` | `{{derived from counts.json: languages.Rust.positive.candidateVolume}}` |
-| Held-out extraction outcomes per repository (`byStatus / eligibleFiles`) | `{{counts.json: languages.Go.extraction}}` | `{{counts.json: languages.Rust.extraction}}` |
-| Held-out excluded files by reason (`byReason / pathsWithExtension`) | `{{counts.json: languages.Go.excluded.split.held-out}}` | `{{counts.json: languages.Rust.excluded.split.held-out}}` |
-| Section 3.4 bound (`lex-error + under-16-tokens / passingPathAndGeneratedRules`) | `{{counts.json: languages.Go.excluded.bound.lexErrorPlusUnder16}}` / `{{counts.json: languages.Go.excluded.bound.denominator}}` (exceeded: `{{counts.json: languages.Go.excluded.bound.exceeded}}`; repos > 25%: `{{counts.json: languages.Go.excluded.bound.repositoriesOverTwentyFivePercent}}`) | `{{counts.json: languages.Rust.excluded.bound.lexErrorPlusUnder16}}` / `{{counts.json: languages.Rust.excluded.bound.denominator}}` (exceeded: `{{counts.json: languages.Rust.excluded.bound.exceeded}}`; repos > 25%: `{{counts.json: languages.Rust.excluded.bound.repositoriesOverTwentyFivePercent}}`) |
+| Figure | Go | Rust | Source (`heldout/counts.json: languages.<lang>.…`) |
+| --- | --- | --- | --- |
+| Negative-search abstentions: pairs / pair-modes | 0 of 1,026,730 pairs; 0 of 2,053,460 pair-modes | 0 of 1,324,191 pairs; 0 of 2,648,382 pair-modes | `negative.abstentions` |
+| Negative-search `match` pairs: total, max per search | 0, 0 | 2, 1 | `negative.candidateVolume.matchPairs` (*derived* sum and max over 66 searches) |
+| Negative-search reportable regions: total, max per search | 0, 0 | 4, 3 | `negative.candidateVolume.reportableRegions` (*derived*) |
+| Positive-comparison abstentions by code | `ambiguous:exact` 42, `ambiguous:normalized` 1 | `ambiguous:exact` 147, `ambiguous:normalized` 33, `seed-limit-exceeded:normalized` 14, `candidate-extraction-error` 2,131 | `positive.abstentions.byCode` |
+| Positive comparisons: pairs / pair-modes | 33,042,524 / 66,085,048 | 52,249,377 / 104,494,492 | `positive.abstentions.pairs`, `comparedPairModes` |
+| Positive candidate volume per case: `match` pairs (mean, median, max) | 0.41, 0, 3 | 0.60, 0, 16 | `positive.candidateVolume.matchPairs` (*derived* over 2,260 / 2,498 cases) |
+| Positive candidate volume per case: reportable regions (mean, median, max) | 0.54, 0, 11 | 56.32, 0, 56,034 | `positive.candidateVolume.reportableRegions` (*derived*) |
+| Held-out extraction outcomes | `ok` for 1,594 of 1,594 eligible files | `ok` for 1,733 of 1,733 eligible files | `extraction` (*derived* sum over 12 repositories) |
+| Held-out §3.4 bound: `lex-error` + `under-16-tokens` / files passing path and generated rules | 37 / 1,633 (0.023); exceeded: no; repositories over 25%: none | 16 / 1,752 (0.009); exceeded: no; repositories over 25%: none | `excluded.bound` |
 
-*(Full per-repository held-out exclusion tables will be populated from `{{counts.json: languages.<lang>.excluded.repositories}}` and `{{metrics.md: Excluded files}}`.)*
+The Rust positive `candidate-extraction-error` abstentions are pairs whose transformed host file did not tokenize; they are positive-side outcomes (cases built by mechanical edits that do not compile), not negative-search alarms. The Rust positive mean for reportable regions is driven by a few cases with very large counts (the five largest are 19,482 four times and 56,034); these are positive-side comparisons and do not affect the negative searches. Held-out excluded files by reason and repository are in `heldout/metrics.md` ("Excluded files") and `counts.json: languages.<lang>.excluded`.
 
 ### 4.6 Execution integrity checks
 
-| Check | Result |
-| --- | --- |
-| Symmetry check (`1` in `{{counts.json: checkModuli.symmetry}}`): differing / checked | `{{counts.json: checks.symmetry.differing}}` / `{{counts.json: checks.symmetry.checked}}` |
-| Pair-caching check (`1` in `{{counts.json: checkModuli.pairCaching}}`, unbatched): differing / checked | `{{counts.json: checks.pairCaching.differing}}` / `{{counts.json: checks.pairCaching.checked}}` |
-| Reference-file batching (`maxPairsPerComparison` / `batchedComparisons`) | `{{run.json: batching.maxPairsPerComparison}}` / `{{run.json: batching.batchedComparisons}}` |
-| Pair completeness (comparisons / expected pairs / assembled pairs / cases checked) | `{{run.json: pairCompleteness.comparisons}}` / `{{run.json: pairCompleteness.pairsExpected}}` / `{{run.json: pairCompleteness.pairsAssembled}}` / `{{run.json: pairCompleteness.casesChecked}}` |
-| Verdict pair-completeness verification (negative expected / observed in bodies / positive cases checked) | `{{verdict.json: pairsExpected}}` / `{{verdict.json: pairsObservedInBodies}}` / `{{verdict.json: positiveCasesPairChecked}}` |
-| M3.3 ancestry check (`eval/ancestry.py`; commit location to be decided by the owner) | `{{ancestry.py: exit status / output (commit location to be decided by the owner)}}` |
-| Free-space margin recorded (GB) | `{{identity.json: freeSpaceMarginGb}}` |
+| Check | Result | Source |
+| --- | --- | --- |
+| Symmetry check (1 in 10 negative searches, roles swapped): differing / checked | `0` / `18` | `heldout/counts.json: checks.symmetry`, `checkModuli.symmetry` |
+| Pair-caching check (1 in 50 positive cases, unbatched): differing / checked | `0` / `96` | `heldout/counts.json: checks.pairCaching`, `checkModuli.pairCaching` |
+| Reference-file batching: max pairs per comparison / batched comparisons | `14,843` / `120` | `heldout/run.json: batching` |
+| Pair completeness: comparisons / expected pairs / assembled pairs / cases checked | `390` / `7,266,023` / `7,266,023` / `4,758` | `heldout/run.json: pairCompleteness` |
+| Verdict re-check of pair completeness: negative expected / observed in bodies / positive cases | `2,350,921` / `2,350,921` / `4,758` | `heldout/verdict.json` |
+| M3.3 ancestry (`eval/ancestry.py`, RUNBOOK step 14) | exit 0, `holds` (stdout not committed; facts re-checked with git, [Section 4.1](#41-tuning-selection-and-frozen-configuration-m33)) | coordinator run ledger, 2026-12-09 |
+| Free-space margin recorded | `10` GB | `heldout/identity.json: freeSpaceMarginGb` |
 
 ### 4.7 Runtime and peak memory
 
-| Metric | Value |
-| --- | --- |
-| Host (OS, arch, CPU, cores, RAM bytes) | `{{resources.json: host.os}}`, `{{resources.json: host.arch}}`, `{{resources.json: host.cpu}}`, `{{resources.json: host.cores}}`, `{{resources.json: host.memoryBytes}}` |
-| Held-out run window (UTC start → end) | `{{identity.json: start}}` → `{{identity.json: end}}` |
-| Total held-out wall time (ms) vs. frozen estimate (s) | `{{resources.json: wallMsTotal}}` ms / `{{freeze.json: estimates.heldoutSeconds}}` s |
-| Maximum child peak RSS (bytes) | `{{resources.json: maxRssBytes}}` |
-| Harness peak RSS (bytes) | `{{resources.json: harnessMaxRssBytes}}` |
-| Per-kind wall time & RSS summary (median, p95, max, total) | `{{resources.json: byKind}}` |
+| Metric | Value | Source |
+| --- | --- | --- |
+| Host | Darwin, arm64, Apple M5 Pro, 18 cores, 51,539,607,552 bytes (48 GiB) | `heldout/resources.json: host` |
+| Held-out run window (UTC) | 2026-12-08T23:44:55Z → 2026-12-09T03:33:50Z | `heldout/identity.json: start`, `end` |
+| Total held-out wall time vs. frozen estimate | 13,734,288 ms (3 h 48 m 54 s) vs. 51,654 s estimate (ratio 0.27; *derived*) | `resources.json: wallMsTotal`; `freeze.json: estimates.heldoutSeconds` |
+| Maximum child peak RSS | 20,331,102,208 bytes (18.93 GiB) | `resources.json: maxRssBytes` |
+| Harness peak RSS | 29,586,440,192 bytes (27.55 GiB) | `resources.json: harnessMaxRssBytes` |
+
+The held-out run stayed under its 3× wall-time abort and under the 75%-of-memory watchdog (38,654,705,664 bytes; *derived*), and it completed without an abort (`identity.json: failure: null`).
+
+Per process kind (`resources.json: byKind`; times in ms, memory in bytes):
+
+| Kind | Count | Wall median / p95 / max / total | Peak RSS median / max |
+| --- | ---: | --- | --- |
+| `catalogue-go` | 515 | 64 / 311 / 584 / 66,668 | 34,045,952 / 464,093,184 |
+| `catalogue-rust` | 515 | 84 / 344 / 1,383 / 71,525 | 7,946,240 / 120,078,336 |
+| `heldout-compare-go` | 641 | 2,381 / 19,679 / 99,501 / 3,558,580 | 2,719,088,640 / 20,331,102,208 |
+| `heldout-compare-rust` | 641 | 1,068 / 7,482 / 23,319 / 1,366,227 | 951,042,048 / 14,581,661,696 |
+
+The per-kind totals cover only these child processes and do not add up to the run's total wall time; the rest is harness work outside them.
 
 ### 4.8 Post-verdict alarm audit (§12a)
 
-*Recorded strictly after `verdict.json` is committed at `HEAD`. Labels do not change `A`, `N`, or the M3.6 verdict.*
+*Recorded after `verdict.json` was committed (`5434837`), at `5308bb7`. Labels do not change `A`, `N` or the M3.6 verdict.*
 
-| Field | Value |
-| --- | --- |
-| Primary labeller (L1) / Secondary labeller (L2) | `{{freeze.json: alarmAudit.labeller}}` / `{{freeze.json: alarmAudit.secondLabeller}}` |
-| Audited alarmed searches / items | `{{alarm-audit.jsonl: summary.searches}}` / `{{alarm-audit.jsonl: summary.items}}` |
-| Item counts: `real-shared-code` | `{{alarm-audit.jsonl: summary.labelsPerKind.real-shared-code}}` |
-| Item counts: `boilerplate` | `{{alarm-audit.jsonl: summary.labelsPerKind.boilerplate}}` |
-| Item counts: `accidental` | `{{alarm-audit.jsonl: summary.labelsPerKind.accidental}}` |
-| Item counts: `abstention` | `{{alarm-audit.jsonl: summary.labelsPerKind.abstention}}` |
-| Search-level label counts (`kind == "search"`) | `{{derived from alarm-audit.jsonl: search rows}}` |
-| Secondary-labeller sample size and exact agreement (`agreement / sample`) | `{{alarm-audit.jsonl: summary.agreement}}` / `{{alarm-audit.jsonl: summary.secondLabellerSample}}` |
+| Field | Value | Source (`heldout/alarm-audit.jsonl`) |
+| --- | --- | --- |
+| Primary labeller (L1) / secondary labeller (L2) | `Claude Fable 5.2 (automated labeller)` / `Antigravity Gemini 4 Neon High (automated labeller)` | `labeller`, `secondLabeller` on each pair row; `freeze.json: alarmAudit` |
+| Audited alarmed searches / items | `2` / `2` | summary row: `searches`, `items` |
+| Item labels | `boilerplate` 1, `real-shared-code` 1, `accidental` 0, `abstention` 0 | summary row: `labelsPerKind` |
+| Search-level labels | `cloudflare/pingora` vs `actix/actix-web`: `boilerplate`; `tokio-rs/axum` vs `actix/actix-web`: `real-shared-code` | `kind: "search"` rows |
+| Secondary-labeller sample and exact agreement | `2 / 2` (L2 labelled every item because `2 ≤ 6` searches alarmed) | summary row: `agreement`, `secondLabellerSample` |
+
+The two items, with L1's one-line reasons as committed (L2's labels match; both rows have `sublabel: null`):
+
+1. **`Rust|cloudflare/pingora|actix/actix-web`, pair `f91`/`f35`, mode `exact`: `boilerplate`.** The one reportable region is a tokio `AsyncRead` impl for a test I/O wrapper: the trait-required `poll_read` signature and a one-line delegation to the inner `io` field. The struct names, fields, doc comments and the `AsyncWrite` bodies that follow differ, so only the framework-required idiom is shared.
+2. **`Rust|tokio-rs/axum|actix/actix-web`, pair `f70`/`f96`, mode `exact`: `real-shared-code`.** Both files are serde path deserializers (axum `extract/path/de.rs`, actix-router `de.rs`) with the same file-local identifiers and layout around the three reportable regions: the macros `unsupported_type!`, `parse_single_value!` and `parse_value!` with identical argument lists, `PathDeserializer`, and a struct `UnitVariant` used by an `EnumAccess` impl with the same `variant_seed` body. Neither file states an origin.
+
+**Empty spans on the second item.** The audit item for the axum/actix-web pair was produced with an empty `spans` list. The comparison report lists at most 1,000 regions per mode, and this pair had `truncatedRegions` 1,687, so the three reportable regions were cut from the listing. L1 recovered them from the two catalogues and the suppression catalogue, and reproduced the report body's region counts (3 reportable, 2,135 below minimum evidence, 549 common-only). This is stated in the committed reason. The alarm itself was counted from the report's outcome (`match`), not from the listing, so the cap did not affect `A`.
 
 ### 4.9 Independent reproduction (M3.5)
 
-*`eval/reproduce.py` writes no file into the clone and prints per-step results to stdout; the committed record path for M3.5 (and M3.3 ancestry output) is to be decided by the owner.*
+`eval/reproduce.py` writes no file into the clone and prints per-step results to standard output. The result below is cited from the reproducer's completion receipt and run log (RUNBOOK step 17, 2026-12-09T04:20:55Z to 08:27:43Z, 4 h 06 m 48 s, exit code `0`, clone left clean, no commits) and the coordinator run ledger entry of 2026-12-09. These are local operator records; see [Section 3.4](#34-how-the-m35-reproduction-differs-from-the-protocols-wording) for how the reproduction differed from the protocol's wording.
 
 | Step | Check | Result |
 | --- | --- | --- |
-| 1 | Ancestry & lexing-commit equality (`eval/ancestry.py`) | `{{reproduce.py: step 1 (commit location to be decided by the owner)}}` |
-| 2 | Clean acquisition & fail-closed licence recheck | `{{reproduce.py: step 2 (commit location to be decided by the owner)}}` |
-| 3 | Eligibility, split rebuild, and M3.2 digest equality | `{{reproduce.py: step 3 (commit location to be decided by the owner)}}` |
-| 4 | Frozen suppression catalogue SHA-256 equality | `{{reproduce.py: step 4 (commit location to be decided by the owner)}}` |
-| 5 | Byte-identical `cases-Go-held-out.jsonl` and `cases-Rust-held-out.jsonl` | `{{reproduce.py: step 5 (commit location to be decided by the owner)}}` |
-| 6 | Byte-identical `counts.json`, `searches.jsonl`, and decompressed `pairs.jsonl.gz` | `{{reproduce.py: step 6 (commit location to be decided by the owner)}}` |
-| 7 | Resource ratios vs. frozen tolerance (`wallTimeRatio` `{{freeze.json: tolerance.wallTimeRatio}}`, `peakRssRatio` `{{freeze.json: tolerance.peakRssRatio}}`) | `{{reproduce.py: step 7 (commit location to be decided by the owner)}}` (`{{reproduce-host: os/arch (commit location to be decided by the owner)}}`) |
-| Overall | **M3.5 status** (`reproduced` / `not reproduced`) | **`{{reproduce.py: verdict (commit location to be decided by the owner)}}`** |
+| 1 | Ancestry and lexing-commit equality (`eval/ancestry.py`) | passed |
+| 2 | Clean acquisition and fail-closed licence recheck | 48 repositories acquired; lexing commit `fc1fba631d554cb56d063368d6da27b324fbb619`; 55 licence files in 48 repositories match |
+| 3 | Eligibility, split rebuild, M3.2 digest equality | split digest `7f1d1e9727dd666c2097678ac5105ac50a76586d6ad5389424ee4780b5ddd074`; 48 repositories; 21 acquisition-time findings |
+| 4 | Frozen suppression catalogue SHA-256 equality | matched `freeze.json` |
+| 5 | Held-out case regeneration | Go 2,260 generated, 162 failed; Rust 2,498 generated, 254 failed; both case files byte-identical (`reproduce.py` exits 0 only if steps 1–6 all match) |
+| 6 | Held-out run and counts; byte-identical `counts.json`, `searches.jsonl`, decompressed `pairs.jsonl.gz` | 132 negative searches; 2 of 132 alarmed; exclusion bound not exceeded; all three files matched the committed records |
+| 7 | Resource ratios vs. frozen tolerance (same OS and architecture: wall time in [0.5, 2.0], peak RSS in [0.8, 1.25]) | wall ratio `0.954`, peak RSS ratio `1.054`: within tolerance |
+| Overall | **M3.5 status** | **`reproduced`** |
