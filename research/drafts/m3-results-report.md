@@ -16,30 +16,30 @@ Roadmap gates covered: M3.0–M3.6 ([ROADMAP.md](../../ROADMAP.md#m3--measure-us
 | M3.6 verdict (step 15) | `5434837082853ce649cd773a26da3bb69dd84990` | `eval/results/heldout/verdict.json` |
 | Post-verdict alarm audit (step 16) | `5308bb788198e612206bd7048df656a87e9809a8` | `eval/results/heldout/alarm-audit.jsonl` |
 
-That branch is not yet on any remote. The records sit at those commits in the local run checkout and will be published with this report. Earlier records (steps 0–8) are cited by path as in the methods below. Figures marked *derived* are computed here from the committed records (exact arithmetic or the exact binomial formulas of `evaluation-protocol.md` §11); everything else is copied as recorded. The M3.5 reproduction (step 17) wrote no file into its clone by design (§2.8); its result is cited from the reproducer's completion receipt and the coordinator's run ledger entry of 2026-12-09, which are local operator records, not repository commits.
+That branch is not yet on any remote. The records sit at those commits in the local run checkout and will be published with this report. Earlier records (steps 0–8) are cited by path as in the methods below. Figures marked *derived* are computed here from the committed records (exact arithmetic or the exact binomial formulas of `evaluation-protocol.md` §11); everything else is copied as recorded. The M3.5 reproduction (step 17) wrote no file into its clone by design (§2.8); its result is cited from the reproducer's completion record and run log and the operator's run ledger entry of 2026-12-09, which are local operator records, not repository commits.
 
 ---
 
 ## Summary in plain language
 
-**What was tested.** Traceweave includes a local check that looks for code copied from one project into another without uploading either project anywhere. M3 asked whether that check is useful on real code: does it stay quiet when two projects are unrelated, and how much copied code does it find? The test used 48 popular open-source projects (24 written in Go, 24 in Rust). Half of each language was used to tune the check's settings. The settings were then locked, and only then was the check run on the other half (12 Go and 12 Rust projects it had never seen).
+**What was tested.** Traceweave includes a check that runs on your own computer and looks for code copied from one project into another, without uploading either project anywhere. M3 asked whether that check is useful on real code. Does it stay quiet when two projects are unrelated? How much copied code does it find? The test used 48 popular open-source projects, 24 written in Go and 24 in Rust. Half of each language was used to choose the check's settings. The settings were then locked, and only after that was the check run on the other half: 12 Go and 12 Rust projects it had never seen.
 
-**False alarms: 2 in 132, inside the 1-in-20 limit.** Every pair of unseen projects in the same language was compared: 66 Go pairs and 66 Rust pairs, 132 in all. The rule agreed before the test allowed at most 6 false alarms in 132 (1 in 20). The check raised **2**: **0 of 66** in Go and **2 of 66** in Rust. The pre-agreed verdict is therefore **"met"**. Both alarms involve the same Rust web framework (actix-web), once against a proxy library (pingora) and once against another web framework (axum).
+**False alarms: 2 in 132, inside the 1-in-20 limit.** Every pair of unseen projects in the same language was compared: 66 Go pairs and 66 Rust pairs, 132 in all. These projects were chosen to be unrelated, so any match between them counts as a false alarm. The limit, set before the test, was 1 false alarm in 20 comparisons, which is at most 6 in 132. The check raised **2**: **0 of 66** in Go and **2 of 66** in Rust. By the rule written down in advance, the result is **"met"**. Both alarms involve the same Rust web framework (actix-web), once against a proxy library (pingora) and once against another web framework (axum).
 
-**What the two alarms were.** Two automated labellers, both AI models, looked at each alarm separately and agreed on both. In the pingora/actix-web pair the only shared code was a short method whose shape the tokio async I/O library dictates (labelled `boilerplate`). In the axum/actix-web pair, the two projects' URL path parsers share the same helper macros, names and layout (labelled `real-shared-code`: similar code in two projects, with no stated common origin). Under the rules, labels explain alarms; they never remove them from the count.
+**What the two alarms were.** Two AI models, working separately, looked at each alarm and gave it a label. They agreed on both. No person labelled them. In the pingora/actix-web pair, the only shared code was a short method whose shape is dictated by a library both projects use (tokio); it was labelled `boilerplate`. In the axum/actix-web pair, the two projects' URL path parsers share the same helper macros, names and layout; it was labelled `real-shared-code`, meaning the code really is alike, though neither file says where it came from. Labels only explain alarms. They never remove one from the count.
 
-**What it finds.** Recall here means the share of planted copies the check found. It depends mostly on how big the copied piece is, measured in tokens (the words, names, numbers and symbols of the code):
+**What it finds.** To measure this, pieces of code were copied from one project into another, some unchanged and some edited by a program, and the check was asked to find them. How often it did depends mostly on the size of the copied piece, counted in tokens (the words, names, numbers and symbols of the code):
 
-- **Exact copies** were found in 63 of 69 Go cases and 55 of 60 Rust cases at 128–255 tokens, and in 50 of 65 Go and 38 of 64 Rust cases at 64–127 tokens. Below 32 tokens it found **none** (0 of 121 Go and 0 of 120 Rust copies of 4–31 tokens).
-- **Changing only spacing or comments** made no difference: detection was exactly the same as for exact copies, because the check ignores spacing and comments.
-- **Renaming variables** cut detection sharply: at 128–255 tokens, 16 of 65 Go and 31 of 58 Rust cases.
-- Reformatting Rust code, splitting a copied piece in two, and reversing the order of top-level items reduced detection less than renaming.
+- **Exact copies** were found in 63 of 69 Go cases and 55 of 60 Rust cases at 128–255 tokens, and in 50 of 65 Go and 38 of 64 Rust cases at 64–127 tokens. Below 32 tokens it found **none**: 0 of 121 Go and 0 of 120 Rust copies of 4–31 tokens.
+- **Changing only spacing or comments** made no difference. Detection was exactly the same as for exact copies, because the check ignores spacing and comments.
+- **Renaming variables** cut detection sharply: at 128–255 tokens, 16 of 65 Go and 31 of 58 Rust cases were found.
+- **Other edits cost less than renaming.** Counted over the same copied pieces, reformatting Rust code, splitting a piece in two, and reversing the order of a file's top-level items each lost fewer detections than renaming did.
 
-**Checked independently.** A separate rerun from a clean copy of the records, fetching every project again from GitHub, reproduced the result files byte for byte (the M3.5 check).
+**Rerun from scratch.** A separate automated rerun on the same laptop started from a fresh copy of the records and a fresh download of every project, and reproduced the result files byte for byte (the M3.5 check). It was not run by a second person or on a second machine, and it used the same prebuilt programs. So it shows that the pipeline gives the same answer every time from the same inputs. It does not show that the result holds on another machine.
 
-**Cost.** The final run took 3 hours 49 minutes on one Apple M5 Pro laptop (18 cores, 48 GiB memory). The largest single comparison used about 19 GiB of memory.
+**Cost.** Applying the locked settings to the unseen projects took 3 hours 49 minutes on one Apple M5 Pro laptop (18 cores, 48 GiB memory), and the largest single comparison used about 19 GiB of memory. Choosing the settings beforehand took much longer: about 38 hours of computing for tuning and about 11 hours for the pilot before it.
 
-**What this does and does not show.** It shows the check met its pre-agreed false-alarm limit on these 24 unseen open-source projects, with the settings fixed in advance. It does not give the chance that any one match in real use is a false alarm. 24 projects is a small sample, and one unusual project could change the outcome. The planted copies are mechanical edits, not real or deliberately disguised copying. Both alarm labellers were AI models, not people. Section 5 lists the limits in full.
+**What this does and does not show.** It shows the check stayed inside its false-alarm limit, set in advance, on these 24 unseen open-source projects, with the settings fixed beforehand. It does not give the chance that any one match in real use is a false alarm. 24 projects is a small sample, both alarms involve one project, and one unusual project could change the outcome. The planted copies are mechanical edits, not real or deliberately disguised copying. Both alarm labellers were AI models, not people. The rerun was automated and on the same machine. Section 5 lists the limits in full.
 
 ---
 
@@ -217,21 +217,23 @@ No recall pass/fail floor is applied; recall is reported without a pass line.
 
 Thus, a `met` verdict at 6 alarms remains compatible with a true rate near 9% even under independence, and the 12-pair disjoint design cannot bound a rate below ~0.22 with 95% confidence. Demonstrating a 0.01 rate at 95% confidence would require ~300 independent searches (~600 repositories under the disjoint design; `evaluation-protocol.md` §11).
 
-**Independent recomputation (`eval/m36-verdict.py`).** The verdict script never trusts summary numbers. Reading exclusively from the **first held-out result commit** via `git show` on a clean work tree (ruling B7), it re-derives the 132 expected searches from `eval/splits.tsv`, recomputes `A`, `N`, pair-completeness digests for every negative search and positive case, check-rate IDs, the fold-S list, and the §3.4 exclusion bound from primary records, and requires exact agreement with `counts.json`. Where private report bodies are present under `TRACEWEAVE_EVAL_DIR` (required by default in `eval/m36-verdict.py`, or explicitly waived via `--bodies-unavailable` and recorded in `verdict.json`), it also verifies every body's SHA-256 and re-classifies every search with an independent alarm-rule implementation (ruling O4).
+**Recomputation from primary records (`eval/m36-verdict.py`).** The verdict script never trusts summary numbers. Reading exclusively from the **first held-out result commit** via `git show` on a clean work tree (ruling B7), it re-derives the 132 expected searches from `eval/splits.tsv`, recomputes `A`, `N`, pair-completeness digests for every negative search and positive case, check-rate IDs, the fold-S list, and the §3.4 exclusion bound from primary records, and requires exact agreement with `counts.json`. Where private report bodies are present under `TRACEWEAVE_EVAL_DIR` (required by default in `eval/m36-verdict.py`, or explicitly waived via `--bodies-unavailable` and recorded in `verdict.json`), it also verifies every body's SHA-256 and re-classifies every search with a second, separately written implementation of the alarm rule (ruling O4).
 
 ### 2.7 Post-verdict alarm audit (§12a)
 
 Every held-out negative-search alarm is audited strictly **after** `eval/results/heldout/verdict.json` is recorded and committed at `HEAD`; `eval/alarm-audit.py` refuses to run beforehand (`evaluation-protocol.md` §12a). Audit labels **never** modify `A`, `N`, `counts.json`, or the M3.6 exit status.
 
 - **Unit:** Every `(search, file pair, mode)` tuple carrying an alarm reason, plus one search-level label equal to the label of its first labelled pair in `(reference id, candidate id, mode)` order.
-- **Closed label set** (assigned solely from the report's spans and the two source files):
+- **Closed label set** (assigned solely from the report's spans and the two source files; for one item in this run the basis was wider, see [Section 3.6](#36-alarm-audit-label-basis-for-one-item)):
   - `real-shared-code`: matched regions are the same code beyond the token run itself (shared identifiers, comments, literals, vendored/copied file, or stated common origin);
   - `boilerplate`: licence/file headers, generated-looking code, framework or language idioms (e.g. `if err != nil { return err }`), or code from the standard library or a common dependency;
   - `accidental`: syntactic coincidence with none of the above;
   - `abstention`: alarm reason is `ambiguous`, `seed-limit-exceeded`, `not-compared`, or `rejected`, with an optional sub-label from the first three describing any underlying regions.
 - **Double-labelling and agreement:** Primary labeller **L1** labels every item. Secondary labeller **L2** independently labels every item if `≤ 6` searches alarmed, or otherwise every item belonging to searches with `u(search id, 3) mod 4 = 0`. Both labellers are named in `eval/freeze.json` prior to the held-out run. Results and exact `(label, sublabel)` agreement counts are committed to `eval/results/heldout/alarm-audit.jsonl`.
 
-### 2.8 Independent reproduction (M3.5)
+### 2.8 Reproduction (M3.5)
+
+This subsection states what the protocol requires. The reproduction as carried out was an automated rerun on the same machine with the same prebuilt binaries; [Section 3.4](#34-how-the-m35-reproduction-differs-from-the-protocols-wording) lists the differences.
 
 To satisfy M3.5 (`evaluation-protocol.md` §13), a second person clones the implementation repository at the first held-out result commit into a clean directory, points `TRACEWEAVE_EVAL_DIR` at a fresh empty root, builds stamped binaries from the frozen implementation commit, and runs `eval/reproduce.py`:
 
@@ -247,13 +249,18 @@ To satisfy M3.5 (`evaluation-protocol.md` §13), a second person clones the impl
 
 ## 3. Deviations and disclosures
 
-Every change below was made before the M3.3 freeze commit (`fa86d76`) and before any held-out file was fingerprinted, catalogued, transformed or compared. Nothing was changed after held-out results existed: no protocol rule, threshold, labeller or harness edit (owner commitment of 2026-12-06).
+This section lists every place where the run departed from the frozen protocol's wording, and one pilot result that readers should see beside the verdict. The items fall on two sides of the freeze:
+
+- **Before the freeze.** The harness changes in §3.1 and §3.2 and the naming of the labellers in §3.3 were made before the M3.3 freeze commit (`fa86d76`), and so before any held-out file was fingerprinted, catalogued, transformed or compared. The pilot result in §3.5 also predates the freeze.
+- **After the verdict.** The way the reproduction was carried out (§3.4) and the label basis for one audit item (§3.6) came after the first held-out result commit (`6166244`) and the verdict (`5434837`). They concern how two post-verdict steps were done. Neither can change the alarm count or the verdict.
+
+Nothing in the method was changed after held-out results existed: no protocol rule, threshold, labeller or harness file (owner commitment of 2026-12-06).
 
 ### 3.1 The two harness fixes made during the run
 
-Two scripts under `eval/` on `m3-eval-run` failed on the real corpus and were fixed mid-sequence. Both were reviewed before use. Neither changed a protocol rule, an eligibility filter, case generation, scoring, the alarm definition, the selection rule or the system under test. Both Rust and Go CLI binaries stayed pinned to stamped commit `fc1fba631d554cb56d063368d6da27b324fbb619` throughout (`eval/acquisition.json`, `eval/eligibility.json`, `eval/pilot.json`, `eval/tuning/suppression.json`, `eval/results/heldout/identity.json: implementationCommit`).
+Two scripts under `eval/` on `m3-eval-run` were changed between runbook steps, before the freeze. Both changes were reviewed before use. Neither changed a protocol rule, an eligibility filter, case generation, scoring, the alarm definition, the selection rule or the system under test. Both Rust and Go CLI binaries stayed pinned to stamped commit `fc1fba631d554cb56d063368d6da27b324fbb619` throughout (`eval/acquisition.json`, `eval/eligibility.json`, `eval/pilot.json`, `eval/tuning/suppression.json`, `eval/results/heldout/identity.json: implementationCommit`).
 
-1. **Pilot checkpoint and resume (commit `e22460d`, 2026-12-05).** The RUNBOOK step-5 pilot kept all results in memory until the end, so an interruption hours into the ~11-hour fold-S run lost everything. `e22460d` saves each finished `(language, k, window)` setting to a checkpoint unit under `$TRACEWEAVE_EVAL_DIR/derived/pilot-checkpoint`, bound to the harness commit, clean-tree state, both binaries, fold S and the input records, and resumes from finished settings. It also added an exclusive lock, Rust/Go agreement proofs on cached catalogues, and signal handling.
+1. **Pilot checkpoint and resume (commit `e22460d`, 2026-12-05).** The RUNBOOK step-5 pilot runs for about 11 hours and originally kept all results in memory until the end. `e22460d` saves each finished `(language, k, window)` setting to a checkpoint unit under `$TRACEWEAVE_EVAL_DIR/derived/pilot-checkpoint`, bound to the harness commit, clean-tree state, both binaries, fold S and the input records, and resumes from finished settings. The counts and the fold-S table do not depend on the order of settings or on resuming. The commit also added an exclusive lock, Rust/Go agreement proofs on cached catalogues, and signal handling.
 2. **Suppression-catalogue build under the OS argument-length limit (commit `794bb47`, 2026-12-06).** RUNBOOK step 8 passed every probe snippet to `build-catalogue` as an absolute `--source` path. On this corpus the command line exceeded the macOS `ARG_MAX` of 1 MiB and failed with `E2BIG`. `794bb47` builds the scratch probe catalogue in chunks and runs the final build from the snippet directory with short relative names. Snippet IDs and their order are unchanged, so the catalogue bytes are unchanged. It also checks argument and environment size before every build.
 
 Two further harness changes are listed for completeness. Commit `9ec4f43` (2026-12-02, between RUNBOOK steps 4 and 5) made the pilot and tuning grid stream one chunk and one configuration at a time instead of buffering them all in memory. The tuning commits in [Section 3.2](#32-tuning-ran-without-the-wall-time-abort) added a checkpoint and removed tuning's time limit.
@@ -264,17 +271,13 @@ Two further harness changes are listed for completeness. Commit `9ec4f43` (2026-
 
 Protocol §5.5 aborts any run whose wall time passes 3× its pilot estimate. For tuning (RUNBOOK step 9) that limit was 3 × `49,407` s (`eval/pilot.json: estimates.tuningSeconds`). On 2026-12-07 the owner removed the limit for tuning only. The deviation is recorded in `eval/tuning-no-wall-time-abort.md` and in `eval/tuning-table.json: wallTimeAbort` (`enabled: false`, with the rule and the dated decision); `freeze.json` binds the table by digest. Scope: step 9 only, tuning data only, before the freeze. The memory and free-space aborts stayed in force, and the held-out run (step 12) kept its 3× wall-time abort.
 
-The change is in commits `fccfec8` (no deadline in `tune.py`), `80e9e8b` (the deviation note), `77add63` (per-setting tuning checkpoint and resume) and `52e0eac` (runbook and comment alignment). A resumed run gives the same configurations, selection, and seed-sharing and pair-completeness counters as an uninterrupted one; only fields describing the run itself differ (`eval/tuning-no-wall-time-abort.md`). The frozen generator commit is `52e0eac` (`eval/freeze.json: generatorCommit`).
+The change is in commits `fccfec8` (no deadline in `tune.py`), `80e9e8b` (the deviation note), `77add63` (per-setting tuning checkpoint and resume) and `52e0eac` (runbook and comment alignment). The frozen generator commit is `52e0eac` (`eval/freeze.json: generatorCommit`).
 
-Tuning took three attempts (coordinator run ledger, 2026-12-06 to 2026-12-09):
-
-- The first attempt ran on the earlier harness with the deadline and no checkpoint. It was stopped by hand on 2026-12-07 when its pace projected an abort before completion, and it wrote no table.
-- The second attempt, on `52e0eac`, exited 1 after the external data drive disconnected (I/O error). Seven finished Go settings had been checkpointed.
-- The third attempt, with the owner's approval, resumed from those seven settings, computed the other 17, and exited 0. `eval/tuning-table.json: checkpoint` records `settingsFromCheckpoint: 7`, `settingsComputed: 17` and `settingWallSecondsTotal: 135,889`. `wallSeconds: 67,467` covers the last attempt only.
+The tuning table was built from per-setting checkpoints: 7 settings saved earlier under the same harness commit and checkpoint identity, and 17 computed in the run that wrote the table (`eval/tuning-table.json: checkpoint`). By construction this gives the same configurations, selection, and seed-sharing and pair-completeness counters as a single uninterrupted run; only the fields that describe the run itself differ (`eval/tuning-no-wall-time-abort.md`). The table records `135,889` s of setting time over its 24 settings, against the pilot estimate of `49,407` s ([Section 4.1](#41-tuning-selection-and-frozen-configuration-m33)).
 
 ### 3.3 The alarm labellers are AI models
 
-Protocol §12a speaks of human labellers. For this run both labellers are automated AI models, named in `eval/freeze.json: alarmAudit` before the held-out run and repeated in every row of `alarm-audit.jsonl`:
+Protocol §12a speaks of human labellers. For this run both labellers are automated AI models, named in `eval/freeze.json: alarmAudit` before the held-out run and repeated on each pair row of `alarm-audit.jsonl`:
 
 - **L1 (primary labeller, every alarm item):** `Claude Fable 5.2 (automated labeller)`.
 - **L2 (secondary labeller; every item, because no more than 6 searches alarmed):** `Antigravity Gemini 4 Neon High (automated labeller)`.
@@ -283,13 +286,14 @@ Neither model wrote the evaluation harness. Each wrote its labels to its own pri
 
 ### 3.4 How the M3.5 reproduction differs from the protocol's wording
 
-Protocol §13 describes a second person rebuilding binaries in a clean directory. The reproduction (RUNBOOK step 17) met the protocol's checks but was carried out differently in three ways that readers should know:
+Protocol §13 describes a second person rebuilding the binaries in a clean directory. The reproduction (RUNBOOK step 17) passed every check the protocol lists, but it was an automated rerun on the same machine, not an independent one in that sense. It differed from the protocol's wording in four ways:
 
-- It was run by a separate automated operator, not by a second person.
-- It ran on the same machine as the original run, so the resource comparison is same-host and does not test another platform.
-- It used the existing stamped binaries rather than rebuilding them. The binary paths and SHA-256 digests are recorded in the reproducer's preflight record, and its acquisition step logged lexing commit `fc1fba631d554cb56d063368d6da27b324fbb619`, the frozen implementation commit. It also used the harness's own case generator; §13's optional independent generator was not built.
+- **Operator.** It was run by a separate automated operator, not by a second person.
+- **Machine.** It ran on the same machine as the original run, so the resource comparison is same-host and does not test another platform.
+- **Binaries.** It used the existing stamped binaries and did not rebuild them. The binary paths and SHA-256 digests are in the reproducer's preflight record, and its acquisition step logged lexing commit `fc1fba631d554cb56d063368d6da27b324fbb619`, the frozen implementation commit.
+- **Case generator.** It used the harness's own case generator. §13 allows a reproducer to build an independent generator from §6 if they wish; none was built.
 
-It did use a fresh clone of the implementation repository at the first held-out result commit, a fresh empty data directory, and a fresh fetch of all 48 repositories from GitHub.
+What was fresh: a new clone of the local implementation repository at the first held-out result commit (the run branch is not yet on a remote, so the clone could not come from GitHub), an empty data directory, and a new fetch of all 48 corpus repositories from GitHub.
 
 ### 3.5 Pilot false-alarm signal before suppression
 
@@ -298,7 +302,15 @@ Before tuning, the RUNBOOK step-5 fold-S pilot (`15` unordered searches per lang
 - At `k = 5`, every `window = 4` and `window = 8` setting alarmed on **`15/15` Go** and **`15/15` Rust** searches for every `minRegionDistinctHashes` value (`2`, `3`, `4`, `6`). At `k = 5, window = 16, minRegionDistinctHashes = 6`, unsuppressed alarms were `12/15` Go and `6/15` Rust (`18/30` pooled).
 - The lowest pooled count was **`8/30`**, at the most conservative setting (`k = 16, window = 16, minRegionDistinctHashes = 6`: `3/15` Go, `5/15` Rust).
 
-The frozen configuration ([Section 4.1](#41-tuning-selection-and-frozen-configuration-m33)) is the pilot's `k = 5, window = 16, minRegionDistinctHashes = 6` setting plus fold-S suppression at *T* = `3`. Suppression is what moved that setting from `18/30` alarms unsuppressed on fold S to `0/30` on fold E in tuning. The two figures come from different folds, so the comparison shows direction, not a measured effect size.
+The frozen configuration ([Section 4.1](#41-tuning-selection-and-frozen-configuration-m33)) is the pilot's `k = 5, window = 16, minRegionDistinctHashes = 6` setting plus fold-S suppression at *T* = `3`. The tuning table shows what suppression did to that setting on one fold. On fold E it alarmed on `17/30` searches without suppression (`9/15` Go, `8/15` Rust), on `1/30` at *T* = `5` and on `0/30` at *T* = `3` (`eval/tuning-table.json: configurations`, labels `k5-w16-m6-Tnone`, `-T5`, `-T3`). On fold S, unsuppressed, it alarmed on `18/30`.
+
+### 3.6 Alarm audit: label basis for one item
+
+Protocol §12a says audit labels are assigned from the report's spans and the two source files only. For one of the two audit items, the axum/actix-web pair, that was not possible. A comparison report lists at most 1,000 regions per mode, this pair had more, and the three reportable regions were cut from the listing, so the audit item's `spans` list was empty ([Section 4.8](#48-post-verdict-alarm-audit-12a)).
+
+L1 recovered the three regions from the two repositories' fingerprint catalogues and the suppression catalogue, and reproduced the report body's region counts. Those catalogues are a source outside §12a's list. L1's committed reason says so (`heldout/alarm-audit.jsonl`). The committed record gives L2's label for this item but not what L2 read to reach it.
+
+This affects the label only. The alarm was counted from the report's outcome (`match`), not from the listing, and labels cannot change `A` or the verdict.
 
 ---
 
@@ -318,7 +330,7 @@ Sources for this section: the tuning and freeze records at `fa86d76`, the first 
 | Fold-E negative searches (Go / Rust / pooled) | `15` / `15` / `30` | `tuning-table.json: foldESearches` |
 | Selected configuration's fold-E alarms (Go / Rust / pooled) | `0/15` / `0/15` / `0/30` | `tuning-table.json: configurations[selected].alarms` |
 | Selected configuration's fold-E mean recall `r` | `1616223349319/4775425993800` (≈ `0.3384`) over `93` cells with ≥ 10 cases; runner-up `k5-w16-m6-T2`: ≈ `0.3254` | `tuning-table.json: configurations[*].r`, `cellsWithTenCases` |
-| Tuning wall time (last attempt) / pilot estimate | `67,467` s / `49,407` s; all attempts' setting time `135,889` s (see [Section 3.2](#32-tuning-ran-without-the-wall-time-abort)) | `tuning-table.json: wallSeconds`, `estimateSeconds`, `checkpoint` |
+| Tuning setting time (24 settings) / pilot estimate | `135,889` s / `49,407` s (tuning ran without the wall-time abort, [Section 3.2](#32-tuning-ran-without-the-wall-time-abort)) | `tuning-table.json: checkpoint.settingWallSecondsTotal`, `estimateSeconds` |
 | Tuning seed-sharing check: differences / checked pairs | `0` / `118,956` | `tuning-table.json: seedSharingCheck` |
 | Tuning pair completeness: assembled / expected pairs (comparisons) | `6,019,368` / `6,019,368` (`4,176`) | `tuning-table.json: pairCompleteness` |
 | Generator commit frozen | `52e0eac126d42beab0367641cb8289dadf3ee39b` | `freeze.json: generatorCommit` |
@@ -336,7 +348,7 @@ Sources for this section: the tuning and freeze records at `fa86d76`, the first 
 
 Hashes: `freeze.json: languages.<lang>.suppressionCatalogueSha256`. Counts: `heldout/counts.json: suppression.<lang>`.
 
-**M3.3 ancestry.** RUNBOOK step 14 ran `eval/ancestry.py` on the run checkout and it exited 0 (`holds`), as recorded in the coordinator run ledger for 2026-12-09; the script's stdout is not committed. The facts it checks can be re-read from git, and were re-checked for this report: the first commits introducing `eval/freeze.json` (`fa86d76`) and `eval/splits.tsv` (`7bd827e`) are both ancestors of the first held-out result commit `6166244` (`git merge-base --is-ancestor`); `freeze.json`, `splits.tsv`, `manifest.json` and `acquisition.json` are identical between `fa86d76` and `6166244` (`git diff --quiet`); and `acquisition.json: acquisitionLexingCommit` at `6166244` is `fc1fba631d554cb56d063368d6da27b324fbb619`, equal to `freeze.json: implementationCommit`.
+**M3.3 ancestry.** RUNBOOK step 14 ran `eval/ancestry.py` on the run checkout and it exited 0 (`holds`), as recorded in the operator's run ledger for 2026-12-09; the script's stdout is not committed. The facts it checks can be re-read from git, and were re-checked for this report: the first commits introducing `eval/freeze.json` (`fa86d76`) and `eval/splits.tsv` (`7bd827e`) are both ancestors of the first held-out result commit `6166244` (`git merge-base --is-ancestor`); `freeze.json`, `splits.tsv`, `manifest.json` and `acquisition.json` are identical between `fa86d76` and `6166244` (`git diff --quiet`); and `acquisition.json: acquisitionLexingCommit` at `6166244` is `fc1fba631d554cb56d063368d6da27b324fbb619`, equal to `freeze.json: implementationCommit`.
 
 ### 4.2 M3.6 usefulness verdict
 
@@ -379,7 +391,7 @@ Both alarmed searches are in Rust and share one repository, `actix/actix-web`. D
 | `Rust: cloudflare/pingora → actix/actix-web` | `unrelated`, `same-stack` | `match:exact` | 1 | 1 |
 | `Rust: tokio-rs/axum → actix/actix-web` | `unrelated`, `same-stack` | `match:exact` | 1 | 3 |
 
-Sources: searches, labels and reasons from `heldout/counts.json: languages.Rust.negative.perSearch` and `byReason`; pairs and regions per search from the region spans stated in `heldout/alarm-audit.jsonl`. Their totals (2 `match` pairs, 4 reportable regions) equal the *derived* sums of `counts.json: languages.Rust.negative.candidateVolume.matchPairs` and `reportableRegions`.
+Sources: searches, labels and reasons from `heldout/counts.json: languages.Rust.negative.perSearch` and `byReason`; the alarmed pair in each search from `heldout/searches.jsonl` (one `alarms` entry per search: `f91`/`f35` and `f70`/`f96`); regions per search from the reasons in `heldout/alarm-audit.jsonl`, the only committed record that gives them per search. Their totals (2 `match` pairs, 4 reportable regions) equal the *derived* sums of `counts.json: languages.Rust.negative.candidateVolume.matchPairs` and `reportableRegions`.
 
 #### Breakdown by search label, mode, and alarm reason
 
@@ -481,7 +493,7 @@ The Rust positive `candidate-extraction-error` abstentions are pairs whose trans
 | Reference-file batching: max pairs per comparison / batched comparisons | `14,843` / `120` | `heldout/run.json: batching` |
 | Pair completeness: comparisons / expected pairs / assembled pairs / cases checked | `390` / `7,266,023` / `7,266,023` / `4,758` | `heldout/run.json: pairCompleteness` |
 | Verdict re-check of pair completeness: negative expected / observed in bodies / positive cases | `2,350,921` / `2,350,921` / `4,758` | `heldout/verdict.json` |
-| M3.3 ancestry (`eval/ancestry.py`, RUNBOOK step 14) | exit 0, `holds` (stdout not committed; facts re-checked with git, [Section 4.1](#41-tuning-selection-and-frozen-configuration-m33)) | coordinator run ledger, 2026-12-09 |
+| M3.3 ancestry (`eval/ancestry.py`, RUNBOOK step 14) | exit 0, `holds` (stdout not committed; facts re-checked with git, [Section 4.1](#41-tuning-selection-and-frozen-configuration-m33)) | operator's run ledger, 2026-12-09 |
 | Free-space margin recorded | `10` GB | `heldout/identity.json: freeSpaceMarginGb` |
 
 ### 4.7 Runtime and peak memory
@@ -519,16 +531,18 @@ The per-kind totals cover only these child processes and do not add up to the ru
 | Search-level labels | `cloudflare/pingora` vs `actix/actix-web`: `boilerplate`; `tokio-rs/axum` vs `actix/actix-web`: `real-shared-code` | `kind: "search"` rows |
 | Secondary-labeller sample and exact agreement | `2 / 2` (L2 labelled every item because `2 ≤ 6` searches alarmed) | summary row: `agreement`, `secondLabellerSample` |
 
-The two items, with L1's one-line reasons as committed (L2's labels match; both rows have `sublabel: null`):
+The two items, with L1's reasons abridged from the committed rows (byte ranges and, in item 1, two struct names are left out; L2's labels match; both rows have `sublabel: null`):
 
 1. **`Rust|cloudflare/pingora|actix/actix-web`, pair `f91`/`f35`, mode `exact`: `boilerplate`.** The one reportable region is a tokio `AsyncRead` impl for a test I/O wrapper: the trait-required `poll_read` signature and a one-line delegation to the inner `io` field. The struct names, fields, doc comments and the `AsyncWrite` bodies that follow differ, so only the framework-required idiom is shared.
 2. **`Rust|tokio-rs/axum|actix/actix-web`, pair `f70`/`f96`, mode `exact`: `real-shared-code`.** Both files are serde path deserializers (axum `extract/path/de.rs`, actix-router `de.rs`) with the same file-local identifiers and layout around the three reportable regions: the macros `unsupported_type!`, `parse_single_value!` and `parse_value!` with identical argument lists, `PathDeserializer`, and a struct `UnitVariant` used by an `EnumAccess` impl with the same `variant_seed` body. Neither file states an origin.
 
-**Empty spans on the second item.** The audit item for the axum/actix-web pair was produced with an empty `spans` list. The comparison report lists at most 1,000 regions per mode, and this pair had `truncatedRegions` 1,687, so the three reportable regions were cut from the listing. L1 recovered them from the two catalogues and the suppression catalogue, and reproduced the report body's region counts (3 reportable, 2,135 below minimum evidence, 549 common-only). This is stated in the committed reason. The alarm itself was counted from the report's outcome (`match`), not from the listing, so the cap did not affect `A`.
+**Empty spans on the second item.** The audit item for the axum/actix-web pair was produced with an empty `spans` list. The comparison report lists at most 1,000 regions per mode, and this pair had `truncatedRegions` 1,687, so the three reportable regions were cut from the listing. L1 recovered them from the two catalogues and the suppression catalogue, and reproduced the report body's region counts (3 reportable, 2,135 below minimum evidence, 549 common-only). This is stated in the committed reason. It is a departure from §12a's label basis and is listed in [Section 3.6](#36-alarm-audit-label-basis-for-one-item); the committed record does not say what L2 read for this item. The alarm itself was counted from the report's outcome (`match`), not from the listing, so the cap did not affect `A`.
 
-### 4.9 Independent reproduction (M3.5)
+### 4.9 Reproduction (M3.5): automated rerun on the same machine
 
-`eval/reproduce.py` writes no file into the clone and prints per-step results to standard output. The result below is cited from the reproducer's completion receipt and run log (RUNBOOK step 17, 2026-12-09T04:20:55Z to 08:27:43Z, 4 h 06 m 48 s, exit code `0`, clone left clean, no commits) and the coordinator run ledger entry of 2026-12-09. These are local operator records; see [Section 3.4](#34-how-the-m35-reproduction-differs-from-the-protocols-wording) for how the reproduction differed from the protocol's wording.
+`eval/reproduce.py` writes no file into the clone and prints per-step results to standard output. The result below is cited from the reproducer's completion record and run log (RUNBOOK step 17, 2026-12-09T04:20:55Z to 08:27:43Z, 4 h 06 m 48 s, exit code `0`, clone left clean, no commits) and the operator's run ledger entry of 2026-12-09. These are local operator records. The rerun was automated, on the same machine and with the same prebuilt binaries; [Section 3.4](#34-how-the-m35-reproduction-differs-from-the-protocols-wording) lists how it differed from the protocol's wording.
+
+How to read the table: `reproduce.py` prints an `M3.5 FAIL` line for every step that fails or does not match and then exits non-zero. It prints `M3.5: reproduced` and exits 0 only if no step failed. It prints no separate "passed" or "matched" line for steps 1 and 4, and no per-file line for steps 5 and 6. For those rows, "passed", "matched" and "byte-identical" follow from exit 0, the final `M3.5: reproduced` line and the absence of any `M3.5 FAIL` line. Counts and digests in the table are as printed in the run log.
 
 | Step | Check | Result |
 | --- | --- | --- |
@@ -536,7 +550,7 @@ The two items, with L1's one-line reasons as committed (L2's labels match; both 
 | 2 | Clean acquisition and fail-closed licence recheck | 48 repositories acquired; lexing commit `fc1fba631d554cb56d063368d6da27b324fbb619`; 55 licence files in 48 repositories match |
 | 3 | Eligibility, split rebuild, M3.2 digest equality | split digest `7f1d1e9727dd666c2097678ac5105ac50a76586d6ad5389424ee4780b5ddd074`; 48 repositories; 21 acquisition-time findings |
 | 4 | Frozen suppression catalogue SHA-256 equality | matched `freeze.json` |
-| 5 | Held-out case regeneration | Go 2,260 generated, 162 failed; Rust 2,498 generated, 254 failed; both case files byte-identical (`reproduce.py` exits 0 only if steps 1–6 all match) |
+| 5 | Held-out case regeneration | Go 2,260 generated, 162 failed; Rust 2,498 generated, 254 failed; both case files byte-identical |
 | 6 | Held-out run and counts; byte-identical `counts.json`, `searches.jsonl`, decompressed `pairs.jsonl.gz` | 132 negative searches; 2 of 132 alarmed; exclusion bound not exceeded; all three files matched the committed records |
 | 7 | Resource ratios vs. frozen tolerance (same OS and architecture: wall time in [0.5, 2.0], peak RSS in [0.8, 1.25]) | wall ratio `0.954`, peak RSS ratio `1.054`: within tolerance |
 | Overall | **M3.5 status** | **`reproduced`** |
@@ -548,7 +562,7 @@ The two items, with L1's one-line reasons as committed (L2's labels match; both 
 **What they show.**
 
 - With the configuration fixed on tuning data before any held-out file was read, the baseline raised `2` alarms in `132` held-out repository searches, which meets the pre-registered `1/20` budget (`≤ 6`). The verdict script recomputed this from primary records and re-classified all 132 report bodies.
-- The result is mechanically reproducible: an independent rerun from a fresh clone and a fresh corpus fetch produced byte-identical counts, searches and pair records.
+- The result is mechanically reproducible: a separate automated rerun on the same machine, from a fresh clone and a fresh corpus fetch, produced byte-identical counts, searches and pair records.
 - Within these lexical cases, detection depends mainly on fragment size. It is high for copies of 128 or more tokens with spacing and comment changes, lower after renaming, and zero below 32 tokens.
 
 **What they do not show.**
@@ -557,10 +571,10 @@ The two items, with L1's one-line reasons as committed (L2's labels match; both 
 - **Small, dependent sample.** The 132 searches come from 24 repositories, each in 11 searches. Both alarms share one repository (`actix/actix-web`). Treated as independent, the 95% interval for the pooled rate is [0.0018, 0.0537], and its upper end is above the 0.05 budget. The disjoint-search design, which avoids the dependence, can only bound the rate below `0.221` with 12 searches. The result is consistent with a true rate under the budget; it does not prove one.
 - **Scope of the corpus.** Popular (≥ 2,000 stars), active, permissively licensed Go and Rust repositories on GitHub. Not private code, small projects or other languages.
 - **Lexical, mechanical positives.** Positive cases are mechanical edits that need not compile. They are not real-world copying and not deliberate evasion. Go has no formatter cell. Rust `rename` is coarse.
-- **What the alarm labels mean.** Two AI models labelled the two alarms and agreed. No human labelled them, and AI-to-AI agreement on two items is weak evidence. One alarm was judged `real-shared-code`: the projects do share similar code. Under the protocol it is still a false alarm, because the negative set assumes held-out repositories in different groups are unrelated. The acquisition checks for dependency links, duplicate files and forks did not catch it, because edited copies across owners pass those checks (§2.1, "Residual leaks").
+- **What the alarm labels mean.** Two AI models labelled the two alarms and agreed. No human labelled them, and AI-to-AI agreement on two items is weak evidence. One alarm was judged `real-shared-code`: the projects do share similar code. Under the protocol it is still a false alarm, because the negative set assumes held-out repositories in different groups are unrelated. The acquisition checks for dependency links, duplicate files and forks did not catch it, likely because edited copies across owners pass those checks (§2.1, "Residual leaks").
 - **Region listing cap.** For one alarm the report's 1,000-region listing cap hid the reportable regions from the audit item, and they had to be recovered from catalogues (§4.8). A user reading such a report would not see the evidence regions directly.
 - **Commit order, not secrecy.** Git ancestry shows the freeze came before the held-out results. It cannot prove that no held-out data was examined off-record before the freeze (§2.5).
-- **Reproduction scope.** The reproduction ran on the same machine with the same pre-built binaries and the same case generator, by an automated operator (§3.4). It shows the pipeline is deterministic from committed inputs. It is not a cross-platform or independently built reproduction.
+- **Reproduction scope.** The reproduction ran on the same machine with the same pre-built binaries and the same case generator, by an automated operator (§3.4). It shows the pipeline is deterministic from committed inputs. It is not a cross-platform reproduction, the binaries were not rebuilt, and no second person ran it.
 
 The stricter `1/100` target is deferred under M3.0 to a corpus of about 100 repositories per language, now that this evaluation met `1/20`. That is a decision for the roadmap, not for this report.
 
@@ -843,4 +857,4 @@ Spurious matches in positive comparisons: 160/2498 (0.064).
 - Copied figures were read from the committed files with `git show <commit>:<path>` in the run checkout, not from the working tree.
 - *Derived* figures (pooled intervals, leave-one-repository-out range and disjoint bound; sums across buckets, modes and repositories; GiB and time conversions; the held-out wall-time ratio) were computed from `counts.json`, `resources.json` and `freeze.json` with exact integer arithmetic or the exact binomial formulas of protocol §11. The pooled Clopper–Pearson interval [0.0018, 0.0537] matches the figure recorded by the operator at RUNBOOK step 15.
 - SHA-256 of committed records at `5308bb7`: `counts.json` `5ddedb79c884340d951e316434abe4d56098598e9d9db284742983180ebecd60` (equal to `verdict.json: countsSha256`), `verdict.json` `356ca689ee03fdd08da1f007a5021ab8f6c95dd12ba2efe93f334ddbb75c7687`, `run.json` `94d46414315c93c6c2175ed6aa28bb6e0f4a382969e87213815fc72242f13dd2`, `alarm-audit.jsonl` `283dbdd29a84d42baa79a0d586a4ea05e7437033a70862f1568ef16b528558eb`.
-- Private corpus files, labeller files and report bodies on the external data drive are not quoted or copied here. The only alarm content stated is the labels and reasons committed in `alarm-audit.jsonl`.
+- Private corpus files, labeller files and report bodies are kept outside the repository and are not quoted or copied here. The only alarm content stated is the labels and reasons committed in `alarm-audit.jsonl`.
