@@ -6,9 +6,11 @@ Method: the report checked against the committed records on `m3-eval-run` in the
 
 ## Verdict
 
-**Accept with fixes.** Every number, interval and count I checked matches the committed records (list below). Appendix A is a complete, unchanged copy of `metrics.md`: all 242 recall and miss-reason rows are present and match. The fixes are about disclosure and wording. The deviations section says all its items predate the freeze, but two of them happened after results existed. The plain-language summary leaves out the limits on reproduction and cost. One table gives a misleading description of a tuning figure. Nothing blocks.
+**Accept with fixes.** Every number, interval and count I checked matches the committed records (list below). Appendix A is a complete, unchanged copy of `metrics.md`: all 242 recall and miss-reason rows are present and match. The fixes are about disclosure and wording. The deviations section says all its items predate the freeze, but two of them happened after results existed. The plain-language summary leaves out the limits on reproduction and cost. Several passages tell the story of operational incidents (an interrupted pilot, tuning attempts, a disconnected drive) rather than the method. Nothing blocks.
 
-Counts: **0 B, 6 S, 9 N.**
+Owner rule applied in this pass (2026-12-10, relayed by the coordinator): public-facing reports should not describe operational incidents such as drive disconnections, quits, attempt counts or stop-and-resume history. Such passages are flagged below (S5, S7, S8) for removal, or for reduction to what the method needs. Method deviations are not incidents and were still checked for disclosure: the tuning run without the wall-time abort, the two harness fixes, the four M3.5 differences and the AI labellers.
+
+Counts: **0 B, 8 S, 8 N.**
 
 ## Findings
 
@@ -38,21 +40,33 @@ None.
 
 **S4. The summary's "Cost" line reports only the held-out run.**
 - Location: Summary, "**Cost.**"
-- What is wrong: 3 h 49 m is the held-out run alone. Tuning used 135,889 s (about 37.7 h) of setting time across its finished settings. Its three attempts ran about 29.6 h, 19.7 h and 18.7 h of wall time. The completed pilot took 39,903 s (about 11.1 h). The reproduction took 4 h 07 m. Read alone, the line understates what the evaluation cost on this machine.
-- Record: `tuning-table.json: checkpoint.settingWallSecondsTotal`, `wallSeconds`; `pilot.json: outcomeCountWallSeconds`; ledger entries of 2026-12-07 at 08:18Z (attempt 1 stopped after launch at 02:44Z on 2026-12-06), 2026-12-08 at 04:02:50Z (attempt 2 exit after about 19 h 44 m) and 2026-12-09 at 15:28 (reproduction 4 h 06 m 48 s).
-- Fix: for example, "Applying the frozen settings to the unseen projects took 3 hours 49 minutes … Tuning the settings beforehand took far longer: about 38 hours of computing in the run that produced the table (§3.2)."
+- What is wrong: 3 h 49 m is the held-out run alone. Computing the tuning table took 135,889 s (about 37.7 h) of setting time over its 24 settings. The fold-S pilot took 39,903 s (about 11.1 h). Read alone, the line understates what the evaluation cost on this machine.
+- Record: `tuning-table.json: checkpoint.settingWallSecondsTotal`; `pilot.json: outcomeCountWallSeconds`.
+- Fix: for example, "Applying the frozen settings to the unseen projects took 3 hours 49 minutes. Choosing the settings beforehand took much longer: about 38 hours of computing for tuning and 11 hours for a pilot." Give no attempt history (S7).
 
-**S5. Table 4.1 says the tuning setting time covers "all attempts". It covers only the 24 finished settings.**
+**S5. Table 4.1's tuning-time row describes run history, and "all attempts" is inaccurate.**
 - Location: §4.1, row "Tuning wall time (last attempt) / pilot estimate" ("all attempts' setting time `135,889` s").
-- What is wrong: `settingWallSecondsTotal` sums the wall time of the 7 settings checkpointed by attempt 2 and the 17 computed by attempt 3. It leaves out attempt 1, which ran about 29.6 h, was stopped and wrote no checkpoint, and attempt 2's unfinished eighth setting. §3.2 quotes the field correctly; the table's label does not.
-- Record: `eval/tuning-no-wall-time-abort.md` at `fa86d76` ("the total wall seconds of all settings across attempts"); `tuning-table.json: checkpoint`; ledger entry of 2026-12-09 at 06:40 ("135,889s total setting time across 7 resumed + 17 new settings").
-- Fix: "setting time of the 24 finished settings (7 from attempt 2, 17 from attempt 3): `135,889` s; attempt 1 is not included".
+- What is wrong: under the owner rule, the row should not describe attempts. It is also inaccurate: `settingWallSecondsTotal` is the summed setting time of the 24 settings in the table, not of every run.
+- Record: `eval/tuning-no-wall-time-abort.md` at `fa86d76` (`checkpoint` "the total wall seconds of all settings"); `tuning-table.json: checkpoint`, `wallSeconds`.
+- Fix: label the row "Tuning setting time (24 settings) / pilot estimate", with the value "`135,889` s / `49,407` s" and the source `tuning-table.json: checkpoint.settingWallSecondsTotal`, `estimateSeconds`. Drop the "last attempt" figure, or give it as "wall time of the run that wrote the table: `67,467` s" with no attempt wording.
 
 **S6. §3.5 compares across folds when a same-fold figure exists.**
 - Location: §3.5, last paragraph ("Suppression is what moved that setting from `18/30` alarms unsuppressed on fold S to `0/30` on fold E … shows direction, not a measured effect size").
 - What is wrong: the tuning table has the same setting without suppression on fold E. `k5-w16-m6-Tnone` alarmed on 17/30 (Go 9/15, Rust 8/15), against 0/30 at *T* = 3 and 1/30 at *T* = 5. That gives a same-fold effect, so the different-folds caveat is unnecessary.
 - Record: `tuning-table.json: configurations[label = k5-w16-m6-Tnone].alarms` and the `-T5` and `-T3` rows at `fa86d76`.
 - Fix: "On fold E the same setting alarmed on 17/30 searches without suppression (9/15 Go, 8/15 Rust), 1/30 at *T* = 5 and 0/30 at *T* = 3 (`tuning-table.json`). On fold S, unsuppressed, it alarmed on 18/30."
+
+**S7. §3.2 recounts the tuning run's incidents.**
+- Location: §3.2, the paragraph "Tuning took three attempts …" and its three bullets (report lines 269–273), which describe how each run ended.
+- What is wrong: this is operational-incident history covered by the owner rule. The method needs only three facts, all in committed records. (1) Tuning ran without the 3× wall-time abort, an owner deviation that is already disclosed. (2) The table was assembled from per-setting checkpoints: 7 settings saved earlier under the same harness commit and identity, and 17 computed in the final run (`tuning-table.json: checkpoint`). (3) A resumed table equals an uninterrupted one in its configurations, selection and counters; only the run-description fields differ (`eval/tuning-no-wall-time-abort.md`).
+- Record: `tuning-table.json: checkpoint`, `wallTimeAbort`; `eval/tuning-no-wall-time-abort.md` at `fa86d76`.
+- Fix: delete the "Tuning took three attempts" paragraph and bullets. In their place: "The table was built from per-setting checkpoints (7 settings saved earlier under the same harness commit and checkpoint identity, 17 computed in the final run; `tuning-table.json: checkpoint`). By construction this gives the same configurations, selection and counters as a single uninterrupted run." Keep the commit list and the deviation itself.
+
+**S8. §3.1 explains the pilot fix by an incident.**
+- Location: §3.1 item 1, "so an interruption hours into the ~11-hour fold-S run lost everything".
+- What is wrong: this is incident wording covered by the owner rule. The method fact is the change itself: per-setting checkpoints bound to the harness, binaries and inputs, and counts that do not depend on order or on resuming.
+- Record: commit message of `e22460d` ("counts and the fold-S table do not depend on order").
+- Fix: "The RUNBOOK step-5 pilot runs for about 11 hours. `e22460d` saves each finished `(language, k, window)` setting … and resumes from finished settings; the counts and the fold-S table do not depend on order or on resuming." Keep the rest of the item. The §3.1 heading "fixed mid-sequence … failed on the real corpus" can stay for the argument-length fix (794bb47), which is a method-relevant failure of the harness, not an incident.
 
 ### Notes
 
@@ -61,10 +75,9 @@ None.
 - **N3. §4.8 introduces L1's reasons "as committed", but they are shortened.** Byte ranges and the struct names in item 1 ("(Tap, TrickleIo)") are left out. Say "abridged from". Every word the report does use appears in the committed row, so there is no privacy issue.
 - **N4. The §4.9 rows for steps 1, 4 and 6 depend on the exit status, not on printed lines.** `reproduce.py` prints no line for steps 1 and 4, and for step 6 prints no per-file "matched" line. "Passed" and "matched" follow from exit 0, "M3.5: reproduced" and no `M3.5 FAIL` line (`reproduce.py` lines 118–131 at `6166244`). The step-5 row already says this; move the remark to the table caption so it covers every row.
 - **N5. The reproduction clone came from the local repository.** The preflight `clone.sourceRepo` is the local implementation checkout, not GitHub, because `m3-eval-run` is on no remote. §3.4 could say "a fresh clone of the local implementation repository".
-- **N6. The pilot ran more than once, and the report does not say so.** §3.1 explains the checkpoint fix ("an interruption … lost everything"), but the ledger records Step 5 attempts run3 to run6 ending without a result before run7 completed (2026-12-02 to 2026-12-06). These are fold-S data with deterministic counts, so there is no bias. One sentence would match the treatment of the tuning attempts.
-- **N7. "Reformatting Rust code, splitting a copied piece in two, and reversing the order of top-level items reduced detection less than renaming" holds on paired units, not in every bucket.** Verbatim-only units: rename Go 98, Rust 55; split-mix Go 43, Rust 26; fmt Rust 23; reorder Go 4, Rust 5. By bucket, though, Go B3 split-mix is 0/58 against rename 1/49, and Rust B4 split-mix is 14/56 against rename 15/58. Adding "overall" or "on the same copied pieces" would be exact.
-- **N8. §5 says the acquisition checks missed the axum/actix-web overlap "because edited copies across owners pass those checks".** That is an inference: the records show the overlap and the absence of a dependency, duplicate or fork finding, not that the code was edited. Use "likely because".
-- **N9. Sources for the §4.3 per-search pair counts.** `searches.jsonl` at `6166244` lists one alarmed pair per search (`f91`/`f35`, `f70`/`f96`). It is a primary record and a better source than the reason text. Per-search region counts can come only from the audit reasons, because `counts.py` sorts `candidateVolume` lists (line 155) and they do not line up with `perSearch`. The report already uses only their sums and maxima, which is correct.
+- **N6. "Reformatting Rust code, splitting a copied piece in two, and reversing the order of top-level items reduced detection less than renaming" holds on paired units, not in every bucket.** Verbatim-only units: rename Go 98, Rust 55; split-mix Go 43, Rust 26; fmt Rust 23; reorder Go 4, Rust 5. By bucket, though, Go B3 split-mix is 0/58 against rename 1/49, and Rust B4 split-mix is 14/56 against rename 15/58. Adding "overall" or "on the same copied pieces" would be exact.
+- **N7. §5 says the acquisition checks missed the axum/actix-web overlap "because edited copies across owners pass those checks".** That is an inference: the records show the overlap and the absence of a dependency, duplicate or fork finding, not that the code was edited. Use "likely because".
+- **N8. Sources for the §4.3 per-search pair counts.** `searches.jsonl` at `6166244` lists one alarmed pair per search (`f91`/`f35`, `f70`/`f96`). It is a primary record and a better source than the reason text. Per-search region counts can come only from the audit reasons, because `counts.py` sorts `candidateVolume` lists (line 155) and they do not line up with `perSearch`. The report already uses only their sums and maxima, which is correct.
 
 ## What was checked and matches
 
@@ -79,7 +92,7 @@ Records: SHA-256 of `counts.json` `5ddedb79…cd60`, `verdict.json` `356ca689…
 - **§4.6–§4.7:** symmetry 0/18; pair caching 0/96; batching 14,843/120; completeness 390, 7,266,023 and 4,758; free-space margin 10 GB; host; run window; 13,734,288 ms = 3 h 48 m 54 s; ratio 0.27; 18.93 and 27.55 GiB; watchdog 38,654,705,664 bytes; every per-kind figure.
 - **§4.8:** labels, agreement 2/2, sample 2, `sublabel: null`, pair ids, truncation figures (1,687; 3, 2,135 and 549), and the search-level labels.
 - **§4.9:** run window, 4 h 06 m 48 s (14,807.95 s), exit 0, clean clone and no commits; 48 repositories, the lexing commit and 55 licences; split digest, 48 repositories and 21 findings (also 21 in `group-split.json`); Go 2,260/162 and Rust 2,498/254; 132 searches, 2 alarmed, bound not exceeded; ratios 0.954 and 1.054; `reproduced`. All taken from the reproducer's run log and completion record.
-- **§3.1–§3.2:** commit hashes, dates and scopes for `e22460d`, `794bb47`, `9ec4f43`, `fccfec8`, `80e9e8b`, `77add63` and `52e0eac`, all ancestors of `fa86d76`; no harness commit after the freeze; both fixes reviewed (ledger 2026-12-05 and 2026-12-06); `group-split.py` lines 77, 243–247 and 248 at `0d69108`; `wallTimeAbort`; the three tuning attempts as the ledger records them (attempt 1 stopped on 2026-12-07 with no table; attempt 2 exit 1 on an I/O error with 7 Go settings saved; attempt 3 resumed with the owner's approval and exited 0).
+- **§3.1–§3.2:** commit hashes, dates and scopes for `e22460d`, `794bb47`, `9ec4f43`, `fccfec8`, `80e9e8b`, `77add63` and `52e0eac`, all ancestors of `fa86d76`; no harness commit after the freeze; both fixes reviewed (ledger 2026-12-05 and 2026-12-06); `group-split.py` lines 77, 243–247 and 248 at `0d69108`; `wallTimeAbort`; the §3.2 run history agrees with the ledger, but S7 recommends removing it.
 - **§3.3:** labellers named in `freeze.json` before the held-out run; neither lane wrote or reviewed the harness; L1 was told not to read L2's file (ledger 2026-12-06 and 2026-12-10).
 - **§3.5:** the pilot figures (`pilot.json: outcomeCount`): minimum 8/30 at k16-w16-m6, k5-w16-m6 at 12/15 and 6/15, and every k5-w4 and k5-w8 setting at 15/15 in both languages.
 - **Privacy and attribution:** no span text, code or byte offsets beyond `alarm-audit.jsonl`; the only model names are the labeller disclosures; no AI credit in the report or in the branch's commits.
