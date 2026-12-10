@@ -1,0 +1,181 @@
+# Non-author review: scanner comparison protocol (`scanner-cmp-draft-1`, commit a2e80f1)
+
+Reviewed 2026-12-10: [research/drafts/scanner-comparison-protocol.md](../drafts/scanner-comparison-protocol.md) at `a2e80f1` (branch `scanner-compare-protocol`, PR #46). I wrote none of it and have not read its author's lane or report. I read it against the frozen [M3 protocol](../drafts/evaluation-protocol.md) `m3-eval-draft-10` (cited "M3 §n"), the frozen [STRUCT.1/KEYED.1 protocol](../drafts/struct-keyed-protocol.md) (cited "SK §n"), its [rulings](../drafts/struct-keyed-rulings.md) R12 and R24, and the [SK protocol review](struct-keyed-protocol-review.md) for house style.
+
+**What I read and ran outside this repository.**
+- The pinned tools on `/Volumes/PortableSSD/traceweave-tools/` and its README: the Dolos install (`package.json`, `package-lock.json`, `@dodona/dolos-lib` 3.6.0 `dist/lib/{dolos,options,report}.js` and `tokenizer/codeTokenizer.js`, `@dodona/dolos-core` 1.2.2 `dist/algorithm/{pair,fingerprintIndex}.js`), the `scripts/` files, and the smoke inputs and outputs under `smoke/`.
+- One rerun of the existing smoke test, at `nice -n 19` under `scripts/nonet.sb`, with `HOME` and temporary directories on the volume. It used the Go inputs only: `dolos-pairs.mjs` at `k` 23, `w` 17, and JPlag `-l go -t 8 -n -1 --encoding=UTF-8`. The JPlag result went to `smoke/out/review-rerun.jplag`. Both reproduced §4.6: Dolos `similarity` 0.4235, `overlap` 36, `longest` 18, fragment rows 5–15 / 21–31; JPlag `AVG` 0.4742, `MAX` 0.575, `LONGEST_MATCH` 23, `f2.go` `TOO_SMALL`.
+- SHA-256 rechecks of the lockfile (`e4057ab2…`), the jar (`5f2c21e8…`) and the three parser sources (`3dbf6ed1…`, `9602518f…`, `9609a2f9…`). All equal the draft.
+- Repository metadata from the GitHub API, read-only: `scanoss/engine`, `scanoss/ldb`, `scanoss/minr` and `scanoss/scanoss.py`, their licences and READMEs (for S6).
+
+Nothing was run on any M3 corpus file.
+
+**Reviewer exposure statement (for the §2.1 rule 3 commit).** I have read no M3, STRUCT.1 or KEYED.1 held-out output: no counts, records, report bodies, logs or progress output. The only M3 status I read is the ROADMAP rows M3.3–M3.6, which say "open".
+
+**Verdict: fix then freeze.** B1 and B2 are text changes. B1 bounds the pilot, which as written could run for as long as the tuning it is meant to budget. B2 keeps resource failures caused by the harness from being scored as scanner alarms. Make S1–S7 before the freeze too. Each is cheap now, and most would be out of the §2.2 ruling class afterwards.
+
+Severity, as in the SK review: **blocking** = fix before the digest is filled in; **should-fix** = fix before the freeze if possible; **note** = state it or leave it, at the author's choice.
+
+## What holds
+
+These were checked and need no change:
+- **Budget and unit.** N = 132 unordered held-out searches (66 per language, M3 §5.5 table), line `A × 20 ≤ N`, so ⌊132/20⌋ = 6. N_E = 30 (M3 §5.4: "15 unordered searches per language and 30 in all"), so *a*\* = ⌊30/40⌋ = 0. §5.3's τ rule therefore puts each scanner at zero fold-E alarms, the same bar TW's configuration met under M3 §5.4 rule 1. The pooling over languages is M3 ruling A28, as stated.
+- **Tuning on fold E only; nothing tuned on held-out.** τ, setting and family are chosen in §5 from fold-E negatives and fold-E `tuning`-namespace positives. Fold S is used only for the pilot, and its scores are "for the report only; never used for τ or selection" (§6.1). The only grid change allowed is the pre-declared reduction (§6.1). §8's ancestry gate (scanner freeze and M3's first held-out result commit both ancestors of `FIRST`; refusal unless HEAD descends from both) matches M3 §8 and SK H2/H3. TW's line-rule rescoring (§3 step 7) needs the scanner freeze (step 5), so no TW line-rule held-out figure can inform scanner tuning.
+- **Matched-false-alarm comparison is labelled descriptive.** §7.3 reads τ(*m*) off held-out negatives only. It says "a deployed scanner could not choose it". It requires the label "threshold set on held-out negatives" wherever such a figure appears, and §0 item 3 and §11 repeat the point. TW is never re-thresholded. The τ(*m*) definition is correct for the strict `> τ` alarm. Searches with a `tool-error` count at every threshold, and an unreachable target is reported as such.
+- **"A tool cannot pass by failing"** (§1). A `tool-error` file alarms its search at every τ and makes a configuration ineligible at tuning (§5.3). This is M3 §1's rule carried over. B2 narrows only which failures count as the tool's own.
+- **Pair independence of scanner scores.** This is what the two-file positive runs rely on (§6.2). With `maxFingerprintCount` and `maxFingerprintPercentage` unset, `dolos.js` passes `undefined` to `updateMaxFingerprintFileCount`, which stores `Number.MAX_SAFE_INTEGER`, so no fingerprint is ever ignored. `Pair`'s constructor (`pair.js`) reads only the two entries' shared fingerprints and their own fingerprint lists. So Dolos's scores and fragments for a pair cannot depend on other files in the run, as the draft says. JPlag's greedy string tiling is pairwise. The §6.2 invariance check tests both.
+- **Line-rule conversion.** A byte overlap implies a line overlap, so TW's line-rule recall is at least its byte-rule recall, as §1 says. Dolos rows are tree-sitter rows, 0-based and counted by LF. JPlag lines are 1-based, so subtracting 1 gives the same LF-counted index. Dolos's tokenizer gives each node's `(`, type and `)` tokens the region from the node's start to its first named child's start (`codeTokenizer.js`: the shared `location` is shrunk to the first child start). Fragment selections are therefore local, not whole-node, and the line rule is not trivially satisfied by Dolos.
+- **Pins are sufficient and correct.** Every digest I rechecked equals the draft. The README on the volume agrees with §4. `options.json` from the smoke archive shows the fixed JPlag defaults §4.2 lists: merging parameters 2/6/6, frequency analysis off, `normalize` false, `maximumNumberOfComparisons` 0.
+- **Side mapping by id, not output order** (§1). This is needed: in the smoke `newold` archive one comparison file is `old_b3.go-new_a0.go.json`, with the old submission first.
+- **Licences.** JPlag (GPL-3.0) is only executed and its output only parsed. Dolos and its 36-package tree are permissive: by the `license` fields of the installed `package.json` files, 32 MIT, 2 ISC and 1 BSD-3-Clause (35 of the 36 lockfile packages read); see N3. Temurin is only executed. No output containing corpus source is committed (§6.4). §4.4 is right.
+- **No network** is enforced by mechanism (`sandbox-exec` with `(deny network*)`, refusal if unavailable), not by assumption. Both tools ran under it.
+
+## Findings
+
+### Blocking
+
+**B1. The pilot has no budget, no sampling and no abort, so the 24-hour run budget cannot protect the machine from the pilot itself (§6.1).**
+- *Problem.* The pilot runs "every unordered fold-S search of both languages, for every setting of §5.2 (4 Dolos, 6 JPlag), one tool run per search", in full. That is 30 searches × 10 settings = 300 whole-search runs. Nothing estimates, caps or aborts it. The 24-hour budget and the M3 §5.5 abort rule (3× the estimate) apply only to the tuning and held-out runs the pilot estimates.
+- *Evidence.*
+  - Fold S is larger than fold E: 0.64 M expected file pairs against 0.43 M (M3 §5.5 table).
+  - The tools compute more than the expected pairs. Dolos's `report.allPairs()` builds a `Pair` for every pair of files in the run, within each side too (`fingerprintIndex.js` `allPairs`: `for i … for j = i + 1 …`). Each `Pair` intersects fingerprint sets and runs an O(|L|·|S|) `longestCommonSubstring` in its constructor. JPlag compares new × new as well as new × old.
+  - So in the very case the budget exists for (tuning over 24 h), the pilot has already run for longer than that before anyone sees an estimate.
+  - M3 met the same problem by timing a sample: 1,000 file pairs per language chosen by `u("pilot|" …)`, batched per search (M3 §5.5, ruling B6).
+- *Fix.*
+  1. Time a sample, as M3 B6 does. Per language, take pairs chosen by `u("scanner-pilot|" || language, j)` over the sorted fold-S pair list. Run them as one batched run per search and setting, with the reference files and candidate files that the selected pairs contain.
+  2. Keep full fold-S searches only for the default setting of each tool, if fold-S score distributions are wanted for the report at all.
+  3. Give the pilot its own hard wall-time cap: a stated number of hours, checked between runs, exit 2 when exceeded. Settings run from cheapest to most expensive, so a cap still yields the defaults.
+  4. Write in `pilot.json` how each estimate was extrapolated from the sample (see S4).
+
+**B2. Resource failures caused by the harness are scored as the scanner's alarms, and the Node heap is not pinned (§1, §6.1, H5).**
+- *Problem.*
+  - `tool-error` includes "a crash, a timeout". H5 makes a process killed after 10× the pilot's largest run time a `tool-error`, and a JVM `OutOfMemoryError` or Node heap exhaustion is a crash.
+  - At tuning, a single fold-E search with a `tool-error` makes *e* = 1 > *a*\* = 0, so the configuration is **not eligible**. At held-out, every such search is an alarm.
+  - Whether these failures happen depends on choices the harness makes, not the tool's detection. JPlag's `-Xmx` is chosen from the pilot. The Node heap limit is not set at all, so V8's default applies and varies with machine memory. The timeout is calibrated on fold S, whose largest search need not bound fold E's or held-out's.
+  - M3 treats the same events differently. A watchdog kill or a run over 3× its estimate is an **abort with no verdict**, and a search may be split into reference-file batches to stay under memory (M3 §5.5). It is never an alarm.
+  - §6.1 does allow splitting, but "only if the §6.2 invariance check holds on the pilot data", and §6.2 defines its checks on held-out ids only. No pilot invariance check exists.
+- *Why it matters.* This can systematically disfavour the scanners. Their quadratic within-side work (B1 evidence) makes large searches the likeliest to run out of memory or time, and every such failure turns into a false alarm or an ineligible setting with no relation to what the tool detects.
+- *Fix.*
+  1. Split §1's `tool-error` into two classes:
+     - `tool-error`: the tool rejects or fails a file. JPlag failed-submission states other than `TOO_SMALL`, a parser exception attributed to a file, or a file missing from a completed output.
+     - `resource-failure`: watchdog kill, timeout, `OutOfMemoryError`, V8 heap exhaustion, non-zero exit with no per-file attribution.
+  2. On `resource-failure`, the harness reruns the search split into reference-file batches. This is valid by pair independence, which the invariance check tests; define that check for pilot and tuning runs too, with its own `u()` prefix. Pair completeness (§6.2 check 1) applies to the assembled result.
+  3. Only a `resource-failure` that persists on a **two-file** run of a pair becomes `tool-error` for that pair's files. A run that cannot complete otherwise aborts as M3 §5.5, with no figures, and is never scored.
+  4. Pin `node --max-old-space-size=<MB>` from the pilot alongside `-Xmx`, and record both in the freeze.
+  5. Count `resource-failure` reruns per tool and phase in `run.json` and the report.
+  6. Optionally, compute only the expected pairs for Dolos. `Report.getPair(file1, file2)` exists (`report.js` line 23) and uses the same `Pair` constructor. This removes the within-side work entirely. The §4.1 command-line cross-check still compares its scores with `allPairs()` output on the selected searches.
+
+### Should fix
+
+**S1. The order of work lets the pilot and tuning run before the STRUCT.1/KEYED.1 held-out run, against the owner's order as the draft reports it (§3, §2.1 rule 1).**
+- *Problem.* The Authority paragraph says the study is "run after the STRUCT.1/KEYED.1 held-out run", and §2.1 rule 1 repeats it. But in §3, step 4 (the pilot) needs only step 3, and step 5 (tuning) needs only step 4. Step 6, which holds the M3 first held-out result commit, the SK recompute and the SK held-out run, gates only steps 7–8. Both the pilot and tuning are heavy corpus runs (§3 "Machine").
+- *Two readings.*
+  - The owner's "run after" covers all corpus runs. Then steps 4–5 must need step 6.
+  - It covers held-out runs only. Then the draft should say so, and the owner's permission to run the tuning-split steps earlier should be a question in §12.
+  - M3 §18 ("none may start before the first held-out result commit") was read by SK as a rule about held-out access only (SK §2.1 rule 1), which supports the second reading for M3. It does not settle the owner's word.
+- *Fix.* Either add step 6 to the "Needs" of step 4, or add a Q6 to §12 asking whether the pilot and tuning may run on the tuning split before the SK held-out run, while it is the only heavy job on the machine.
+
+**S2. The exposure rule is weaker than SK's, although freezing before exposure is still possible (§2.1).**
+- *Problem.*
+  - §2.1 asks only for a statement in the freezing commit, and says that with no gate attached there is no "exploratory" outcome.
+  - SK §2.1 defines an **exposure point**: the earliest of M3's held-out run start time in `identity.json`, the M3 first held-out result commit, and anyone involved reading held-out output. SK adds a mechanical timestamp comparison that labels results.
+  - M3.4 is still "open" in ROADMAP, so this protocol can still freeze before M3's held-out exposure, and the protocol should say whether it did.
+  - The design choices this text fixes, above all the hit rule (S3), the families and the grid, are exactly those whose value can be judged once TW's per-case held-out results are visible.
+- *Fix.*
+  1. Adopt SK §2.1's exposure point, extended to STRUCT.1 and KEYED.1 held-out output and to the SK step-9 recompute.
+  2. Require the freezing commit to state whether the freeze precedes it, by the same statements and the timestamp comparison SK uses.
+  3. Have the report print, beside every comparison, "design frozen before TW held-out exposure" or "design frozen after TW held-out exposure". This is a label, not a gate, and it stays consistent with Q1 (a).
+  4. Make the §2.2 rulings rows carry the same before/after flag. SK §2.5's report clause already asks for it, but the rulings file is the place to record it.
+
+**S3. Localisation is more lenient for the scanners than for TW (§1 hit rule).**
+- *Problem.*
+  - For TW, a qualifying region must itself be `reportable` and `ambiguous: false`, which means it carries minimum evidence (contract §5.6).
+  - For the scanners, condition 1 is a **pair-level** score above τ, and condition 2 accepts **any** region of the pair. A Dolos fragment from `buildFragments()` at its default `minimumOccurrences` 1 can be a single fingerprint. A JPlag match need only reach *t* tokens.
+  - So a scanner case counts as a hit when the pair's score comes from elsewhere, for example shared boilerplate between the source file and the host file, and a one-fingerprint fragment happens to touch an inserted line.
+- *Why it matters.* Recall is the compared quantity (§7.2, §7.3). An asymmetry in what counts as localised biases Δ*r* towards the scanners. Covered fraction shows it only on average.
+- *Fix.* Keep the draft's rule, and add a pre-registered **attributable hit**, reported beside it for all three systems:
+  - For `longest` and `LONGEST_MATCH`: the region that attains the score, meaning the longest fragment or match, must qualify.
+  - For `similarity`, `overlap`, `AVG` and `MAX`: the score recomputed from the qualifying regions alone must exceed τ. For Dolos that is the fingerprints of fragments overlapping the ground truth; for JPlag, the tokens of matches overlapping it.
+  - For TW, it equals the existing rule.
+  - Name which of the two hit rules §7.2's Δ*r* and the sign tests use. The draft's rule as primary, with the attributable rule beside it, is acceptable if stated.
+
+**S4. The cost model is linear in expected pairs, while the tools' work is not (§6.1 "Estimates", "Run budget").**
+- *Problem.*
+  - *t* is run wall time divided by **expected** (reference × candidate) pairs, multiplied by fold-E expected pairs. Dolos (`allPairs`) and JPlag (new × new) also compute within-side pairs, so per-search work grows with (*R* + *C*)², not *R* × *C*. A 95th percentile of a ratio taken on fold-S search shapes does not carry over to fold-E or held-out shapes.
+  - The 24-hour budget is **per tool**. Tuning can therefore take up to 48 hours, plus the pilot (B1) and held-out, with no total stated. M3 §5.5's single budget was 24 hours.
+  - The reduction list mixes both tools' items in one order. It does not say, as M3 does, that items are removed "until the estimate fits".
+- *Fix.*
+  1. Define *t* per pair **the tool computes**, that is (*R* + *C*)(*R* + *C* − 1)/2 for Dolos `allPairs`, or new × new + new × old for JPlag, and extrapolate with the same count on fold E and held-out. Alternatively adopt `getPair` (B2 fix 6), which makes the expected-pair model correct for Dolos.
+  2. State the combined machine-time envelope for pilot, both tunings and held-out, and whether the owner's approval covers it. If it does not, add a question.
+  3. Write the reduction per tool: J: `t` 12, then merging on; D: (12, 17), then (23, 8); each "until that tool's estimate fits". State why this order, for example that it keeps both ends of each tool's sensitivity range, as M3 does.
+
+**S5. Q3 omits the tools' own frequency filter, which is Dolos's command-line default (§5.1, §4.1, §12 Q3).**
+- *Problem.*
+  - The draft turns off Dolos's fingerprint-frequency filter. The command line's default is `-M 0.9` (§4.1). The reason given is that filtered scores depend on the other files in a run, which would break the two-file shortcut for positives.
+  - That is a real constraint of the shortcut, but not of the study: positives can be run in M3's shape (all source-repository files against all modified-host files), as §6.2 check 2 already does for 1 in 50 cases.
+  - Q3 offers only (a) nothing, or (b) a template that we build. It does not offer each tool's own shipped mechanism at its default. That is the option closest to "the tool as its authors intend", which §0's "What this is not" says the study cannot claim to measure.
+  - As written, the scanners are compared without any boilerplate mechanism while TW keeps its suppression catalogue. §11 states the limit, but the owner is not given the alternative.
+- *Fix.* Add option (c) to Q3: a "tool default" arm with Dolos at `-M 0.9` and JPlag unchanged (frequency analysis is off by default). Run its positives in M3's shape, and drop the invariance-based shortcut for that arm. Give its cost from the pilot. State the author's recommendation and why. Q3 then fairly presents the trade-off: closer to the tools as shipped, at the cost of more machine time.
+
+**S6. Q2's description of SCANOSS is inaccurate (§12 Q2, §0 Authority).**
+- *Problem.* Q2 says SCANOSS's "matching engine is GPL-2.0 and its knowledge base is a service, so only fingerprinting could run locally", and that "without the engine there is no SCANOSS matcher to compare". The engine is available, though, and so is a local knowledge base:
+  - `scanoss/engine` is GPL-2.0.
+  - Its README says "You can create your own knowledgebase with the minr command".
+  - `scanoss/ldb` is GPL-2.0. `scanoss/minr`'s README: "Minr downloads, indexes and imports source code metadata into the knowledge base".
+  - By the draft's own §4.4 reasoning, a GPL engine run as a separate local program is no more an obstacle than JPlag's GPL-3.0.
+- *Why it matters.* M3 §18 names a "SCANOSS-style" winnowing scanner. The owner should decide Q2 on accurate options.
+- *Fix.* Reframe (b) as: build the SCANOSS engine, LDB and minr from pinned commits on the volume; mine each search's reference side into a local knowledge base; scan the candidate side. State the costs: three C builds, an LDB per search or per repository, an output keyed to components and files rather than to file pairs (so the §1 score and hit rule need a mapping), and `minr`'s licence, which the API reports as unset, to be checked from its `licenses/` directory. The author may still recommend (a), on cost and output-shape grounds rather than unavailability. I did not build or run any SCANOSS component. These are repository facts only.
+
+**S7. Which files the scanners see is ambiguous where M3 deduplicates (§1, §6.2 check 1).**
+- *Problem.*
+  - §1 says every system sees "exactly M3's eligible files (M3 §3.4)".
+  - M3 §1's repository catalogue keeps "the bytewise-first path only" for duplicate contents inside one repository, so TW's expected pair set excludes the dropped paths.
+  - §6.2 check 1 records "the M3 pair-id digest", which presumes M3's pair set. If the scanners see every eligible path, their pair set is larger, and the extra duplicate-content pairs can alarm on their own.
+- *Fix.* State that each repository's file set is M3's catalogue artifact set, after duplicate-content removal, as committed in M3's records. Require check 1 to compare each search's expected-pair digest with M3's for the same search.
+
+### Notes
+
+**N1. Dolos score definitions (§4.5) describe winnowed fingerprints as k-grams.**
+- In `fingerprintIndex.js` `addEntry`, `entry.kgrams` receives only the winnowing filter's fingerprints. In `pair.js`:
+  - `similarity` = (`leftCovered` + `rightCovered`) / (`leftTotal` + `rightTotal`), counting shared fingerprint **occurrences** over each file's fingerprints;
+  - `overlap` = `leftCovered` + `rightCovered`, a sum over both sides. The smoke pair's `overlap` 36 is 18 + 18 (`pairs.csv` `leftCovered`, `rightCovered`), not 36 shared k-grams;
+  - `longest` is the longest run of shared fingerprints at consecutive fingerprint indices.
+- Also, `k` counts Dolos AST tokens (`(`, node type, `)`), not lexical tokens, so `k` 12 here is not comparable with SK S1's `k` 12 or M3's `k`.
+- Fix the definitions in the §4.5 table, and add one line on `k`'s unit.
+
+**N2. JPlag parsing details to state in §4.2.**
+- `runInformation.json` `version` is an object, `{"major":6,"minor":3,"patch":0}`, not a string.
+- Pairs that involve a `TOO_SMALL` submission are **absent** from `comparisons/`. The smoke run reports `totalComparisons` 1 for three files. The reader must synthesise them with score 0 from `failedSubmissions`, and §6.2 check 1 should count synthesised pairs separately.
+- A match's end line is the start line of its last token.
+
+**N3. Record what is already measured.**
+- `nonet.sb` SHA-256 `5c358b8d847211333e7ba22df82d84f796b5f30a41a2682209a949d783adbd08`, the content shown in §4.3.
+- The licence census of the Dolos tree: replace the "—" in §4.1's "Full tree" row.
+- The compiler and `node-gyp` versions used to build `dolos-parsers`, in each run's identity record beside the binary digests.
+
+**N4. The Dolos command-line cross-check writes source copies.** `files.csv` from `dolos run -f csv` carries each file's full `content` (smoke `out/dolos-go/files.csv`). List it with the JPlag archives in §6.4 as private output, deleted after parsing.
+
+**N5. Wording.**
+- §0 item 3 ("no more searches than TW does, and than the budget line allows") reads as one combined target, but §7.3 defines two separate targets. Align the two.
+- §7.4's "four sign-test pairs" are eight one-sided p-values. Say so.
+- §7.3's full curve should say that no operating point is selected from it.
+
+**N6. Asymmetry in what each system was tuned for.** TW's configuration was selected on byte-rule *r* (M3 §5.4). The scanners are selected on line-rule *r*. This slightly favours the scanners under the line rule used for comparison. One line in §11.
+
+**N7. Q4 has no lettered options and no default.** Unlike Q1–Q3, Q4 gives no lettered options and no stated default. Frame it as (a) `P` = 1 (draft) or (b) `P` = *n* if the pilot's held-out estimate exceeds a stated number of hours. Then the owner can answer before the pilot rather than after it.
+
+**N8. Q1, Q5.** Both are fairly framed. Q1's default (a) fits M3 §18's "measurement" wording. Nothing to change.
+
+## Summary for the author
+
+| Id | Section | One line |
+| --- | --- | --- |
+| B1 | §6.1 | Pilot runs 300 whole fold-S searches with no sample, cap or abort; budget it as M3 B6 does |
+| B2 | §1, §6.1, H5 | OOM, timeout and watchdog kills become scanner alarms or ineligibility; split resource failures out, rerun in batches, pin Node heap |
+| S1 | §3 | Pilot and tuning can run before the SK held-out run, against the owner's order as reported; gate them or ask |
+| S2 | §2.1 | Adopt SK's exposure point and the before/after label; M3.4 is still open |
+| S3 | §1 | Any scanner region localises a pair-level score; add an attributable-hit rule |
+| S4 | §6.1 | Cost is linear in expected pairs but tools compute all pairs; 24 h is per tool; reduction wording |
+| S5 | §5.1, Q3 | Q3 omits the tools' own default frequency filter (Dolos `-M 0.9`) as an option |
+| S6 | Q2 | SCANOSS engine, LDB and minr allow a local knowledge base; reframe option (b) |
+| S7 | §1, §6.2 | State that scanners see M3's deduplicated catalogue file set; compare pair-set digests |
