@@ -16,7 +16,7 @@ Roadmap gates covered: M3.0–M3.6 ([ROADMAP.md](../../ROADMAP.md#m3--measure-us
 | M3.6 verdict (step 15) | `5434837082853ce649cd773a26da3bb69dd84990` | `eval/results/heldout/verdict.json` |
 | Post-verdict alarm audit (step 16) | `5308bb788198e612206bd7048df656a87e9809a8` | `eval/results/heldout/alarm-audit.jsonl` |
 
-That branch is not yet on any remote. The records sit at those commits in the local run checkout and will be published with this report. Earlier records (steps 0–8) are cited by path as in the methods below. Figures marked *derived* are computed here from the committed `counts.json` (exact arithmetic or the exact binomial formulas of `evaluation-protocol.md` §11); everything else is copied as recorded. The M3.5 reproduction (step 17) wrote no file into its clone by design (§2.8); its result is cited from the reproducer's completion receipt and the coordinator's run ledger entry of 2026-12-09, which are local operator records, not repository commits.
+That branch is not yet on any remote. The records sit at those commits in the local run checkout and will be published with this report. Earlier records (steps 0–8) are cited by path as in the methods below. Figures marked *derived* are computed here from the committed records (exact arithmetic or the exact binomial formulas of `evaluation-protocol.md` §11); everything else is copied as recorded. The M3.5 reproduction (step 17) wrote no file into its clone by design (§2.8); its result is cited from the reproducer's completion receipt and the coordinator's run ledger entry of 2026-12-09, which are local operator records, not repository commits.
 
 ---
 
@@ -540,3 +540,307 @@ The two items, with L1's one-line reasons as committed (L2's labels match; both 
 | 6 | Held-out run and counts; byte-identical `counts.json`, `searches.jsonl`, decompressed `pairs.jsonl.gz` | 132 negative searches; 2 of 132 alarmed; exclusion bound not exceeded; all three files matched the committed records |
 | 7 | Resource ratios vs. frozen tolerance (same OS and architecture: wall time in [0.5, 2.0], peak RSS in [0.8, 1.25]) | wall ratio `0.954`, peak RSS ratio `1.054`: within tolerance |
 | Overall | **M3.5 status** | **`reproduced`** |
+
+---
+
+## 5. What the results show and do not show
+
+**What they show.**
+
+- With the configuration fixed on tuning data before any held-out file was read, the baseline raised `2` alarms in `132` held-out repository searches, which meets the pre-registered `1/20` budget (`≤ 6`). The verdict script recomputed this from primary records and re-classified all 132 report bodies.
+- The result is mechanically reproducible: an independent rerun from a fresh clone and a fresh corpus fetch produced byte-identical counts, searches and pair records.
+- Within these lexical cases, detection depends mainly on fragment size. It is high for copies of 128 or more tokens with spacing and comment changes, lower after renaming, and zero below 32 tokens.
+
+**What they do not show.**
+
+- **Not a per-match probability.** `2/132` is a count over this benchmark. It is not the chance that a given match in real use is false (§0).
+- **Small, dependent sample.** The 132 searches come from 24 repositories, each in 11 searches. Both alarms share one repository (`actix/actix-web`). Treated as independent, the 95% interval for the pooled rate is [0.0018, 0.0537], and its upper end is above the 0.05 budget. The disjoint-search design, which avoids the dependence, can only bound the rate below `0.221` with 12 searches. The result is consistent with a true rate under the budget; it does not prove one.
+- **Scope of the corpus.** Popular (≥ 2,000 stars), active, permissively licensed Go and Rust repositories on GitHub. Not private code, small projects or other languages.
+- **Lexical, mechanical positives.** Positive cases are mechanical edits that need not compile. They are not real-world copying and not deliberate evasion. Go has no formatter cell. Rust `rename` is coarse.
+- **What the alarm labels mean.** Two AI models labelled the two alarms and agreed. No human labelled them, and AI-to-AI agreement on two items is weak evidence. One alarm was judged `real-shared-code`: the projects do share similar code. Under the protocol it is still a false alarm, because the negative set assumes held-out repositories in different groups are unrelated. The acquisition checks for dependency links, duplicate files and forks did not catch it, because edited copies across owners pass those checks (§2.1, "Residual leaks").
+- **Region listing cap.** For one alarm the report's 1,000-region listing cap hid the reportable regions from the audit item, and they had to be recovered from catalogues (§4.8). A user reading such a report would not see the evidence regions directly.
+- **Commit order, not secrecy.** Git ancestry shows the freeze came before the held-out results. It cannot prove that no held-out data was examined off-record before the freeze (§2.5).
+- **Reproduction scope.** The reproduction ran on the same machine with the same pre-built binaries and the same case generator, by an automated operator (§3.4). It shows the pipeline is deterministic from committed inputs. It is not a cross-platform or independently built reproduction.
+
+The stricter `1/100` target is deferred under M3.0 to a corpus of about 100 repositories per language, now that this evaluation met `1/20`. That is a decision for the roadmap, not for this report.
+
+---
+
+## Appendix A. Full recall tables
+
+The tables below are copied unchanged from `eval/results/heldout/metrics.md` at `6166244`: per-cell recall with Wilson 95% intervals, per-mode counts, source-repository counts, leave-one-repository-out ranges, covered-fraction quartiles over detected cases, Rust identity-output notes, and miss reasons by cell.
+
+### A.1 Go: recall by transformation x bucket (union of modes)
+
+| Transformation | Bucket | Attempted | Generated | Detected | Wilson 95% | Exact | Normalized | Source repos | LOO range | Covered fraction (min, q1, median, q3, max) | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| comments-add | B0 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| comments-add | B1 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| comments-add | B2 | 61 | 61 | 0 | [0.000, 0.059] | 0/61 | 0/61 | 12 | [0.000, 0.000] | - |  |
+| comments-add | B3 | 61 | 61 | 7 | [0.057, 0.218] | 7/61 | 0/61 | 12 | [0.091, 0.127] | 0.76, 0.80, 0.88, 0.94, 1.00 |  |
+| comments-add | B4 | 65 | 65 | 50 | [0.654, 0.855] | 50/65 | 0/65 | 12 | [0.750, 0.803] | 0.49, 0.87, 0.91, 0.95, 1.00 |  |
+| comments-add | B5 | 69 | 69 | 63 | [0.823, 0.960] | 63/69 | 3/69 | 12 | [0.902, 0.938] | 0.50, 0.92, 0.95, 0.97, 1.00 |  |
+| comments-add | B6 | 40 | 40 | 37 | [0.801, 0.974] | 37/40 | 6/40 | 12 | [0.917, 0.946] | 0.67, 0.96, 0.98, 0.99, 1.00 |  |
+| comments-add | B7 | 4 | 4 | 3 | [0.301, 0.954] | 3/4 | 2/4 | 3 | [0.667, 1.000] | 0.99, 0.99, 0.99, 1.00, 1.00 | fewer than 10 cases |
+| comments-strip | B0 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| comments-strip | B1 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| comments-strip | B2 | 61 | 61 | 0 | [0.000, 0.059] | 0/61 | 0/61 | 12 | [0.000, 0.000] | - |  |
+| comments-strip | B3 | 61 | 61 | 7 | [0.057, 0.218] | 7/61 | 0/61 | 12 | [0.091, 0.127] | 0.72, 0.75, 0.86, 0.92, 1.00 |  |
+| comments-strip | B4 | 65 | 65 | 50 | [0.654, 0.855] | 50/65 | 0/65 | 12 | [0.750, 0.803] | 0.51, 0.86, 0.91, 0.94, 1.00 |  |
+| comments-strip | B5 | 69 | 69 | 63 | [0.823, 0.960] | 63/69 | 3/69 | 12 | [0.902, 0.938] | 0.82, 0.91, 0.95, 0.97, 1.00 |  |
+| comments-strip | B6 | 40 | 40 | 37 | [0.801, 0.974] | 37/40 | 6/40 | 12 | [0.917, 0.946] | 0.94, 0.97, 0.98, 0.99, 1.00 |  |
+| comments-strip | B7 | 4 | 4 | 3 | [0.301, 0.954] | 3/4 | 2/4 | 3 | [0.667, 1.000] | 0.98, 0.98, 0.99, 1.00, 1.00 | fewer than 10 cases |
+| compound | B0 | 30 | 9 | 0 | [0.000, 0.299] | 0/9 | 0/9 | 7 | [0.000, 0.000] | - | fewer than 10 cases |
+| compound | B1 | 30 | 7 | 0 | [0.000, 0.354] | 0/7 | 0/7 | 6 | [0.000, 0.000] | - | fewer than 10 cases |
+| compound | B2 | 60 | 46 | 0 | [0.000, 0.077] | 0/46 | 0/46 | 12 | [0.000, 0.000] | - |  |
+| compound | B3 | 60 | 49 | 1 | [0.004, 0.107] | 1/49 | 0/49 | 12 | [0.000, 0.023] | 0.91, 0.91, 0.91, 0.91, 0.91 |  |
+| compound | B4 | 60 | 58 | 9 | [0.084, 0.269] | 9/58 | 0/58 | 12 | [0.135, 0.173] | 0.54, 0.62, 0.66, 0.92, 0.94 |  |
+| compound | B5 | 60 | 57 | 12 | [0.125, 0.333] | 9/57 | 3/57 | 12 | [0.157, 0.235] | 0.28, 0.36, 0.71, 0.93, 0.97 |  |
+| compound | B6 | 30 | 30 | 13 | [0.274, 0.608] | 12/30 | 3/30 | 12 | [0.370, 0.481] | 0.07, 0.20, 0.42, 0.96, 0.98 |  |
+| rename | B0 | 30 | 9 | 0 | [0.000, 0.299] | 0/9 | 0/9 | 7 | [0.000, 0.000] | - | fewer than 10 cases |
+| rename | B1 | 30 | 7 | 0 | [0.000, 0.354] | 0/7 | 0/7 | 6 | [0.000, 0.000] | - | fewer than 10 cases |
+| rename | B2 | 61 | 46 | 0 | [0.000, 0.077] | 0/46 | 0/46 | 12 | [0.000, 0.000] | - |  |
+| rename | B3 | 61 | 49 | 1 | [0.004, 0.107] | 1/49 | 0/49 | 12 | [0.000, 0.023] | 0.91, 0.91, 0.91, 0.91, 0.91 |  |
+| rename | B4 | 65 | 61 | 9 | [0.080, 0.257] | 9/61 | 0/61 | 12 | [0.127, 0.167] | 0.53, 0.62, 0.66, 0.89, 0.95 |  |
+| rename | B5 | 69 | 65 | 16 | [0.158, 0.363] | 13/65 | 3/65 | 12 | [0.190, 0.267] | 0.25, 0.33, 0.72, 0.80, 0.97 |  |
+| rename | B6 | 40 | 40 | 22 | [0.398, 0.693] | 19/40 | 6/40 | 12 | [0.500, 0.595] | 0.07, 0.26, 0.53, 0.94, 0.98 |  |
+| rename | B7 | 4 | 4 | 4 | [0.510, 1.000] | 4/4 | 2/4 | 3 | [1.000, 1.000] | 0.05, 0.05, 0.35, 0.99, 1.00 | fewer than 10 cases |
+| reorder | B4 | 3 | 3 | 1 | [0.061, 0.792] | 1/3 | 0/3 | 3 | [0.000, 0.500] | 0.88, 0.88, 0.88, 0.88, 0.88 | fewer than 10 cases |
+| reorder | B5 | 5 | 5 | 4 | [0.376, 0.964] | 4/5 | 0/5 | 4 | [0.667, 1.000] | 0.39, 0.39, 0.58, 0.80, 0.85 | fewer than 10 cases |
+| reorder | B6 | 10 | 10 | 9 | [0.596, 0.982] | 8/10 | 1/10 | 6 | [0.857, 1.000] | 0.26, 0.42, 0.49, 0.73, 0.85 |  |
+| reorder | B7 | 4 | 4 | 4 | [0.510, 1.000] | 4/4 | 1/4 | 3 | [1.000, 1.000] | 0.25, 0.25, 0.53, 0.66, 0.80 | fewer than 10 cases |
+| split-mix | B0 | 2 | 2 | 0 | [0.000, 0.658] | 0/2 | 0/2 | 2 | [0.000, 0.000] | - | fewer than 10 cases |
+| split-mix | B1 | 11 | 11 | 0 | [0.000, 0.259] | 0/11 | 0/11 | 8 | [0.000, 0.000] | - |  |
+| split-mix | B2 | 50 | 48 | 0 | [0.000, 0.074] | 0/48 | 0/48 | 12 | [0.000, 0.000] | - |  |
+| split-mix | B3 | 58 | 58 | 0 | [0.000, 0.062] | 0/58 | 0/58 | 12 | [0.000, 0.000] | - |  |
+| split-mix | B4 | 59 | 54 | 10 | [0.104, 0.308] | 10/54 | 0/54 | 12 | [0.157, 0.204] | 0.38, 0.42, 0.50, 0.59, 0.67 |  |
+| split-mix | B5 | 60 | 58 | 48 | [0.711, 0.904] | 48/58 | 1/58 | 12 | [0.808, 0.868] | 0.31, 0.51, 0.87, 0.92, 0.98 |  |
+| split-mix | B6 | 30 | 30 | 29 | [0.833, 0.994] | 29/30 | 2/30 | 12 | [0.963, 1.000] | 0.49, 0.94, 0.96, 0.97, 0.99 |  |
+| verbatim | B0 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| verbatim | B1 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| verbatim | B2 | 61 | 61 | 0 | [0.000, 0.059] | 0/61 | 0/61 | 12 | [0.000, 0.000] | - |  |
+| verbatim | B3 | 61 | 61 | 7 | [0.057, 0.218] | 7/61 | 0/61 | 12 | [0.091, 0.127] | 0.75, 0.80, 0.89, 0.92, 1.00 |  |
+| verbatim | B4 | 65 | 65 | 50 | [0.654, 0.855] | 50/65 | 0/65 | 12 | [0.750, 0.803] | 0.45, 0.86, 0.92, 0.95, 1.00 |  |
+| verbatim | B5 | 69 | 69 | 63 | [0.823, 0.960] | 63/69 | 3/69 | 12 | [0.902, 0.938] | 0.46, 0.92, 0.95, 0.97, 1.00 |  |
+| verbatim | B6 | 40 | 40 | 37 | [0.801, 0.974] | 37/40 | 6/40 | 12 | [0.917, 0.946] | 0.61, 0.96, 0.98, 0.99, 1.00 |  |
+| verbatim | B7 | 4 | 4 | 3 | [0.301, 0.954] | 3/4 | 2/4 | 3 | [0.667, 1.000] | 0.99, 0.99, 0.99, 1.00, 1.00 | fewer than 10 cases |
+| ws | B0 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| ws | B1 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| ws | B2 | 61 | 61 | 0 | [0.000, 0.059] | 0/61 | 0/61 | 12 | [0.000, 0.000] | - |  |
+| ws | B3 | 61 | 61 | 7 | [0.057, 0.218] | 7/61 | 0/61 | 12 | [0.091, 0.127] | 0.76, 0.79, 0.88, 0.92, 1.00 |  |
+| ws | B4 | 65 | 65 | 50 | [0.654, 0.855] | 50/65 | 0/65 | 12 | [0.750, 0.803] | 0.47, 0.86, 0.91, 0.95, 1.00 |  |
+| ws | B5 | 69 | 69 | 63 | [0.823, 0.960] | 63/69 | 3/69 | 12 | [0.902, 0.938] | 0.47, 0.91, 0.95, 0.97, 1.00 |  |
+| ws | B6 | 40 | 40 | 37 | [0.801, 0.974] | 37/40 | 6/40 | 12 | [0.917, 0.946] | 0.65, 0.96, 0.98, 0.99, 1.00 |  |
+| ws | B7 | 4 | 4 | 3 | [0.301, 0.954] | 3/4 | 2/4 | 3 | [0.667, 1.000] | 0.99, 0.99, 0.99, 1.00, 1.00 | fewer than 10 cases |
+
+#### Go: miss reasons (union)
+
+| Transformation | Bucket | Reasons (cases / generated) |
+| --- | --- | --- |
+| comments-add | B0 | below-minimum-evidence 8/30, common-only 20/30, no-shared-fingerprints 2/30 |
+| comments-add | B1 | below-minimum-evidence 15/30, common-only 15/30 |
+| comments-add | B2 | below-minimum-evidence 58/61, common-only 3/61 |
+| comments-add | B3 | below-minimum-evidence 54/61 |
+| comments-add | B4 | ambiguous 1/65, below-minimum-evidence 14/65 |
+| comments-add | B5 | ambiguous 4/69, below-minimum-evidence 2/69 |
+| comments-add | B6 | ambiguous 3/40 |
+| comments-add | B7 | ambiguous 1/4 |
+| comments-strip | B0 | below-minimum-evidence 8/30, common-only 20/30, no-shared-fingerprints 2/30 |
+| comments-strip | B1 | below-minimum-evidence 15/30, common-only 15/30 |
+| comments-strip | B2 | below-minimum-evidence 58/61, common-only 3/61 |
+| comments-strip | B3 | below-minimum-evidence 54/61 |
+| comments-strip | B4 | ambiguous 1/65, below-minimum-evidence 14/65 |
+| comments-strip | B5 | ambiguous 4/69, below-minimum-evidence 2/69 |
+| comments-strip | B6 | ambiguous 3/40 |
+| comments-strip | B7 | ambiguous 1/4 |
+| compound | B0 | common-only 8/9, no-shared-fingerprints 1/9 |
+| compound | B1 | below-minimum-evidence 3/7, common-only 4/7 |
+| compound | B2 | below-minimum-evidence 35/46, common-only 11/46 |
+| compound | B3 | below-minimum-evidence 42/49, common-only 6/49 |
+| compound | B4 | below-minimum-evidence 48/58, common-only 1/58 |
+| compound | B5 | below-minimum-evidence 45/57 |
+| compound | B6 | below-minimum-evidence 17/30 |
+| rename | B0 | common-only 8/9, no-shared-fingerprints 1/9 |
+| rename | B1 | below-minimum-evidence 3/7, common-only 4/7 |
+| rename | B2 | below-minimum-evidence 35/46, common-only 11/46 |
+| rename | B3 | below-minimum-evidence 42/49, common-only 6/49 |
+| rename | B4 | below-minimum-evidence 51/61, common-only 1/61 |
+| rename | B5 | below-minimum-evidence 49/65 |
+| rename | B6 | below-minimum-evidence 18/40 |
+| reorder | B4 | below-minimum-evidence 2/3 |
+| reorder | B5 | ambiguous 1/5 |
+| reorder | B6 | ambiguous 1/10 |
+| split-mix | B0 | common-only 2/2 |
+| split-mix | B1 | below-minimum-evidence 5/11, common-only 6/11 |
+| split-mix | B2 | below-minimum-evidence 44/48, common-only 4/48 |
+| split-mix | B3 | below-minimum-evidence 58/58 |
+| split-mix | B4 | below-minimum-evidence 44/54 |
+| split-mix | B5 | ambiguous 2/58, below-minimum-evidence 8/58 |
+| split-mix | B6 | ambiguous 1/30 |
+| verbatim | B0 | below-minimum-evidence 8/30, common-only 20/30, no-shared-fingerprints 2/30 |
+| verbatim | B1 | below-minimum-evidence 15/30, common-only 15/30 |
+| verbatim | B2 | below-minimum-evidence 58/61, common-only 3/61 |
+| verbatim | B3 | below-minimum-evidence 54/61 |
+| verbatim | B4 | ambiguous 1/65, below-minimum-evidence 14/65 |
+| verbatim | B5 | ambiguous 4/69, below-minimum-evidence 2/69 |
+| verbatim | B6 | ambiguous 3/40 |
+| verbatim | B7 | ambiguous 1/4 |
+| ws | B0 | below-minimum-evidence 8/30, common-only 20/30, no-shared-fingerprints 2/30 |
+| ws | B1 | below-minimum-evidence 15/30, common-only 15/30 |
+| ws | B2 | below-minimum-evidence 58/61, common-only 3/61 |
+| ws | B3 | below-minimum-evidence 54/61 |
+| ws | B4 | ambiguous 1/65, below-minimum-evidence 14/65 |
+| ws | B5 | ambiguous 4/69, below-minimum-evidence 2/69 |
+| ws | B6 | ambiguous 3/40 |
+| ws | B7 | ambiguous 1/4 |
+
+Spurious matches in positive comparisons: 78/2260 (0.035).
+
+### A.2 Rust: recall by transformation x bucket (union of modes)
+
+| Transformation | Bucket | Attempted | Generated | Detected | Wilson 95% | Exact | Normalized | Source repos | LOO range | Covered fraction (min, q1, median, q3, max) | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| comments-add | B0 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| comments-add | B1 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| comments-add | B2 | 60 | 60 | 0 | [0.000, 0.060] | 0/60 | 0/60 | 12 | [0.000, 0.000] | - |  |
+| comments-add | B3 | 60 | 60 | 4 | [0.026, 0.159] | 4/60 | 0/60 | 12 | [0.054, 0.074] | 0.59, 0.59, 0.68, 0.85, 0.91 |  |
+| comments-add | B4 | 64 | 64 | 38 | [0.471, 0.705] | 38/64 | 0/64 | 12 | [0.552, 0.617] | 0.67, 0.86, 0.90, 0.95, 1.00 |  |
+| comments-add | B5 | 60 | 60 | 55 | [0.819, 0.964] | 55/60 | 4/60 | 12 | [0.907, 0.946] | 0.63, 0.90, 0.95, 0.98, 1.00 |  |
+| comments-add | B6 | 43 | 43 | 38 | [0.755, 0.949] | 36/43 | 17/43 | 12 | [0.868, 0.925] | 0.74, 0.96, 0.98, 0.99, 1.00 |  |
+| comments-add | B7 | 13 | 13 | 12 | [0.667, 0.986] | 11/13 | 10/13 | 9 | [0.909, 1.000] | 0.51, 0.90, 0.94, 0.99, 1.00 |  |
+| comments-strip | B0 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| comments-strip | B1 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| comments-strip | B2 | 60 | 60 | 0 | [0.000, 0.060] | 0/60 | 0/60 | 12 | [0.000, 0.000] | - |  |
+| comments-strip | B3 | 60 | 60 | 4 | [0.026, 0.159] | 4/60 | 0/60 | 12 | [0.054, 0.074] | 0.55, 0.55, 0.66, 0.83, 0.85 |  |
+| comments-strip | B4 | 64 | 64 | 38 | [0.471, 0.705] | 38/64 | 0/64 | 12 | [0.552, 0.617] | 0.68, 0.85, 0.90, 0.95, 0.99 |  |
+| comments-strip | B5 | 60 | 60 | 55 | [0.819, 0.964] | 55/60 | 4/60 | 12 | [0.907, 0.946] | 0.78, 0.89, 0.95, 0.98, 1.00 |  |
+| comments-strip | B6 | 43 | 43 | 38 | [0.755, 0.949] | 36/43 | 17/43 | 12 | [0.868, 0.925] | 0.92, 0.96, 0.98, 0.99, 1.00 |  |
+| comments-strip | B7 | 13 | 13 | 12 | [0.667, 0.986] | 10/13 | 10/13 | 9 | [0.909, 1.000] | 0.99, 0.99, 0.99, 1.00, 1.00 |  |
+| compound | B0 | 30 | 7 | 0 | [0.000, 0.354] | 0/7 | 0/7 | 6 | [0.000, 0.000] | - | fewer than 10 cases; without identity cases 0/6 (0.000) |
+| compound | B1 | 30 | 6 | 0 | [0.000, 0.390] | 0/6 | 0/6 | 4 | [0.000, 0.000] | - | fewer than 10 cases |
+| compound | B2 | 60 | 41 | 0 | [0.000, 0.086] | 0/41 | 0/41 | 12 | [0.000, 0.000] | - |  |
+| compound | B3 | 60 | 43 | 0 | [0.000, 0.082] | 0/43 | 0/43 | 12 | [0.000, 0.000] | - |  |
+| compound | B4 | 60 | 46 | 10 | [0.123, 0.356] | 10/46 | 0/46 | 12 | [0.146, 0.238] | 0.57, 0.73, 0.85, 0.88, 0.94 |  |
+| compound | B5 | 60 | 43 | 17 | [0.264, 0.544] | 15/43 | 3/43 | 12 | [0.350, 0.447] | 0.22, 0.28, 0.45, 0.87, 0.97 |  |
+| compound | B6 | 30 | 28 | 13 | [0.295, 0.642] | 12/28 | 4/28 | 12 | [0.400, 0.520] | 0.05, 0.20, 0.32, 0.49, 0.99 |  |
+| fmt | B0 | 30 | 22 | 0 | [0.000, 0.149] | 0/22 | 0/22 | 11 | [0.000, 0.000] | - | ; without identity cases 0/20 (0.000) |
+| fmt | B1 | 30 | 21 | 0 | [0.000, 0.155] | 0/21 | 0/21 | 12 | [0.000, 0.000] | - | ; without identity cases 0/20 (0.000) |
+| fmt | B2 | 60 | 56 | 0 | [0.000, 0.064] | 0/56 | 0/56 | 12 | [0.000, 0.000] | - | ; without identity cases 0/54 (0.000) |
+| fmt | B3 | 60 | 53 | 0 | [0.000, 0.068] | 0/53 | 0/53 | 12 | [0.000, 0.000] | - |  |
+| fmt | B4 | 64 | 53 | 22 | [0.293, 0.549] | 22/53 | 0/53 | 12 | [0.354, 0.449] | 0.58, 0.70, 0.79, 0.90, 0.97 |  |
+| fmt | B5 | 60 | 46 | 35 | [0.621, 0.861] | 34/46 | 3/46 | 12 | [0.738, 0.805] | 0.28, 0.56, 0.75, 0.87, 0.99 | ; without identity cases 34/44 (0.773) |
+| fmt | B6 | 43 | 43 | 37 | [0.727, 0.934] | 37/43 | 8/43 | 12 | [0.842, 0.925] | 0.23, 0.54, 0.67, 0.83, 1.00 |  |
+| fmt | B7 | 13 | 12 | 12 | [0.758, 1.000] | 12/12 | 5/12 | 9 | [1.000, 1.000] | 0.13, 0.40, 0.55, 0.75, 0.94 |  |
+| rename | B0 | 30 | 9 | 0 | [0.000, 0.299] | 0/9 | 0/9 | 8 | [0.000, 0.000] | - | fewer than 10 cases |
+| rename | B1 | 30 | 9 | 0 | [0.000, 0.299] | 0/9 | 0/9 | 6 | [0.000, 0.000] | - | fewer than 10 cases |
+| rename | B2 | 60 | 43 | 0 | [0.000, 0.082] | 0/43 | 0/43 | 12 | [0.000, 0.000] | - |  |
+| rename | B3 | 60 | 47 | 2 | [0.012, 0.142] | 2/47 | 0/47 | 12 | [0.022, 0.049] | 0.67, 0.67, 0.67, 0.92, 0.92 |  |
+| rename | B4 | 64 | 58 | 15 | [0.163, 0.384] | 15/58 | 0/58 | 12 | [0.212, 0.280] | 0.52, 0.74, 0.86, 0.91, 0.94 |  |
+| rename | B5 | 60 | 58 | 31 | [0.408, 0.657] | 29/58 | 4/58 | 12 | [0.500, 0.558] | 0.23, 0.32, 0.46, 0.91, 0.99 |  |
+| rename | B6 | 43 | 43 | 30 | [0.549, 0.814] | 23/43 | 17/43 | 12 | [0.658, 0.737] | 0.11, 0.42, 0.96, 0.99, 1.00 |  |
+| rename | B7 | 13 | 13 | 13 | [0.772, 1.000] | 13/13 | 10/13 | 9 | [1.000, 1.000] | 0.06, 0.88, 0.94, 0.99, 1.00 |  |
+| reorder | B4 | 3 | 3 | 0 | [0.000, 0.561] | 0/3 | 0/3 | 1 | - | - | fewer than 10 cases |
+| reorder | B6 | 11 | 11 | 9 | [0.523, 0.949] | 9/11 | 1/11 | 7 | [0.778, 0.900] | 0.37, 0.53, 0.64, 0.85, 0.95 |  |
+| reorder | B7 | 13 | 13 | 12 | [0.667, 0.986] | 11/13 | 9/13 | 9 | [0.909, 1.000] | 0.11, 0.30, 0.62, 0.81, 0.91 |  |
+| split-mix | B0 | 2 | 2 | 0 | [0.000, 0.658] | 0/2 | 0/2 | 2 | [0.000, 0.000] | - | fewer than 10 cases |
+| split-mix | B1 | 3 | 3 | 0 | [0.000, 0.561] | 0/3 | 0/3 | 3 | [0.000, 0.000] | - | fewer than 10 cases |
+| split-mix | B2 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 11 | [0.000, 0.000] | - |  |
+| split-mix | B3 | 53 | 53 | 2 | [0.010, 0.128] | 2/53 | 0/53 | 12 | [0.020, 0.043] | 0.91, 0.91, 0.91, 0.92, 0.92 |  |
+| split-mix | B4 | 57 | 56 | 14 | [0.155, 0.377] | 14/56 | 0/56 | 12 | [0.196, 0.275] | 0.29, 0.43, 0.45, 0.64, 0.89 |  |
+| split-mix | B5 | 60 | 58 | 51 | [0.771, 0.940] | 51/58 | 3/58 | 12 | [0.865, 0.904] | 0.31, 0.49, 0.84, 0.90, 0.98 |  |
+| split-mix | B6 | 30 | 29 | 23 | [0.616, 0.902] | 23/29 | 8/29 | 12 | [0.769, 0.846] | 0.40, 0.92, 0.94, 0.98, 0.99 |  |
+| verbatim | B0 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| verbatim | B1 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| verbatim | B2 | 60 | 60 | 0 | [0.000, 0.060] | 0/60 | 0/60 | 12 | [0.000, 0.000] | - |  |
+| verbatim | B3 | 60 | 60 | 4 | [0.026, 0.159] | 4/60 | 0/60 | 12 | [0.054, 0.074] | 0.55, 0.55, 0.66, 0.85, 0.92 |  |
+| verbatim | B4 | 64 | 64 | 38 | [0.471, 0.705] | 38/64 | 0/64 | 12 | [0.552, 0.617] | 0.65, 0.85, 0.90, 0.96, 1.00 |  |
+| verbatim | B5 | 60 | 60 | 55 | [0.819, 0.964] | 55/60 | 4/60 | 12 | [0.907, 0.946] | 0.75, 0.90, 0.95, 0.98, 1.00 |  |
+| verbatim | B6 | 43 | 43 | 38 | [0.755, 0.949] | 36/43 | 17/43 | 12 | [0.868, 0.925] | 0.70, 0.96, 0.98, 0.99, 1.00 |  |
+| verbatim | B7 | 13 | 13 | 12 | [0.667, 0.986] | 10/13 | 10/13 | 9 | [0.909, 1.000] | 0.88, 0.91, 0.99, 0.99, 1.00 |  |
+| ws | B0 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| ws | B1 | 30 | 30 | 0 | [0.000, 0.114] | 0/30 | 0/30 | 12 | [0.000, 0.000] | - |  |
+| ws | B2 | 60 | 60 | 0 | [0.000, 0.060] | 0/60 | 0/60 | 12 | [0.000, 0.000] | - |  |
+| ws | B3 | 60 | 60 | 4 | [0.026, 0.159] | 4/60 | 0/60 | 12 | [0.054, 0.074] | 0.53, 0.53, 0.66, 0.84, 0.91 |  |
+| ws | B4 | 64 | 64 | 38 | [0.471, 0.705] | 38/64 | 0/64 | 12 | [0.552, 0.617] | 0.65, 0.85, 0.90, 0.96, 0.99 |  |
+| ws | B5 | 60 | 60 | 55 | [0.819, 0.964] | 55/60 | 4/60 | 12 | [0.907, 0.946] | 0.76, 0.90, 0.95, 0.98, 1.00 |  |
+| ws | B6 | 43 | 43 | 38 | [0.755, 0.949] | 36/43 | 17/43 | 12 | [0.868, 0.925] | 0.71, 0.96, 0.98, 0.99, 1.00 |  |
+| ws | B7 | 13 | 13 | 12 | [0.667, 0.986] | 10/13 | 10/13 | 9 | [0.909, 1.000] | 0.89, 0.91, 0.99, 0.99, 1.00 |  |
+
+#### Rust: miss reasons (union)
+
+| Transformation | Bucket | Reasons (cases / generated) |
+| --- | --- | --- |
+| comments-add | B0 | below-minimum-evidence 8/30, common-only 22/30 |
+| comments-add | B1 | below-minimum-evidence 26/30, common-only 4/30 |
+| comments-add | B2 | below-minimum-evidence 52/60, common-only 8/60 |
+| comments-add | B3 | ambiguous 1/60, below-minimum-evidence 55/60 |
+| comments-add | B4 | ambiguous 4/64, below-minimum-evidence 22/64 |
+| comments-add | B5 | ambiguous 4/60, below-minimum-evidence 1/60 |
+| comments-add | B6 | ambiguous 4/43, below-minimum-evidence 1/43 |
+| comments-add | B7 | ambiguous 1/13 |
+| comments-strip | B0 | below-minimum-evidence 8/30, common-only 22/30 |
+| comments-strip | B1 | below-minimum-evidence 26/30, common-only 4/30 |
+| comments-strip | B2 | below-minimum-evidence 52/60, common-only 8/60 |
+| comments-strip | B3 | ambiguous 1/60, below-minimum-evidence 55/60 |
+| comments-strip | B4 | ambiguous 4/64, below-minimum-evidence 22/64 |
+| comments-strip | B5 | ambiguous 4/60, below-minimum-evidence 1/60 |
+| comments-strip | B6 | ambiguous 4/43, below-minimum-evidence 1/43 |
+| comments-strip | B7 | ambiguous 1/13 |
+| compound | B0 | below-minimum-evidence 1/7, common-only 6/7 |
+| compound | B1 | below-minimum-evidence 4/6, common-only 2/6 |
+| compound | B2 | below-minimum-evidence 32/41, common-only 9/41 |
+| compound | B3 | below-minimum-evidence 42/43, common-only 1/43 |
+| compound | B4 | below-minimum-evidence 35/46, common-only 1/46 |
+| compound | B5 | ambiguous 1/43, below-minimum-evidence 25/43 |
+| compound | B6 | below-minimum-evidence 15/28 |
+| fmt | B0 | below-minimum-evidence 7/22, common-only 15/22 |
+| fmt | B1 | below-minimum-evidence 18/21, common-only 3/21 |
+| fmt | B2 | below-minimum-evidence 47/56, common-only 9/56 |
+| fmt | B3 | below-minimum-evidence 53/53 |
+| fmt | B4 | ambiguous 4/53, below-minimum-evidence 27/53 |
+| fmt | B5 | ambiguous 2/46, below-minimum-evidence 9/46 |
+| fmt | B6 | ambiguous 4/43, below-minimum-evidence 2/43 |
+| rename | B0 | below-minimum-evidence 1/9, common-only 8/9 |
+| rename | B1 | below-minimum-evidence 6/9, common-only 3/9 |
+| rename | B2 | below-minimum-evidence 34/43, common-only 9/43 |
+| rename | B3 | below-minimum-evidence 44/47, common-only 1/47 |
+| rename | B4 | below-minimum-evidence 42/58, common-only 1/58 |
+| rename | B5 | below-minimum-evidence 27/58 |
+| rename | B6 | ambiguous 1/43, below-minimum-evidence 12/43 |
+| reorder | B4 | below-minimum-evidence 3/3 |
+| reorder | B6 | below-minimum-evidence 1/11, extraction-error 1/11 |
+| reorder | B7 | extraction-error 1/13 |
+| split-mix | B0 | below-minimum-evidence 1/2, common-only 1/2 |
+| split-mix | B1 | below-minimum-evidence 2/3, common-only 1/3 |
+| split-mix | B2 | below-minimum-evidence 29/30, common-only 1/30 |
+| split-mix | B3 | below-minimum-evidence 48/53, extraction-error 3/53 |
+| split-mix | B4 | ambiguous 2/56, below-minimum-evidence 37/56, extraction-error 3/56 |
+| split-mix | B5 | ambiguous 2/58, below-minimum-evidence 2/58, extraction-error 3/58 |
+| split-mix | B6 | ambiguous 5/29, below-minimum-evidence 1/29 |
+| verbatim | B0 | below-minimum-evidence 8/30, common-only 22/30 |
+| verbatim | B1 | below-minimum-evidence 26/30, common-only 4/30 |
+| verbatim | B2 | below-minimum-evidence 52/60, common-only 8/60 |
+| verbatim | B3 | ambiguous 1/60, below-minimum-evidence 55/60 |
+| verbatim | B4 | ambiguous 4/64, below-minimum-evidence 22/64 |
+| verbatim | B5 | ambiguous 4/60, below-minimum-evidence 1/60 |
+| verbatim | B6 | ambiguous 4/43, below-minimum-evidence 1/43 |
+| verbatim | B7 | ambiguous 1/13 |
+| ws | B0 | below-minimum-evidence 8/30, common-only 22/30 |
+| ws | B1 | below-minimum-evidence 26/30, common-only 4/30 |
+| ws | B2 | below-minimum-evidence 52/60, common-only 8/60 |
+| ws | B3 | ambiguous 1/60, below-minimum-evidence 55/60 |
+| ws | B4 | ambiguous 4/64, below-minimum-evidence 22/64 |
+| ws | B5 | ambiguous 4/60, below-minimum-evidence 1/60 |
+| ws | B6 | ambiguous 4/43, below-minimum-evidence 1/43 |
+| ws | B7 | ambiguous 1/13 |
+
+Spurious matches in positive comparisons: 160/2498 (0.064).
+
+---
+
+## Appendix B. Records and how the numbers were checked
+
+- Copied figures were read from the committed files with `git show <commit>:<path>` in the run checkout, not from the working tree.
+- *Derived* figures (pooled intervals, leave-one-repository-out range and disjoint bound; sums across buckets, modes and repositories; GiB and time conversions; the held-out wall-time ratio) were computed from `counts.json`, `resources.json` and `freeze.json` with exact integer arithmetic or the exact binomial formulas of protocol §11. The pooled Clopper–Pearson interval [0.0018, 0.0537] matches the figure recorded by the operator at RUNBOOK step 15.
+- SHA-256 of committed records at `5308bb7`: `counts.json` `5ddedb79c884340d951e316434abe4d56098598e9d9db284742983180ebecd60` (equal to `verdict.json: countsSha256`), `verdict.json` `356ca689ee03fdd08da1f007a5021ab8f6c95dd12ba2efe93f334ddbb75c7687`, `run.json` `94d46414315c93c6c2175ed6aa28bb6e0f4a382969e87213815fc72242f13dd2`, `alarm-audit.jsonl` `283dbdd29a84d42baa79a0d586a4ea05e7437033a70862f1568ef16b528558eb`.
+- Private corpus files, labeller files and report bodies on the external data drive are not quoted or copied here. The only alarm content stated is the labels and reasons committed in `alarm-audit.jsonl`.
