@@ -96,3 +96,35 @@ Records: SHA-256 of `counts.json` `5ddedb79…cd60`, `verdict.json` `356ca689…
 - **§3.3:** labellers named in `freeze.json` before the held-out run; neither lane wrote or reviewed the harness; L1 was told not to read L2's file (ledger 2026-12-06 and 2026-12-10).
 - **§3.5:** the pilot figures (`pilot.json: outcomeCount`): minimum 8/30 at k16-w16-m6, k5-w16-m6 at 12/15 and 6/15, and every k5-w4 and k5-w8 setting at 15/15 in both languages.
 - **Privacy and attribution:** no span text, code or byte offsets beyond `alarm-audit.jsonl`; the only model names are the labeller disclosures; no AI credit in the report or in the branch's commits.
+
+## Dispositions
+
+Added by the report's reviser, not by the fact-checker. Every item above was resolved in the report at commit `513ad0f`. Section numbers are those of the revised report.
+
+### Should fix
+
+- **S1. §3 said every listed change predates the freeze, but two happened after held-out results existed.** Fixed. The opening of §3 now sorts the items into "before the freeze" (§3.1, §3.2, the labeller naming in §3.3, the pilot result in §3.5) and "after the verdict" (§3.4, the new §3.6), and says the two later items cannot change the alarm count or the verdict.
+- **S2. The audit of the axum/actix-web alarm departed from §12a's label basis and was not listed as a deviation.** Fixed. New §3.6, "Alarm audit: label basis for one item", says the region cap emptied the spans, that L1 used the two catalogues and the suppression catalogue, and that the committed record gives L2's label but not what L2 read. §2.7 and §4.8 point to it.
+- **S3. The summary called the reproduction "checked independently" and gave none of its limits.** Fixed. The summary paragraph is now "Rerun from scratch" and says it was automated, on the same laptop and with the same prebuilt programs. §5 says "a separate automated rerun on the same machine". The §2.8 and §4.9 headings no longer say "independent", and §3.4 says the rerun was not independent in the protocol's sense.
+- **S4. The summary's cost line reported only the held-out run.** Fixed. It now adds about 38 hours of computing for tuning and about 11 hours for the pilot, with no run history. Sources: `tuning-table.json: checkpoint.settingWallSecondsTotal` (`135,889` s) and `pilot.json: outcomeCountWallSeconds` (`39,903` s), both at `fa86d76`.
+- **S5. Table 4.1's tuning-time row described run history, and "all attempts" was inaccurate.** Fixed. The row is now "Tuning setting time (24 settings) / pilot estimate", `135,889` s / `49,407` s, sourced to `checkpoint.settingWallSecondsTotal` and `estimateSeconds`. The `67,467` s figure is removed from the report.
+- **S6. §3.5 compared across folds when a same-fold figure exists.** Fixed. §3.5 now gives the fold-E figures for the same setting (17/30 unsuppressed, 9/15 Go and 8/15 Rust; 1/30 at *T* = 5; 0/30 at *T* = 3) and the fold-S 18/30 beside them. The different-folds caveat is gone.
+- **S7. §3.2 recounted the tuning run's incidents.** Fixed. The "three attempts" paragraph and its bullets are deleted. §3.2 keeps the deviation and the commit list, and says the table was built from per-setting checkpoints (7 saved earlier, 17 computed in the run that wrote the table), which by construction equals an uninterrupted run.
+- **S8. §3.1 explained the pilot fix by an incident.** Fixed. Item 1 now states the change itself: the pilot runs about 11 hours, `e22460d` saves each finished setting, and the counts and the fold-S table do not depend on order or on resuming. The §3.1 lead-in no longer says the scripts "failed on the real corpus"; the argument-length failure stays in item 2.
+
+### Notes
+
+- **N1. §3.4 said "three ways" and listed four.** Fixed. §3.4 says four and lists them as four labelled bullets; the generator bullet says §13 makes an independent generator optional.
+- **N2. §3.3 said the labeller names are in every row of `alarm-audit.jsonl`.** Fixed: "on each pair row".
+- **N3. §4.8 introduced L1's reasons "as committed" although they are shortened.** Fixed: "abridged from the committed rows", naming what is left out (byte ranges and, in item 1, two struct names).
+- **N4. The §4.9 rows for steps 1, 4 and 6 depend on the exit status, not on printed lines.** Fixed. A paragraph above the table says how to read it for every row, and the remark is removed from the step-5 row.
+- **N5. The reproduction clone came from the local repository.** Fixed. §3.4 says "a new clone of the local implementation repository" and why.
+- **N6. "Reduced detection less than renaming" holds on paired units, not in every bucket.** Fixed. The summary bullet now says "counted over the same copied pieces".
+- **N7. §5 stated as fact why the acquisition checks missed the axum/actix-web overlap.** Fixed: "likely because".
+- **N8. Better source for the §4.3 per-search pair counts.** Fixed. The source line cites `searches.jsonl` for the alarmed pair in each search and the audit reasons for per-search region counts only.
+
+### Other changes in the same commit
+
+- The summary was rewritten for a first-time reader. No figure in it changed; the two hour figures under S4 are the only additions.
+- "Independent recomputation" in §2.6 is now "Recomputation from primary records".
+- Appendix B no longer mentions where private files are stored; it says they are kept outside the repository.
