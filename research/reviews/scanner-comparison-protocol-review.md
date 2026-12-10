@@ -203,3 +203,53 @@ Every item is resolved in [`scanner-cmp-draft-2`](../drafts/scanner-comparison-p
 | N6 | Tuned on different hit rules | **Fixed** (§11, one line). |
 | N7 | Q4 had no options or default | **Fixed** (Q4). The coordinator decided `P` = 1. If the pilot's JPlag held-out estimate exceeds 24 h, the owner is asked about a larger `P` before tuning. |
 | N8 | Q1, Q5 fair | No change needed. Q1 was decided by the owner (descriptive, no gate). Q5 was decided by the coordinator (lockfile in the implementation repository). |
+
+## Confirmation pass (draft-2)
+
+Checked 2026-12-10 by a second non-author reviewer: [`scanner-cmp-draft-2`](../drafts/scanner-comparison-protocol.md) at `cca7a97` with the dispositions above (`c5836c6`). I wrote neither the protocol nor the first review, and read neither's lane or report. I read draft-2 in full against the review, M3 §9 (for S7), and the pinned Dolos code on the volume.
+
+**What I ran.** One synthetic rerun for S5 only, at `nice -n 19` under `scripts/nonet.sb` (SHA-256 `5c358b8d…`, rechecked), Node `v22.23.2`, with `HOME` and `TMPDIR` on the volume, in a new directory `smoke/confirm-s5/`. It used three Go files: `smoke/in/go/f0.go` and two byte-identical copies of `smoke/in/go/f1.go`, so the shared function occurs in all three, as §4.6 describes. `dolos run -l go -f csv`:
+- with no `-M`: `metadata.csv` has `maxFingerprintCount` and `maxFingerprintPercentage` both `null`, and both pairs of `f0` with a copy have `similarity` 0.4235294117647059, `totalOverlap` 36, `longestFragment` 18, `leftCovered`/`rightCovered` 18/18, the two-file values;
+- with `-M 0.9`: `maxFingerprintPercentage` 0.9, and both those pairs are 0, 0, 0.
+
+Nothing was run on any M3 corpus file. I also recomputed the lockfile SHA-256 (`e4057ab2…`, equal) and the licence census of its 36 packages (33 MIT, 2 ISC, 1 BSD-3-Clause, equal to §4.1).
+
+**Reviewer exposure statement (for the §2.1 rule 3 commit).** I have read no M3, STRUCT.1, KEYED.1 or SK step-9 held-out output: no counts, records, report bodies, logs or progress output.
+
+**Verdict: ready to freeze.** Every B, S and N item is resolved in the text, not only in the table. S5's corrected premise is supported by the code and by the rerun. The three notes below are optional. N9 is the only one that touches method; because §2.2 puts resource-failure handling outside the ruling class, it is now or a new version.
+
+### Each disposition against the text
+
+| Id | Confirmed in draft-2 | Evidence |
+| --- | --- | --- |
+| B1 | Yes | §6.1: 1,000 sampled fold-S pairs per language by `u("scanner-pilot\|" …)`, one run per search and setting; defaults first; full fold-S searches only at defaults, last; hard 6-hour cap for both tools, checked between runs, exit 2; an untimed setting is removed and recorded, an untimed default makes tuning refuse. `pilot.json` records the fit. |
+| B2 | Yes | §1 defines `resource-failure` as a run event, never a file status. Halving batches, then two-file runs; only a two-file failure becomes `tool-error`; otherwise the phase aborts unscored. §5.3 excludes it from *e*. §4.3 pins both heaps, H5 classifies hangs as `resource-failure`, §6.2 runs checks 1–2 in every phase and adds a per-batch check, §6.4 counts reruns. Fix 6: `fingerprintIndex.getPair` builds `new Pair(entry1, entry2)`, the same constructor `allPairs` loops over, and check 3 compares the two. |
+| S1 | Yes | §3 step 4 is the gate and step 5 needs it; §2.1 rule 1 and §8 (pilot and tuning refuse unless the gate commits are ancestors; "finished" read from committed records) agree. |
+| S2 | Yes | §2.1 exposure point (four items, extended to SK and STRUCT.1/KEYED.1), freezing-commit statement, H6 mechanical label on every §7 table, before/after flag on every §2.2 ruling row. |
+| S3 | Yes | §1 attributable hit defined per family. Checked against `pair.js`: `longest` is the longest common run at consecutive fingerprint indices, which equals the largest fragment's `pairs` (fragments extend on `index + 1` on both sides). `overlap` is `left.length + right.length` over shared-fingerprint occurrences, so distinct indices among qualifying fragments' pairs is the right restriction. The scaled `similarity`, `AVG` and `MAX` keep the tool's denominators, and a divergence between formula and tool is counted. §5.4 and §7.2 keep the primary rule for selection and tests. |
+| S4 | Yes | §6.1: computed pairs (Dolos *R* × *C* via `getPair`; JPlag *n*(*n* − 1)/2 + *n*·*o*), fitted with a per-file term and *q*₉₅; per-tool reduction, each "until that tool's estimate fits", with its reason; held-out budget; envelope 6 + 2 × 24 + 2 × 24 = 102 h. |
+| S5 | Yes, premise correction supported | `dist/cli/commands/run.js` declares `-M` with no default (only `-s` gets one) and passes `undefined`. `options.js` returns `null`, `dolos.js` leaves `maxFingerprintFileCount` undefined, and `fingerprintIndex.updateMaxFingerprintFileCount` stores `Number.MAX_SAFE_INTEGER`. The `-m` help text's "set to 0.9 by default" is wrong for 2.10.0. Rerun above. |
+| S6 | Yes | Authority, §11 and Q2 state the engine, LDB and `minr` as local GPL programs; the owner has now answered Q2 on those facts. |
+| S7 | Yes | §1 file set is M3's deduplicated catalogue artifact set. §6.2 check 1 compares full-search digests with M3's. For fold E and S the comparison recomputes from M3's committed catalogue artifact lists, which is how M3 §9 itself recomputes expected sets. |
+| N1 | Yes | §4.5 definitions match `pair.js`. With no filter, the `leftIgnored`/`rightIgnored` terms of the denominator are 0, so the table's formula is exact for this configuration. |
+| N2–N7 | Yes | §4.2 (`version` object, absent `TOO_SMALL` pairs synthesised and counted, end line); §4.1/§4.3 (`nonet.sb` digest, census, compiler and `node-gyp`); §6.4 (`files.csv` private); §0 item 3, §7.3, §7.4 (eight p-values); §11 (N6); Q4 decided. |
+
+### New in draft-2: notes only
+
+**N9. The hang limit and the frozen heaps are calibrated on runs that are now mostly samples (H5, §6.1 "Heaps").**
+- *Problem.* B1's fix makes most pilot runs sampled batches, which are far smaller than a full search. Full fold-S searches run only at the defaults and only while the cap allows. H5 sets the hang limit to 10 × the pilot's largest run time for the tool. The freeze sets heaps to twice the largest pilot peak. If the cap cuts the full searches short, a full fold-E or held-out search can exceed both limits for reasons of size alone.
+- *Effect.* No figure is biased: such runs are `resource-failure`, rerun in batches, and pair independence is checked. The cost is machine time spent on kills and halving, and a higher chance that a phase passes 3 × its estimate and aborts.
+- *Suggested text.* Set the hang limit per run to the larger of 60 s, 10 × the pilot's largest run time for the tool, and 10 × that run's own §6.1 estimate; record the rule, not one number, in the freeze.
+
+**N10. "~102 h max" is an estimate envelope, not a hard ceiling (§6.1, Q6).** Only the pilot's 6 hours is a hard cap. Every other job aborts at 3 × its estimate, so the wall-time bound before an abort is 6 + 3 × 96 = 294 h, plus the TW rescoring. Q6's text says this. I recorded the owner's answer as approving the envelope as Q6 states it. The coordinator may want to confirm that the owner read "max" this way.
+
+**N11. §2.1 rule 3 names "the reviewer of this draft" in the singular.** There are now two non-author reviewers. The freezing commit's statement should cover both; my statement is above.
+
+### Owner answers recorded (2026-12-11)
+
+Recorded in the protocol's §12 (with matching lines in the status line, Authority, Changes table, §6.1 envelope and §11). Text only; no method change; the digest is still zeros:
+- Q1: "Descriptive only (Recommended)"
+- Q2: "Later, separate study (Recommended)". Re-asked with the corrected SCANOSS facts; option (c).
+- Q3: "No, note as a limit (Recommended)"
+- Q6: "Approve ~102 h max (Recommended)". Option (a).
+- Q4 and Q5: the protocol's defaults (`P` = 1, revisited by the pilot; lockfile in the implementation repository).
