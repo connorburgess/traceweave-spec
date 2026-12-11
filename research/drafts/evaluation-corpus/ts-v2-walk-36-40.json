@@ -1,0 +1,543 @@
+{
+ "description": "Pinned facts for TypeScript walk positions 36 to 40 (pool order of manifest-proposal-ts-py.json), the positions the walk visits after position 35 under selection rules version 2 with the dependency links of protocol section 4.1 rule 1. They replace the provisional facts of ts-v2-walk-36-55.json for these positions. Revision: the default-branch head from the REST branch endpoint at resolvedAt, as M3 resolved the walk positions it visited after its snapshot. Licence files: the root entries matching the protocol's licence-file pattern, read as git blobs, recorded with SHA-1, SHA-256 and length, and classified with m3-licence-classifier-v1. Path counts under selection rules version 2 (protocol section 3.2, rules applied in the order listed), with symlinkCount and submoduleCount over the whole tree as in the manifest. package.json facts as in ts-v2-dependency-facts.json: every package.json outside excluded directories (section 3.6), its name and private flag, and the union of the keys of its four dependency tables (an npm: alias recorded as the aliased package name).",
+ "retrieved": "2026-12-11",
+ "source": "GET repos/{owner}/{repo}/branches/{branch}, git/trees/{revision}?recursive=1 and git/blobs/{sha} (licence files and package.json files only) via gh api, authenticated, read-only; nothing cloned",
+ "positions": [
+  {
+   "position": 36,
+   "fullName": "justjavac/wechat-miniapp-radar",
+   "revision": "45c6c43cd97947b09201a05b45a424d65a0ef805",
+   "resolvedAt": "2026-12-11T04:12:52Z",
+   "revisionCommitDate": "2026-11-11T05:55:28Z",
+   "treeTruncated": false,
+   "licenceFiles": [
+    {
+     "path": "LICENSE",
+     "gitBlobSha1": "9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc",
+     "sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2",
+     "bytes": 35141,
+     "spdx": "GPL-3.0",
+     "url": "https://raw.githubusercontent.com/justjavac/wechat-miniapp-radar/45c6c43cd97947b09201a05b45a424d65a0ef805/LICENSE"
+    }
+   ],
+   "version2": {
+    "eligiblePathCount": 134,
+    "eligiblePathBytes": 643869,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 109,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 23,
+     ".js": 1,
+     ".mjs": 1,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   },
+   "submoduleCount": 0,
+   "symlinkCount": 0,
+   "countedPackageJson": 1,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "miniprogram-radar",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@edgeone/pages-blob",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "autoprefixer",
+    "class-variance-authority",
+    "clsx",
+    "drizzle-kit",
+    "drizzle-orm",
+    "lucide-react",
+    "next",
+    "postgres",
+    "react",
+    "react-dom",
+    "tailwind-merge",
+    "tailwindcss",
+    "tsx",
+    "typescript",
+    "yaml"
+   ]
+  },
+  {
+   "position": 37,
+   "fullName": "xyflow/xyflow",
+   "revision": "a50bf035631cc993177a5d93745363433bba71ab",
+   "resolvedAt": "2026-12-11T04:12:54Z",
+   "revisionCommitDate": "2026-12-10T14:28:25Z",
+   "treeTruncated": false,
+   "licenceFiles": [
+    {
+     "path": "LICENSE",
+     "gitBlobSha1": "072ff46d7c23dd8e18ccba11aa6563f14e524312",
+     "sha256": "023119ac20fb1c8c9930abe0bcd196989a1960388529a96fc43cebf96f07c9ff",
+     "bytes": 1073,
+     "spdx": "MIT",
+     "url": "https://raw.githubusercontent.com/xyflow/xyflow/a50bf035631cc993177a5d93745363433bba71ab/LICENSE"
+    }
+   ],
+   "version2": {
+    "eligiblePathCount": 374,
+    "eligiblePathBytes": 1084621,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 293,
+     ".mts": 1,
+     ".cts": 0,
+     ".tsx": 64,
+     ".js": 14,
+     ".mjs": 2,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   },
+   "submoduleCount": 0,
+   "symlinkCount": 0,
+   "countedPackageJson": 8,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "@xyflow/monorepo",
+     "private": true
+    },
+    {
+     "path": "packages/react/package.json",
+     "name": "@xyflow/react",
+     "private": false
+    },
+    {
+     "path": "packages/svelte/package.json",
+     "name": "@xyflow/svelte",
+     "private": false
+    },
+    {
+     "path": "packages/system/package.json",
+     "name": "@xyflow/system",
+     "private": false
+    },
+    {
+     "path": "packages/vue/package.json",
+     "name": "@xyflow/vue",
+     "private": false
+    },
+    {
+     "path": "tooling/eslint-config/package.json",
+     "name": "@xyflow/eslint",
+     "private": true
+    },
+    {
+     "path": "tooling/postcss-config/package.json",
+     "name": "@xyflow/postcss-config",
+     "private": true
+    },
+    {
+     "path": "tooling/tsconfig/package.json",
+     "name": "@xyflow/tsconfig",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@antfu/eslint-config",
+    "@arethetypeswrong/cli",
+    "@arethetypeswrong/core",
+    "@changesets/changelog-github",
+    "@changesets/cli",
+    "@eslint/compat",
+    "@eslint/js",
+    "@rolldown/plugin-babel",
+    "@svelte-put/shortcut",
+    "@sveltejs/adapter-auto",
+    "@sveltejs/kit",
+    "@sveltejs/load-config",
+    "@sveltejs/package",
+    "@sveltejs/vite-plugin-svelte",
+    "@types/d3-drag",
+    "@types/d3-interpolate",
+    "@types/d3-selection",
+    "@types/d3-transition",
+    "@types/d3-zoom",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@vitejs/plugin-react",
+    "@vue/reactivity",
+    "@vueuse/core",
+    "@xyflow/eslint",
+    "@xyflow/postcss-config",
+    "@xyflow/system",
+    "@xyflow/tsconfig",
+    "autoprefixer",
+    "babel-plugin-react-compiler",
+    "classcat",
+    "concurrently",
+    "cssnano",
+    "d3-drag",
+    "d3-interpolate",
+    "d3-selection",
+    "d3-zoom",
+    "dotenv",
+    "eslint",
+    "eslint-config-prettier",
+    "eslint-config-turbo",
+    "eslint-plugin-react",
+    "eslint-plugin-react-hooks",
+    "eslint-plugin-svelte",
+    "globals",
+    "jiti",
+    "postcss",
+    "postcss-cli",
+    "postcss-combine-duplicated-selectors",
+    "postcss-import",
+    "postcss-nested",
+    "postcss-rename",
+    "prettier",
+    "prettier-plugin-svelte",
+    "publint",
+    "react",
+    "react-compiler-runtime",
+    "react-dom",
+    "rimraf",
+    "shx",
+    "svelte",
+    "svelte-check",
+    "tsdown",
+    "turbo",
+    "typescript",
+    "typescript-eslint",
+    "unplugin-vue",
+    "vite",
+    "vitest",
+    "vue",
+    "vue-tsc",
+    "zustand"
+   ]
+  },
+  {
+   "position": 38,
+   "fullName": "pmndrs/zustand",
+   "revision": "e76346b36c1e29e4de747996748fda3b22cda6d9",
+   "resolvedAt": "2026-12-11T04:13:01Z",
+   "revisionCommitDate": "2026-12-02T23:29:30Z",
+   "treeTruncated": false,
+   "licenceFiles": [
+    {
+     "path": "LICENSE",
+     "gitBlobSha1": "a2c2649deec2aabf248294a60a6e2e63a58f4a2b",
+     "sha256": "c1e6e266563517467b1bf874817d23e426f3149252bd7d42758cd697514b8417",
+     "bytes": 1070,
+     "spdx": "MIT",
+     "url": "https://raw.githubusercontent.com/pmndrs/zustand/e76346b36c1e29e4de747996748fda3b22cda6d9/LICENSE"
+    }
+   ],
+   "version2": {
+    "eligiblePathCount": 18,
+    "eligiblePathBytes": 61024,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 15,
+     ".mts": 1,
+     ".cts": 0,
+     ".tsx": 0,
+     ".js": 0,
+     ".mjs": 2,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {}
+   },
+   "submoduleCount": 0,
+   "symlinkCount": 0,
+   "countedPackageJson": 1,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "zustand",
+     "private": true
+    }
+   ],
+   "dependencyKeys": [
+    "@eslint/js",
+    "@redux-devtools/extension",
+    "@rollup/plugin-alias",
+    "@rollup/plugin-node-resolve",
+    "@rollup/plugin-replace",
+    "@rollup/plugin-typescript",
+    "@testing-library/jest-dom",
+    "@testing-library/react",
+    "@types/node",
+    "@types/react",
+    "@types/react-dom",
+    "@types/use-sync-external-store",
+    "@vitest/coverage-v8",
+    "@vitest/eslint-plugin",
+    "@vitest/ui",
+    "esbuild",
+    "eslint",
+    "eslint-import-resolver-typescript",
+    "eslint-plugin-import",
+    "eslint-plugin-jest-dom",
+    "eslint-plugin-react",
+    "eslint-plugin-react-hooks",
+    "eslint-plugin-testing-library",
+    "immer",
+    "jsdom",
+    "json",
+    "prettier",
+    "react",
+    "react-dom",
+    "redux",
+    "rollup",
+    "rollup-plugin-esbuild",
+    "shelljs",
+    "shx",
+    "tslib",
+    "typescript",
+    "typescript-eslint",
+    "use-sync-external-store",
+    "vitest"
+   ]
+  },
+  {
+   "position": 39,
+   "fullName": "tusen-ai/naive-ui",
+   "revision": "ce8dc4d8b8b394fbbc7d9f00c2a02c77d8124ecc",
+   "resolvedAt": "2026-12-11T04:13:03Z",
+   "revisionCommitDate": "2026-11-14T09:47:30Z",
+   "treeTruncated": false,
+   "licenceFiles": [
+    {
+     "path": "LICENSE",
+     "gitBlobSha1": "cdebdbd1992b68c4255714bbc66229ad2193a7f9",
+     "sha256": "2c99595f1c2723ceb24fd513bb3ae2bbc90927f8e43039b940320eae2842c528",
+     "bytes": 1065,
+     "spdx": "MIT",
+     "url": "https://raw.githubusercontent.com/tusen-ai/naive-ui/ce8dc4d8b8b394fbbc7d9f00c2a02c77d8124ecc/LICENSE"
+    }
+   ],
+   "version2": {
+    "eligiblePathCount": 1411,
+    "eligiblePathBytes": 3652799,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 1078,
+     ".mts": 4,
+     ".cts": 0,
+     ".tsx": 305,
+     ".js": 23,
+     ".mjs": 1,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {
+     "compiled-sibling": 1
+    }
+   },
+   "submoduleCount": 0,
+   "symlinkCount": 0,
+   "countedPackageJson": 2,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "naive-ui",
+     "private": false
+    },
+    {
+     "path": "themes/tusimple/package.json",
+     "name": "@naive-ui/tusimple-theme",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@antfu/eslint-config",
+    "@babel/core",
+    "@babel/generator",
+    "@babel/parser",
+    "@babel/preset-env",
+    "@babel/traverse",
+    "@css-render/plugin-bem",
+    "@css-render/vue3-ssr",
+    "@lylajs/web",
+    "@rollup/plugin-babel",
+    "@types/babel__core",
+    "@types/babel__generator",
+    "@types/babel__traverse",
+    "@types/estree",
+    "@types/fs-extra",
+    "@types/lodash",
+    "@types/lodash-es",
+    "@types/node",
+    "@types/superagent",
+    "@vicons/fluent",
+    "@vicons/ionicons4",
+    "@vicons/ionicons5",
+    "@vitejs/plugin-vue",
+    "@vitest/browser-playwright",
+    "@vitest/coverage-v8",
+    "@vue/compiler-sfc",
+    "@vue/server-renderer",
+    "@vue/test-utils",
+    "async-validator",
+    "autoprefixer",
+    "codesandbox",
+    "cross-env",
+    "css-render",
+    "cssnano",
+    "csstype",
+    "date-fns",
+    "date-fns-tz",
+    "deepmerge",
+    "eslint",
+    "evtd",
+    "express",
+    "fast-glob",
+    "fflate",
+    "fs-extra",
+    "grapheme-splitter",
+    "highlight.js",
+    "husky",
+    "inquirer",
+    "jsdom",
+    "katex",
+    "lint-staged",
+    "lodash",
+    "lodash-es",
+    "marked",
+    "naive-ui",
+    "oxc-transform",
+    "playwright",
+    "prettier",
+    "rimraf",
+    "seemly",
+    "superagent",
+    "treemate",
+    "tsdown",
+    "tsrs",
+    "tsx",
+    "typescript",
+    "vdirs",
+    "vfonts",
+    "vite",
+    "vitest",
+    "vooks",
+    "vue",
+    "vue-jsx-vapor",
+    "vue-router",
+    "vue-tsc",
+    "vueuc"
+   ]
+  },
+  {
+   "position": 40,
+   "fullName": "lyswhut/lx-music-mobile",
+   "revision": "c7ea485b7c4009fb708c043b4003269ddbe1b54f",
+   "resolvedAt": "2026-12-11T04:13:06Z",
+   "revisionCommitDate": "2026-11-29T15:41:01Z",
+   "treeTruncated": false,
+   "licenceFiles": [
+    {
+     "path": "LICENSE",
+     "gitBlobSha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+     "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+     "bytes": 11357,
+     "spdx": "Apache-2.0",
+     "url": "https://raw.githubusercontent.com/lyswhut/lx-music-mobile/c7ea485b7c4009fb708c043b4003269ddbe1b54f/LICENSE"
+    }
+   ],
+   "version2": {
+    "eligiblePathCount": 585,
+    "eligiblePathBytes": 2061380,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".ts": 189,
+     ".mts": 0,
+     ".cts": 0,
+     ".tsx": 287,
+     ".js": 109,
+     ".mjs": 0,
+     ".cjs": 0,
+     ".jsx": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 1,
+     "minified-name": 1,
+     "compiled-sibling": 1
+    }
+   },
+   "submoduleCount": 0,
+   "symlinkCount": 0,
+   "countedPackageJson": 2,
+   "unparsable": 0,
+   "names": [
+    {
+     "path": "package.json",
+     "name": "lx-music-mobile",
+     "private": true
+    },
+    {
+     "path": "src/utils/simplify-chinese-main/package.json",
+     "name": "simplify-chinese",
+     "private": false
+    }
+   ],
+   "dependencyKeys": [
+    "@babel/core",
+    "@babel/eslint-parser",
+    "@babel/plugin-proposal-export-namespace-from",
+    "@babel/preset-env",
+    "@babel/runtime",
+    "@craftzdog/react-native-buffer",
+    "@react-native-async-storage/async-storage",
+    "@react-native-clipboard/clipboard",
+    "@react-native-community/slider",
+    "@react-native/babel-preset",
+    "@react-native/metro-config",
+    "@react-native/typescript-config",
+    "@tsconfig/react-native",
+    "@types/he",
+    "@types/react",
+    "@types/react-native",
+    "@types/react-native-background-timer",
+    "@types/react-native-vector-icons",
+    "babel-plugin-module-resolver",
+    "changelog-parser",
+    "eslint-config-standard",
+    "eslint-config-standard-with-typescript",
+    "eslint-plugin-react",
+    "eslint-plugin-react-hooks",
+    "he",
+    "iconv-lite",
+    "lrc-file-parser",
+    "message2call",
+    "pako",
+    "react",
+    "react-native",
+    "react-native-background-timer",
+    "react-native-exception-handler",
+    "react-native-file-system",
+    "react-native-fs",
+    "react-native-local-media-metadata",
+    "react-native-navigation",
+    "react-native-pager-view",
+    "react-native-quick-base64",
+    "react-native-quick-md5",
+    "react-native-track-player",
+    "react-native-vector-icons",
+    "typescript"
+   ]
+  }
+ ]
+}

@@ -9,8 +9,11 @@ Usage:
 Reads ts-v2-path-counts.json (per-extension eligible path counts at the pinned revisions, from read-only tree
 listings) and manifest-proposal-ts-py.json (pool snapshot, walk order, pinned revisions, licence facts). Checks:
 - R-POSITION: the counts cover walk positions 1..n of the manifest's TypeScript walk, same names and revisions;
-- R-V1: the version-1 counts equal the manifest's recorded eligiblePathCount, eligiblePathBytes and
-  oversizePathCount at every position (so the counting reproduces the committed walk);
+- R-V1: the counts of the selection-rules version the manifest pins equal the manifest's recorded
+  eligiblePathCount, eligiblePathBytes and oversizePathCount at every position (so the counting reproduces the
+  committed walk): the version-1 counts against the version-1 manifest (git history up to the regeneration, for
+  example roadmap-v2 at 960fdb0), the version-2 counts against the regenerated manifest (selectionRulesVersion 2),
+  whose adapter verify_manifest_ts_py.py checks the same equality with the path-rule exclusions (E-PATH-COUNTS);
 - R-SUM: the version-2 per-extension counts sum to the version-2 eligiblePathCount;
 - R-WALK: the walk recomputed under version 2 (owner exclusions, list marker, one repository per owner, licence
   outcome from the recorded licence files, at least minEligiblePaths eligible paths, at most maxEligiblePathBytes)
@@ -68,6 +71,11 @@ class Invalid(Exception):
     def __init__(self, code, message):
         super().__init__(f"{code}: {message}")
         self.code = code
+
+
+def rules_key(m):
+    """The recount the manifest's walk facts must reproduce: version 1 before the regeneration, version 2 after."""
+    return "version2" if m.get("selectionRulesVersion") == 2 else "version1"
 
 
 def order_key(salt, name):
@@ -187,10 +195,10 @@ def verify(counts, m, dep_doc=None, cont=None):
         w = walk[i - 1]
         if c["fullName"] != w["fullName"] or c["revision"] != w["facts"]["revision"]:
             raise Invalid("R-POSITION", f"position {i}: {c['fullName']} @ {c['revision'][:12]} is not the manifest's")
-        f, v1 = w["facts"], c["version1"]
+        f, v1 = w["facts"], c[rules_key(m)]
         if (v1["eligiblePathCount"], v1["eligiblePathBytes"], v1["oversizePathCount"]) != (
                 f["eligiblePathCount"], f["eligiblePathBytes"], f["oversizePathCount"]):
-            raise Invalid("R-V1", f"position {i} {c['fullName']}: version-1 counts differ from the manifest")
+            raise Invalid("R-V1", f"position {i} {c['fullName']}: {rules_key(m)} counts differ from the manifest")
         v2 = c["version2"]
         if tuple(v2["byExtension"]) != EXTENSIONS or sum(v2["byExtension"].values()) != v2["eligiblePathCount"]:
             raise Invalid("R-SUM", f"position {i} {c['fullName']}: per-extension counts do not sum to the total")
@@ -245,15 +253,23 @@ def mutations(counts, m, dep_doc, cont):
     def pos(c, n):
         return c["positions"][n - 1]
 
-    def bump_catppuccin_down(c, _):
+    def follow(mm, n, delta):
+        # Against the regenerated manifest the walk facts carry the version-2 counts: change them alike, so that
+        # the mutation breaks the walk rule it names and not R-V1.
+        if rules_key(mm) == "version2":
+            mm["walks"][LANGUAGE][n - 1]["facts"]["eligiblePathCount"] += delta
+
+    def bump_catppuccin_down(c, mm):
         v = pos(c, 24)["version2"]
         v["byExtension"][".jsx"] -= 1
         v["eligiblePathCount"] -= 1
+        follow(mm, 24, -1)
 
-    def postcss_up(c, _):
+    def postcss_up(c, mm):
         v = pos(c, 2)["version2"]
         v["byExtension"][".js"] += 23
         v["eligiblePathCount"] += 23
+        follow(mm, 2, 23)
 
     def fewer_tsx(c, _):
         v = pos(c, 14)["version2"]
@@ -263,7 +279,7 @@ def mutations(counts, m, dep_doc, cont):
     yield mut("revision changed", "R-POSITION", lambda c, _: pos(c, 3).update(revision="0" * 40))
     yield mut("positions swapped", "R-POSITION",
               lambda c, _: c["positions"].__setitem__(slice(0, 2), [c["positions"][1], c["positions"][0]]))
-    yield mut("version-1 count changed", "R-V1", lambda c, _: pos(c, 1)["version1"].update(eligiblePathCount=12))
+    yield mut("pinned version's count changed", "R-V1", lambda c, mm: pos(c, 1)[rules_key(mm)].update(eligiblePathCount=12))
     yield mut("extension counts do not sum", "R-SUM", lambda c, _: pos(c, 5)["version2"]["byExtension"].update({".tsx": 99}))
     yield mut("catppuccin one path short", "R-WALK", bump_catppuccin_down)
     yield mut("postcss counted without the declaration clause", "R-WALK", postcss_up)
@@ -339,7 +355,7 @@ def main(argv):
         print(f"  {split}: " + "; ".join(f"{g} {k} of 12 groups >= {FLOOR_MIN_FILES}, {t} of {a} ({100 * t / a:.1f}%), "
                                          f"{'met' if k >= FLOOR_MIN_GROUPS and t * 100 >= FLOOR_MIN_SHARE_PERCENT * a else 'not met'}"
                                          for g, (k, t, a) in row.items()))
-    print(f"VALID: {len(counts['positions'])} positions; version-1 counts reproduce the manifest; "
+    print(f"VALID: {len(counts['positions'])} positions; {rules_key(m)} counts reproduce the manifest; "
           f"version-2 walk accepts {accepted}")
     return 0
 

@@ -1,8 +1,10 @@
 {
- "manifestVersion": "traceweave-m3-corpus-manifest-ts-py-draft-1",
+ "manifestVersion": "traceweave-m3-corpus-manifest-ts-py-draft-2",
  "status": "proposed, not acquired",
- "protocolVersion": "m3-eval-tspy-draft-4",
+ "protocolVersion": "m3-eval-tspy-draft-5",
  "protocol": "research/drafts/evaluation-protocol-ts-py.md",
+ "selectionRulesVersion": 2,
+ "selectionRulesDigest": "133709f122dfbe6a28fdc2114bd31b7ef1869250f87927a3a5f540def3402a68",
  "snapshotDate": "2026-12-06",
  "selection": {
   "source": "GitHub repository search API, sort=stars, order=desc, per_page=100, first page, authenticated read-only GET via gh api, retrieved 2026-12-06",
@@ -34,8 +36,8 @@
    "Unlicense": "permitted"
   },
   "eligiblePathRules": {
-   "TypeScript": "ends in .ts, .mts or .cts; not .d.ts, .d.mts, .d.cts or *.d.*.ts; not *.test.ts or *.spec.ts (also .mts, .cts); file name does not start with '.'; no directory component is node_modules, vendor, testdata, third_party, third-party, examples, example, test, tests, __tests__, __mocks__, fixtures, dist or build, or starts with '.'",
-   "Python": "ends in .py or .pyw; file name is not setup.py or conftest.py, does not start with test_ or '.', and does not end in _test.py, _pb2.py or _pb2_grpc.py; no directory component is vendor, vendored, _vendor, testdata, third_party, third-party, examples, example, test, tests, node_modules, site-packages, __pycache__, venv, build or dist, or starts with '.'"
+   "TypeScript": "ends in .ts, .mts, .cts, .tsx, .js, .mjs, .cjs or .jsx; not .d.ts, .d.mts, .d.cts or *.d.*.ts; not .min.js, .min.mjs, .min.cjs or .min.jsx (minified-name); no extension preceded by .test or .spec; file name does not start with '.'; no directory component is node_modules, vendor, testdata, third_party, third-party, examples, example, test, tests, __tests__, __mocks__, fixtures, dist or build, or starts with '.'; not a .js, .mjs, .cjs or .jsx path with stem s when the tree has s.ts, s.mts, s.cts, s.tsx, s.d.ts, s.d.mts or s.d.cts (compiled-sibling); not 0 bytes (empty-file)",
+   "Python": "ends in .py or .pyw; file name is not setup.py or conftest.py, does not start with test_ or '.', and does not end in _test.py, _pb2.py or _pb2_grpc.py; no directory component is vendor, vendored, _vendor, testdata, third_party, third-party, examples, example, test, tests, node_modules, site-packages, __pycache__, venv, build or dist, or starts with '.'; not 0 bytes (empty-file)"
   }
  },
  "exclusions": {
@@ -60,7 +62,7 @@
   "salt": "traceweave-m3-split-v1\n",
   "heldOutShare": "floor(G/2) groups per language, in hash order",
   "provisional": true,
-  "digest": "d2d1481012969a565d3020d3dcd4a0be2238c0fbf4b1f4da72cbfe8be4e18a9a"
+  "digest": "edbabcc6d12a37c4a850c78bd0395859d302f9c664818686d3b8f72ed8f75e57"
  },
  "acquisition": {
   "replacementLimitPerLanguage": 8,
@@ -68,36 +70,62 @@
   "licenceRecheck": "recompute SHA-256 and rerun m3-licence-classifier-v1 on fetched licence files; exit 1 and stop on any difference",
   "searchUnit": "unordered repository pair"
  },
- "dependencyEdges": [],
+ "dependencyEdges": [
+  {
+   "from": "alan2207/bulletproof-react",
+   "to": "mswjs/msw",
+   "declaredIn": "package.json"
+  },
+  {
+   "from": "mswjs/msw",
+   "to": "conventional-changelog/commitlint",
+   "declaredIn": "package.json"
+  },
+  {
+   "from": "vueuse/vueuse",
+   "to": "mswjs/msw",
+   "declaredIn": "package.json"
+  },
+  {
+   "from": "fastapi/full-stack-fastapi-template",
+   "to": "radix-ui/primitives",
+   "declaredIn": "package.json"
+  },
+  {
+   "from": "Molunerfinn/PicGo",
+   "to": "pmndrs/zustand",
+   "declaredIn": "package.json"
+  }
+ ],
  "totals": {
   "all": {
    "repositories": 48,
-   "githubSizeKiB": 939784,
-   "eligiblePathCount": 8681,
-   "eligiblePathBytes": 53141383
+   "githubSizeKiB": 989528,
+   "eligiblePathCount": 11742,
+   "eligiblePathBytes": 66412909
   },
   "TypeScript/held-out": {
    "repositories": 12,
-   "githubSizeKiB": 285004,
-   "eligiblePathCount": 2005,
-   "eligiblePathBytes": 9766057
+   "githubSizeKiB": 320015,
+   "eligiblePathCount": 3304,
+   "eligiblePathBytes": 17323563
   },
   "TypeScript/tuning": {
    "repositories": 12,
-   "githubSizeKiB": 259142,
-   "eligiblePathCount": 1868,
-   "eligiblePathBytes": 8393400
+   "githubSizeKiB": 273875,
+   "eligiblePathCount": 3888,
+   "eligiblePathBytes": 14107420
   },
   "Python/held-out": {
    "repositories": 12,
    "githubSizeKiB": 182879,
-   "eligiblePathCount": 1429,
+   "eligiblePathCount": 1411,
    "eligiblePathBytes": 17673309
   },
   "Python/tuning": {
    "repositories": 12,
    "githubSizeKiB": 212759,
-   "eligiblePathCount": 3379,
+   "eligiblePathCount": 3139,
    "eligiblePathBytes": 17308617
   }
  },
@@ -4840,8 +4868,8 @@
     "facts": {
      "revision": "4248dbe042138a357578c15a655a38c12abba353",
      "resolvedAt": "2026-12-06T12:05:21Z",
-     "eligiblePathCount": 11,
-     "eligiblePathBytes": 21461,
+     "eligiblePathCount": 13,
+     "eligiblePathBytes": 46590,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -4854,7 +4882,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/realworld-apps/realworld/4248dbe042138a357578c15a655a38c12abba353/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -4864,8 +4897,8 @@
     "facts": {
      "revision": "42e097f272c3212f968672340ff46f9304c34f13",
      "resolvedAt": "2026-12-06T12:05:23Z",
-     "eligiblePathCount": 1,
-     "eligiblePathBytes": 87,
+     "eligiblePathCount": 8,
+     "eligiblePathBytes": 36785,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -4878,7 +4911,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/postcss/postcss/42e097f272c3212f968672340ff46f9304c34f13/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 23,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -4887,8 +4925,8 @@
     "facts": {
      "revision": "011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098",
      "resolvedAt": "2026-12-06T12:05:24Z",
-     "eligiblePathCount": 60,
-     "eligiblePathBytes": 222919,
+     "eligiblePathCount": 74,
+     "eligiblePathBytes": 327979,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -4901,7 +4939,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/vadimdemedes/ink/011b1d1eea07ef16cfd0c2c8e1e8ef45ef03f098/license"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -4910,8 +4953,8 @@
     "facts": {
      "revision": "77c08f3e8e5ae8ac1d1624b62e3b2e39987d2f49",
      "resolvedAt": "2026-12-06T12:05:26Z",
-     "eligiblePathCount": 104,
-     "eligiblePathBytes": 361228,
+     "eligiblePathCount": 110,
+     "eligiblePathBytes": 387708,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -4924,7 +4967,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/mswjs/msw/77c08f3e8e5ae8ac1d1624b62e3b2e39987d2f49/LICENSE.md"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -4933,8 +4981,8 @@
     "facts": {
      "revision": "89cba595a74a36596b7e3a461474bb517a9685a1",
      "resolvedAt": "2026-12-06T12:05:28Z",
-     "eligiblePathCount": 11,
-     "eligiblePathBytes": 34793,
+     "eligiblePathCount": 15,
+     "eligiblePathBytes": 42797,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -4947,7 +4995,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/ionic-team/ionicons/89cba595a74a36596b7e3a461474bb517a9685a1/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -4957,8 +5010,8 @@
     "facts": {
      "revision": "a30b05393768002f52a14b02fa8da374471c25a0",
      "resolvedAt": "2026-12-06T12:05:30Z",
-     "eligiblePathCount": 119,
-     "eligiblePathBytes": 585224,
+     "eligiblePathCount": 191,
+     "eligiblePathBytes": 1260326,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -4971,7 +5024,12 @@
        "spdx": "GPL-2.0",
        "url": "https://raw.githubusercontent.com/mifi/lossless-cut/a30b05393768002f52a14b02fa8da374471c25a0/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -4980,8 +5038,8 @@
     "facts": {
      "revision": "c6b68980dfd19825eb7e5a072a4fd91ce436ace1",
      "resolvedAt": "2026-12-06T12:05:32Z",
-     "eligiblePathCount": 170,
-     "eligiblePathBytes": 4272752,
+     "eligiblePathCount": 231,
+     "eligiblePathBytes": 5270918,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -4994,7 +5052,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/solidjs/solid/c6b68980dfd19825eb7e5a072a4fd91ce436ace1/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 1,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5004,8 +5067,8 @@
     "facts": {
      "revision": "2f44fd7ca3943a86f73de4416ab316c8261eb232",
      "resolvedAt": "2026-12-06T12:05:34Z",
-     "eligiblePathCount": 274,
-     "eligiblePathBytes": 299725,
+     "eligiblePathCount": 341,
+     "eligiblePathBytes": 368706,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5018,7 +5081,12 @@
        "spdx": "multiple:ISC+MIT",
        "url": "https://raw.githubusercontent.com/lucide-icons/lucide/2f44fd7ca3943a86f73de4416ab316c8261eb232/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5028,8 +5096,8 @@
     "facts": {
      "revision": "a8989b522fa3672a2ae52f053105e40993b36ca1",
      "resolvedAt": "2026-12-06T12:05:37Z",
-     "eligiblePathCount": 52,
-     "eligiblePathBytes": 111617,
+     "eligiblePathCount": 147,
+     "eligiblePathBytes": 597776,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5042,7 +5110,12 @@
        "spdx": "unrecognized",
        "url": "https://raw.githubusercontent.com/vercel/chatbot/a8989b522fa3672a2ae52f053105e40993b36ca1/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5051,8 +5124,8 @@
     "facts": {
      "revision": "31a7a19ba1d2e66f95d15bf8626f266209665d44",
      "resolvedAt": "2026-12-06T12:05:39Z",
-     "eligiblePathCount": 93,
-     "eligiblePathBytes": 458506,
+     "eligiblePathCount": 97,
+     "eligiblePathBytes": 462262,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 3,
@@ -5065,7 +5138,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/vuejs/vitepress/31a7a19ba1d2e66f95d15bf8626f266209665d44/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5074,8 +5152,8 @@
     "facts": {
      "revision": "eea57cf46fd6767ed1059012f7073b88eb159fba",
      "resolvedAt": "2026-12-06T12:05:41Z",
-     "eligiblePathCount": 164,
-     "eligiblePathBytes": 648121,
+     "eligiblePathCount": 322,
+     "eligiblePathBytes": 1268823,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5088,7 +5166,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/tailwindlabs/headlessui/eea57cf46fd6767ed1059012f7073b88eb159fba/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5098,8 +5181,8 @@
     "facts": {
      "revision": "b5dc3d4d1a74ec38091d36578fd84174db3792bc",
      "resolvedAt": "2026-12-06T12:05:43Z",
-     "eligiblePathCount": 114,
-     "eligiblePathBytes": 208983,
+     "eligiblePathCount": 162,
+     "eligiblePathBytes": 378150,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5112,7 +5195,12 @@
        "spdx": "AGPL-3.0",
        "url": "https://raw.githubusercontent.com/pavlobu/deskreen/b5dc3d4d1a74ec38091d36578fd84174db3792bc/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5121,8 +5209,8 @@
     "facts": {
      "revision": "4c1aa07702f76cea681aa4d3849f0c45c20ea124",
      "resolvedAt": "2026-12-06T12:05:44Z",
-     "eligiblePathCount": 644,
-     "eligiblePathBytes": 1857519,
+     "eligiblePathCount": 718,
+     "eligiblePathBytes": 2392241,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5135,7 +5223,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/fullcalendar/fullcalendar/4c1aa07702f76cea681aa4d3849f0c45c20ea124/LICENSE.md"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 1,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5144,8 +5237,8 @@
     "facts": {
      "revision": "5b294ff47df7133fc69724fb3645f42fba76aaf8",
      "resolvedAt": "2026-12-06T12:05:46Z",
-     "eligiblePathCount": 72,
-     "eligiblePathBytes": 224062,
+     "eligiblePathCount": 153,
+     "eligiblePathBytes": 587905,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5158,7 +5251,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/bvaughn/react-virtualized/5b294ff47df7133fc69724fb3645f42fba76aaf8/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5168,8 +5266,8 @@
     "facts": {
      "revision": "c550e41b98f7ec20d993eb3c2acc4cbf6eac2e29",
      "resolvedAt": "2026-12-06T12:05:48Z",
-     "eligiblePathCount": 1,
-     "eligiblePathBytes": 5859,
+     "eligiblePathCount": 4,
+     "eligiblePathBytes": 16616,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5182,7 +5280,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/typescript-cheatsheets/react/c550e41b98f7ec20d993eb3c2acc4cbf6eac2e29/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5191,8 +5294,8 @@
     "facts": {
      "revision": "ea0e23600d081aab824ab27a6faefeb509312b19",
      "resolvedAt": "2026-12-06T12:05:50Z",
-     "eligiblePathCount": 58,
-     "eligiblePathBytes": 473403,
+     "eligiblePathCount": 116,
+     "eligiblePathBytes": 826730,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5205,7 +5308,12 @@
        "spdx": "Apache-2.0",
        "url": "https://raw.githubusercontent.com/oldj/SwitchHosts/ea0e23600d081aab824ab27a6faefeb509312b19/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5214,8 +5322,8 @@
     "facts": {
      "revision": "9ed4e11549a1d6606cb67bcb4fcc92fd0dff27f9",
      "resolvedAt": "2026-12-06T12:05:52Z",
-     "eligiblePathCount": 78,
-     "eligiblePathBytes": 513561,
+     "eligiblePathCount": 102,
+     "eligiblePathBytes": 735619,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5228,17 +5336,23 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/socketio/socket.io/9ed4e11549a1d6606cb67bcb4fcc92fd0dff27f9/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 2,
+      "empty-file": 0,
+      "minified-name": 9
+     }
     }
    },
    {
     "fullName": "alan2207/bulletproof-react",
-    "verdict": "accepted",
+    "verdict": "rejected",
+    "reason": "dependency-linked",
     "facts": {
      "revision": "9506629ed003a561c6627735480cce4994244bb4",
      "resolvedAt": "2026-12-06T12:05:54Z",
-     "eligiblePathCount": 150,
-     "eligiblePathBytes": 143933,
+     "eligiblePathCount": 382,
+     "eligiblePathBytes": 539519,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5251,8 +5365,14 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/alan2207/bulletproof-react/9506629ed003a561c6627735480cce4994244bb4/LICENSE"
       }
-     ]
-    }
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
+    },
+    "linkedTo": "mswjs/msw"
    },
    {
     "fullName": "felixrieseberg/windows95",
@@ -5261,8 +5381,8 @@
     "facts": {
      "revision": "051065e5ae815203a0a9038e01eefdf3c10519f1",
      "resolvedAt": "2026-12-06T12:05:56Z",
-     "eligiblePathCount": 33,
-     "eligiblePathBytes": 195901,
+     "eligiblePathCount": 48,
+     "eligiblePathBytes": 600453,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5275,7 +5395,12 @@
        "spdx": "multiple:BSD-2-Clause+MIT",
        "url": "https://raw.githubusercontent.com/felixrieseberg/windows95/051065e5ae815203a0a9038e01eefdf3c10519f1/LICENSE.md"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 1,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5285,8 +5410,8 @@
     "facts": {
      "revision": "1726da1ec57b26c7144869d7604ccaaf03823975",
      "resolvedAt": "2026-12-06T12:05:58Z",
-     "eligiblePathCount": 339,
-     "eligiblePathBytes": 2094011,
+     "eligiblePathCount": 581,
+     "eligiblePathBytes": 3743598,
      "oversizePathCount": 0,
      "submoduleCount": 1,
      "symlinkCount": 0,
@@ -5299,7 +5424,12 @@
        "spdx": "AGPL-3.0",
        "url": "https://raw.githubusercontent.com/maotoumao/MusicFree/1726da1ec57b26c7144869d7604ccaaf03823975/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5308,8 +5438,8 @@
     "facts": {
      "revision": "25b1c1f207a7b19afb78864ede88ca09a54b8552",
      "resolvedAt": "2026-12-06T12:05:59Z",
-     "eligiblePathCount": 117,
-     "eligiblePathBytes": 73390,
+     "eligiblePathCount": 275,
+     "eligiblePathBytes": 1734205,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5322,17 +5452,23 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/radix-ui/primitives/25b1c1f207a7b19afb78864ede88ca09a54b8552/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
     "fullName": "conventional-changelog/commitlint",
-    "verdict": "accepted",
+    "verdict": "rejected",
+    "reason": "dependency-linked",
     "facts": {
      "revision": "5ed9a2bcbd94f456b8c24147480981d5b768a00b",
      "resolvedAt": "2026-12-06T12:06:01Z",
-     "eligiblePathCount": 118,
-     "eligiblePathBytes": 177264,
+     "eligiblePathCount": 140,
+     "eligiblePathBytes": 201043,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5345,8 +5481,14 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/conventional-changelog/commitlint/5ed9a2bcbd94f456b8c24147480981d5b768a00b/license.md"
       }
-     ]
-    }
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 1,
+      "minified-name": 0
+     }
+    },
+    "linkedTo": "mswjs/msw"
    },
    {
     "fullName": "JedWatson/react-select",
@@ -5354,8 +5496,8 @@
     "facts": {
      "revision": "4b6948078684bee394e09dd8e7cdc2d7f89e0fad",
      "resolvedAt": "2026-12-06T12:06:04Z",
-     "eligiblePathCount": 58,
-     "eligiblePathBytes": 100489,
+     "eligiblePathCount": 180,
+     "eligiblePathBytes": 497343,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5368,18 +5510,22 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/JedWatson/react-select/4b6948078684bee394e09dd8e7cdc2d7f89e0fad/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
     "fullName": "catppuccin/catppuccin",
-    "verdict": "rejected",
-    "reason": "too-few-eligible-files",
+    "verdict": "accepted",
     "facts": {
      "revision": "d09787dd98ca6fba08af5ef2ae94a7e09f17daca",
      "resolvedAt": "2026-12-06T12:06:05Z",
-     "eligiblePathCount": 7,
-     "eligiblePathBytes": 13944,
+     "eligiblePathCount": 10,
+     "eligiblePathBytes": 15714,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5392,7 +5538,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/catppuccin/catppuccin/d09787dd98ca6fba08af5ef2ae94a7e09f17daca/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5401,8 +5552,8 @@
     "facts": {
      "revision": "54240ebb0f86fb4a72df1e7a0746e4d18becb440",
      "resolvedAt": "2026-12-06T12:06:07Z",
-     "eligiblePathCount": 184,
-     "eligiblePathBytes": 553245,
+     "eligiblePathCount": 346,
+     "eligiblePathBytes": 1259909,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5415,7 +5566,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/Molunerfinn/PicGo/54240ebb0f86fb4a72df1e7a0746e4d18becb440/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5424,8 +5580,8 @@
     "facts": {
      "revision": "d15f2e1126ab74a39e847b05e7c0b6f6c3b09b96",
      "resolvedAt": "2026-12-06T12:06:09Z",
-     "eligiblePathCount": 115,
-     "eligiblePathBytes": 639033,
+     "eligiblePathCount": 140,
+     "eligiblePathBytes": 848968,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5438,7 +5594,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/rrweb-io/rrweb/d15f2e1126ab74a39e847b05e7c0b6f6c3b09b96/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5447,8 +5608,8 @@
     "facts": {
      "revision": "870405a8320c2198f37cfd0534c19dbe095b02f6",
      "resolvedAt": "2026-12-06T12:06:10Z",
-     "eligiblePathCount": 127,
-     "eligiblePathBytes": 562335,
+     "eligiblePathCount": 129,
+     "eligiblePathBytes": 565644,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5461,7 +5622,12 @@
        "spdx": "Apache-2.0",
        "url": "https://raw.githubusercontent.com/codex-team/editor.js/870405a8320c2198f37cfd0534c19dbe095b02f6/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5470,8 +5636,8 @@
     "facts": {
      "revision": "485c0359664ee8e612992defb16e1f035ed40b23",
      "resolvedAt": "2026-12-06T12:06:12Z",
-     "eligiblePathCount": 373,
-     "eligiblePathBytes": 879066,
+     "eligiblePathCount": 886,
+     "eligiblePathBytes": 1997396,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5484,17 +5650,23 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/airbnb/visx/485c0359664ee8e612992defb16e1f035ed40b23/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
     "fullName": "vueuse/vueuse",
-    "verdict": "accepted",
+    "verdict": "rejected",
+    "reason": "dependency-linked",
     "facts": {
      "revision": "6680e578f1499c2071dcbf2c8e94dd0aa235745c",
      "resolvedAt": "2026-12-06T12:06:14Z",
-     "eligiblePathCount": 406,
-     "eligiblePathBytes": 864687,
+     "eligiblePathCount": 408,
+     "eligiblePathBytes": 870711,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5507,17 +5679,24 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/vueuse/vueuse/6680e578f1499c2071dcbf2c8e94dd0aa235745c/LICENSE"
       }
-     ]
-    }
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 1,
+      "empty-file": 0,
+      "minified-name": 0
+     }
+    },
+    "linkedTo": "mswjs/msw"
    },
    {
     "fullName": "fastapi/full-stack-fastapi-template",
-    "verdict": "accepted",
+    "verdict": "rejected",
+    "reason": "dependency-linked",
     "facts": {
      "revision": "a79cf1cd4c4b3884b24a9361844726736ae423fb",
      "resolvedAt": "2026-12-06T12:06:16Z",
-     "eligiblePathCount": 26,
-     "eligiblePathBytes": 95992,
+     "eligiblePathCount": 96,
+     "eligiblePathBytes": 281299,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 4,
@@ -5530,8 +5709,14 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/fastapi/full-stack-fastapi-template/a79cf1cd4c4b3884b24a9361844726736ae423fb/LICENSE"
       }
-     ]
-    }
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
+    },
+    "linkedTo": "radix-ui/primitives"
    },
    {
     "fullName": "sindresorhus/type-fest",
@@ -5540,8 +5725,8 @@
     "facts": {
      "revision": "50dae0b4fd17fadf8ce5fbd5a2cea5d1f09deef6",
      "resolvedAt": "2026-12-06T12:06:18Z",
-     "eligiblePathCount": 324,
-     "eligiblePathBytes": 3781560,
+     "eligiblePathCount": 336,
+     "eligiblePathBytes": 3854775,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5562,7 +5747,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/sindresorhus/type-fest/50dae0b4fd17fadf8ce5fbd5a2cea5d1f09deef6/license-mit"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5571,8 +5761,8 @@
     "facts": {
      "revision": "75708040aeeffe44c7d8c96c7c2abdb127970a41",
      "resolvedAt": "2026-12-06T12:06:20Z",
-     "eligiblePathCount": 136,
-     "eligiblePathBytes": 335715,
+     "eligiblePathCount": 137,
+     "eligiblePathBytes": 335822,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5585,7 +5775,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/adonisjs/core/75708040aeeffe44c7d8c96c7c2abdb127970a41/LICENSE.md"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5595,8 +5790,8 @@
     "facts": {
      "revision": "9974682ab98b9bf1f7eb4f7f62fc475e07738c4a",
      "resolvedAt": "2026-12-06T12:06:22Z",
-     "eligiblePathCount": 1185,
-     "eligiblePathBytes": 3605561,
+     "eligiblePathCount": 1942,
+     "eligiblePathBytes": 6763895,
      "oversizePathCount": 0,
      "submoduleCount": 1,
      "symlinkCount": 0,
@@ -5609,7 +5804,12 @@
        "spdx": "AGPL-3.0",
        "url": "https://raw.githubusercontent.com/docmost/docmost/9974682ab98b9bf1f7eb4f7f62fc475e07738c4a/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5618,8 +5818,8 @@
     "facts": {
      "revision": "a68efbacdfceca3f2b76ffcbdf7de7c1ab8b09a5",
      "resolvedAt": "2026-12-06T12:06:25Z",
-     "eligiblePathCount": 570,
-     "eligiblePathBytes": 4613548,
+     "eligiblePathCount": 583,
+     "eligiblePathBytes": 4658323,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5632,7 +5832,12 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/typeorm/typeorm/a68efbacdfceca3f2b76ffcbdf7de7c1ab8b09a5/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
     }
    },
    {
@@ -5641,8 +5846,8 @@
     "facts": {
      "revision": "d5ebc9cf46b55f9383368c494d7902e707026e20",
      "resolvedAt": "2026-12-06T12:06:27Z",
-     "eligiblePathCount": 28,
-     "eligiblePathBytes": 32435,
+     "eligiblePathCount": 185,
+     "eligiblePathBytes": 369287,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
@@ -5655,7 +5860,155 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/react-bootstrap/react-bootstrap/d5ebc9cf46b55f9383368c494d7902e707026e20/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
+    }
+   },
+   {
+    "fullName": "justjavac/wechat-miniapp-radar",
+    "verdict": "rejected",
+    "reason": "licence-not-allowed",
+    "facts": {
+     "revision": "45c6c43cd97947b09201a05b45a424d65a0ef805",
+     "resolvedAt": "2026-12-11T04:12:52Z",
+     "eligiblePathCount": 134,
+     "eligiblePathBytes": 643869,
+     "oversizePathCount": 0,
+     "submoduleCount": 0,
+     "symlinkCount": 0,
+     "licenceFiles": [
+      {
+       "path": "LICENSE",
+       "gitBlobSha1": "9cecc1d4669ee8af2ca727a5d8cde10cd8b2d7cc",
+       "sha256": "589ed823e9a84c56feb95ac58e7cf384626b9cbf4fda2a907bc36e103de1bad2",
+       "bytes": 35141,
+       "spdx": "GPL-3.0",
+       "url": "https://raw.githubusercontent.com/justjavac/wechat-miniapp-radar/45c6c43cd97947b09201a05b45a424d65a0ef805/LICENSE"
+      }
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
+    }
+   },
+   {
+    "fullName": "xyflow/xyflow",
+    "verdict": "accepted",
+    "facts": {
+     "revision": "a50bf035631cc993177a5d93745363433bba71ab",
+     "resolvedAt": "2026-12-11T04:12:54Z",
+     "eligiblePathCount": 374,
+     "eligiblePathBytes": 1084621,
+     "oversizePathCount": 0,
+     "submoduleCount": 0,
+     "symlinkCount": 0,
+     "licenceFiles": [
+      {
+       "path": "LICENSE",
+       "gitBlobSha1": "072ff46d7c23dd8e18ccba11aa6563f14e524312",
+       "sha256": "023119ac20fb1c8c9930abe0bcd196989a1960388529a96fc43cebf96f07c9ff",
+       "bytes": 1073,
+       "spdx": "MIT",
+       "url": "https://raw.githubusercontent.com/xyflow/xyflow/a50bf035631cc993177a5d93745363433bba71ab/LICENSE"
+      }
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
+    }
+   },
+   {
+    "fullName": "pmndrs/zustand",
+    "verdict": "rejected",
+    "reason": "dependency-linked",
+    "facts": {
+     "revision": "e76346b36c1e29e4de747996748fda3b22cda6d9",
+     "resolvedAt": "2026-12-11T04:13:01Z",
+     "eligiblePathCount": 18,
+     "eligiblePathBytes": 61024,
+     "oversizePathCount": 0,
+     "submoduleCount": 0,
+     "symlinkCount": 0,
+     "licenceFiles": [
+      {
+       "path": "LICENSE",
+       "gitBlobSha1": "a2c2649deec2aabf248294a60a6e2e63a58f4a2b",
+       "sha256": "c1e6e266563517467b1bf874817d23e426f3149252bd7d42758cd697514b8417",
+       "bytes": 1070,
+       "spdx": "MIT",
+       "url": "https://raw.githubusercontent.com/pmndrs/zustand/e76346b36c1e29e4de747996748fda3b22cda6d9/LICENSE"
+      }
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 0,
+      "empty-file": 0,
+      "minified-name": 0
+     }
+    },
+    "linkedTo": "Molunerfinn/PicGo"
+   },
+   {
+    "fullName": "tusen-ai/naive-ui",
+    "verdict": "accepted",
+    "facts": {
+     "revision": "ce8dc4d8b8b394fbbc7d9f00c2a02c77d8124ecc",
+     "resolvedAt": "2026-12-11T04:13:03Z",
+     "eligiblePathCount": 1411,
+     "eligiblePathBytes": 3652799,
+     "oversizePathCount": 0,
+     "submoduleCount": 0,
+     "symlinkCount": 0,
+     "licenceFiles": [
+      {
+       "path": "LICENSE",
+       "gitBlobSha1": "cdebdbd1992b68c4255714bbc66229ad2193a7f9",
+       "sha256": "2c99595f1c2723ceb24fd513bb3ae2bbc90927f8e43039b940320eae2842c528",
+       "bytes": 1065,
+       "spdx": "MIT",
+       "url": "https://raw.githubusercontent.com/tusen-ai/naive-ui/ce8dc4d8b8b394fbbc7d9f00c2a02c77d8124ecc/LICENSE"
+      }
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 1,
+      "empty-file": 0,
+      "minified-name": 0
+     }
+    }
+   },
+   {
+    "fullName": "lyswhut/lx-music-mobile",
+    "verdict": "accepted",
+    "facts": {
+     "revision": "c7ea485b7c4009fb708c043b4003269ddbe1b54f",
+     "resolvedAt": "2026-12-11T04:13:06Z",
+     "eligiblePathCount": 585,
+     "eligiblePathBytes": 2061380,
+     "oversizePathCount": 0,
+     "submoduleCount": 0,
+     "symlinkCount": 0,
+     "licenceFiles": [
+      {
+       "path": "LICENSE",
+       "gitBlobSha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+       "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+       "bytes": 11357,
+       "spdx": "Apache-2.0",
+       "url": "https://raw.githubusercontent.com/lyswhut/lx-music-mobile/c7ea485b7c4009fb708c043b4003269ddbe1b54f/LICENSE"
+      }
+     ],
+     "pathRuleExclusions": {
+      "compiled-sibling": 1,
+      "empty-file": 1,
+      "minified-name": 1
+     }
     }
    }
   ],
@@ -5671,7 +6024,7 @@
     "facts": {
      "revision": "f5f43b62504d2f06f2a41746e955227aa017fec4",
      "resolvedAt": "2026-12-06T12:06:33Z",
-     "eligiblePathCount": 26,
+     "eligiblePathCount": 23,
      "eligiblePathBytes": 46317,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -5685,7 +6038,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/wistbean/learn_python3_spider/f5f43b62504d2f06f2a41746e955227aa017fec4/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 3
+     }
     }
    },
    {
@@ -5708,7 +6064,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/deezer/spleeter/6f2c8a2e283914faa544631430f65b793f1b1218/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -5732,7 +6091,10 @@
        "spdx": "CC",
        "url": "https://raw.githubusercontent.com/0xAX/linux-insides/54421385086f75081f6af353e3b46cb3896aca24/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -5741,7 +6103,7 @@
     "facts": {
      "revision": "26d926a3353b6cea05be12a2ff457d352c5bc3b2",
      "resolvedAt": "2026-12-06T12:06:38Z",
-     "eligiblePathCount": 287,
+     "eligiblePathCount": 285,
      "eligiblePathBytes": 3481962,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -5755,7 +6117,10 @@
        "spdx": "Apache-2.0",
        "url": "https://raw.githubusercontent.com/huggingface/peft/26d926a3353b6cea05be12a2ff457d352c5bc3b2/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 2
+     }
     }
    },
    {
@@ -5765,7 +6130,7 @@
     "facts": {
      "revision": "5ee893929c51c7a8a665b199bbae04ce85a662b4",
      "resolvedAt": "2026-12-06T12:06:40Z",
-     "eligiblePathCount": 74,
+     "eligiblePathCount": 65,
      "eligiblePathBytes": 512928,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -5779,7 +6144,10 @@
        "spdx": "unrecognized",
        "url": "https://raw.githubusercontent.com/mxrch/GHunt/5ee893929c51c7a8a665b199bbae04ce85a662b4/LICENSE.md"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 9
+     }
     }
    },
    {
@@ -5789,7 +6157,7 @@
     "facts": {
      "revision": "f19b3a4510c24d49a14549a41de4ad4dd32dc6c1",
      "resolvedAt": "2026-12-06T12:06:42Z",
-     "eligiblePathCount": 30,
+     "eligiblePathCount": 29,
      "eligiblePathBytes": 332128,
      "oversizePathCount": 0,
      "submoduleCount": 1,
@@ -5803,7 +6171,10 @@
        "spdx": "unrecognized",
        "url": "https://raw.githubusercontent.com/kaixindelele/ChatPaper/f19b3a4510c24d49a14549a41de4ad4dd32dc6c1/LICENSE.md"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 1
+     }
     }
    },
    {
@@ -5813,12 +6184,15 @@
     "facts": {
      "revision": "50c11a80a6e3924a7be58c89f409697e12cb4d70",
      "resolvedAt": "2026-12-06T12:06:44Z",
-     "eligiblePathCount": 33,
+     "eligiblePathCount": 30,
      "eligiblePathBytes": 123397,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
-     "licenceFiles": []
+     "licenceFiles": [],
+     "pathRuleExclusions": {
+      "empty-file": 3
+     }
     }
    },
    {
@@ -5828,7 +6202,7 @@
     "facts": {
      "revision": "9323b863218670404405e0a0b9f54d2841a7452e",
      "resolvedAt": "2026-12-06T12:06:45Z",
-     "eligiblePathCount": 8,
+     "eligiblePathCount": 7,
      "eligiblePathBytes": 21399,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -5842,7 +6216,10 @@
        "spdx": "unrecognized",
        "url": "https://raw.githubusercontent.com/satwikkansal/wtfpython/9323b863218670404405e0a0b9f54d2841a7452e/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 1
+     }
     }
    },
    {
@@ -5865,7 +6242,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/openai/whisper/86098128c0b4f24f0e2aa2994de830614b474227/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -5888,7 +6268,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/MetaCubeX/mihomo/008b91bfe8c0e2daca0ab69061efd9ea1ad71bd2/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -5902,7 +6285,7 @@
     "facts": {
      "revision": "e9594ce1c732d97440f0332fdc43170a2294dbfa",
      "resolvedAt": "2026-12-06T12:06:56Z",
-     "eligiblePathCount": 56,
+     "eligiblePathCount": 45,
      "eligiblePathBytes": 1063998,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -5916,7 +6299,10 @@
        "spdx": "Apache-2.0",
        "url": "https://raw.githubusercontent.com/state-spaces/mamba/e9594ce1c732d97440f0332fdc43170a2294dbfa/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 11
+     }
     }
    },
    {
@@ -5939,7 +6325,10 @@
        "spdx": "BSD-3-Clause",
        "url": "https://raw.githubusercontent.com/cookiecutter/cookiecutter/c88fbe921c97c58b65f1883ba90a0ab53cc91b34/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -5948,7 +6337,7 @@
     "facts": {
      "revision": "f8333fe68d088d99df334adf1153df94c632d892",
      "resolvedAt": "2026-12-06T12:07:24Z",
-     "eligiblePathCount": 225,
+     "eligiblePathCount": 222,
      "eligiblePathBytes": 2821346,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -5962,7 +6351,10 @@
        "spdx": "Apache-2.0",
        "url": "https://raw.githubusercontent.com/Evil0ctal/Douyin_TikTok_Download_API/f8333fe68d088d99df334adf1153df94c632d892/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 3
+     }
     }
    },
    {
@@ -5972,12 +6364,15 @@
     "facts": {
      "revision": "0712925f8a4b3129e6e54f8ab3580c6f996aa359",
      "resolvedAt": "2026-12-06T12:07:31Z",
-     "eligiblePathCount": 47,
+     "eligiblePathCount": 40,
      "eligiblePathBytes": 109596,
      "oversizePathCount": 0,
      "submoduleCount": 0,
      "symlinkCount": 0,
-     "licenceFiles": []
+     "licenceFiles": [],
+     "pathRuleExclusions": {
+      "empty-file": 7
+     }
     }
    },
    {
@@ -5986,7 +6381,7 @@
     "facts": {
      "revision": "cee706055392ec091d41f43a03000dfd965e1709",
      "resolvedAt": "2026-12-06T12:07:33Z",
-     "eligiblePathCount": 173,
+     "eligiblePathCount": 166,
      "eligiblePathBytes": 3862275,
      "oversizePathCount": 0,
      "submoduleCount": 3,
@@ -6000,7 +6395,10 @@
        "spdx": "BSD-3-Clause",
        "url": "https://raw.githubusercontent.com/Dao-AILab/flash-attention/cee706055392ec091d41f43a03000dfd965e1709/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 7
+     }
     }
    },
    {
@@ -6023,7 +6421,10 @@
        "spdx": "Apache-2.0",
        "url": "https://raw.githubusercontent.com/psf/requests/76dfda3dbbe33933fa68700320ad889a3b97aa6a/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6033,7 +6434,7 @@
     "facts": {
      "revision": "decc6c9d8f8e014878624452c6e8fe208726b4ec",
      "resolvedAt": "2026-12-06T12:07:36Z",
-     "eligiblePathCount": 185,
+     "eligiblePathCount": 167,
      "eligiblePathBytes": 745310,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -6047,7 +6448,10 @@
        "spdx": "unrecognized",
        "url": "https://raw.githubusercontent.com/facefusion/facefusion/decc6c9d8f8e014878624452c6e8fe208726b4ec/LICENSE.md"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 18
+     }
     }
    },
    {
@@ -6071,7 +6475,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/practical-tutorials/project-based-learning/d5481a6234a87c328beea13df74b486cdf13ac88/LICENSE.md"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6081,7 +6488,7 @@
     "facts": {
      "revision": "1ec3fe6f374fc9969973a61f819de25658595afa",
      "resolvedAt": "2026-12-06T12:07:41Z",
-     "eligiblePathCount": 479,
+     "eligiblePathCount": 478,
      "eligiblePathBytes": 2794598,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -6095,7 +6502,10 @@
        "spdx": "GPL-3.0",
        "url": "https://raw.githubusercontent.com/WZMIAOMIAO/deep-learning-for-image-processing/1ec3fe6f374fc9969973a61f819de25658595afa/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 1
+     }
     }
    },
    {
@@ -6119,7 +6529,10 @@
        "spdx": "CC",
        "url": "https://raw.githubusercontent.com/EbookFoundation/free-programming-books/1f0f0d2e34a634cf1051e72a8667ddb8c9b484ef/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6142,7 +6555,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/swisskyrepo/PayloadsAllTheThings/b3b51d7238064826a70892bbc25cd91b971b9765/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6165,7 +6581,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/pyg-team/pytorch_geometric/d1f2f8642387b6e0563d6aee227c39130746c738/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6188,7 +6607,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/lucidrains/vit-pytorch/7994aab2e25eefbeaea327e45f344159bd43b634/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6211,7 +6633,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/Delgan/loguru/ea34e9d794a8db005aec88c3179e6d0d7b700307/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6235,7 +6660,10 @@
        "spdx": "AGPL-3.0",
        "url": "https://raw.githubusercontent.com/ultralytics/yolov5/748c52df5487d634347421de50517bd199d2d3ab/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6244,7 +6672,7 @@
     "facts": {
      "revision": "30507bbe41397065728167fb09aa820f9fce8dc7",
      "resolvedAt": "2026-12-06T12:07:55Z",
-     "eligiblePathCount": 1567,
+     "eligiblePathCount": 1350,
      "eligiblePathBytes": 4522674,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -6258,7 +6686,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/TheAlgorithms/Python/30507bbe41397065728167fb09aa820f9fce8dc7/LICENSE.md"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 217
+     }
     }
    },
    {
@@ -6281,7 +6712,10 @@
        "spdx": "Apache-2.0",
        "url": "https://raw.githubusercontent.com/Zeyi-Lin/HivisionIDPhotos/5c191e2577f14755a69d9df6db415fab23aca484/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6305,7 +6739,10 @@
        "spdx": "CC",
        "url": "https://raw.githubusercontent.com/walter201230/Python/34963962565de038caec068445d402e6df7863a0/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6314,7 +6751,7 @@
     "facts": {
      "revision": "226d6eed03d4c43c765fc3da8de2c4f636b4abe6",
      "resolvedAt": "2026-12-06T12:08:01Z",
-     "eligiblePathCount": 55,
+     "eligiblePathCount": 54,
      "eligiblePathBytes": 508510,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -6328,7 +6765,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/locustio/locust/226d6eed03d4c43c765fc3da8de2c4f636b4abe6/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 1
+     }
     }
    },
    {
@@ -6352,7 +6792,10 @@
        "spdx": "MPL-2.0",
        "url": "https://raw.githubusercontent.com/ActivityWatch/activitywatch/fc1ac55e0be7a00fae3d0c93ca76ffd3434b1837/LICENSE.txt"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6375,7 +6818,10 @@
        "spdx": "BSD-3-Clause",
        "url": "https://raw.githubusercontent.com/pallets/flask/49943b5a94413a530761350f04e896f76e8d620e/LICENSE.txt"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6413,7 +6859,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/keon/algorithms/bd1d152f9ec7331c69be662831610b003b10fc7a/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 0
+     }
     }
    },
    {
@@ -6422,7 +6871,7 @@
     "facts": {
      "revision": "7a31c3f60b53c518a821c3cdf277e29ba59b379f",
      "resolvedAt": "2026-12-06T12:08:14Z",
-     "eligiblePathCount": 756,
+     "eligiblePathCount": 752,
      "eligiblePathBytes": 8926175,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -6436,7 +6885,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/joke2k/faker/7a31c3f60b53c518a821c3cdf277e29ba59b379f/LICENSE.txt"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 4
+     }
     }
    },
    {
@@ -6445,7 +6897,7 @@
     "facts": {
      "revision": "9cc0cad4c47e84e34aaec2eead099421960dcd07",
      "resolvedAt": "2026-12-06T12:08:15Z",
-     "eligiblePathCount": 41,
+     "eligiblePathCount": 40,
      "eligiblePathBytes": 79198,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -6459,7 +6911,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/jhao104/proxy_pool/9cc0cad4c47e84e34aaec2eead099421960dcd07/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 1
+     }
     }
    },
    {
@@ -6469,7 +6924,7 @@
     "facts": {
      "revision": "0f8a12e8a651062fdee9c33a894bdccd3a8513f1",
      "resolvedAt": "2026-12-06T12:08:17Z",
-     "eligiblePathCount": 40,
+     "eligiblePathCount": 37,
      "eligiblePathBytes": 359073,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -6483,7 +6938,10 @@
        "spdx": "unrecognized",
        "url": "https://raw.githubusercontent.com/fishaudio/fish-speech/0f8a12e8a651062fdee9c33a894bdccd3a8513f1/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 3
+     }
     }
    },
    {
@@ -6492,7 +6950,7 @@
     "facts": {
      "revision": "06af0000259bde1a347da368225c5962d7ffed3e",
      "resolvedAt": "2026-12-06T12:08:19Z",
-     "eligiblePathCount": 42,
+     "eligiblePathCount": 40,
      "eligiblePathBytes": 178671,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -6506,7 +6964,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/chubin/cheat.sh/06af0000259bde1a347da368225c5962d7ffed3e/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 2
+     }
     }
    },
    {
@@ -6515,7 +6976,7 @@
     "facts": {
      "revision": "b12efdf2a424cecaecb9e6a4e140c9ac046a37f1",
      "resolvedAt": "2026-12-06T12:08:20Z",
-     "eligiblePathCount": 136,
+     "eligiblePathCount": 131,
      "eligiblePathBytes": 1831784,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -6529,7 +6990,10 @@
        "spdx": "MIT",
        "url": "https://raw.githubusercontent.com/9001/copyparty/b12efdf2a424cecaecb9e6a4e140c9ac046a37f1/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 5
+     }
     }
    },
    {
@@ -6538,7 +7002,7 @@
     "facts": {
      "revision": "643d2e496b5d3ba60edac287e2fd9a04c8d08dbf",
      "resolvedAt": "2026-12-06T12:08:22Z",
-     "eligiblePathCount": 22,
+     "eligiblePathCount": 20,
      "eligiblePathBytes": 172668,
      "oversizePathCount": 0,
      "submoduleCount": 0,
@@ -6552,7 +7016,10 @@
        "spdx": "BSD-3-Clause",
        "url": "https://raw.githubusercontent.com/ungoogled-software/ungoogled-chromium/643d2e496b5d3ba60edac287e2fd9a04c8d08dbf/LICENSE"
       }
-     ]
+     ],
+     "pathRuleExclusions": {
+      "empty-file": 2
+     }
     }
    }
   ]
@@ -6589,8 +7056,8 @@
    },
    "size": {
     "githubSizeKiB": 35434,
-    "eligiblePathCount": 11,
-    "eligiblePathBytes": 21461,
+    "eligiblePathCount": 13,
+    "eligiblePathBytes": 46590,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -6598,7 +7065,7 @@
    "splitGroup": "realworld-apps",
    "split": "held-out",
    "topics": [],
-   "rationale": "Accepted at walk position 1 of the TypeScript pool: 84433 stars, primary language TypeScript, MIT verified from LICENSE; 11 eligible paths, 21461 bytes."
+   "rationale": "Accepted at walk position 1 of the TypeScript pool: 84433 stars, primary language TypeScript, MIT verified from LICENSE; 13 eligible paths, 46590 bytes."
   },
   {
    "id": "typescript-vadimdemedes-ink",
@@ -6631,8 +7098,8 @@
    },
    "size": {
     "githubSizeKiB": 2489,
-    "eligiblePathCount": 60,
-    "eligiblePathBytes": 222919,
+    "eligiblePathCount": 74,
+    "eligiblePathBytes": 327979,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -6647,7 +7114,7 @@
     "javascript",
     "react"
    ],
-   "rationale": "Accepted at walk position 3 of the TypeScript pool: 40359 stars, primary language TypeScript, MIT verified from license; 60 eligible paths, 222919 bytes; topics cli, command-line, flexbox, interactive."
+   "rationale": "Accepted at walk position 3 of the TypeScript pool: 40359 stars, primary language TypeScript, MIT verified from license; 74 eligible paths, 327979 bytes; topics cli, command-line, flexbox, interactive."
   },
   {
    "id": "typescript-mswjs-msw",
@@ -6680,8 +7147,8 @@
    },
    "size": {
     "githubSizeKiB": 14082,
-    "eligiblePathCount": 104,
-    "eligiblePathBytes": 361228,
+    "eligiblePathCount": 110,
+    "eligiblePathBytes": 387708,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -6701,7 +7168,7 @@
     "mswjs",
     "service-worker"
    ],
-   "rationale": "Accepted at walk position 4 of the TypeScript pool: 18378 stars, primary language TypeScript, MIT verified from LICENSE.md; 104 eligible paths, 361228 bytes; topics api, api-mocking, devtools, mock."
+   "rationale": "Accepted at walk position 4 of the TypeScript pool: 18378 stars, primary language TypeScript, MIT verified from LICENSE.md; 110 eligible paths, 387708 bytes; topics api, api-mocking, devtools, mock."
   },
   {
    "id": "typescript-ionic-team-ionicons",
@@ -6734,8 +7201,8 @@
    },
    "size": {
     "githubSizeKiB": 29082,
-    "eligiblePathCount": 11,
-    "eligiblePathBytes": 34793,
+    "eligiblePathCount": 15,
+    "eligiblePathBytes": 42797,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -6751,7 +7218,7 @@
     "stenciljs",
     "webcomponents"
    ],
-   "rationale": "Accepted at walk position 5 of the TypeScript pool: 18281 stars, primary language TypeScript, MIT verified from LICENSE; 11 eligible paths, 34793 bytes; topics icon-pack, icons, iconset, ionic."
+   "rationale": "Accepted at walk position 5 of the TypeScript pool: 18281 stars, primary language TypeScript, MIT verified from LICENSE; 15 eligible paths, 42797 bytes; topics icon-pack, icons, iconset, ionic."
   },
   {
    "id": "typescript-solidjs-solid",
@@ -6784,8 +7251,8 @@
    },
    "size": {
     "githubSizeKiB": 46532,
-    "eligiblePathCount": 170,
-    "eligiblePathBytes": 4272752,
+    "eligiblePathCount": 231,
+    "eligiblePathBytes": 5270918,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -6802,7 +7269,7 @@
     "reactive",
     "solid"
    ],
-   "rationale": "Accepted at walk position 7 of the TypeScript pool: 37106 stars, primary language TypeScript, MIT verified from LICENSE; 170 eligible paths, 4272752 bytes; topics declarative, fine-grained, jsx, performance."
+   "rationale": "Accepted at walk position 7 of the TypeScript pool: 37106 stars, primary language TypeScript, MIT verified from LICENSE; 231 eligible paths, 5270918 bytes; topics declarative, fine-grained, jsx, performance."
   },
   {
    "id": "typescript-vuejs-vitepress",
@@ -6835,8 +7302,8 @@
    },
    "size": {
     "githubSizeKiB": 20012,
-    "eligiblePathCount": 93,
-    "eligiblePathBytes": 458506,
+    "eligiblePathCount": 97,
+    "eligiblePathBytes": 462262,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 3
@@ -6850,7 +7317,7 @@
     "vite",
     "vue"
    ],
-   "rationale": "Accepted at walk position 10 of the TypeScript pool: 18552 stars, primary language TypeScript, MIT verified from LICENSE; 93 eligible paths, 458506 bytes; topics docs-generator, markdown, ssg, vite."
+   "rationale": "Accepted at walk position 10 of the TypeScript pool: 18552 stars, primary language TypeScript, MIT verified from LICENSE; 97 eligible paths, 462262 bytes; topics docs-generator, markdown, ssg, vite."
   },
   {
    "id": "typescript-tailwindlabs-headlessui",
@@ -6883,8 +7350,8 @@
    },
    "size": {
     "githubSizeKiB": 7103,
-    "eligiblePathCount": 164,
-    "eligiblePathBytes": 648121,
+    "eligiblePathCount": 322,
+    "eligiblePathBytes": 1268823,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -6901,7 +7368,7 @@
     "tailwindcss",
     "vue"
    ],
-   "rationale": "Accepted at walk position 11 of the TypeScript pool: 28849 stars, primary language TypeScript, MIT verified from LICENSE; 164 eligible paths, 648121 bytes; topics a11y, accessibility, components, headless-ui."
+   "rationale": "Accepted at walk position 11 of the TypeScript pool: 28849 stars, primary language TypeScript, MIT verified from LICENSE; 322 eligible paths, 1268823 bytes; topics a11y, accessibility, components, headless-ui."
   },
   {
    "id": "typescript-fullcalendar-fullcalendar",
@@ -6934,8 +7401,8 @@
    },
    "size": {
     "githubSizeKiB": 31044,
-    "eligiblePathCount": 644,
-    "eligiblePathBytes": 1857519,
+    "eligiblePathCount": 718,
+    "eligiblePathBytes": 2392241,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -6947,7 +7414,7 @@
     "event",
     "full-sized"
    ],
-   "rationale": "Accepted at walk position 13 of the TypeScript pool: 20822 stars, primary language TypeScript, MIT verified from LICENSE.md; 644 eligible paths, 1857519 bytes; topics calendar, event, full-sized."
+   "rationale": "Accepted at walk position 13 of the TypeScript pool: 20822 stars, primary language TypeScript, MIT verified from LICENSE.md; 718 eligible paths, 2392241 bytes; topics calendar, event, full-sized."
   },
   {
    "id": "typescript-bvaughn-react-virtualized",
@@ -6980,8 +7447,8 @@
    },
    "size": {
     "githubSizeKiB": 49552,
-    "eligiblePathCount": 72,
-    "eligiblePathBytes": 224062,
+    "eligiblePathCount": 153,
+    "eligiblePathBytes": 587905,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -6999,7 +7466,7 @@
     "virtualization",
     "windowing"
    ],
-   "rationale": "Accepted at walk position 14 of the TypeScript pool: 27067 stars, primary language TypeScript, MIT verified from LICENSE; 72 eligible paths, 224062 bytes; topics grid, list, listview, performance."
+   "rationale": "Accepted at walk position 14 of the TypeScript pool: 27067 stars, primary language TypeScript, MIT verified from LICENSE; 153 eligible paths, 587905 bytes; topics grid, list, listview, performance."
   },
   {
    "id": "typescript-oldj-switchhosts",
@@ -7032,8 +7499,8 @@
    },
    "size": {
     "githubSizeKiB": 36116,
-    "eligiblePathCount": 58,
-    "eligiblePathBytes": 473403,
+    "eligiblePathCount": 116,
+    "eligiblePathBytes": 826730,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -7048,7 +7515,7 @@
     "switch-hosts",
     "switchhosts"
    ],
-   "rationale": "Accepted at walk position 16 of the TypeScript pool: 27510 stars, primary language TypeScript, Apache-2.0 verified from LICENSE; 58 eligible paths, 473403 bytes; topics electron, hosts, hostseditor, hostsfile."
+   "rationale": "Accepted at walk position 16 of the TypeScript pool: 27510 stars, primary language TypeScript, Apache-2.0 verified from LICENSE; 116 eligible paths, 826730 bytes; topics electron, hosts, hostseditor, hostsfile."
   },
   {
    "id": "typescript-socketio-socket.io",
@@ -7081,8 +7548,8 @@
    },
    "size": {
     "githubSizeKiB": 34144,
-    "eligiblePathCount": 78,
-    "eligiblePathBytes": 513561,
+    "eligiblePathCount": 102,
+    "eligiblePathBytes": 735619,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -7095,57 +7562,7 @@
     "socket-io",
     "websocket"
    ],
-   "rationale": "Accepted at walk position 17 of the TypeScript pool: 63274 stars, primary language TypeScript, MIT verified from LICENSE; 78 eligible paths, 513561 bytes; topics nodejs, socket-io, websocket."
-  },
-  {
-   "id": "typescript-alan2207-bulletproof-react",
-   "status": "proposed, not acquired",
-   "language": "TypeScript",
-   "fullName": "alan2207/bulletproof-react",
-   "owner": "alan2207",
-   "url": "https://github.com/alan2207/bulletproof-react",
-   "defaultBranch": "master",
-   "revision": "9506629ed003a561c6627735480cce4994244bb4",
-   "revisionResolvedAt": "2026-12-06T12:05:54Z",
-   "licence": {
-    "files": [
-     {
-      "path": "LICENSE",
-      "gitBlobSha1": "29d25a31f2429d0fc201408722bd6869026d50da",
-      "sha256": "5e8e5036383ac3d764a03e785cc7127ee8c10718edf61a6ff0ca28854d66f370",
-      "bytes": 1071,
-      "spdx": "MIT",
-      "url": "https://raw.githubusercontent.com/alan2207/bulletproof-react/9506629ed003a561c6627735480cce4994244bb4/LICENSE"
-     }
-    ],
-    "expression": "MIT",
-    "verifiedFrom": "root licence files at the pinned revision",
-    "classifier": "m3-licence-classifier-v1"
-   },
-   "redistribution": {
-    "permittedByLicence": "permitted-with-notice",
-    "projectRedistributesSource": false
-   },
-   "size": {
-    "githubSizeKiB": 2249,
-    "eligiblePathCount": 150,
-    "eligiblePathBytes": 143933,
-    "oversizePathCount": 0,
-    "submoduleCount": 0,
-    "symlinkCount": 0
-   },
-   "splitGroup": "alan2207",
-   "split": "tuning",
-   "topics": [
-    "react",
-    "react-applications",
-    "react-architecture-patterns",
-    "react-best-practice",
-    "react-guidelines",
-    "react-project-structure",
-    "react-typescript"
-   ],
-   "rationale": "Accepted at walk position 18 of the TypeScript pool: 36098 stars, primary language TypeScript, MIT verified from LICENSE; 150 eligible paths, 143933 bytes; topics react, react-applications, react-architecture-patterns, react-best-practice."
+   "rationale": "Accepted at walk position 17 of the TypeScript pool: 63274 stars, primary language TypeScript, MIT verified from LICENSE; 102 eligible paths, 735619 bytes; topics nodejs, socket-io, websocket."
   },
   {
    "id": "typescript-radix-ui-primitives",
@@ -7178,8 +7595,8 @@
    },
    "size": {
     "githubSizeKiB": 24222,
-    "eligiblePathCount": 117,
-    "eligiblePathBytes": 73390,
+    "eligiblePathCount": 275,
+    "eligiblePathBytes": 1734205,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -7197,54 +7614,7 @@
     "ui-components",
     "ui-kit"
    ],
-   "rationale": "Accepted at walk position 21 of the TypeScript pool: 19809 stars, primary language TypeScript, MIT verified from LICENSE; 117 eligible paths, 73390 bytes; topics accessibility, colors, component-library, design-systems."
-  },
-  {
-   "id": "typescript-conventional-changelog-commitlint",
-   "status": "proposed, not acquired",
-   "language": "TypeScript",
-   "fullName": "conventional-changelog/commitlint",
-   "owner": "conventional-changelog",
-   "url": "https://github.com/conventional-changelog/commitlint",
-   "defaultBranch": "master",
-   "revision": "5ed9a2bcbd94f456b8c24147480981d5b768a00b",
-   "revisionResolvedAt": "2026-12-06T12:06:01Z",
-   "licence": {
-    "files": [
-     {
-      "path": "license.md",
-      "gitBlobSha1": "9f7de65293f5ea41a897cc1aefd9185ad85fecda",
-      "sha256": "98e11c1eb758c34d5176d8b4ccc78f452431e86cec1a0198b916c16bd7d75aee",
-      "bytes": 1087,
-      "spdx": "MIT",
-      "url": "https://raw.githubusercontent.com/conventional-changelog/commitlint/5ed9a2bcbd94f456b8c24147480981d5b768a00b/license.md"
-     }
-    ],
-    "expression": "MIT",
-    "verifiedFrom": "root licence files at the pinned revision",
-    "classifier": "m3-licence-classifier-v1"
-   },
-   "redistribution": {
-    "permittedByLicence": "permitted-with-notice",
-    "projectRedistributesSource": false
-   },
-   "size": {
-    "githubSizeKiB": 23537,
-    "eligiblePathCount": 118,
-    "eligiblePathBytes": 177264,
-    "oversizePathCount": 0,
-    "submoduleCount": 0,
-    "symlinkCount": 0
-   },
-   "splitGroup": "conventional-changelog",
-   "split": "tuning",
-   "topics": [
-    "commit",
-    "conventions",
-    "git",
-    "lint"
-   ],
-   "rationale": "Accepted at walk position 22 of the TypeScript pool: 18860 stars, primary language TypeScript, MIT verified from license.md; 118 eligible paths, 177264 bytes; topics commit, conventions, git, lint."
+   "rationale": "Accepted at walk position 21 of the TypeScript pool: 19809 stars, primary language TypeScript, MIT verified from LICENSE; 275 eligible paths, 1734205 bytes; topics accessibility, colors, component-library, design-systems."
   },
   {
    "id": "typescript-jedwatson-react-select",
@@ -7277,8 +7647,8 @@
    },
    "size": {
     "githubSizeKiB": 19377,
-    "eligiblePathCount": 58,
-    "eligiblePathBytes": 100489,
+    "eligiblePathCount": 180,
+    "eligiblePathBytes": 497343,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -7286,7 +7656,63 @@
    "splitGroup": "jedwatson",
    "split": "tuning",
    "topics": [],
-   "rationale": "Accepted at walk position 23 of the TypeScript pool: 28004 stars, primary language TypeScript, MIT verified from LICENSE; 58 eligible paths, 100489 bytes."
+   "rationale": "Accepted at walk position 23 of the TypeScript pool: 28004 stars, primary language TypeScript, MIT verified from LICENSE; 180 eligible paths, 497343 bytes."
+  },
+  {
+   "id": "typescript-catppuccin-catppuccin",
+   "status": "proposed, not acquired",
+   "language": "TypeScript",
+   "fullName": "catppuccin/catppuccin",
+   "owner": "catppuccin",
+   "url": "https://github.com/catppuccin/catppuccin",
+   "defaultBranch": "main",
+   "revision": "d09787dd98ca6fba08af5ef2ae94a7e09f17daca",
+   "revisionResolvedAt": "2026-12-06T12:06:05Z",
+   "licence": {
+    "files": [
+     {
+      "path": "LICENSE",
+      "gitBlobSha1": "006383b861d7a9b11ebbaf84ec679b0e3c189bac",
+      "sha256": "814096d2c34cc216c624738a49356f32b7237733b4f7edb0685f4e50ef5074ba",
+      "bytes": 1067,
+      "spdx": "MIT",
+      "url": "https://raw.githubusercontent.com/catppuccin/catppuccin/d09787dd98ca6fba08af5ef2ae94a7e09f17daca/LICENSE"
+     }
+    ],
+    "expression": "MIT",
+    "verifiedFrom": "root licence files at the pinned revision",
+    "classifier": "m3-licence-classifier-v1"
+   },
+   "redistribution": {
+    "permittedByLicence": "permitted-with-notice",
+    "projectRedistributesSource": false
+   },
+   "size": {
+    "githubSizeKiB": 12089,
+    "eligiblePathCount": 10,
+    "eligiblePathBytes": 15714,
+    "oversizePathCount": 0,
+    "submoduleCount": 0,
+    "symlinkCount": 0
+   },
+   "splitGroup": "catppuccin",
+   "split": "tuning",
+   "topics": [
+    "catppuccin",
+    "color-palette",
+    "color-scheme",
+    "customization",
+    "dark-theme",
+    "eye-candy",
+    "fancy",
+    "hacktoberfest",
+    "meta",
+    "pastel",
+    "soothing-dark-theme",
+    "soothing-pastel-theme",
+    "theme"
+   ],
+   "rationale": "Accepted at walk position 24 of the TypeScript pool: 19992 stars, primary language TypeScript, MIT verified from LICENSE; 10 eligible paths, 15714 bytes; topics catppuccin, color-palette, color-scheme, customization."
   },
   {
    "id": "typescript-molunerfinn-picgo",
@@ -7319,8 +7745,8 @@
    },
    "size": {
     "githubSizeKiB": 7592,
-    "eligiblePathCount": 184,
-    "eligiblePathBytes": 553245,
+    "eligiblePathCount": 346,
+    "eligiblePathBytes": 1259909,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -7347,7 +7773,7 @@
     "vue",
     "weibo"
    ],
-   "rationale": "Accepted at walk position 25 of the TypeScript pool: 27542 stars, primary language TypeScript, MIT verified from LICENSE; 184 eligible paths, 553245 bytes; topics aliyun-oss, cloudflare-r2, dsh-plugin, electron."
+   "rationale": "Accepted at walk position 25 of the TypeScript pool: 27542 stars, primary language TypeScript, MIT verified from LICENSE; 346 eligible paths, 1259909 bytes; topics aliyun-oss, cloudflare-r2, dsh-plugin, electron."
   },
   {
    "id": "typescript-rrweb-io-rrweb",
@@ -7380,8 +7806,8 @@
    },
    "size": {
     "githubSizeKiB": 14981,
-    "eligiblePathCount": 115,
-    "eligiblePathBytes": 639033,
+    "eligiblePathCount": 140,
+    "eligiblePathBytes": 848968,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -7395,7 +7821,7 @@
     "recorder",
     "session-replay"
    ],
-   "rationale": "Accepted at walk position 26 of the TypeScript pool: 20529 stars, primary language TypeScript, MIT verified from LICENSE; 115 eligible paths, 639033 bytes; topics fullstory, hotjar, logrocket, recorder."
+   "rationale": "Accepted at walk position 26 of the TypeScript pool: 20529 stars, primary language TypeScript, MIT verified from LICENSE; 140 eligible paths, 848968 bytes; topics fullstory, hotjar, logrocket, recorder."
   },
   {
    "id": "typescript-codex-team-editor.js",
@@ -7428,8 +7854,8 @@
    },
    "size": {
     "githubSizeKiB": 21213,
-    "eligiblePathCount": 127,
-    "eligiblePathBytes": 562335,
+    "eligiblePathCount": 129,
+    "eligiblePathBytes": 565644,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -7446,7 +7872,7 @@
     "ui",
     "wysiwyg"
    ],
-   "rationale": "Accepted at walk position 27 of the TypeScript pool: 32012 stars, primary language TypeScript, Apache-2.0 verified from LICENSE; 127 eligible paths, 562335 bytes; topics codex-editor, editor, json, redactor."
+   "rationale": "Accepted at walk position 27 of the TypeScript pool: 32012 stars, primary language TypeScript, Apache-2.0 verified from LICENSE; 129 eligible paths, 565644 bytes; topics codex-editor, editor, json, redactor."
   },
   {
    "id": "typescript-airbnb-visx",
@@ -7479,8 +7905,8 @@
    },
    "size": {
     "githubSizeKiB": 16763,
-    "eligiblePathCount": 373,
-    "eligiblePathBytes": 879066,
+    "eligiblePathCount": 886,
+    "eligiblePathBytes": 1997396,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -7497,118 +7923,7 @@
     "visx",
     "vx"
    ],
-   "rationale": "Accepted at walk position 28 of the TypeScript pool: 21132 stars, primary language TypeScript, MIT verified from LICENSE; 373 eligible paths, 879066 bytes; topics chart, d3, data-visualization, react."
-  },
-  {
-   "id": "typescript-vueuse-vueuse",
-   "status": "proposed, not acquired",
-   "language": "TypeScript",
-   "fullName": "vueuse/vueuse",
-   "owner": "vueuse",
-   "url": "https://github.com/vueuse/vueuse",
-   "defaultBranch": "main",
-   "revision": "6680e578f1499c2071dcbf2c8e94dd0aa235745c",
-   "revisionResolvedAt": "2026-12-06T12:06:14Z",
-   "licence": {
-    "files": [
-     {
-      "path": "LICENSE",
-      "gitBlobSha1": "13d3a23932bd3e8642516971bdea077338800756",
-      "sha256": "0f844b1160603552a01662ac2999c14e5fb4df487e65619b9ed4406e43eb3c0b",
-      "bytes": 1101,
-      "spdx": "MIT",
-      "url": "https://raw.githubusercontent.com/vueuse/vueuse/6680e578f1499c2071dcbf2c8e94dd0aa235745c/LICENSE"
-     }
-    ],
-    "expression": "MIT",
-    "verifiedFrom": "root licence files at the pinned revision",
-    "classifier": "m3-licence-classifier-v1"
-   },
-   "redistribution": {
-    "permittedByLicence": "permitted-with-notice",
-    "projectRedistributesSource": false
-   },
-   "size": {
-    "githubSizeKiB": 17414,
-    "eligiblePathCount": 406,
-    "eligiblePathBytes": 864687,
-    "oversizePathCount": 0,
-    "submoduleCount": 0,
-    "symlinkCount": 0
-   },
-   "splitGroup": "vueuse",
-   "split": "held-out",
-   "topics": [
-    "composable",
-    "utility-library",
-    "vue",
-    "vue3",
-    "vueuse"
-   ],
-   "rationale": "Accepted at walk position 29 of the TypeScript pool: 22401 stars, primary language TypeScript, MIT verified from LICENSE; 406 eligible paths, 864687 bytes; topics composable, utility-library, vue, vue3."
-  },
-  {
-   "id": "typescript-fastapi-full-stack-fastapi-template",
-   "status": "proposed, not acquired",
-   "language": "TypeScript",
-   "fullName": "fastapi/full-stack-fastapi-template",
-   "owner": "fastapi",
-   "url": "https://github.com/fastapi/full-stack-fastapi-template",
-   "defaultBranch": "master",
-   "revision": "a79cf1cd4c4b3884b24a9361844726736ae423fb",
-   "revisionResolvedAt": "2026-12-06T12:06:16Z",
-   "licence": {
-    "files": [
-     {
-      "path": "LICENSE",
-      "gitBlobSha1": "f11987b50cfa15ae4f99d4c559137458c87d7a69",
-      "sha256": "0bd4e76cdd06ab24cce2de5e74f490920897f90a22ad35e8403ed006d4560f48",
-      "bytes": 1076,
-      "spdx": "MIT",
-      "url": "https://raw.githubusercontent.com/fastapi/full-stack-fastapi-template/a79cf1cd4c4b3884b24a9361844726736ae423fb/LICENSE"
-     }
-    ],
-    "expression": "MIT",
-    "verifiedFrom": "root licence files at the pinned revision",
-    "classifier": "m3-licence-classifier-v1"
-   },
-   "redistribution": {
-    "permittedByLicence": "permitted-with-notice",
-    "projectRedistributesSource": false
-   },
-   "size": {
-    "githubSizeKiB": 7494,
-    "eligiblePathCount": 26,
-    "eligiblePathBytes": 95992,
-    "oversizePathCount": 0,
-    "submoduleCount": 0,
-    "symlinkCount": 4
-   },
-   "splitGroup": "fastapi",
-   "split": "held-out",
-   "topics": [
-    "docker",
-    "docker-compose",
-    "fastapi",
-    "fastapi-cloud",
-    "full-stack",
-    "github-actions",
-    "jwt",
-    "openapi",
-    "playwright",
-    "postgresql",
-    "pytest",
-    "python",
-    "react",
-    "shadcn-ui",
-    "sqlmodel",
-    "tailwindcss",
-    "tanstack-query",
-    "tanstack-router",
-    "typescript",
-    "vite"
-   ],
-   "rationale": "Accepted at walk position 30 of the TypeScript pool: 46429 stars, primary language TypeScript, MIT verified from LICENSE; 26 eligible paths, 95992 bytes; topics docker, docker-compose, fastapi, fastapi-cloud."
+   "rationale": "Accepted at walk position 28 of the TypeScript pool: 21132 stars, primary language TypeScript, MIT verified from LICENSE; 886 eligible paths, 1997396 bytes; topics chart, d3, data-visualization, react."
   },
   {
    "id": "typescript-adonisjs-core",
@@ -7641,8 +7956,8 @@
    },
    "size": {
     "githubSizeKiB": 7032,
-    "eligiblePathCount": 136,
-    "eligiblePathBytes": 335715,
+    "eligiblePathCount": 137,
+    "eligiblePathBytes": 335822,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -7659,7 +7974,7 @@
     "typescript-framework",
     "web-framework"
    ],
-   "rationale": "Accepted at walk position 32 of the TypeScript pool: 19200 stars, primary language TypeScript, MIT verified from LICENSE.md; 136 eligible paths, 335715 bytes; topics core, framework, mvc-framework, nodejs."
+   "rationale": "Accepted at walk position 32 of the TypeScript pool: 19200 stars, primary language TypeScript, MIT verified from LICENSE.md; 137 eligible paths, 335822 bytes; topics core, framework, mvc-framework, nodejs."
   },
   {
    "id": "typescript-typeorm-typeorm",
@@ -7692,8 +8007,8 @@
    },
    "size": {
     "githubSizeKiB": 42564,
-    "eligiblePathCount": 570,
-    "eligiblePathBytes": 4613548,
+    "eligiblePathCount": 583,
+    "eligiblePathBytes": 4658323,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -7716,7 +8031,7 @@
     "typeorm",
     "typescript"
    ],
-   "rationale": "Accepted at walk position 34 of the TypeScript pool: 36686 stars, primary language TypeScript, MIT verified from LICENSE; 570 eligible paths, 4613548 bytes; topics active-record, cockroachdb, data-mapper, database."
+   "rationale": "Accepted at walk position 34 of the TypeScript pool: 36686 stars, primary language TypeScript, MIT verified from LICENSE; 583 eligible paths, 4658323 bytes; topics active-record, cockroachdb, data-mapper, database."
   },
   {
    "id": "typescript-react-bootstrap-react-bootstrap",
@@ -7749,8 +8064,8 @@
    },
    "size": {
     "githubSizeKiB": 34118,
-    "eligiblePathCount": 28,
-    "eligiblePathBytes": 32435,
+    "eligiblePathCount": 185,
+    "eligiblePathBytes": 369287,
     "oversizePathCount": 0,
     "submoduleCount": 0,
     "symlinkCount": 0
@@ -7765,7 +8080,157 @@
     "react-components",
     "typescript"
    ],
-   "rationale": "Accepted at walk position 35 of the TypeScript pool: 22611 stars, primary language TypeScript, MIT verified from LICENSE; 28 eligible paths, 32435 bytes; topics bootstrap, react, react-components."
+   "rationale": "Accepted at walk position 35 of the TypeScript pool: 22611 stars, primary language TypeScript, MIT verified from LICENSE; 185 eligible paths, 369287 bytes; topics bootstrap, react, react-components."
+  },
+  {
+   "id": "typescript-xyflow-xyflow",
+   "status": "proposed, not acquired",
+   "language": "TypeScript",
+   "fullName": "xyflow/xyflow",
+   "owner": "xyflow",
+   "url": "https://github.com/xyflow/xyflow",
+   "defaultBranch": "main",
+   "revision": "a50bf035631cc993177a5d93745363433bba71ab",
+   "revisionResolvedAt": "2026-12-11T04:12:54Z",
+   "licence": {
+    "files": [
+     {
+      "path": "LICENSE",
+      "gitBlobSha1": "072ff46d7c23dd8e18ccba11aa6563f14e524312",
+      "sha256": "023119ac20fb1c8c9930abe0bcd196989a1960388529a96fc43cebf96f07c9ff",
+      "bytes": 1073,
+      "spdx": "MIT",
+      "url": "https://raw.githubusercontent.com/xyflow/xyflow/a50bf035631cc993177a5d93745363433bba71ab/LICENSE"
+     }
+    ],
+    "expression": "MIT",
+    "verifiedFrom": "root licence files at the pinned revision",
+    "classifier": "m3-licence-classifier-v1"
+   },
+   "redistribution": {
+    "permittedByLicence": "permitted-with-notice",
+    "projectRedistributesSource": false
+   },
+   "size": {
+    "githubSizeKiB": 47902,
+    "eligiblePathCount": 374,
+    "eligiblePathBytes": 1084621,
+    "oversizePathCount": 0,
+    "submoduleCount": 0,
+    "symlinkCount": 0
+   },
+   "splitGroup": "xyflow",
+   "split": "held-out",
+   "topics": [
+    "flowchart",
+    "graph",
+    "javascript",
+    "node-based-ui",
+    "react",
+    "react-flow",
+    "svelte",
+    "svelte-flow",
+    "typescript",
+    "typescript-library",
+    "vue",
+    "vue-flow",
+    "workflow"
+   ],
+   "rationale": "Accepted at walk position 37 of the TypeScript pool: 39300 stars, primary language TypeScript, MIT verified from LICENSE; 374 eligible paths, 1084621 bytes; topics flowchart, graph, node-based-ui, react."
+  },
+  {
+   "id": "typescript-tusen-ai-naive-ui",
+   "status": "proposed, not acquired",
+   "language": "TypeScript",
+   "fullName": "tusen-ai/naive-ui",
+   "owner": "tusen-ai",
+   "url": "https://github.com/tusen-ai/naive-ui",
+   "defaultBranch": "main",
+   "revision": "ce8dc4d8b8b394fbbc7d9f00c2a02c77d8124ecc",
+   "revisionResolvedAt": "2026-12-11T04:13:03Z",
+   "licence": {
+    "files": [
+     {
+      "path": "LICENSE",
+      "gitBlobSha1": "cdebdbd1992b68c4255714bbc66229ad2193a7f9",
+      "sha256": "2c99595f1c2723ceb24fd513bb3ae2bbc90927f8e43039b940320eae2842c528",
+      "bytes": 1065,
+      "spdx": "MIT",
+      "url": "https://raw.githubusercontent.com/tusen-ai/naive-ui/ce8dc4d8b8b394fbbc7d9f00c2a02c77d8124ecc/LICENSE"
+     }
+    ],
+    "expression": "MIT",
+    "verifiedFrom": "root licence files at the pinned revision",
+    "classifier": "m3-licence-classifier-v1"
+   },
+   "redistribution": {
+    "permittedByLicence": "permitted-with-notice",
+    "projectRedistributesSource": false
+   },
+   "size": {
+    "githubSizeKiB": 28430,
+    "eligiblePathCount": 1411,
+    "eligiblePathBytes": 3652799,
+    "oversizePathCount": 0,
+    "submoduleCount": 0,
+    "symlinkCount": 0
+   },
+   "splitGroup": "tusen-ai",
+   "split": "tuning",
+   "topics": [
+    "component-library",
+    "ui-components",
+    "vue",
+    "vue-typescript",
+    "vue3-components"
+   ],
+   "rationale": "Accepted at walk position 39 of the TypeScript pool: 18632 stars, primary language TypeScript, MIT verified from LICENSE; 1411 eligible paths, 3652799 bytes; topics component-library, ui-components, vue, vue-typescript."
+  },
+  {
+   "id": "typescript-lyswhut-lx-music-mobile",
+   "status": "proposed, not acquired",
+   "language": "TypeScript",
+   "fullName": "lyswhut/lx-music-mobile",
+   "owner": "lyswhut",
+   "url": "https://github.com/lyswhut/lx-music-mobile",
+   "defaultBranch": "master",
+   "revision": "c7ea485b7c4009fb708c043b4003269ddbe1b54f",
+   "revisionResolvedAt": "2026-12-11T04:13:06Z",
+   "licence": {
+    "files": [
+     {
+      "path": "LICENSE",
+      "gitBlobSha1": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "bytes": 11357,
+      "spdx": "Apache-2.0",
+      "url": "https://raw.githubusercontent.com/lyswhut/lx-music-mobile/c7ea485b7c4009fb708c043b4003269ddbe1b54f/LICENSE"
+     }
+    ],
+    "expression": "Apache-2.0",
+    "verifiedFrom": "root licence files at the pinned revision",
+    "classifier": "m3-licence-classifier-v1"
+   },
+   "redistribution": {
+    "permittedByLicence": "permitted-with-notice",
+    "projectRedistributesSource": false
+   },
+   "size": {
+    "githubSizeKiB": 12017,
+    "eligiblePathCount": 585,
+    "eligiblePathBytes": 2061380,
+    "oversizePathCount": 0,
+    "submoduleCount": 0,
+    "symlinkCount": 0
+   },
+   "splitGroup": "lyswhut",
+   "split": "held-out",
+   "topics": [
+    "javascript",
+    "music-player",
+    "react-native-app"
+   ],
+   "rationale": "Accepted at walk position 40 of the TypeScript pool: 19887 stars, primary language TypeScript, Apache-2.0 verified from LICENSE; 585 eligible paths, 2061380 bytes; topics music-player, react-native-app."
   },
   {
    "id": "python-wistbean-learn-python3-spider",
@@ -7798,7 +8263,7 @@
    },
    "size": {
     "githubSizeKiB": 23015,
-    "eligiblePathCount": 26,
+    "eligiblePathCount": 23,
     "eligiblePathBytes": 46317,
     "oversizePathCount": 0,
     "submoduleCount": 0,
@@ -7811,7 +8276,7 @@
     "python-spider",
     "python3"
    ],
-   "rationale": "Accepted at walk position 2 of the Python pool: 22337 stars, primary language Python, MIT verified from LICENSE; 26 eligible paths, 46317 bytes; topics python-script, python-spider."
+   "rationale": "Accepted at walk position 2 of the Python pool: 22337 stars, primary language Python, MIT verified from LICENSE; 23 eligible paths, 46317 bytes; topics python-script, python-spider."
   },
   {
    "id": "python-deezer-spleeter",
@@ -7897,7 +8362,7 @@
    },
    "size": {
     "githubSizeKiB": 34537,
-    "eligiblePathCount": 287,
+    "eligiblePathCount": 285,
     "eligiblePathBytes": 3481962,
     "oversizePathCount": 0,
     "submoduleCount": 0,
@@ -7917,7 +8382,7 @@
     "pytorch",
     "transformers"
    ],
-   "rationale": "Accepted at walk position 5 of the Python pool: 21952 stars, primary language Python, Apache-2.0 verified from LICENSE; 287 eligible paths, 3481962 bytes; topics adapter, diffusion, fine-tuning, llm."
+   "rationale": "Accepted at walk position 5 of the Python pool: 21952 stars, primary language Python, Apache-2.0 verified from LICENSE; 285 eligible paths, 3481962 bytes; topics adapter, diffusion, fine-tuning, llm."
   },
   {
    "id": "python-openai-whisper",
@@ -8039,7 +8504,7 @@
    },
    "size": {
     "githubSizeKiB": 2139,
-    "eligiblePathCount": 56,
+    "eligiblePathCount": 45,
     "eligiblePathBytes": 1063998,
     "oversizePathCount": 0,
     "submoduleCount": 0,
@@ -8048,7 +8513,7 @@
    "splitGroup": "state-spaces",
    "split": "tuning",
    "topics": [],
-   "rationale": "Accepted at walk position 13 of the Python pool: 19037 stars, primary language Python, Apache-2.0 verified from LICENSE; 56 eligible paths, 1063998 bytes."
+   "rationale": "Accepted at walk position 13 of the Python pool: 19037 stars, primary language Python, Apache-2.0 verified from LICENSE; 45 eligible paths, 1063998 bytes."
   },
   {
    "id": "python-cookiecutter-cookiecutter",
@@ -8126,7 +8591,7 @@
    },
    "size": {
     "githubSizeKiB": 25386,
-    "eligiblePathCount": 225,
+    "eligiblePathCount": 222,
     "eligiblePathBytes": 2821346,
     "oversizePathCount": 0,
     "submoduleCount": 0,
@@ -8155,7 +8620,7 @@
     "video-downloader",
     "web-scraping"
    ],
-   "rationale": "Accepted at walk position 15 of the Python pool: 21768 stars, primary language Python, Apache-2.0 verified from LICENSE; 225 eligible paths, 2821346 bytes; topics crawler, data-collection, douyin, douyin-api."
+   "rationale": "Accepted at walk position 15 of the Python pool: 21768 stars, primary language Python, Apache-2.0 verified from LICENSE; 222 eligible paths, 2821346 bytes; topics crawler, data-collection, douyin, douyin-api."
   },
   {
    "id": "python-dao-ailab-flash-attention",
@@ -8188,7 +8653,7 @@
    },
    "size": {
     "githubSizeKiB": 24986,
-    "eligiblePathCount": 173,
+    "eligiblePathCount": 166,
     "eligiblePathBytes": 3862275,
     "oversizePathCount": 0,
     "submoduleCount": 3,
@@ -8197,7 +8662,7 @@
    "splitGroup": "dao-ailab",
    "split": "held-out",
    "topics": [],
-   "rationale": "Accepted at walk position 17 of the Python pool: 25386 stars, primary language Python, BSD-3-Clause verified from LICENSE; 173 eligible paths, 3862275 bytes."
+   "rationale": "Accepted at walk position 17 of the Python pool: 25386 stars, primary language Python, BSD-3-Clause verified from LICENSE; 166 eligible paths, 3862275 bytes."
   },
   {
    "id": "python-psf-requests",
@@ -8484,7 +8949,7 @@
    },
    "size": {
     "githubSizeKiB": 18385,
-    "eligiblePathCount": 1567,
+    "eligiblePathCount": 1350,
     "eligiblePathBytes": 4522674,
     "oversizePathCount": 0,
     "submoduleCount": 0,
@@ -8508,7 +8973,7 @@
     "sorting-algorithms",
     "sorts"
    ],
-   "rationale": "Accepted at walk position 28 of the Python pool: 226669 stars, primary language Python, MIT verified from LICENSE.md; 1567 eligible paths, 4522674 bytes; topics algorithm, algorithm-competitions, algorithms-implemented, algos."
+   "rationale": "Accepted at walk position 28 of the Python pool: 226669 stars, primary language Python, MIT verified from LICENSE.md; 1350 eligible paths, 4522674 bytes; topics algorithm, algorithm-competitions, algorithms-implemented, algos."
   },
   {
    "id": "python-zeyi-lin-hivisionidphotos",
@@ -8596,7 +9061,7 @@
    },
    "size": {
     "githubSizeKiB": 40588,
-    "eligiblePathCount": 55,
+    "eligiblePathCount": 54,
     "eligiblePathBytes": 508510,
     "oversizePathCount": 0,
     "submoduleCount": 0,
@@ -8617,7 +9082,7 @@
     "python",
     "socketio"
    ],
-   "rationale": "Accepted at walk position 31 of the Python pool: 28325 stars, primary language Python, MIT verified from LICENSE; 55 eligible paths, 508510 bytes; topics benchmarking, http, load-generator, load-test."
+   "rationale": "Accepted at walk position 31 of the Python pool: 28325 stars, primary language Python, MIT verified from LICENSE; 54 eligible paths, 508510 bytes; topics benchmarking, http, load-generator, load-test."
   },
   {
    "id": "python-pallets-flask",
@@ -8752,7 +9217,7 @@
    },
    "size": {
     "githubSizeKiB": 12339,
-    "eligiblePathCount": 756,
+    "eligiblePathCount": 752,
     "eligiblePathBytes": 8926175,
     "oversizePathCount": 0,
     "submoduleCount": 0,
@@ -8771,7 +9236,7 @@
     "test-data-generator",
     "testing"
    ],
-   "rationale": "Accepted at walk position 38 of the Python pool: 19528 stars, primary language Python, MIT verified from LICENSE.txt; 756 eligible paths, 8926175 bytes; topics dataset, fake, fake-data, faker."
+   "rationale": "Accepted at walk position 38 of the Python pool: 19528 stars, primary language Python, MIT verified from LICENSE.txt; 752 eligible paths, 8926175 bytes; topics dataset, fake, fake-data, faker."
   },
   {
    "id": "python-jhao104-proxy-pool",
@@ -8804,7 +9269,7 @@
    },
    "size": {
     "githubSizeKiB": 1322,
-    "eligiblePathCount": 41,
+    "eligiblePathCount": 40,
     "eligiblePathBytes": 79198,
     "oversizePathCount": 0,
     "submoduleCount": 0,
@@ -8819,7 +9284,7 @@
     "redis",
     "spider"
    ],
-   "rationale": "Accepted at walk position 39 of the Python pool: 23811 stars, primary language Python, MIT verified from LICENSE; 41 eligible paths, 79198 bytes; topics crawler, http, proxy, redis."
+   "rationale": "Accepted at walk position 39 of the Python pool: 23811 stars, primary language Python, MIT verified from LICENSE; 40 eligible paths, 79198 bytes; topics crawler, http, proxy, redis."
   },
   {
    "id": "python-chubin-cheat.sh",
@@ -8852,7 +9317,7 @@
    },
    "size": {
     "githubSizeKiB": 4715,
-    "eligiblePathCount": 42,
+    "eligiblePathCount": 40,
     "eligiblePathBytes": 178671,
     "oversizePathCount": 0,
     "submoduleCount": 0,
@@ -8872,7 +9337,7 @@
     "terminal",
     "tldr"
    ],
-   "rationale": "Accepted at walk position 41 of the Python pool: 41903 stars, primary language Python, MIT verified from LICENSE; 42 eligible paths, 178671 bytes; topics cheatsheet, cli, command-line, curl."
+   "rationale": "Accepted at walk position 41 of the Python pool: 41903 stars, primary language Python, MIT verified from LICENSE; 40 eligible paths, 178671 bytes; topics cheatsheet, cli, command-line, curl."
   },
   {
    "id": "python-9001-copyparty",
@@ -8905,7 +9370,7 @@
    },
    "size": {
     "githubSizeKiB": 9881,
-    "eligiblePathCount": 136,
+    "eligiblePathCount": 131,
     "eligiblePathBytes": 1831784,
     "oversizePathCount": 0,
     "submoduleCount": 0,
@@ -8923,7 +9388,7 @@
     "tftp-server",
     "webdav-server"
    ],
-   "rationale": "Accepted at walk position 42 of the Python pool: 47561 stars, primary language Python, MIT verified from LICENSE; 136 eligible paths, 1831784 bytes; topics copyparty, file-server, file-sharing, file-upload-server."
+   "rationale": "Accepted at walk position 42 of the Python pool: 47561 stars, primary language Python, MIT verified from LICENSE; 131 eligible paths, 1831784 bytes; topics copyparty, file-server, file-sharing, file-upload-server."
   },
   {
    "id": "python-ungoogled-software-ungoogled-chromium",
@@ -8956,7 +9421,7 @@
    },
    "size": {
     "githubSizeKiB": 19005,
-    "eligiblePathCount": 22,
+    "eligiblePathCount": 20,
     "eligiblePathBytes": 172668,
     "oversizePathCount": 0,
     "submoduleCount": 0,
@@ -8973,7 +9438,7 @@
     "privacy",
     "transparency"
    ],
-   "rationale": "Accepted at walk position 43 of the Python pool: 28432 stars, primary language Python, BSD-3-Clause verified from LICENSE; 22 eligible paths, 172668 bytes; topics chromium, control, google-chromium, inox."
+   "rationale": "Accepted at walk position 43 of the Python pool: 28432 stars, primary language Python, BSD-3-Clause verified from LICENSE; 20 eligible paths, 172668 bytes; topics chromium, control, google-chromium, inox."
   }
  ]
 }

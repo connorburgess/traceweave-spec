@@ -1,11 +1,14 @@
 # TypeScript and Python M3 corpus: candidate manifest
 
-Status: **candidates only, proposed, not acquired, 2026-12-06.** Nothing listed here has been cloned, downloaded or extracted, and acquisition is **not** approved: the 2026-11-23 approval ([protocol §14.2](../evaluation-protocol.md#142-acquisition-approval-m31)) covers the 48 Go and Rust repositories only. This draft changes nothing normative and closes no gate. It prepares roadmap gates TS.4 and PY.4 ("Own M3 split, reported separately and not pooled", [ROADMAP.md](../../../ROADMAP.md)).
+Status: **candidates only, proposed, not acquired, 2026-12-06; manifest regenerated under selection rules version 2 on 2026-12-11** ([below](#regenerated-manifest-under-selection-rules-version-2-2026-12-11)). Nothing listed here has been cloned, downloaded or extracted, and acquisition is **not** approved: the 2026-11-23 approval ([protocol §14.2](../evaluation-protocol.md#142-acquisition-approval-m31)) covers the 48 Go and Rust repositories only. This draft changes nothing normative and closes no gate. It prepares roadmap gates TS.4 and PY.4 ("Own M3 split, reported separately and not pooled", [ROADMAP.md](../../../ROADMAP.md)).
 
 | File | Contents |
 | --- | --- |
-| `manifest-proposal-ts-py.json` | The pool snapshots (100 GitHub search results per language, retrieved 2026-12-06), the selection walk with every verdict and its facts, and 48 proposed entries (24 TypeScript, 24 Python) with pinned revision, licence files and digests, licence expression, redistribution status, sizes, split group, provisional split and rationale |
-| `verify_manifest_ts_py.py` | Adapter around the unchanged `verify_manifest.py`: same schema subset and semantic checks, with the language-specific values replaced (listed in its docstring), the path-rule text pinned, a query/bounds check, and a `--self-test` |
+| `manifest-proposal-ts-py.json` | The pool snapshots (100 GitHub search results per language, retrieved 2026-12-06), the selection walk with every verdict and its facts, and 48 proposed entries (24 TypeScript, 24 Python) with pinned revision, licence files and digests, licence expression, redistribution status, sizes, split group, provisional split and rationale. Since 2026-12-11 it is the manifest regenerated under selection rules version 2 (protocol `m3-eval-tspy-draft-5`); the version-1 manifest is in git history (`roadmap-v2` at `960fdb0`) |
+| `verify_manifest_ts_py.py` | Adapter around the unchanged `verify_manifest.py`: same schema subset and semantic checks, with the language-specific values replaced (listed in its docstring), the path-rule text pinned, a query/bounds check, the selection-rules digest recomputed from the protocol, the path-rule counts and the TypeScript dependency links cross-checked against the committed recounts, and a `--self-test` |
+| `ts-v2-path-counts.json`, `ts-v2-dependency-facts.json`, `ts-v2-walk-36-55.json`, `verify_ts_v2_recount.py` | The version-2 recount of the TypeScript walk from the draft-5 review (2026-12-07), with provisional facts for walk 36 to 55 |
+| `ts-v2-walk-36-40.json` | Pinned facts for TypeScript walk 36 to 40 (2026-12-11): revision, licence files classified by `m3-licence-classifier-v1`, version-2 path counts, `package.json` facts |
+| `py-v2-path-counts.json` | Python path counts at the pinned revisions with and without the 0-byte rule, per repository (decision D4) |
 
 ## Result
 
@@ -13,10 +16,12 @@ Status: **candidates only, proposed, not acquired, 2026-12-06.** Nothing listed 
 $ python3 -I research/drafts/evaluation-corpus/verify_manifest.py research/drafts/evaluation-corpus/manifest-proposal-ts-py.json
 INVALID E-SCHEMA: $.manifestVersion: must equal 'traceweave-m3-corpus-manifest-draft-3'          (exit 1)
 $ python3 -I research/drafts/evaluation-corpus/verify_manifest_ts_py.py
-VALID: 48 entries; split digest d2d1481012969a565d3020d3dcd4a0be2238c0fbf4b1f4da72cbfe8be4e18a9a; 132 held-out negative searches; 21 labelled same-domain   (exit 0)
+VALID: 48 entries; split digest edbabcc6d12a37c4a850c78bd0395859d302f9c664818686d3b8f72ed8f75e57; 132 held-out negative searches; 19 labelled same-domain; 5 TypeScript dependency-linked rejections recomputed from the pinned package.json files   (exit 0)
 $ python3 -I research/drafts/evaluation-corpus/verify_manifest_ts_py.py --self-test
-self-test: manifest valid; 22 broken copies rejected with the expected code; 0 failures   (exit 0)
+self-test: manifest valid; 53 broken copies rejected with the expected code; 0 failures   (exit 0)
 ```
+
+These are the outputs for the regenerated manifest (2026-12-11). The version-1 manifest gave `VALID: 48 entries; split digest d2d1481012969a565d3020d3dcd4a0be2238c0fbf4b1f4da72cbfe8be4e18a9a; 132 held-out negative searches; 21 labelled same-domain` and a self-test of 25 broken copies (22 when first committed). The rest of this section, and "Measured" below, describe the version-1 manifest of 2026-12-06.
 
 The unchanged checker rejects the file at its first schema constant: its schema and its walk, split and totals loops fix the languages to Go and Rust. The adapter reruns every check of `verify_manifest.py` on the TypeScript and Python keys. Its `--self-test` builds 22 broken copies on the TypeScript and Python keys, one rule broken in each (exclusions, pinned path rules, query and bounds, schema keys, dependency edge, walk, split, licence, group, pool, totals, status), and requires each to be rejected with its expected code. The `--self-test` of `verify_manifest.py` builds Go/Rust mutations and is not run on this file. The Go/Rust manifest still passes the unchanged checker (exit 0, digest `146acfc2…69dce3`).
 
@@ -115,6 +120,149 @@ Accepted (24, before dependency links): walk 1, 3, 4, 5, 7, 10, 11, 13, 14, 16, 
 | Tuning, the same (11 known groups) | 6 of 11 | 870 of 2,477 (35.1%) | met only if the further groups do not move `typeorm/typeorm` into held-out; worst case 5 of 12 |
 
 With the likely next acceptances (37, 38, 39) placed by the split key, held-out has 9 of its 11 known groups at ≥ 10, so the held-out floor holds whatever those three contain; tuning has 5 known groups at ≥ 10 (`airbnb/visx`, `JedWatson/react-select`, `socketio/socket.io`, `rrweb-io/rrweb`, `react-bootstrap/react-bootstrap`) and needs one of `pmndrs/zustand` or `tusen-ai/naive-ui` to reach 6. Counting only `.tsx` and `.jsx` (no `.js`), held-out before replacements still has 8 groups at ≥ 10. So the held-out floor is reachable with margin; the tuning floor is reachable but rests on the unpinned replacements. Content rules and `tsx-tokens` lexical errors (TSOD-8) can lower every figure.
+
+## Regenerated manifest under selection rules version 2 (2026-12-11)
+
+Step 1 of the TS.4 readiness list, and harness change 6 of the [protocol](../evaluation-protocol-ts-py.md#harness-changes-this-protocol-needs). `manifest-proposal-ts-py.json` now records the walk under selection rules version 2 (protocol §3–§4 as frozen at draft 5, digest `133709f1…2a68`), and replaces the version-1 manifest. The protocol text is not changed, so the selection-rules digest recomputes to the same value. Nothing was cloned or acquired, and no source file was read. The walk is mechanical, with no position chosen by hand.
+
+**What the manifest now records.**
+- `manifestVersion` `traceweave-m3-corpus-manifest-ts-py-draft-2`; `protocolVersion` `m3-eval-tspy-draft-5`; new fields `selectionRulesVersion` 2 and `selectionRulesDigest` `133709f122dfbe6a28fdc2114bd31b7ef1869250f87927a3a5f540def3402a68`.
+- `selection.eligiblePathRules`: the version-2 TypeScript text of §3.2 (eight extensions, `minified-name`, `compiled-sibling`, `empty-file`) and the Python text with `empty-file`.
+- Every walk record with facts, in both languages, carries the version-2 path counts and a new `pathRuleExclusions` object: the per-repository count of paths each path rule removed (`empty-file` for both languages, and `minified-name` and `compiled-sibling` for TypeScript). Walk 1 to 35 (TypeScript) and every Python position keep their pinned revisions and licence facts from 2026-12-06.
+- The TypeScript walk continues past position 35 under §4.1 rule 1, as §4.3 recounted it, to the 24th acceptance at walk 40. The five dependency-linked rejections are recorded in the walk with `linkedTo` and in `dependencyEdges`.
+
+**How the new facts were read** (read-only `gh api` GETs, authenticated, 2026-12-11):
+- recursive `git/trees` listings at the pinned revisions of every walk position with facts (40 TypeScript, 38 Python). None was truncated;
+- for walk 36 to 40, the default-branch head from `repos/{owner}/{repo}/branches/{branch}`, then its tree, its root licence files and every counted `package.json`, read as `git/blobs`. That is 5 licence files and 14 `package.json` files, used in memory and not stored. These are the same requests the 2026-12-06 walk made for licences and the 2026-12-07 recount made for `package.json` files.
+
+The facts are committed in [ts-v2-walk-36-40.json](ts-v2-walk-36-40.json) and [py-v2-path-counts.json](py-v2-path-counts.json). The generating script is not kept, as for the earlier walks; the adapter rechecks everything that follows from the committed facts.
+
+**Pinned revisions for walk 36 onward.** These positions were first visited on 2026-12-11. They are resolved as M3 resolved the positions its walk visited after its snapshot: the branch endpoint at the time of the visit, recorded in `resolvedAt` (M3's acquired manifest resolved Go walk 33 to 38 and Rust walk 40 to 52 on 2026-12-02, after its 2026-11-22 snapshot). The pool snapshot, its order and the facts of walk 1 to 35 are unchanged.
+
+**The counting reproduces the committed records.** The path counter used here reproduces, at every position with facts:
+- the version-1 `eligiblePathCount`, `eligiblePathBytes`, `oversizePathCount`, `submoduleCount` and `symlinkCount` of the version-1 manifest, in both languages;
+- the version-2 counts and path-rule exclusions of `ts-v2-path-counts.json` (walk 1 to 35).
+
+To reproduce them, the rules are applied in the order §3.2 lists them. Rule 3 (`minified-name`) comes before rule 6 (directories), so `socketio/socket.io`'s nine `.min.js` paths count as `minified-name`, eight of them under `dist/`, `client-dist/` or `examples/`. The `package.json` facts read at walk 36, 38, 39 and 40 equal those of the provisional `ts-v2-walk-36-55.json`.
+
+### Changes from the provisional walk
+
+| Walk | Repository | Provisional (2026-12-07) | Pinned (2026-12-11) | Verdict |
+| --- | --- | --- | --- | --- |
+| 36 | `justjavac/wechat-miniapp-radar` | `45c6c43c`, GPL-3.0 by GitHub | same revision; `LICENSE` classifies as GPL-3.0 | rejected, `licence-not-allowed` (unchanged) |
+| 37 | `xyflow/xyflow` | `f1f7a4e7`, 372 paths, 1,063,853 bytes | **`a50bf035`** (head committed 2026-12-10), 374 paths (+2 `.ts`), 1,084,621 bytes; `LICENSE` MIT; dependency keys unchanged | accepted (unchanged) |
+| 38 | `pmndrs/zustand` | `e76346b3` | same revision; `LICENSE` MIT | rejected, `dependency-linked` (unchanged) |
+| 39 | `tusen-ai/naive-ui` | `ce8dc4d8` | same revision; `LICENSE` MIT | accepted (unchanged) |
+| 40 | `lyswhut/lx-music-mobile` | `c7ea485b` | same revision; `LICENSE` Apache-2.0 | accepted (unchanged) |
+
+The classifier agrees with GitHub's detection at all five positions. The only change is `xyflow/xyflow`'s revision and its two added `.ts` paths. No verdict, link, group, split assignment or coverage-floor group count changes. The held-out TypeScript total is 3,304 paths, 2 more than the provisional 3,302.
+
+### The TypeScript list and its replacements
+
+Rejected as `dependency-linked`, in walk order. That is **5 replacements** as `verify_manifest.py` counts them, within the limit of 8:
+
+| Walk | Rejected | `linkedTo` (earliest linked acceptance) | Edge (`from` declares `to`) |
+| --- | --- | --- | --- |
+| 18 | `alan2207/bulletproof-react` | `mswjs/msw` | `bulletproof-react` → `msw` (`msw` in `apps/*/package.json`) |
+| 22 | `conventional-changelog/commitlint` | `mswjs/msw` | `msw` → `commitlint` (`@commitlint/cli` in `msw`'s `package.json`) |
+| 29 | `vueuse/vueuse` | `mswjs/msw` | `vueuse` → `msw` (`msw` in `vueuse`'s `package.json`; `vuejs/vitepress` also declares `@vueuse/core`, a later link) |
+| 30 | `fastapi/full-stack-fastapi-template` | `radix-ui/primitives` | template → `primitives` (`@radix-ui/*` in `frontend/package.json`) |
+| 38 | `pmndrs/zustand` | `Molunerfinn/PicGo` | `PicGo` → `zustand` (`zustand` in `PicGo`'s `package.json`; `xyflow/xyflow` also declares it) |
+
+Brought in: walk 35 `react-bootstrap/react-bootstrap`, 37 `xyflow/xyflow`, 39 `tusen-ai/naive-ui` and 40 `lyswhut/lx-music-mobile`.
+
+**The 24 TypeScript entries.**
+- Held-out (12): `realworld-apps/realworld`, `vadimdemedes/ink`, `solidjs/solid`, `vuejs/vitepress`, `tailwindlabs/headlessui`, `fullcalendar/fullcalendar`, `bvaughn/react-virtualized`, `oldj/SwitchHosts`, `radix-ui/primitives`, `Molunerfinn/PicGo`, `xyflow/xyflow`, `lyswhut/lx-music-mobile`.
+- Tuning (12): `mswjs/msw`, `ionic-team/ionicons`, `socketio/socket.io`, `JedWatson/react-select`, `catppuccin/catppuccin`, `rrweb-io/rrweb`, `codex-team/editor.js`, `airbnb/visx`, `adonisjs/core`, `typeorm/typeorm`, `react-bootstrap/react-bootstrap`, `tusen-ai/naive-ui`.
+
+**Python** keeps its 24 entries, revisions, licences and split. Its dependency files (`pyproject.toml`, `setup.cfg`, `requirements*.txt`) were not read, so Python links are still decided at acquisition (§3.6). The likely replacements stay unconfirmed: `psf/requests` (linked to `cookiecutter/cookiecutter`) and `pallets/flask` (linked to `locustio/locust`).
+
+**Split digest** (provisional): `edbabcc6d12a37c4a850c78bd0395859d302f9c664818686d3b8f72ed8f75e57`, replacing `d2d14810…4e18a9a`. Acquisition can still change it, through:
+- the content rules;
+- the duplicate-content and fork rules;
+- `catppuccin/catppuccin`, which has exactly 10 paths, so losing one file rejects it (A25);
+- the Python links.
+
+**Totals** (path rules only): TypeScript held-out 3,304 paths and 17,323,563 bytes; tuning 3,888 paths and 14,107,420 bytes. Python held-out 1,411 and tuning 3,139 paths, with bytes unchanged. GitHub sizes including history total 989,528 KiB.
+
+### Path-rule counts per repository
+
+**TypeScript**, over the 40 visited positions:
+- `compiled-sibling` removes 30 paths: 23 in `postcss/postcss`, 2 in `socketio/socket.io`, and 1 each in `solidjs/solid`, `fullcalendar/fullcalendar`, `vueuse/vueuse`, `tusen-ai/naive-ui` and `lyswhut/lx-music-mobile`;
+- `minified-name` removes 10: 9 in `socketio/socket.io` and 1 in `lyswhut/lx-music-mobile`;
+- `empty-file` removes 3: 1 each in `felixrieseberg/windows95`, `conventional-changelog/commitlint` and `lyswhut/lx-music-mobile`.
+
+**Python, 0-byte paths per entry (decision D4).** This is the per-repository count §14 asked for before the walk was recomputed. Counts are eligible paths without the rule → with it (0-byte paths removed).
+
+| Split | Repository | Paths | 0-byte |
+| --- | --- | --- | --- |
+| held-out | `deezer/spleeter` | 22 | 0 |
+| held-out | `huggingface/peft` | 287 → 285 | 2 |
+| held-out | `openai/whisper` | 14 | 0 |
+| held-out | `MetaCubeX/mihomo` | 16 | 0 |
+| held-out | `Dao-AILab/flash-attention` | 173 → 166 | 7 |
+| held-out | `psf/requests` | 21 | 0 |
+| held-out | `swisskyrepo/PayloadsAllTheThings` | 10 | 0 |
+| held-out | `pallets/flask` | 25 | 0 |
+| held-out | `joke2k/faker` | 756 → 752 | 4 |
+| held-out | `jhao104/proxy_pool` | 41 → 40 | 1 |
+| held-out | `chubin/cheat.sh` | 42 → 40 | 2 |
+| held-out | `ungoogled-software/ungoogled-chromium` | 22 → 20 | 2 |
+| tuning | `wistbean/learn_python3_spider` | 26 → 23 | 3 |
+| tuning | `state-spaces/mamba` | 56 → 45 | 11 |
+| tuning | `cookiecutter/cookiecutter` | 21 | 0 |
+| tuning | `Evil0ctal/Douyin_TikTok_Download_API` | 225 → 222 | 3 |
+| tuning | `pyg-team/pytorch_geometric` | 745 | 0 |
+| tuning | `lucidrains/vit-pytorch` | 86 | 0 |
+| tuning | `Delgan/loguru` | 20 | 0 |
+| tuning | `TheAlgorithms/Python` | 1,567 → 1,350 | 217 |
+| tuning | `Zeyi-Lin/HivisionIDPhotos` | 37 | 0 |
+| tuning | `locustio/locust` | 55 → 54 | 1 |
+| tuning | `keon/algorithms` | 405 | 0 |
+| tuning | `9001/copyparty` | 136 → 131 | 5 |
+
+Totals are 258 0-byte paths in the 24 entries (18 held-out, 240 tuning), and 301 over all 38 Python positions with facts. These match the totals the proposal gave. **No Python verdict changes.** Every entry keeps at least 10 eligible paths: `swisskyrepo/PayloadsAllTheThings` has no 0-byte path and stays at exactly 10, and the lowest after the rule is `ungoogled-software/ungoogled-chromium` at 20. Among rejected positions, `satwikkansal/wtfpython` goes from 8 to 7 paths, but it was already rejected on its licence. So the Python walk, entries and split are unchanged, and only the entries' `eligiblePathCount` and the totals move.
+
+### Coverage (protocol §3.4), path level, on the pinned facts
+
+| Split | `tsx-tokens` | TSX/JSX (`.tsx`, `.jsx`) | JavaScript (`.js`, `.mjs`, `.cjs`) |
+| --- | --- | --- | --- |
+| Held-out | 10/12, 1,248 of 3,304 (37.8%): met | 9/12, 1,006 (30.4%): met | 5/12, 242 (7.3%): not met |
+| Tuning | 7/12, 1,199 of 3,888 (30.8%): met | **5/12, 1,100 (28.3%): not met** | 3/12, 99 (2.5%): not met |
+
+These are the provisional figures of §4.3, except that the held-out denominator is 2 larger. The tuning TSX/JSX floor is still one group short; this is owner question 1 of the readiness list. Content rules and TSOD-8 rejections can lower every figure at acquisition.
+
+### Checker changes
+
+**`verify_manifest_ts_py.py`** (harness change 6). `verify_manifest.py` and `manifest.schema.json` are unchanged.
+- Pins draft 5's constants: `manifestVersion`, `protocolVersion`, `selectionRulesVersion` and `selectionRulesDigest`.
+- Recomputes the selection-rules digest from the protocol file (`E-SELECTION-DIGEST`).
+- Pins the version-2 path-rule text.
+- Requires `pathRuleExclusions` with each language's rules (`E-PATH-RULES`).
+- Cross-checks every walk record's counts and exclusions against the committed recounts (`E-PATH-COUNTS`, `E-PINNED-FACTS`).
+- Recomputes §4.1 rule 1 in walk order from the committed `package.json` facts, with the private-package exception, and requires the manifest's link rejections, `linkedTo` and edges to equal the result (`E-LINKS`).
+
+**One departure from `verify_manifest.py`.** That checker allows acquisition-time rejections only in an acquired manifest, so `dependency-linked` rejections could not appear in a proposed one. The adapter admits them in a proposed manifest under three conditions:
+- they are TypeScript;
+- they are recomputed from the pinned `package.json` files, which §4.3 (version 2) reads before acquisition;
+- acquisition reads the same files at the same revisions (§3.6), so it must reach the same result.
+
+Python links, `duplicate-content`, `revision-unresolved`, `tree-truncated` and the content-rule rejections still need an acquired manifest (`E-STATUS`).
+
+**The adapter's `--self-test`** builds 53 broken copies, up from 25. It covers:
+- the version-1 constants and path text;
+- an edited §3;
+- missing or wrong `empty-file`, `minified-name` and `compiled-sibling` counts in either language;
+- a Python 0-byte path counted as eligible;
+- an entry at exactly 10 paths losing one to `empty-file`;
+- pinned-fact mismatches;
+- the private-package exception, both for sub-packages (`vite`, `storybook`) and for the root (`zustand`);
+- a missing declaration;
+- the earliest-link rule, edge direction and a dropped edge;
+- a Python link rejection before acquisition;
+- the 25 earlier mutations, carried over (adjusted where the regenerated manifest needed it: the older protocol version is now draft 4, and the walk-order swap uses two positions without facts).
+
+**`verify_ts_v2_recount.py`** compares the manifest with the counts of the rules version the manifest pins. Against the version-1 manifest (git history) it still checks the version-1 counts. Against the regenerated manifest it checks the version-2 counts. Both pass, with 15 of 15 self-test mutations rejected in each mode.
 
 ## Review dispositions
 

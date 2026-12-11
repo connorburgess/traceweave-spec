@@ -1,0 +1,887 @@
+{
+ "description": "Eligible Python paths at the pinned revisions of the Python walk positions of manifest-proposal-ts-py.json that carry facts, under the Python path rules without the 0-byte rule (version1, which reproduces the walk facts of the version-1 manifest at every position) and with it (version2: protocol section 3.2, 'Empty files', decision D4 option (a)). pathRuleExclusions.empty-file is the per-repository count of 0-byte paths that pass every other path rule. Counted from read-only recursive git/trees listings (no listing was truncated); no file content was read.",
+ "retrieved": "2026-12-11",
+ "source": "GET repos/{owner}/{repo}/git/trees/{revision}?recursive=1 via gh api, authenticated, read-only",
+ "selectionRules": {
+  "version": 2,
+  "digest": "133709f122dfbe6a28fdc2114bd31b7ef1869250f87927a3a5f540def3402a68"
+ },
+ "manifest": "manifest-proposal-ts-py.json",
+ "maxFileBytes": 1048576,
+ "positions": [
+  {
+   "position": 2,
+   "fullName": "wistbean/learn_python3_spider",
+   "revision": "f5f43b62504d2f06f2a41746e955227aa017fec4",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 26,
+    "eligiblePathBytes": 46317,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 23,
+    "eligiblePathBytes": 46317,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 23,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 3
+    }
+   }
+  },
+  {
+   "position": 3,
+   "fullName": "deezer/spleeter",
+   "revision": "6f2c8a2e283914faa544631430f65b793f1b1218",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 22,
+    "eligiblePathBytes": 117506,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 22,
+    "eligiblePathBytes": 117506,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 22,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 4,
+   "fullName": "0xAX/linux-insides",
+   "revision": "54421385086f75081f6af353e3b46cb3896aca24",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 2,
+    "eligiblePathBytes": 6907,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 2,
+    "eligiblePathBytes": 6907,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 2,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 5,
+   "fullName": "huggingface/peft",
+   "revision": "26d926a3353b6cea05be12a2ff457d352c5bc3b2",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 287,
+    "eligiblePathBytes": 3481962,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 285,
+    "eligiblePathBytes": 3481962,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 285,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 2
+    }
+   }
+  },
+  {
+   "position": 6,
+   "fullName": "mxrch/GHunt",
+   "revision": "5ee893929c51c7a8a665b199bbae04ce85a662b4",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 74,
+    "eligiblePathBytes": 512928,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 65,
+    "eligiblePathBytes": 512928,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 65,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 9
+    }
+   }
+  },
+  {
+   "position": 7,
+   "fullName": "kaixindelele/ChatPaper",
+   "revision": "f19b3a4510c24d49a14549a41de4ad4dd32dc6c1",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 30,
+    "eligiblePathBytes": 332128,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 29,
+    "eligiblePathBytes": 332128,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 29,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 1
+    }
+   }
+  },
+  {
+   "position": 8,
+   "fullName": "Asabeneh/30-Days-Of-Python",
+   "revision": "50c11a80a6e3924a7be58c89f409697e12cb4d70",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 33,
+    "eligiblePathBytes": 123397,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 30,
+    "eligiblePathBytes": 123397,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 30,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 3
+    }
+   }
+  },
+  {
+   "position": 9,
+   "fullName": "satwikkansal/wtfpython",
+   "revision": "9323b863218670404405e0a0b9f54d2841a7452e",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 8,
+    "eligiblePathBytes": 21399,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 7,
+    "eligiblePathBytes": 21399,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 7,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 1
+    }
+   }
+  },
+  {
+   "position": 10,
+   "fullName": "openai/whisper",
+   "revision": "86098128c0b4f24f0e2aa2994de830614b474227",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 14,
+    "eligiblePathBytes": 150891,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 14,
+    "eligiblePathBytes": 150891,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 14,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 11,
+   "fullName": "MetaCubeX/mihomo",
+   "revision": "008b91bfe8c0e2daca0ab69061efd9ea1ad71bd2",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 16,
+    "eligiblePathBytes": 36130,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 16,
+    "eligiblePathBytes": 36130,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 16,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 13,
+   "fullName": "state-spaces/mamba",
+   "revision": "e9594ce1c732d97440f0332fdc43170a2294dbfa",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 56,
+    "eligiblePathBytes": 1063998,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 45,
+    "eligiblePathBytes": 1063998,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 45,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 11
+    }
+   }
+  },
+  {
+   "position": 14,
+   "fullName": "cookiecutter/cookiecutter",
+   "revision": "c88fbe921c97c58b65f1883ba90a0ab53cc91b34",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 21,
+    "eligiblePathBytes": 105627,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 21,
+    "eligiblePathBytes": 105627,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 21,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 15,
+   "fullName": "Evil0ctal/Douyin_TikTok_Download_API",
+   "revision": "f8333fe68d088d99df334adf1153df94c632d892",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 225,
+    "eligiblePathBytes": 2821346,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 222,
+    "eligiblePathBytes": 2821346,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 222,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 3
+    }
+   }
+  },
+  {
+   "position": 16,
+   "fullName": "faif/python-patterns",
+   "revision": "0712925f8a4b3129e6e54f8ab3580c6f996aa359",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 47,
+    "eligiblePathBytes": 109596,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 40,
+    "eligiblePathBytes": 109596,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 40,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 7
+    }
+   }
+  },
+  {
+   "position": 17,
+   "fullName": "Dao-AILab/flash-attention",
+   "revision": "cee706055392ec091d41f43a03000dfd965e1709",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 173,
+    "eligiblePathBytes": 3862275,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 166,
+    "eligiblePathBytes": 3862275,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 166,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 7
+    }
+   }
+  },
+  {
+   "position": 18,
+   "fullName": "psf/requests",
+   "revision": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 21,
+    "eligiblePathBytes": 233111,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 21,
+    "eligiblePathBytes": 233111,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 21,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 19,
+   "fullName": "facefusion/facefusion",
+   "revision": "decc6c9d8f8e014878624452c6e8fe208726b4ec",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 185,
+    "eligiblePathBytes": 745310,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 167,
+    "eligiblePathBytes": 745310,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 167,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 18
+    }
+   }
+  },
+  {
+   "position": 20,
+   "fullName": "practical-tutorials/project-based-learning",
+   "revision": "d5481a6234a87c328beea13df74b486cdf13ac88",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 1,
+    "eligiblePathBytes": 44939,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 1,
+    "eligiblePathBytes": 44939,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 1,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 21,
+   "fullName": "WZMIAOMIAO/deep-learning-for-image-processing",
+   "revision": "1ec3fe6f374fc9969973a61f819de25658595afa",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 479,
+    "eligiblePathBytes": 2794598,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 478,
+    "eligiblePathBytes": 2794598,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 478,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 1
+    }
+   }
+  },
+  {
+   "position": 22,
+   "fullName": "EbookFoundation/free-programming-books",
+   "revision": "1f0f0d2e34a634cf1051e72a8667ddb8c9b484ef",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 1,
+    "eligiblePathBytes": 27037,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 1,
+    "eligiblePathBytes": 27037,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 1,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 23,
+   "fullName": "swisskyrepo/PayloadsAllTheThings",
+   "revision": "b3b51d7238064826a70892bbc25cd91b971b9765",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 10,
+    "eligiblePathBytes": 80988,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 10,
+    "eligiblePathBytes": 80988,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 10,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 24,
+   "fullName": "pyg-team/pytorch_geometric",
+   "revision": "d1f2f8642387b6e0563d6aee227c39130746c738",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 745,
+    "eligiblePathBytes": 4548507,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 745,
+    "eligiblePathBytes": 4548507,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 745,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 25,
+   "fullName": "lucidrains/vit-pytorch",
+   "revision": "7994aab2e25eefbeaea327e45f344159bd43b634",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 86,
+    "eligiblePathBytes": 660717,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 86,
+    "eligiblePathBytes": 660717,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 86,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 26,
+   "fullName": "Delgan/loguru",
+   "revision": "ea34e9d794a8db005aec88c3179e6d0d7b700307",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 20,
+    "eligiblePathBytes": 224971,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 20,
+    "eligiblePathBytes": 224971,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 20,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 27,
+   "fullName": "ultralytics/yolov5",
+   "revision": "748c52df5487d634347421de50517bd199d2d3ab",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 49,
+    "eligiblePathBytes": 716577,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 49,
+    "eligiblePathBytes": 716577,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 49,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 28,
+   "fullName": "TheAlgorithms/Python",
+   "revision": "30507bbe41397065728167fb09aa820f9fce8dc7",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 1567,
+    "eligiblePathBytes": 4522674,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 1350,
+    "eligiblePathBytes": 4522674,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 1350,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 217
+    }
+   }
+  },
+  {
+   "position": 29,
+   "fullName": "Zeyi-Lin/HivisionIDPhotos",
+   "revision": "5c191e2577f14755a69d9df6db415fab23aca484",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 37,
+    "eligiblePathBytes": 232001,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 37,
+    "eligiblePathBytes": 232001,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 37,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 30,
+   "fullName": "walter201230/Python",
+   "revision": "34963962565de038caec068445d402e6df7863a0",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 3,
+    "eligiblePathBytes": 16894,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 3,
+    "eligiblePathBytes": 16894,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 3,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 31,
+   "fullName": "locustio/locust",
+   "revision": "226d6eed03d4c43c765fc3da8de2c4f636b4abe6",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 55,
+    "eligiblePathBytes": 508510,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 54,
+    "eligiblePathBytes": 508510,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 54,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 1
+    }
+   }
+  },
+  {
+   "position": 32,
+   "fullName": "ActivityWatch/activitywatch",
+   "revision": "fc1ac55e0be7a00fae3d0c93ca76ffd3434b1837",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 15,
+    "eligiblePathBytes": 225110,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 15,
+    "eligiblePathBytes": 225110,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 15,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 33,
+   "fullName": "pallets/flask",
+   "revision": "49943b5a94413a530761350f04e896f76e8d620e",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 25,
+    "eligiblePathBytes": 353734,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 25,
+    "eligiblePathBytes": 353734,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 25,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 37,
+   "fullName": "keon/algorithms",
+   "revision": "bd1d152f9ec7331c69be662831610b003b10fc7a",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 405,
+    "eligiblePathBytes": 742165,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 405,
+    "eligiblePathBytes": 742165,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 405,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 0
+    }
+   }
+  },
+  {
+   "position": 38,
+   "fullName": "joke2k/faker",
+   "revision": "7a31c3f60b53c518a821c3cdf277e29ba59b379f",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 756,
+    "eligiblePathBytes": 8926175,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 752,
+    "eligiblePathBytes": 8926175,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 752,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 4
+    }
+   }
+  },
+  {
+   "position": 39,
+   "fullName": "jhao104/proxy_pool",
+   "revision": "9cc0cad4c47e84e34aaec2eead099421960dcd07",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 41,
+    "eligiblePathBytes": 79198,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 40,
+    "eligiblePathBytes": 79198,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 40,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 1
+    }
+   }
+  },
+  {
+   "position": 40,
+   "fullName": "fishaudio/fish-speech",
+   "revision": "0f8a12e8a651062fdee9c33a894bdccd3a8513f1",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 40,
+    "eligiblePathBytes": 359073,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 37,
+    "eligiblePathBytes": 359073,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 37,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 3
+    }
+   }
+  },
+  {
+   "position": 41,
+   "fullName": "chubin/cheat.sh",
+   "revision": "06af0000259bde1a347da368225c5962d7ffed3e",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 42,
+    "eligiblePathBytes": 178671,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 40,
+    "eligiblePathBytes": 178671,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 40,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 2
+    }
+   }
+  },
+  {
+   "position": 42,
+   "fullName": "9001/copyparty",
+   "revision": "b12efdf2a424cecaecb9e6a4e140c9ac046a37f1",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 136,
+    "eligiblePathBytes": 1831784,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 131,
+    "eligiblePathBytes": 1831784,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 131,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 5
+    }
+   }
+  },
+  {
+   "position": 43,
+   "fullName": "ungoogled-software/ungoogled-chromium",
+   "revision": "643d2e496b5d3ba60edac287e2fd9a04c8d08dbf",
+   "treeTruncated": false,
+   "version1": {
+    "eligiblePathCount": 22,
+    "eligiblePathBytes": 172668,
+    "oversizePathCount": 0
+   },
+   "version2": {
+    "eligiblePathCount": 20,
+    "eligiblePathBytes": 172668,
+    "oversizePathCount": 0,
+    "byExtension": {
+     ".py": 20,
+     ".pyw": 0
+    },
+    "pathRuleExclusions": {
+     "empty-file": 2
+    }
+   }
+  }
+ ]
+}
