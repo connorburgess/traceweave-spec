@@ -4,7 +4,7 @@ Rulings on the frozen [RES.2 protocol](resolver-leakage-protocol.md) (`res2-leak
 
 Rulings are kept here, not in the protocol, so the protocol's frozen digest stays valid. Rulings R1–R28 were proposed by the harness author and certified by a reviewer in the harness's own record (implementation branch `res2-harness`, `eval/res2/README.md`, "Rulings and their certification"); the ones that needed the protocol text became draft-5 decisions D10–D14 ([§13](resolver-leakage-protocol.md#13-decisions-that-need-the-owner)). This file starts with R29, the first ruling proposed after the draft-5 freeze. Each row carries a non-author's certification, with the reasoning in [res2-rulings-certification.md](../reviews/res2-rulings-certification.md). Every row here was made before §9 step 4: no pre-tune record has been committed, and no `pool`, `bg`, `tune` or `confirm` namespace exists ([protocol status line](resolver-leakage-protocol.md)). Cells contain no `|`.
 
-Draft-6 (`res2-leak-draft-6`, drafted 2026-12-11, not frozen) does not change the §6.4 text R29 rules on, so R29 carries over to it. The pilot-fix proposals R30 and R31 (implementation `res2-harness` @ `ef1f2a7`, `eval/res2/PILOT-FIX.md`) are not rulings here: draft-6 writes both into §10.1 ([change note](resolver-leakage-protocol.md), D15).
+Draft-6 (`res2-leak-draft-6`, drafted 2026-12-11, not frozen) writes R29's certified wording into §6.4, so under draft-6 the protocol text itself carries it. The pilot-fix proposals R30 and R31 (implementation `res2-harness` @ `ef1f2a7`, `eval/res2/PILOT-FIX.md`) are not rulings here: draft-6 writes both into §10.1 ([change note](resolver-leakage-protocol.md), D15).
 
 | Date | Question | Ruling | Protocol sections | Certified by |
 | --- | --- | --- | --- | --- |
