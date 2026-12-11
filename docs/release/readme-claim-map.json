@@ -654,7 +654,7 @@
         {
           "kind": "decision",
           "path": "ROADMAP.md",
-          "quote": "| TS.4 | E | Own M3 split, reported separately and not pooled. **Status: open.** Nothing is measured and no corpus is acquired."
+          "quote": "| TS.4 | E | Own M3 split, reported separately and not pooled. **Status: open.** Nothing is measured."
         },
         {
           "kind": "review",
