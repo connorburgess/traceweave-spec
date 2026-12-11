@@ -12,7 +12,8 @@ These files accompany the [evaluation protocol](../evaluation-protocol.md) (`m3-
 | `manifest.schema.json` | JSON Schema 2020-12 for the manifest. It uses only the keywords `verify_manifest.py` interprets |
 | `verify_manifest.py` | Checker, Python standard library only, no network |
 | `IMPLEMENTING.md` | Implementer brief: every harness script in order, with inputs, outputs, protocol section and pass/fail observable |
-| `manifest-proposal-ts-py.json`, `verify_manifest_ts_py.py`, `ts-py-proposal.md` | TypeScript and Python candidates for TS.4 and PY.4 (2026-12-06): not approved, not acquired; see below |
+| `manifest-proposal-ts-py.json`, `verify_manifest_ts_py.py`, `ts-py-proposal.md` | TypeScript and Python candidates for TS.4 and PY.4 (2026-12-06; manifest regenerated under selection rules version 2 on 2026-12-11): not approved, not acquired; see below |
+| `ts-v2-path-counts.json`, `ts-v2-dependency-facts.json`, `ts-v2-walk-36-55.json`, `ts-v2-walk-36-40.json`, `py-v2-path-counts.json`, `verify_ts_v2_recount.py` | Version-2 recount facts that `verify_manifest_ts_py.py` cross-checks the TS/PY manifest against, and the recount's own checker; see `ts-py-proposal.md` |
 
 ## Checking
 
@@ -96,3 +97,5 @@ The protocol moved to `m3-eval-draft-10` (byte form of the pair-id digest). The 
 ## TypeScript and Python candidates (2026-12-06)
 
 A separate candidate manifest for the TypeScript and Python splits of roadmap gates TS.4 and PY.4, built by the same selection, licence, group and split rules: 24 TypeScript and 24 Python repositories, pool snapshots and walks retrieved 2026-12-06, provisional split digest `d2d14810…4e18a9a`, expected to change at acquisition (at least six likely dependency-linked replacements). Acquisition is **not** approved; the 2026-11-23 approval covers the Go/Rust manifest only. The eligible-path, content and dependency rules for the two languages, and the `microsoft` and `python` development-exposed owners, are proposals that the protocol (`m3-eval-draft-10`, Go and Rust only) does not yet contain. Details, differences from Go/Rust and open questions: [ts-py-proposal.md](ts-py-proposal.md). The Go/Rust manifest, schema and checker are unchanged; `verify_manifest_ts_py.py` reruns the same checks on the TypeScript and Python keys.
+
+**Regenerated 2026-12-11** under selection rules version 2 of protocol `m3-eval-tspy-draft-5` ([evaluation-protocol-ts-py.md](../evaluation-protocol-ts-py.md), which now holds those rules). The TypeScript walk is recounted with the `.tsx`, `.jsx`, `.js`, `.mjs` and `.cjs` paths and its dependency links applied. It has 5 dependency-linked rejections and 4 repositories brought in from walk 35 to 40. Python 0-byte files are excluded (`empty-file`), which changes no Python verdict. The provisional split digest is now `edbabcc6…f75e57`. Acquisition still needs the renewed approval ([ts-py-proposal.md](ts-py-proposal.md#regenerated-manifest-under-selection-rules-version-2-2026-12-11)).
