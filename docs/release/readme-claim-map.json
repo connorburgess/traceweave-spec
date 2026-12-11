@@ -1,5 +1,5 @@
 {
-  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); it awaits a non-author confirmation pass. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07.",
+  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07.",
   "exclusionRules": [
     "heading",
     "link-only",
@@ -7,7 +7,7 @@
     "picture",
     "table-header"
   ],
-  "approval": "Pending: the 2026-12-11 README refresh (71-unit inventory, 36 excluded source lines) awaits a non-author confirmation pass; the first pass at ee8636e (research/reviews/readme-claim-map-review-20261211.md) was not approved, findings F1-F2 addressed in the following commit. Previous approval: 2026-12-07, non-author review of the 74-unit inventory and 50 excluded source lines at exact commit 13fcd94 (research/reviews/readme-claim-map-review-20261207.md; first pass at 6856355 not approved, findings F1-F3 fixed in 13fcd94). Earlier approval history (exact commit 07c98cad440e3797d0ddc0c4b8c2bfb06a36dbd7; research/reviews/m5-readiness-e7e7149-review.md, research/reviews/m5-readiness-07c98ca-review.md and later count/status reconciliations) covers earlier inventories only.",
+  "approval": "Approved: 2026-12-11, non-author confirmation of the 71-unit inventory and 36 excluded source lines at exact commit d475bfc (research/reviews/readme-claim-map-review-20261211.md; first pass at ee8636e not approved, findings F1-F2 fixed in 067fb41; confirmation pass at 067fb41 not approved, finding F3 fixed in d475bfc). Previous approval: 2026-12-07, non-author review of the 74-unit inventory and 50 excluded source lines at exact commit 13fcd94 (research/reviews/readme-claim-map-review-20261207.md; first pass at 6856355 not approved, findings F1-F3 fixed in 13fcd94). Earlier approval history (exact commit 07c98cad440e3797d0ddc0c4b8c2bfb06a36dbd7; research/reviews/m5-readiness-e7e7149-review.md, research/reviews/m5-readiness-07c98ca-review.md and later count/status reconciliations) covers earlier inventories only.",
   "excluded": [
     {
       "line": 1,

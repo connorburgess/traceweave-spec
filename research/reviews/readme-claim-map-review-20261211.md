@@ -2,6 +2,14 @@
 
 Reviewed: PR #52, exact commit `ee8636e` (base `roadmap-v2` at `a38dee1`). Files: `README.md`, `docs/release/readme-claim-map.json`, `docs/release/readme-claim-map.md`, and the README notes in `ROADMAP.md` and `research/work-queue.md`. Reviewer: not the author of the refresh or the map.
 
+## Final confirmation at d475bfc
+
+Reviewed: PR #52, exact commit `d475bfc`, scope README-085 only. `git diff 77fdb09 d475bfc` changes one line each in `README.md`, `readme-claim-map.json` and `readme-claim-map.md`, all README-085; nothing else changed.
+
+**Approved.** README-085 now reads "A report holds no source text or fingerprint hashes, but its file digests and spans show which files were compared and where matches sit; sharing it is your call." This matches [catalogue-report.md](../../spec/catalogue-report.md) §6.7: the report "contains no source text and no fingerprint hashes", and its body discloses "the digests of both catalogues and of every compared artifact" and "the matched byte spans, which reveal structure and where matches sit". F3 is fixed. With F1, F2, N1 and N2 fixed at `067fb41`, every one of the 71 units is supported.
+
+`python3 tools/check_readme_claims.py` at `d475bfc` prints `PASS M5.2 README claims: 71 mapped, 0 unmapped; 36 excluded source lines`. This approves the README claim inventory and exclusions at `d475bfc` only. It changes no gate status and is not a release approval. The approval fields in the claim map, the ROADMAP TW-07 note and the work-queue M5 row record it.
+
 ## Confirmation pass at 067fb41
 
 Reviewed: PR #52, exact commit `067fb41` (the author's fixes and a further distill pass on top of this review's commit `3e08783`). Compared claim by claim with the approved map at `a38dee1`.
