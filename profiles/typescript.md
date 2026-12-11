@@ -964,7 +964,7 @@ N2 adds one vector and changes no existing output, so `profileVersion` stays `dr
 - **Two implementations.** Non-author reviews approved the Go and Rust `tsx-tokens` implementations at `draft-3` (implementation commits `d3f12fe` and `1053c9f`). Their differential check (`6b5cb86`, report `b45b707`) ran 19,027,467 cases with 0 divergences.
 - **Owner confirmation, 2026-12-11:** TSOD-1 (revised), TSOD-14, the §5.11 thresholds and the measurement rulings 4–10 (§5.11).
 
-**Text since the measured revision.** Between `bd3d8b4` and this record, only two sentences of the profile changed, and neither is a lexing rule: the §5.11 sentence on the exclusion bound (selection rules version 3) and TSOD-18's review status. The vector and configuration files above are byte-identical to `bd3d8b4`.
+**Text since the measured revision.** Between `bd3d8b4` and `86f18ba`, the base of this record, only two sentences of the profile changed, and neither is a lexing rule: the §5.11 sentence on the exclusion bound (selection rules version 3) and TSOD-18's review status. The commit that adds this record changes only status lines, the §5.5 frequency note, the tense of the §5.10 routing text and the §5.11 list of measurement rulings, besides this section; none of them is a lexing rule. The vector and configuration files above are byte-identical to `bd3d8b4`.
 
 **What follows from the freeze.**
 - Stage-2 routing (§5.10) is in force: `.tsx`, `.jsx`, `.js`, `.mjs` and `.cjs` go to `tsx-tokens`, and `ts-tokens` takes `.ts`, `.mts` and `.cts`.

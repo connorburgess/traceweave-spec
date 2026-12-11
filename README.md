@@ -27,11 +27,11 @@ Each profile below has a frozen specification and published, hand-derived test v
 | :--- | :--- |
 | Go source code | [`go-tokens`](spec/extraction.md) |
 | Rust source code | [`rust2024-tokens`](spec/extraction.md) |
-| TypeScript and JavaScript | [`ts-tokens`](profiles/typescript.md) |
+| TypeScript (`.ts`, `.mts`, `.cts`) | [`ts-tokens`](profiles/typescript.md) |
 | Python | [`py-tokens`](profiles/python.md) |
 | Plain text | [`text-plain`](profiles/text.md) |
 
-JSX and TSX files need a separate profile, `tsx-tokens`, whose specification was frozen on 2026-12-11.
+JavaScript, JSX and TSX files (`.js`, `.mjs`, `.cjs`, `.jsx`, `.tsx`) use a separate profile, `tsx-tokens`, whose specification was frozen on 2026-12-11; its implementations are not yet released.
 
 The signed registration record and the verifier's trust policy are specified as well, with fixtures that check them offline.
 
