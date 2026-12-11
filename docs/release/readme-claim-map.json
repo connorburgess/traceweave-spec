@@ -1,5 +1,5 @@
 {
-  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-121); it awaits non-author review. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07.",
+  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); it awaits a non-author confirmation pass. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07.",
   "exclusionRules": [
     "heading",
     "link-only",
@@ -7,7 +7,7 @@
     "picture",
     "table-header"
   ],
-  "approval": "Pending: the 2026-12-11 README refresh (74-unit inventory, 36 excluded source lines) awaits non-author review. Previous approval: 2026-12-07, non-author review of the 74-unit inventory and 50 excluded source lines at exact commit 13fcd94 (research/reviews/readme-claim-map-review-20261207.md; first pass at 6856355 not approved, findings F1-F3 fixed in 13fcd94). Earlier approval history (exact commit 07c98cad440e3797d0ddc0c4b8c2bfb06a36dbd7; research/reviews/m5-readiness-e7e7149-review.md, research/reviews/m5-readiness-07c98ca-review.md and later count/status reconciliations) covers earlier inventories only.",
+  "approval": "Pending: the 2026-12-11 README refresh (71-unit inventory, 36 excluded source lines) awaits a non-author confirmation pass; the first pass at ee8636e (research/reviews/readme-claim-map-review-20261211.md) was not approved, findings F1-F2 addressed in the following commit. Previous approval: 2026-12-07, non-author review of the 74-unit inventory and 50 excluded source lines at exact commit 13fcd94 (research/reviews/readme-claim-map-review-20261207.md; first pass at 6856355 not approved, findings F1-F3 fixed in 13fcd94). Earlier approval history (exact commit 07c98cad440e3797d0ddc0c4b8c2bfb06a36dbd7; research/reviews/m5-readiness-e7e7149-review.md, research/reviews/m5-readiness-07c98ca-review.md and later count/status reconciliations) covers earlier inventories only.",
   "excluded": [
     {
       "line": 1,
@@ -52,140 +52,140 @@
     {
       "line": 22,
       "reason": "heading",
-      "text": "## How matching works"
-    },
-    {
-      "line": 24,
-      "reason": "picture",
-      "text": "<picture>"
-    },
-    {
-      "line": 25,
-      "reason": "picture",
-      "text": "  <source media=\"(prefers-color-scheme: dark)\" srcset=\"docs/assets/traceweave-pipeline-dark.svg\">"
-    },
-    {
-      "line": 26,
-      "reason": "picture",
-      "text": "  <source media=\"(prefers-color-scheme: light)\" srcset=\"docs/assets/traceweave-pipeline-light.svg\">"
-    },
-    {
-      "line": 27,
-      "reason": "picture",
-      "text": "  <img alt=\"Diagram: four local steps run inside a local boundary on your machine — 01 Your Content, 02 Extract fingerprints with pinned configSha256, 03 Catalogue private hash index, and 04 Local Match with containment, similarity, and boilerplate suppression. An arrow leaves the boundary to 05 Reproducible Evidence Report containing a canonical bodySha256 and exact UTF-8 spans for offline re-verification.\" src=\"docs/assets/traceweave-pipeline-light.svg\" width=\"960\">"
-    },
-    {
-      "line": 28,
-      "reason": "picture",
-      "text": "</picture>"
-    },
-    {
-      "line": 35,
-      "reason": "heading",
-      "text": "## Your data stays with you"
-    },
-    {
-      "line": 44,
-      "reason": "heading",
-      "text": "## What a result does not show"
-    },
-    {
-      "line": 48,
-      "reason": "heading",
       "text": "## What works today"
     },
     {
-      "line": 54,
+      "line": 26,
       "reason": "table-header",
       "text": "| Medium | Profile |"
     },
     {
-      "line": 55,
+      "line": 27,
       "reason": "table-header",
       "text": "| :--- | :--- |"
     },
     {
-      "line": 68,
+      "line": 40,
       "reason": "heading",
       "text": "## What has been measured"
     },
     {
-      "line": 76,
+      "line": 48,
+      "reason": "heading",
+      "text": "## How matching works"
+    },
+    {
+      "line": 50,
+      "reason": "picture",
+      "text": "<picture>"
+    },
+    {
+      "line": 51,
+      "reason": "picture",
+      "text": "  <source media=\"(prefers-color-scheme: dark)\" srcset=\"docs/assets/traceweave-pipeline-dark.svg\">"
+    },
+    {
+      "line": 52,
+      "reason": "picture",
+      "text": "  <source media=\"(prefers-color-scheme: light)\" srcset=\"docs/assets/traceweave-pipeline-light.svg\">"
+    },
+    {
+      "line": 53,
+      "reason": "picture",
+      "text": "  <img alt=\"Diagram: four local steps run inside a local boundary on your machine — 01 Your Content, 02 Extract fingerprints with pinned configSha256, 03 Catalogue private hash index, and 04 Local Match with containment, similarity, and boilerplate suppression. An arrow leaves the boundary to 05 Reproducible Evidence Report containing a canonical bodySha256 and exact UTF-8 spans for offline re-verification.\" src=\"docs/assets/traceweave-pipeline-light.svg\" width=\"960\">"
+    },
+    {
+      "line": 54,
+      "reason": "picture",
+      "text": "</picture>"
+    },
+    {
+      "line": 61,
+      "reason": "heading",
+      "text": "## Your data stays with you"
+    },
+    {
+      "line": 70,
+      "reason": "heading",
+      "text": "## What a result does not show"
+    },
+    {
+      "line": 78,
       "reason": "heading",
       "text": "## Check this repository yourself"
     },
     {
-      "line": 80,
+      "line": 82,
       "reason": "code-block",
       "text": "```sh"
     },
     {
-      "line": 81,
+      "line": 83,
       "reason": "code-block",
       "text": "python3 -m venv .venv"
     },
     {
-      "line": 82,
+      "line": 84,
       "reason": "code-block",
       "text": ".venv/bin/python -m pip install -r requirements-dev.txt"
     },
     {
-      "line": 83,
+      "line": 85,
       "reason": "code-block",
       "text": ".venv/bin/python tools/validate.py"
     },
     {
-      "line": 84,
+      "line": 86,
       "reason": "code-block",
       "text": ".venv/bin/python tools/validate.py --links-all"
     },
     {
-      "line": 85,
+      "line": 87,
       "reason": "code-block",
       "text": ".venv/bin/python -m unittest discover -s tests -v"
     },
     {
-      "line": 86,
+      "line": 88,
       "reason": "code-block",
       "text": "```"
     },
     {
-      "line": 90,
+      "line": 92,
       "reason": "heading",
       "text": "## Where to go next"
     },
     {
-      "line": 92,
+      "line": 94,
       "reason": "heading",
       "text": "### Specification"
     },
     {
-      "line": 94,
+      "line": 96,
       "reason": "table-header",
       "text": "| Document | Purpose |"
     },
     {
-      "line": 95,
+      "line": 97,
       "reason": "table-header",
       "text": "| :--- | :--- |"
-    },
-    {
-      "line": 105,
-      "reason": "heading",
-      "text": "### Profiles, formats and background"
     },
     {
       "line": 107,
+      "reason": "heading",
+      "text": "### Formats and background"
+    },
+    {
+      "line": 109,
       "reason": "table-header",
       "text": "| Document | Purpose |"
     },
     {
-      "line": 108,
+      "line": 110,
       "reason": "table-header",
       "text": "| :--- | :--- |"
     },
     {
-      "line": 121,
+      "line": 119,
       "reason": "heading",
       "text": "## License and contributing"
     }
@@ -226,8 +226,25 @@
       "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun for this map."
     },
     {
+      "id": "README-092",
+      "sentence": "Traceweave is experimental and its formats may still change.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "spec/core.md",
+          "quote": "This draft is not a stable standard."
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "Acceptance: unmeasured claims remain goals and incompatible changes receive new identifiers."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
       "id": "README-074",
-      "sentence": "This repository holds the specification, its machine-readable formats, and free test material and tools for checking an implementation against it.",
+      "sentence": "This repository holds the specification, its formats, and free test material and tools for checking an implementation.",
       "evidence": [
         {
           "kind": "review",
@@ -268,7 +285,7 @@
     },
     {
       "id": "README-077",
-      "sentence": "** You fingerprint your own work into a private catalogue, compare candidate files against it on your own machine, and get a report that points to the exact byte ranges that match.",
+      "sentence": "** You fingerprint your work into a private catalogue, compare candidate files against it on your own machine, and get a report pointing to the exact byte ranges that match.",
       "evidence": [
         {
           "kind": "decision",
@@ -336,321 +353,12 @@
     },
     {
       "id": "README-081",
-      "sentence": "Every check is reported on its own: exact-digest verification, signature verification, signer trust, time evidence, fingerprint comparison and any rights assessment are never folded into a single verdict.",
+      "sentence": "Each check is reported on its own: exact digest, signature, signer trust, time evidence, fingerprint comparison and any rights assessment are never folded into one verdict.",
       "evidence": [
         {
           "kind": "decision",
           "path": "spec/core.md",
           "quote": "Implementations MUST keep exact-digest verification, signature verification, signer trust, timestamp verification, fingerprint comparison, and rights assessment as separate results."
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-ALT-002",
-      "sentence": "Diagram: four local steps run inside a local boundary on your machine — 01 Your Content, 02 Extract fingerprints with pinned configSha256, 03 Catalogue private hash index, and 04 Local Match with containment, similarity, and boilerplate suppression. An arrow leaves the boundary to 05 Reproducible Evidence Report containing a canonical bodySha256 and exact UTF-8 spans for offline re-verification.",
-      "evidence": [
-        {
-          "kind": "review",
-          "path": "research/reviews/core-gates-m1-m2-review.md",
-          "quote": "- **My comparator.** I wrote it from §3.3, §4 and §5.3–§6.5 only. On the 7 new vectors, all **7 bodies and every catalogue digest match** byte for byte: `vendor-suppressed`, `vendor-unsuppressed`, `go-formatted-fragment-in-host`, `go-non-ascii-shift-2`, `py-empty-span-self`, `py-equal-starts` and `rv-py-empty-span-region`. It also matches all 56 compared-body vectors. The 27 rejected bodies are outside it.\n- **Guesses** (small): catalogue bytes are the JCS of the canonical object, and ambiguity is judged by shared seed positions, not span overlap (§5.7 says so).\n- **My record validators**, also from the text: 4/4 valid packets accepted and 55/55 invalid rejected; 4/4 retrievals and 7/7 invalid candidate-generation records behave as specified.\n- **Guesses for the records:** commit ids are 40 lowercase hex characters; `selectedIdsSha256` is taken over the candidate catalogue's ids. I could not rebuild the subset retrieval's body: it is not in `matching.json` and needs §3.8 building from records."
-        },
-        {
-          "kind": "review",
-          "path": "research/reviews/core-gates-m1-m2-review.md",
-          "quote": "- **What the design does.** Regions stay visible (`common-only`, with counts) and never count as evidence, and `vendor-unsuppressed` shows the alternative. The review-packet link works: the `common-only` vendored region is listed, so its key can be cited (`packet-vendored-common-only`).\n- **Hidden reuse.** Suppression is per hash, for *every* pair, so it can hide real reuse. Code copied from the vendored library into a project's **own** files also becomes `common-only`.\n- **Changed outcomes for unrelated pairs.** Any pair sharing an idiom with the vendor files loses evidence. The vendor and boilerplate lists are one catalogue per comparison (§5.2), so the report cannot say which suppressed hashes came from vendor files.\n- **Fix:** state these effects in §5.2 and §8. Recommend reporting suppressed regions per suppression-artifact class, or allowing a vendor-unsuppressed rerun as a standard companion.\n- **M2.3 is not met by the spec alone.** It requires each control class \"in the report with its candidate count and denominator\". The vendor class has vectors, but the report has no class field; the counts and denominators are an implementation report (owner I), which must now add the vendor class."
-        },
-        {
-          "kind": "review",
-          "path": "docs/reviews/initial-draft-review.md",
-          "quote": "1. **Private-by-default conflicts with required public signing and resolution (§§2.4, 3, 8).** Mandatory Rekor publication, full returned feature vectors, and in-repository key storage can expose participation and private evidence. Make public disclosure optional, keep catalogues outside the source tree, and defer network resolution until its leakage model is specified.\n2. **Prefix bucketing is not a demonstrated k-anonymity guarantee (§3.2).** A 16–24-bit prefix does not guarantee a minimum anonymity set. Multiple prefixes, rare features and adaptive queries can identify a target. Shared-key HMAC does not make this zero knowledge; authorized consortium participants can compute dictionary candidates. Remove the guarantee and benchmark leakage before proposing a resolver.\n3. **The false-positive formula and numerical guarantees are unsupported (§6).** Normalized token dependencies, same-spec code, multiple comparisons and corpus selection invalidate the proposed independent-token shortcut. The rule of three is conditional on sampling assumptions, not a license to tune against 300,000 files and declare a universal bound. Replace with held-out whole-pipeline evaluation.\n4. **Wire formats are not interoperable as written (§2).** The in-toto v1 type is `https://in-toto.io/Statement/v1`, not the draft URN. DSSE PAE requires explicit space separators and decimal byte lengths. An RFC 3161 token is signed verification material, not an ISO date string. See [in-toto](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md), [DSSE](https://github.com/dsse-lf/dsse/blob/master/protocol.md), and [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161).\n5. **Signatures are used to overstate ancestry and replay resistance (§5).** An attacker can sign copied public material or transplant marked fragments. A valid signature authenticates the statement under a trust policy; it does not establish authorship. Preserve exact verification, similarity evidence and rights review as separate results.\n6. **Commit cutoffs overstate rights (§7).** Older permissive expression can persist after the transition, and permissive redistribution has conditions. Post-transition code is not automatically proprietary original expression. A permitted copy is still a technical reuse match. Use region-level histories and actual licenses. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)."
-        }
-      ],
-      "rationale": "Complete accessible diagram description is a compound claim; each assertion is reviewed against the cited local-workflow, comparison, policy and research boundary evidence. No independent runtime conformance is inferred."
-    },
-    {
-      "id": "README-113",
-      "sentence": "**Extract locally:** A versioned profile splits each file into tokens and hashes short runs of tokens into fingerprints, each tied to the exact byte range it came from; a digest of the settings, `configSha256`, pins the result.",
-      "evidence": [
-        {
-          "kind": "decision",
-          "path": "spec/extraction.md",
-          "quote": "## 7. k-grams and hashing"
-        },
-        {
-          "kind": "decision",
-          "path": "spec/extraction.md",
-          "quote": "For a stream of n tokens there are `m = max(0, n − k + 1)` k-grams."
-        },
-        {
-          "kind": "decision",
-          "path": "spec/extraction.md",
-          "quote": "**Bytes.** The configuration is identified by its exact bytes, and core requires `configSha256` over them."
-        },
-        {
-          "kind": "decision",
-          "path": "spec/extraction.md",
-          "quote": "**Spans.** Every span is a half-open interval `[start, end)` of byte offsets into the original input."
-        }
-      ],
-      "rationale": "Plain-language restatement of README-018: tokens, k-gram fingerprints, original byte spans and the configSha256 pin, each from spec/extraction.md."
-    },
-    {
-      "id": "README-019",
-      "sentence": "**Index privately:** Fingerprints are stored in a local catalogue outside your working tree, with optional salted commitments so you can commit to a catalogue without revealing its contents.",
-      "evidence": [
-        {
-          "kind": "review",
-          "path": "docs/reviews/initial-draft-review.md",
-          "quote": "1. **Private-by-default conflicts with required public signing and resolution (§§2.4, 3, 8).** Mandatory Rekor publication, full returned feature vectors, and in-repository key storage can expose participation and private evidence. Make public disclosure optional, keep catalogues outside the source tree, and defer network resolution until its leakage model is specified.\n2. **Prefix bucketing is not a demonstrated k-anonymity guarantee (§3.2).** A 16–24-bit prefix does not guarantee a minimum anonymity set. Multiple prefixes, rare features and adaptive queries can identify a target. Shared-key HMAC does not make this zero knowledge; authorized consortium participants can compute dictionary candidates. Remove the guarantee and benchmark leakage before proposing a resolver.\n3. **The false-positive formula and numerical guarantees are unsupported (§6).** Normalized token dependencies, same-spec code, multiple comparisons and corpus selection invalidate the proposed independent-token shortcut. The rule of three is conditional on sampling assumptions, not a license to tune against 300,000 files and declare a universal bound. Replace with held-out whole-pipeline evaluation.\n4. **Wire formats are not interoperable as written (§2).** The in-toto v1 type is `https://in-toto.io/Statement/v1`, not the draft URN. DSSE PAE requires explicit space separators and decimal byte lengths. An RFC 3161 token is signed verification material, not an ISO date string. See [in-toto](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md), [DSSE](https://github.com/dsse-lf/dsse/blob/master/protocol.md), and [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161).\n5. **Signatures are used to overstate ancestry and replay resistance (§5).** An attacker can sign copied public material or transplant marked fragments. A valid signature authenticates the statement under a trust policy; it does not establish authorship. Preserve exact verification, similarity evidence and rights review as separate results.\n6. **Commit cutoffs overstate rights (§7).** Older permissive expression can persist after the transition, and permissive redistribution has conditions. Post-transition code is not automatically proprietary original expression. A permitted copy is still a technical reuse match. Use region-level histories and actual licenses. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)."
-        },
-        {
-          "kind": "review",
-          "path": "research/reviews/promotion-m4-py-review.md",
-          "quote": "| `CD-B1` | **Implemented.** `spec/core.md` (`#salted-possession-digest`, `#catalogue-opening-verification`) and `spec/attestations.md` normatively specify `sha256-salted-possession-v1` (`Traceweave-Possession-v1\\x00`), independent OS CSPRNG nonce generation, and 4-step `catalogueOpening` verification, backed by promoted vectors in `test-vectors/registration/` and `test-vectors/intoto-adapter/` wired into `tools/validate.py`. |"
-        }
-      ],
-      "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-114",
-      "sentence": "**Compare deterministically:** Candidate files are matched against the catalogue; how much of a fragment is contained and how similar two whole files are come out as separate figures, declared boilerplate is suppressed, and a region needs a minimum number of distinct matching fingerprints to be reported.",
-      "evidence": [
-        {
-          "kind": "review",
-          "path": "research/reviews/core-gates-m1-m2-review.md",
-          "quote": "- **What the design does.** Regions stay visible (`common-only`, with counts) and never count as evidence, and `vendor-unsuppressed` shows the alternative. The review-packet link works: the `common-only` vendored region is listed, so its key can be cited (`packet-vendored-common-only`).\n- **Hidden reuse.** Suppression is per hash, for *every* pair, so it can hide real reuse. Code copied from the vendored library into a project's **own** files also becomes `common-only`.\n- **Changed outcomes for unrelated pairs.** Any pair sharing an idiom with the vendor files loses evidence. The vendor and boilerplate lists are one catalogue per comparison (§5.2), so the report cannot say which suppressed hashes came from vendor files.\n- **Fix:** state these effects in §5.2 and §8. Recommend reporting suppressed regions per suppression-artifact class, or allowing a vendor-unsuppressed rerun as a standard companion.\n- **M2.3 is not met by the spec alone.** It requires each control class \"in the report with its candidate count and denominator\". The vendor class has vectors, but the report has no class field; the counts and denominators are an implementation report (owner I), which must now add the vendor class."
-        },
-        {
-          "kind": "review",
-          "path": "docs/reviews/initial-draft-review.md",
-          "quote": "- **Winnowing is conflated with MinHash (§4.1).** The profile switches between rolling hashes and BLAKE3 without specifying the conversion. Tie-breaking, hash encodings, grammar versions, scope normalization and parser failure behavior are missing. Whole-file Jaccard hides extracted fragments in large hosts. Require a deterministic profile and local containment/alignment.\n- **Unvalidated robustness labels (§§1, 5).** Passive fingerprints do not generically survive refactoring or compression. Whitespace can be syntactic, and docstrings are not always comments. Exact AST hashes do not survive arbitrary loop inversion. Remove “100%,” categorical survival, and mathematical-impossibility claims without explicit assumptions and evaluations.\n- **Modality descriptions need correction (§4).** The image recipe excludes the DC coefficient from 64 coefficients but still calls the result 64 bits. Chromaprint is conflated with a peak-constellation design and assigned an unsupported universal BER. TLSH digest size/encoding and hard distance thresholds need a versioned definition and empirical support. Treat each as a separate research profile. [Chromaprint](https://github.com/acoustid/chromaprint), [TLSH](https://github.com/trendmicro/tlsh).\n- **Abstention rules conflict (§§5–6).** Thresholds of 20, 25/35, and 40 tokens serve different purposes without clear distinction. Requiring three independent subtrees can reject a distinctive single-function copy. Keep theoretical locality separate from empirical evidence sufficiency; calibrate rather than invent universal cutoffs.\n- **Sigstore requirements are overstated (§2.4).** The bundle format does not mandate all of keyless signing, transparency, and RFC 3161 together. Fulcio certifies a supplied public key; it does not supply the client's private key. Time evidence does not guarantee indefinite archival validity. [Bundle documentation](https://docs.sigstore.dev/about/bundle/).\n- **Schema gaps (§10).** Use the real JSON Schema 2020-12 dialect URI, reject unexpected fields where appropriate, constrain digest lengths and nonempty arrays, distinguish draft versions, and use real test fixtures rather than ellipsis placeholders. The example's supposed 64-bit values have only eight hex digits. Shape checks still cannot validate signatures or rights.\n- **A single verification cost is misleading (§1).** Hashing and parsing the signed message depend on its size; trust-chain and timestamp validation add work. A detached signature can still verify when a derivative changes, while the derivative's exact subject digest fails."
-        },
-        {
-          "kind": "decision",
-          "path": "spec/catalogue-report.md",
-          "quote": "They are separate fields (M2.5)"
-        },
-        {
-          "kind": "decision",
-          "path": "spec/catalogue-report.md",
-          "quote": "| `minRegionDistinctHashes` | Minimum evidence: distinct non-common hashes a region needs to be reportable (§5.6) | 2 |"
-        }
-      ],
-      "rationale": "Plain-language restatement of README-020: containment and whole-file similarity as separate fields, boilerplate suppression, and the minRegionDistinctHashes minimum."
-    },
-    {
-      "id": "README-021",
-      "sentence": "**Emit verifiable evidence:** Comparison outputs a canonical report body (`bodySha256`) that any second verifier can reproduce byte-for-byte offline.",
-      "evidence": [
-        {
-          "kind": "review",
-          "path": "research/reviews/core-gates-m1-m2-review.md",
-          "quote": "- **My comparator.** I wrote it from §3.3, §4 and §5.3–§6.5 only. On the 7 new vectors, all **7 bodies and every catalogue digest match** byte for byte: `vendor-suppressed`, `vendor-unsuppressed`, `go-formatted-fragment-in-host`, `go-non-ascii-shift-2`, `py-empty-span-self`, `py-equal-starts` and `rv-py-empty-span-region`. It also matches all 56 compared-body vectors. The 27 rejected bodies are outside it.\n- **Guesses** (small): catalogue bytes are the JCS of the canonical object, and ambiguity is judged by shared seed positions, not span overlap (§5.7 says so).\n- **My record validators**, also from the text: 4/4 valid packets accepted and 55/55 invalid rejected; 4/4 retrievals and 7/7 invalid candidate-generation records behave as specified.\n- **Guesses for the records:** commit ids are 40 lowercase hex characters; `selectedIdsSha256` is taken over the candidate catalogue's ids. I could not rebuild the subset retrieval's body: it is not in `matching.json` and needs §3.8 building from records."
-        }
-      ],
-      "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-016",
-      "sentence": "The specification and algorithms are public, while owners keep their keys, reference catalogues, and investigation records private.",
-      "evidence": [
-        {
-          "kind": "review",
-          "path": "docs/reviews/initial-draft-review.md",
-          "quote": "1. **Private-by-default conflicts with required public signing and resolution (§§2.4, 3, 8).** Mandatory Rekor publication, full returned feature vectors, and in-repository key storage can expose participation and private evidence. Make public disclosure optional, keep catalogues outside the source tree, and defer network resolution until its leakage model is specified.\n2. **Prefix bucketing is not a demonstrated k-anonymity guarantee (§3.2).** A 16–24-bit prefix does not guarantee a minimum anonymity set. Multiple prefixes, rare features and adaptive queries can identify a target. Shared-key HMAC does not make this zero knowledge; authorized consortium participants can compute dictionary candidates. Remove the guarantee and benchmark leakage before proposing a resolver.\n3. **The false-positive formula and numerical guarantees are unsupported (§6).** Normalized token dependencies, same-spec code, multiple comparisons and corpus selection invalidate the proposed independent-token shortcut. The rule of three is conditional on sampling assumptions, not a license to tune against 300,000 files and declare a universal bound. Replace with held-out whole-pipeline evaluation.\n4. **Wire formats are not interoperable as written (§2).** The in-toto v1 type is `https://in-toto.io/Statement/v1`, not the draft URN. DSSE PAE requires explicit space separators and decimal byte lengths. An RFC 3161 token is signed verification material, not an ISO date string. See [in-toto](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md), [DSSE](https://github.com/dsse-lf/dsse/blob/master/protocol.md), and [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161).\n5. **Signatures are used to overstate ancestry and replay resistance (§5).** An attacker can sign copied public material or transplant marked fragments. A valid signature authenticates the statement under a trust policy; it does not establish authorship. Preserve exact verification, similarity evidence and rights review as separate results.\n6. **Commit cutoffs overstate rights (§7).** Older permissive expression can persist after the transition, and permissive redistribution has conditions. Post-transition code is not automatically proprietary original expression. A permitted copy is still a technical reuse match. Use region-level histories and actual licenses. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)."
-        },
-        {
-          "kind": "decision",
-          "path": "docs/decisions/code-embedding-decision.md",
-          "quote": "Traceweave **omits source-code embedded marking** from the next release. The next release covers:"
-        }
-      ],
-      "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-082",
-      "sentence": "Fingerprinting and comparison work without any network registration, and nothing requires you to publish an identity, a fingerprint, or a signing event.",
-      "evidence": [
-        {
-          "kind": "decision",
-          "path": "spec/core.md",
-          "quote": "Local extraction and comparison MUST be available without public network registration. Keys, private catalogues, and real evidence MUST NOT be placed in source trees by default. Publishing a record, subject digest, signature identity, or log event is a separate disclosure action; it can reveal use of Traceweave or permit correlation even when the catalogue stays private."
-        },
-        {
-          "kind": "decision",
-          "path": "docs/decisions/timestamp-adapter-decision.md",
-          "quote": "Traceweave separates cryptographic signing from trusted time:\n- A bare DSSE-signed statement authenticates exact payload bytes under a key, but a key holder can backdate `claims.createdAt` or `recordedAt` at will (`lane 13` T7).\n- By contrast, obtaining live external timestamps introduces network dependencies, provider terms, IP/timing metadata exposure, and (for public logs or blockchains) permanent metadata commitments (`registration-record.md` §5, §17).\n- Verification must remain strictly **offline-first** (`spec/core.md` privacy defaults; `trust-policy.md` §7), never requiring live contact with external services during verification or specification CI."
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-083",
-      "sentence": "A catalogue holds fingerprint hashes and byte spans rather than your text, but anyone holding it can test guessed content against it and read file structure from the spans, so treat it like the work itself.",
-      "evidence": [
-        {
-          "kind": "decision",
-          "path": "spec/catalogue-report.md",
-          "quote": "The catalogue stores none of the following:\n- source text, token text, token lists or normalized values;"
-        },
-        {
-          "kind": "decision",
-          "path": "spec/catalogue-report.md",
-          "quote": "**Privacy class: private.** The hashes are unkeyed (extraction §7), and short normalized token runs have little entropy. Anyone holding a catalogue can therefore:\n- test guessed code against it;\n- confirm a guessed whole file through `sha256`;\n- read file structure from the spans."
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-084",
-      "sentence": "The specification requires implementations to refuse to write catalogues and reports inside a version-controlled working tree unless you name that directory explicitly.",
-      "evidence": [
-        {
-          "kind": "decision",
-          "path": "spec/catalogue-report.md",
-          "quote": "An implementation MUST refuse (exit 2) to write private output to a directory inside a version-controlled working tree (B1), whether the directory was chosen by default, by environment variable or by option. The one exception is an explicit override naming exactly that directory (B2)."
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-085",
-      "sentence": "A comparison report contains no source text and no fingerprint hashes, but its digests and byte spans still reveal which files were compared and where matches sit, so sharing one is your decision.",
-      "evidence": [
-        {
-          "kind": "decision",
-          "path": "spec/catalogue-report.md",
-          "quote": "It contains no source text and no fingerprint hashes. Publishing a report is a separate disclosure decision, as for any record under core's privacy defaults."
-        },
-        {
-          "kind": "decision",
-          "path": "spec/catalogue-report.md",
-          "quote": "- the matched byte spans, which reveal structure and where matches sit;"
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-086",
-      "sentence": "Publishing a registration, a signature identity or a timestamp is likewise a separate choice, and fetching external time evidence contacts outside services.",
-      "evidence": [
-        {
-          "kind": "decision",
-          "path": "spec/core.md",
-          "quote": "Local extraction and comparison MUST be available without public network registration. Keys, private catalogues, and real evidence MUST NOT be placed in source trees by default. Publishing a record, subject digest, signature identity, or log event is a separate disclosure action; it can reveal use of Traceweave or permit correlation even when the catalogue stays private."
-        },
-        {
-          "kind": "decision",
-          "path": "docs/decisions/timestamp-adapter-decision.md",
-          "quote": "- By contrast, obtaining live external timestamps introduces network dependencies, provider terms, IP/timing metadata exposure, and (for public logs or blockchains) permanent metadata commitments (`registration-record.md` §5, §17)."
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-087",
-      "sentence": "A match is a lead for human review, not a verdict.",
-      "evidence": [
-        {
-          "kind": "review",
-          "path": "docs/use-cases.md",
-          "quote": "A match is evidence to review; it is not a verdict about ownership or permission."
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-088",
-      "sentence": "It does not show ownership, authorship, copying, copyright infringement or model training, and finding no match does not show that reuse did not happen.",
-      "evidence": [
-        {
-          "kind": "review",
-          "path": "docs/use-cases.md",
-          "quote": "A match is evidence to review; it is not a verdict about ownership or permission."
-        },
-        {
-          "kind": "decision",
-          "path": "spec/core.md",
-          "quote": "A soft match MUST NOT be reported as a valid exact subject digest. A failed comparison means insufficient matching evidence, not proof that reuse did not occur."
-        },
-        {
-          "kind": "review",
-          "path": "docs/reviews/initial-draft-review.md",
-          "quote": "1. **Private-by-default conflicts with required public signing and resolution (§§2.4, 3, 8).** Mandatory Rekor publication, full returned feature vectors, and in-repository key storage can expose participation and private evidence. Make public disclosure optional, keep catalogues outside the source tree, and defer network resolution until its leakage model is specified.\n2. **Prefix bucketing is not a demonstrated k-anonymity guarantee (§3.2).** A 16–24-bit prefix does not guarantee a minimum anonymity set. Multiple prefixes, rare features and adaptive queries can identify a target. Shared-key HMAC does not make this zero knowledge; authorized consortium participants can compute dictionary candidates. Remove the guarantee and benchmark leakage before proposing a resolver.\n3. **The false-positive formula and numerical guarantees are unsupported (§6).** Normalized token dependencies, same-spec code, multiple comparisons and corpus selection invalidate the proposed independent-token shortcut. The rule of three is conditional on sampling assumptions, not a license to tune against 300,000 files and declare a universal bound. Replace with held-out whole-pipeline evaluation.\n4. **Wire formats are not interoperable as written (§2).** The in-toto v1 type is `https://in-toto.io/Statement/v1`, not the draft URN. DSSE PAE requires explicit space separators and decimal byte lengths. An RFC 3161 token is signed verification material, not an ISO date string. See [in-toto](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md), [DSSE](https://github.com/dsse-lf/dsse/blob/master/protocol.md), and [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161).\n5. **Signatures are used to overstate ancestry and replay resistance (§5).** An attacker can sign copied public material or transplant marked fragments. A valid signature authenticates the statement under a trust policy; it does not establish authorship. Preserve exact verification, similarity evidence and rights review as separate results.\n6. **Commit cutoffs overstate rights (§7).** Older permissive expression can persist after the transition, and permissive redistribution has conditions. Post-transition code is not automatically proprietary original expression. A permitted copy is still a technical reuse match. Use region-level histories and actual licenses. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)."
-        },
-        {
-          "kind": "decision",
-          "path": "spec/core.md",
-          "quote": "A fingerprint match does not establish authorship, permission, infringement, or training membership."
-        },
-        {
-          "kind": "decision",
-          "path": "spec/catalogue-report.md",
-          "quote": "- **Ancestry or direction of copying.**"
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-089",
-      "sentence": "A signature authenticates a record; it does not make a similarity claim true.",
-      "evidence": [
-        {
-          "kind": "decision",
-          "path": "spec/core.md",
-          "quote": "A valid signature does not establish the truth of an assertion."
-        },
-        {
-          "kind": "decision",
-          "path": "spec/catalogue-report.md",
-          "quote": "A signature over a report attests who produced it, not what the comparison means."
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-090",
-      "sentence": "A registration shows that the named bytes existed and that a key signed a statement naming them; only valid time evidence accepted under your trust policy bounds when that happened, and a date the registrant wrote in is a claim, not proof.",
-      "evidence": [
-        {
-          "kind": "decision",
-          "path": "spec/registration-record.md",
-          "quote": "A **registration record** lets a registrant later show: *these exact bytes existed, and my key signed a statement naming them, no later than time T.* It is a signed in-toto statement (DSSE), plus time evidences attached as separate objects."
-        },
-        {
-          "kind": "decision",
-          "path": "docs/decisions/timestamp-adapter-decision.md",
-          "quote": "When no valid time evidence is present, per-signature time outcomes MUST be reported as `none-valid`, and any self-declared `claims.createdAt` or `recordedAt` MUST be reported strictly as `claimed-only`"
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-091",
-      "sentence": "Anyone who obtains a copy can register it, so first to register is not first to create.",
-      "evidence": [
-        {
-          "kind": "decision",
-          "path": "spec/registration-record.md",
-          "quote": "A registration does not show **authorship**, **originality**, **ownership** or **permission**. It does not show that the registrant **created** the content rather than copied it, or that they were first: anyone who obtains a copy can register it, and an earlier creator may never have registered. **First to register is not first to create.**"
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-092",
-      "sentence": "Traceweave is experimental and its formats may still change.",
-      "evidence": [
-        {
-          "kind": "decision",
-          "path": "spec/core.md",
-          "quote": "This draft is not a stable standard."
-        },
-        {
-          "kind": "decision",
-          "path": "ROADMAP.md",
-          "quote": "Acceptance: unmeasured claims remain goals and incompatible changes receive new identifiers."
         }
       ],
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
@@ -751,7 +459,7 @@
     },
     {
       "id": "README-097",
-      "sentence": "| Go source code | `go-tokens` |",
+      "sentence": "| Go source code | [`go-tokens`](spec/extraction.md) |",
       "evidence": [
         {
           "kind": "review",
@@ -768,7 +476,7 @@
     },
     {
       "id": "README-098",
-      "sentence": "| Rust source code | `rust2024-tokens` |",
+      "sentence": "| Rust source code | [`rust2024-tokens`](spec/extraction.md) |",
       "evidence": [
         {
           "kind": "review",
@@ -785,7 +493,7 @@
     },
     {
       "id": "README-099",
-      "sentence": "| TypeScript and JavaScript | `ts-tokens` |",
+      "sentence": "| TypeScript and JavaScript | [`ts-tokens`](profiles/typescript.md) |",
       "evidence": [
         {
           "kind": "decision",
@@ -797,7 +505,7 @@
     },
     {
       "id": "README-100",
-      "sentence": "| Python | `py-tokens` |",
+      "sentence": "| Python | [`py-tokens`](profiles/python.md) |",
       "evidence": [
         {
           "kind": "decision",
@@ -819,7 +527,7 @@
     },
     {
       "id": "README-101",
-      "sentence": "| Plain text | `text-plain` |",
+      "sentence": "| Plain text | [`text-plain`](profiles/text.md) |",
       "evidence": [
         {
           "kind": "decision",
@@ -870,7 +578,7 @@
     },
     {
       "id": "README-102",
-      "sentence": "Images, audio, video and other formats are research topics; see [other content profiles](profiles/README.md).",
+      "sentence": "Images, audio, video and other formats are [research topics](profiles/README.md).",
       "evidence": [
         {
           "kind": "review",
@@ -887,7 +595,7 @@
     },
     {
       "id": "README-117",
-      "sentence": "A held-out evaluation of Go and Rust code matching has run on a corpus of 48 repositories, with a test set kept apart from all tuning; its results report is in review.",
+      "sentence": "A held-out evaluation of Go and Rust code matching has run on 48 repositories, with a test set kept apart from all tuning; its results report is in review.",
       "evidence": [
         {
           "kind": "review",
@@ -908,13 +616,23 @@
           "kind": "review",
           "path": "research/work-queue.md",
           "quote": "The results report is draft PR #11, under owner review; no run record or result is on `roadmap-v2`."
+        },
+        {
+          "kind": "decision",
+          "path": "research/drafts/evaluation-protocol.md",
+          "quote": "A group lies in exactly one split."
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "The held-out run has finished; this supersedes the 2026-12-06 statement that no held-out result exists."
         }
       ],
-      "rationale": "The M3 held-out run has produced aggregates (recorded in the frozen scanner-comparison protocol) over the approved 48 Go and Rust repositories; M3.3 requires the frozen configuration and splits to precede held-out results. The report is draft PR #11, not merged, so the sentence cites no figure."
+      "rationale": "The M3 held-out run has finished (ROADMAP update of 2026-12-11; the frozen scanner-comparison protocol records that held-out aggregates exist) over the approved 48 Go and Rust repositories. 'A test set kept apart from all tuning' describes the frozen protocol's design: it assigns every repository group to exactly one split (held-out or tuning); M3.2/M3.3 are not yet checked on this branch. The report is draft PR #11, not merged, so the sentence cites no figure."
     },
     {
       "id": "README-118",
-      "sentence": "Until that report is published, no detection rate or false-alarm rate is claimed here.",
+      "sentence": "Until that report is reviewed and merged, no detection or false-alarm rate is claimed here.",
       "evidence": [
         {
           "kind": "review",
@@ -948,7 +666,7 @@
     },
     {
       "id": "README-120",
-      "sentence": "Plain-text matching is not guaranteed to find paraphrased passages, fragments shorter than 15 tokens or reliable matches in scripts written without spaces such as Thai, and it is expected to miss translated passages.",
+      "sentence": "Plain-text matching is not guaranteed to find paraphrases, fragments under 15 tokens, or text in scripts written without spaces, such as Thai, and is expected to miss translations.",
       "evidence": [
         {
           "kind": "decision",
@@ -990,7 +708,7 @@
     },
     {
       "id": "README-121",
-      "sentence": "Its only test so far of how matching survives edits to prose ended in a negative result; see the [text profile limits](profiles/text.md#13-limits-what-the-profile-cannot-detect-or-claim).",
+      "sentence": "Its only test so far of matching edited prose ended in a negative result; see the [text profile limits](profiles/text.md#13-limits-what-the-profile-cannot-detect-or-claim).",
       "evidence": [
         {
           "kind": "decision",
@@ -1023,6 +741,325 @@
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
+      "id": "README-ALT-002",
+      "sentence": "Diagram: four local steps run inside a local boundary on your machine — 01 Your Content, 02 Extract fingerprints with pinned configSha256, 03 Catalogue private hash index, and 04 Local Match with containment, similarity, and boilerplate suppression. An arrow leaves the boundary to 05 Reproducible Evidence Report containing a canonical bodySha256 and exact UTF-8 spans for offline re-verification.",
+      "evidence": [
+        {
+          "kind": "review",
+          "path": "research/reviews/core-gates-m1-m2-review.md",
+          "quote": "- **My comparator.** I wrote it from §3.3, §4 and §5.3–§6.5 only. On the 7 new vectors, all **7 bodies and every catalogue digest match** byte for byte: `vendor-suppressed`, `vendor-unsuppressed`, `go-formatted-fragment-in-host`, `go-non-ascii-shift-2`, `py-empty-span-self`, `py-equal-starts` and `rv-py-empty-span-region`. It also matches all 56 compared-body vectors. The 27 rejected bodies are outside it.\n- **Guesses** (small): catalogue bytes are the JCS of the canonical object, and ambiguity is judged by shared seed positions, not span overlap (§5.7 says so).\n- **My record validators**, also from the text: 4/4 valid packets accepted and 55/55 invalid rejected; 4/4 retrievals and 7/7 invalid candidate-generation records behave as specified.\n- **Guesses for the records:** commit ids are 40 lowercase hex characters; `selectedIdsSha256` is taken over the candidate catalogue's ids. I could not rebuild the subset retrieval's body: it is not in `matching.json` and needs §3.8 building from records."
+        },
+        {
+          "kind": "review",
+          "path": "research/reviews/core-gates-m1-m2-review.md",
+          "quote": "- **What the design does.** Regions stay visible (`common-only`, with counts) and never count as evidence, and `vendor-unsuppressed` shows the alternative. The review-packet link works: the `common-only` vendored region is listed, so its key can be cited (`packet-vendored-common-only`).\n- **Hidden reuse.** Suppression is per hash, for *every* pair, so it can hide real reuse. Code copied from the vendored library into a project's **own** files also becomes `common-only`.\n- **Changed outcomes for unrelated pairs.** Any pair sharing an idiom with the vendor files loses evidence. The vendor and boilerplate lists are one catalogue per comparison (§5.2), so the report cannot say which suppressed hashes came from vendor files.\n- **Fix:** state these effects in §5.2 and §8. Recommend reporting suppressed regions per suppression-artifact class, or allowing a vendor-unsuppressed rerun as a standard companion.\n- **M2.3 is not met by the spec alone.** It requires each control class \"in the report with its candidate count and denominator\". The vendor class has vectors, but the report has no class field; the counts and denominators are an implementation report (owner I), which must now add the vendor class."
+        },
+        {
+          "kind": "review",
+          "path": "docs/reviews/initial-draft-review.md",
+          "quote": "1. **Private-by-default conflicts with required public signing and resolution (§§2.4, 3, 8).** Mandatory Rekor publication, full returned feature vectors, and in-repository key storage can expose participation and private evidence. Make public disclosure optional, keep catalogues outside the source tree, and defer network resolution until its leakage model is specified.\n2. **Prefix bucketing is not a demonstrated k-anonymity guarantee (§3.2).** A 16–24-bit prefix does not guarantee a minimum anonymity set. Multiple prefixes, rare features and adaptive queries can identify a target. Shared-key HMAC does not make this zero knowledge; authorized consortium participants can compute dictionary candidates. Remove the guarantee and benchmark leakage before proposing a resolver.\n3. **The false-positive formula and numerical guarantees are unsupported (§6).** Normalized token dependencies, same-spec code, multiple comparisons and corpus selection invalidate the proposed independent-token shortcut. The rule of three is conditional on sampling assumptions, not a license to tune against 300,000 files and declare a universal bound. Replace with held-out whole-pipeline evaluation.\n4. **Wire formats are not interoperable as written (§2).** The in-toto v1 type is `https://in-toto.io/Statement/v1`, not the draft URN. DSSE PAE requires explicit space separators and decimal byte lengths. An RFC 3161 token is signed verification material, not an ISO date string. See [in-toto](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md), [DSSE](https://github.com/dsse-lf/dsse/blob/master/protocol.md), and [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161).\n5. **Signatures are used to overstate ancestry and replay resistance (§5).** An attacker can sign copied public material or transplant marked fragments. A valid signature authenticates the statement under a trust policy; it does not establish authorship. Preserve exact verification, similarity evidence and rights review as separate results.\n6. **Commit cutoffs overstate rights (§7).** Older permissive expression can persist after the transition, and permissive redistribution has conditions. Post-transition code is not automatically proprietary original expression. A permitted copy is still a technical reuse match. Use region-level histories and actual licenses. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)."
+        }
+      ],
+      "rationale": "Complete accessible diagram description is a compound claim; each assertion is reviewed against the cited local-workflow, comparison, policy and research boundary evidence. No independent runtime conformance is inferred."
+    },
+    {
+      "id": "README-113",
+      "sentence": "**Extract locally:** A versioned profile hashes short runs of tokens into fingerprints, each tied to the exact bytes it came from; a settings digest, `configSha256`, pins the result.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "spec/extraction.md",
+          "quote": "## 7. k-grams and hashing"
+        },
+        {
+          "kind": "decision",
+          "path": "spec/extraction.md",
+          "quote": "For a stream of n tokens there are `m = max(0, n − k + 1)` k-grams."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/extraction.md",
+          "quote": "**Bytes.** The configuration is identified by its exact bytes, and core requires `configSha256` over them."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/extraction.md",
+          "quote": "**Spans.** Every span is a half-open interval `[start, end)` of byte offsets into the original input."
+        }
+      ],
+      "rationale": "Plain-language restatement of README-018: tokens, k-gram fingerprints, original byte spans and the configSha256 pin, each from spec/extraction.md."
+    },
+    {
+      "id": "README-019",
+      "sentence": "**Index privately:** Fingerprints go into a local catalogue outside your working tree, optionally with salted commitments that commit to it without revealing it.",
+      "evidence": [
+        {
+          "kind": "review",
+          "path": "docs/reviews/initial-draft-review.md",
+          "quote": "1. **Private-by-default conflicts with required public signing and resolution (§§2.4, 3, 8).** Mandatory Rekor publication, full returned feature vectors, and in-repository key storage can expose participation and private evidence. Make public disclosure optional, keep catalogues outside the source tree, and defer network resolution until its leakage model is specified.\n2. **Prefix bucketing is not a demonstrated k-anonymity guarantee (§3.2).** A 16–24-bit prefix does not guarantee a minimum anonymity set. Multiple prefixes, rare features and adaptive queries can identify a target. Shared-key HMAC does not make this zero knowledge; authorized consortium participants can compute dictionary candidates. Remove the guarantee and benchmark leakage before proposing a resolver.\n3. **The false-positive formula and numerical guarantees are unsupported (§6).** Normalized token dependencies, same-spec code, multiple comparisons and corpus selection invalidate the proposed independent-token shortcut. The rule of three is conditional on sampling assumptions, not a license to tune against 300,000 files and declare a universal bound. Replace with held-out whole-pipeline evaluation.\n4. **Wire formats are not interoperable as written (§2).** The in-toto v1 type is `https://in-toto.io/Statement/v1`, not the draft URN. DSSE PAE requires explicit space separators and decimal byte lengths. An RFC 3161 token is signed verification material, not an ISO date string. See [in-toto](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md), [DSSE](https://github.com/dsse-lf/dsse/blob/master/protocol.md), and [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161).\n5. **Signatures are used to overstate ancestry and replay resistance (§5).** An attacker can sign copied public material or transplant marked fragments. A valid signature authenticates the statement under a trust policy; it does not establish authorship. Preserve exact verification, similarity evidence and rights review as separate results.\n6. **Commit cutoffs overstate rights (§7).** Older permissive expression can persist after the transition, and permissive redistribution has conditions. Post-transition code is not automatically proprietary original expression. A permitted copy is still a technical reuse match. Use region-level histories and actual licenses. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)."
+        },
+        {
+          "kind": "review",
+          "path": "research/reviews/promotion-m4-py-review.md",
+          "quote": "| `CD-B1` | **Implemented.** `spec/core.md` (`#salted-possession-digest`, `#catalogue-opening-verification`) and `spec/attestations.md` normatively specify `sha256-salted-possession-v1` (`Traceweave-Possession-v1\\x00`), independent OS CSPRNG nonce generation, and 4-step `catalogueOpening` verification, backed by promoted vectors in `test-vectors/registration/` and `test-vectors/intoto-adapter/` wired into `tools/validate.py`. |"
+        }
+      ],
+      "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-114",
+      "sentence": "**Compare deterministically:** Candidate files are matched against the catalogue.",
+      "evidence": [
+        {
+          "kind": "review",
+          "path": "research/reviews/core-gates-m1-m2-review.md",
+          "quote": "- **What the design does.** Regions stay visible (`common-only`, with counts) and never count as evidence, and `vendor-unsuppressed` shows the alternative. The review-packet link works: the `common-only` vendored region is listed, so its key can be cited (`packet-vendored-common-only`).\n- **Hidden reuse.** Suppression is per hash, for *every* pair, so it can hide real reuse. Code copied from the vendored library into a project's **own** files also becomes `common-only`.\n- **Changed outcomes for unrelated pairs.** Any pair sharing an idiom with the vendor files loses evidence. The vendor and boilerplate lists are one catalogue per comparison (§5.2), so the report cannot say which suppressed hashes came from vendor files.\n- **Fix:** state these effects in §5.2 and §8. Recommend reporting suppressed regions per suppression-artifact class, or allowing a vendor-unsuppressed rerun as a standard companion.\n- **M2.3 is not met by the spec alone.** It requires each control class \"in the report with its candidate count and denominator\". The vendor class has vectors, but the report has no class field; the counts and denominators are an implementation report (owner I), which must now add the vendor class."
+        },
+        {
+          "kind": "review",
+          "path": "docs/reviews/initial-draft-review.md",
+          "quote": "- **Winnowing is conflated with MinHash (§4.1).** The profile switches between rolling hashes and BLAKE3 without specifying the conversion. Tie-breaking, hash encodings, grammar versions, scope normalization and parser failure behavior are missing. Whole-file Jaccard hides extracted fragments in large hosts. Require a deterministic profile and local containment/alignment.\n- **Unvalidated robustness labels (§§1, 5).** Passive fingerprints do not generically survive refactoring or compression. Whitespace can be syntactic, and docstrings are not always comments. Exact AST hashes do not survive arbitrary loop inversion. Remove “100%,” categorical survival, and mathematical-impossibility claims without explicit assumptions and evaluations.\n- **Modality descriptions need correction (§4).** The image recipe excludes the DC coefficient from 64 coefficients but still calls the result 64 bits. Chromaprint is conflated with a peak-constellation design and assigned an unsupported universal BER. TLSH digest size/encoding and hard distance thresholds need a versioned definition and empirical support. Treat each as a separate research profile. [Chromaprint](https://github.com/acoustid/chromaprint), [TLSH](https://github.com/trendmicro/tlsh).\n- **Abstention rules conflict (§§5–6).** Thresholds of 20, 25/35, and 40 tokens serve different purposes without clear distinction. Requiring three independent subtrees can reject a distinctive single-function copy. Keep theoretical locality separate from empirical evidence sufficiency; calibrate rather than invent universal cutoffs.\n- **Sigstore requirements are overstated (§2.4).** The bundle format does not mandate all of keyless signing, transparency, and RFC 3161 together. Fulcio certifies a supplied public key; it does not supply the client's private key. Time evidence does not guarantee indefinite archival validity. [Bundle documentation](https://docs.sigstore.dev/about/bundle/).\n- **Schema gaps (§10).** Use the real JSON Schema 2020-12 dialect URI, reject unexpected fields where appropriate, constrain digest lengths and nonempty arrays, distinguish draft versions, and use real test fixtures rather than ellipsis placeholders. The example's supposed 64-bit values have only eight hex digits. Shape checks still cannot validate signatures or rights.\n- **A single verification cost is misleading (§1).** Hashing and parsing the signed message depend on its size; trust-chain and timestamp validation add work. A detached signature can still verify when a derivative changes, while the derivative's exact subject digest fails."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "They are separate fields (M2.5)"
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "| `minRegionDistinctHashes` | Minimum evidence: distinct non-common hashes a region needs to be reportable (§5.6) | 2 |"
+        }
+      ],
+      "rationale": "Plain-language restatement of README-020: containment and whole-file similarity as separate fields, boilerplate suppression, and the minRegionDistinctHashes minimum."
+    },
+    {
+      "id": "README-122",
+      "sentence": "Containment and whole-file similarity are separate figures, declared boilerplate is suppressed, and a region needs a minimum number of distinct matching fingerprints.",
+      "evidence": [
+        {
+          "kind": "review",
+          "path": "research/reviews/core-gates-m1-m2-review.md",
+          "quote": "- **What the design does.** Regions stay visible (`common-only`, with counts) and never count as evidence, and `vendor-unsuppressed` shows the alternative. The review-packet link works: the `common-only` vendored region is listed, so its key can be cited (`packet-vendored-common-only`).\n- **Hidden reuse.** Suppression is per hash, for *every* pair, so it can hide real reuse. Code copied from the vendored library into a project's **own** files also becomes `common-only`.\n- **Changed outcomes for unrelated pairs.** Any pair sharing an idiom with the vendor files loses evidence. The vendor and boilerplate lists are one catalogue per comparison (§5.2), so the report cannot say which suppressed hashes came from vendor files.\n- **Fix:** state these effects in §5.2 and §8. Recommend reporting suppressed regions per suppression-artifact class, or allowing a vendor-unsuppressed rerun as a standard companion.\n- **M2.3 is not met by the spec alone.** It requires each control class \"in the report with its candidate count and denominator\". The vendor class has vectors, but the report has no class field; the counts and denominators are an implementation report (owner I), which must now add the vendor class."
+        },
+        {
+          "kind": "review",
+          "path": "docs/reviews/initial-draft-review.md",
+          "quote": "- **Winnowing is conflated with MinHash (§4.1).** The profile switches between rolling hashes and BLAKE3 without specifying the conversion. Tie-breaking, hash encodings, grammar versions, scope normalization and parser failure behavior are missing. Whole-file Jaccard hides extracted fragments in large hosts. Require a deterministic profile and local containment/alignment.\n- **Unvalidated robustness labels (§§1, 5).** Passive fingerprints do not generically survive refactoring or compression. Whitespace can be syntactic, and docstrings are not always comments. Exact AST hashes do not survive arbitrary loop inversion. Remove “100%,” categorical survival, and mathematical-impossibility claims without explicit assumptions and evaluations.\n- **Modality descriptions need correction (§4).** The image recipe excludes the DC coefficient from 64 coefficients but still calls the result 64 bits. Chromaprint is conflated with a peak-constellation design and assigned an unsupported universal BER. TLSH digest size/encoding and hard distance thresholds need a versioned definition and empirical support. Treat each as a separate research profile. [Chromaprint](https://github.com/acoustid/chromaprint), [TLSH](https://github.com/trendmicro/tlsh).\n- **Abstention rules conflict (§§5–6).** Thresholds of 20, 25/35, and 40 tokens serve different purposes without clear distinction. Requiring three independent subtrees can reject a distinctive single-function copy. Keep theoretical locality separate from empirical evidence sufficiency; calibrate rather than invent universal cutoffs.\n- **Sigstore requirements are overstated (§2.4).** The bundle format does not mandate all of keyless signing, transparency, and RFC 3161 together. Fulcio certifies a supplied public key; it does not supply the client's private key. Time evidence does not guarantee indefinite archival validity. [Bundle documentation](https://docs.sigstore.dev/about/bundle/).\n- **Schema gaps (§10).** Use the real JSON Schema 2020-12 dialect URI, reject unexpected fields where appropriate, constrain digest lengths and nonempty arrays, distinguish draft versions, and use real test fixtures rather than ellipsis placeholders. The example's supposed 64-bit values have only eight hex digits. Shape checks still cannot validate signatures or rights.\n- **A single verification cost is misleading (§1).** Hashing and parsing the signed message depend on its size; trust-chain and timestamp validation add work. A detached signature can still verify when a derivative changes, while the derivative's exact subject digest fails."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "They are separate fields (M2.5)"
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "| `minRegionDistinctHashes` | Minimum evidence: distinct non-common hashes a region needs to be reportable (§5.6) | 2 |"
+        }
+      ],
+      "rationale": "Second half of pipeline step 3, split from README-114 on 2026-12-11; same evidence: containment and whole-file similarity are separate fields (M2.5), boilerplate suppression, and the minRegionDistinctHashes minimum."
+    },
+    {
+      "id": "README-021",
+      "sentence": "**Emit verifiable evidence:** The report has a canonical body (`bodySha256`) that a second verifier can reproduce byte-for-byte offline.",
+      "evidence": [
+        {
+          "kind": "review",
+          "path": "research/reviews/core-gates-m1-m2-review.md",
+          "quote": "- **My comparator.** I wrote it from §3.3, §4 and §5.3–§6.5 only. On the 7 new vectors, all **7 bodies and every catalogue digest match** byte for byte: `vendor-suppressed`, `vendor-unsuppressed`, `go-formatted-fragment-in-host`, `go-non-ascii-shift-2`, `py-empty-span-self`, `py-equal-starts` and `rv-py-empty-span-region`. It also matches all 56 compared-body vectors. The 27 rejected bodies are outside it.\n- **Guesses** (small): catalogue bytes are the JCS of the canonical object, and ambiguity is judged by shared seed positions, not span overlap (§5.7 says so).\n- **My record validators**, also from the text: 4/4 valid packets accepted and 55/55 invalid rejected; 4/4 retrievals and 7/7 invalid candidate-generation records behave as specified.\n- **Guesses for the records:** commit ids are 40 lowercase hex characters; `selectedIdsSha256` is taken over the candidate catalogue's ids. I could not rebuild the subset retrieval's body: it is not in `matching.json` and needs §3.8 building from records."
+        }
+      ],
+      "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-016",
+      "sentence": "The specification is public; your keys, catalogues and investigation records stay private.",
+      "evidence": [
+        {
+          "kind": "review",
+          "path": "docs/reviews/initial-draft-review.md",
+          "quote": "1. **Private-by-default conflicts with required public signing and resolution (§§2.4, 3, 8).** Mandatory Rekor publication, full returned feature vectors, and in-repository key storage can expose participation and private evidence. Make public disclosure optional, keep catalogues outside the source tree, and defer network resolution until its leakage model is specified.\n2. **Prefix bucketing is not a demonstrated k-anonymity guarantee (§3.2).** A 16–24-bit prefix does not guarantee a minimum anonymity set. Multiple prefixes, rare features and adaptive queries can identify a target. Shared-key HMAC does not make this zero knowledge; authorized consortium participants can compute dictionary candidates. Remove the guarantee and benchmark leakage before proposing a resolver.\n3. **The false-positive formula and numerical guarantees are unsupported (§6).** Normalized token dependencies, same-spec code, multiple comparisons and corpus selection invalidate the proposed independent-token shortcut. The rule of three is conditional on sampling assumptions, not a license to tune against 300,000 files and declare a universal bound. Replace with held-out whole-pipeline evaluation.\n4. **Wire formats are not interoperable as written (§2).** The in-toto v1 type is `https://in-toto.io/Statement/v1`, not the draft URN. DSSE PAE requires explicit space separators and decimal byte lengths. An RFC 3161 token is signed verification material, not an ISO date string. See [in-toto](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md), [DSSE](https://github.com/dsse-lf/dsse/blob/master/protocol.md), and [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161).\n5. **Signatures are used to overstate ancestry and replay resistance (§5).** An attacker can sign copied public material or transplant marked fragments. A valid signature authenticates the statement under a trust policy; it does not establish authorship. Preserve exact verification, similarity evidence and rights review as separate results.\n6. **Commit cutoffs overstate rights (§7).** Older permissive expression can persist after the transition, and permissive redistribution has conditions. Post-transition code is not automatically proprietary original expression. A permitted copy is still a technical reuse match. Use region-level histories and actual licenses. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)."
+        },
+        {
+          "kind": "decision",
+          "path": "docs/decisions/code-embedding-decision.md",
+          "quote": "Traceweave **omits source-code embedded marking** from the next release. The next release covers:"
+        }
+      ],
+      "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-082",
+      "sentence": "Fingerprinting and comparison need no network registration, and nothing requires you to publish an identity, a fingerprint or a signing event.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "spec/core.md",
+          "quote": "Local extraction and comparison MUST be available without public network registration. Keys, private catalogues, and real evidence MUST NOT be placed in source trees by default. Publishing a record, subject digest, signature identity, or log event is a separate disclosure action; it can reveal use of Traceweave or permit correlation even when the catalogue stays private."
+        },
+        {
+          "kind": "decision",
+          "path": "docs/decisions/timestamp-adapter-decision.md",
+          "quote": "Traceweave separates cryptographic signing from trusted time:\n- A bare DSSE-signed statement authenticates exact payload bytes under a key, but a key holder can backdate `claims.createdAt` or `recordedAt` at will (`lane 13` T7).\n- By contrast, obtaining live external timestamps introduces network dependencies, provider terms, IP/timing metadata exposure, and (for public logs or blockchains) permanent metadata commitments (`registration-record.md` §5, §17).\n- Verification must remain strictly **offline-first** (`spec/core.md` privacy defaults; `trust-policy.md` §7), never requiring live contact with external services during verification or specification CI."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-083",
+      "sentence": "A catalogue holds hashes and spans, not text, but can be probed with guessed content and reveals file structure; treat it like the work itself.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "The catalogue stores none of the following:\n- source text, token text, token lists or normalized values;"
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "**Privacy class: private.** The hashes are unkeyed (extraction §7), and short normalized token runs have little entropy. Anyone holding a catalogue can therefore:\n- test guessed code against it;\n- confirm a guessed whole file through `sha256`;\n- read file structure from the spans."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-084",
+      "sentence": "Implementations must refuse to write catalogues and reports inside a version-controlled working tree unless you name that directory.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "An implementation MUST refuse (exit 2) to write private output to a directory inside a version-controlled working tree (B1), whether the directory was chosen by default, by environment variable or by option. The one exception is an explicit override naming exactly that directory (B2)."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-085",
+      "sentence": "A report holds no source text or hashes but shows which files were compared and where matches sit; sharing it is your call.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "It contains no source text and no fingerprint hashes. Publishing a report is a separate disclosure decision, as for any record under core's privacy defaults."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "- the matched byte spans, which reveal structure and where matches sit;"
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-086",
+      "sentence": "Publishing a registration, signature identity or timestamp is your choice; fetching external time evidence contacts outside services.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "spec/core.md",
+          "quote": "Local extraction and comparison MUST be available without public network registration. Keys, private catalogues, and real evidence MUST NOT be placed in source trees by default. Publishing a record, subject digest, signature identity, or log event is a separate disclosure action; it can reveal use of Traceweave or permit correlation even when the catalogue stays private."
+        },
+        {
+          "kind": "decision",
+          "path": "docs/decisions/timestamp-adapter-decision.md",
+          "quote": "- By contrast, obtaining live external timestamps introduces network dependencies, provider terms, IP/timing metadata exposure, and (for public logs or blockchains) permanent metadata commitments (`registration-record.md` §5, §17)."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-087",
+      "sentence": "A match is a lead for human review, not a verdict.",
+      "evidence": [
+        {
+          "kind": "review",
+          "path": "docs/use-cases.md",
+          "quote": "A match is evidence to review; it is not a verdict about ownership or permission."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-088",
+      "sentence": "It does not show ownership, authorship, copying, infringement or model training, and no match does not mean no reuse.",
+      "evidence": [
+        {
+          "kind": "review",
+          "path": "docs/use-cases.md",
+          "quote": "A match is evidence to review; it is not a verdict about ownership or permission."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/core.md",
+          "quote": "A soft match MUST NOT be reported as a valid exact subject digest. A failed comparison means insufficient matching evidence, not proof that reuse did not occur."
+        },
+        {
+          "kind": "review",
+          "path": "docs/reviews/initial-draft-review.md",
+          "quote": "1. **Private-by-default conflicts with required public signing and resolution (§§2.4, 3, 8).** Mandatory Rekor publication, full returned feature vectors, and in-repository key storage can expose participation and private evidence. Make public disclosure optional, keep catalogues outside the source tree, and defer network resolution until its leakage model is specified.\n2. **Prefix bucketing is not a demonstrated k-anonymity guarantee (§3.2).** A 16–24-bit prefix does not guarantee a minimum anonymity set. Multiple prefixes, rare features and adaptive queries can identify a target. Shared-key HMAC does not make this zero knowledge; authorized consortium participants can compute dictionary candidates. Remove the guarantee and benchmark leakage before proposing a resolver.\n3. **The false-positive formula and numerical guarantees are unsupported (§6).** Normalized token dependencies, same-spec code, multiple comparisons and corpus selection invalidate the proposed independent-token shortcut. The rule of three is conditional on sampling assumptions, not a license to tune against 300,000 files and declare a universal bound. Replace with held-out whole-pipeline evaluation.\n4. **Wire formats are not interoperable as written (§2).** The in-toto v1 type is `https://in-toto.io/Statement/v1`, not the draft URN. DSSE PAE requires explicit space separators and decimal byte lengths. An RFC 3161 token is signed verification material, not an ISO date string. See [in-toto](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md), [DSSE](https://github.com/dsse-lf/dsse/blob/master/protocol.md), and [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161).\n5. **Signatures are used to overstate ancestry and replay resistance (§5).** An attacker can sign copied public material or transplant marked fragments. A valid signature authenticates the statement under a trust policy; it does not establish authorship. Preserve exact verification, similarity evidence and rights review as separate results.\n6. **Commit cutoffs overstate rights (§7).** Older permissive expression can persist after the transition, and permissive redistribution has conditions. Post-transition code is not automatically proprietary original expression. A permitted copy is still a technical reuse match. Use region-level histories and actual licenses. [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/core.md",
+          "quote": "A fingerprint match does not establish authorship, permission, infringement, or training membership."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "- **Ancestry or direction of copying.**"
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-089",
+      "sentence": "A signature authenticates a record; it does not make a similarity claim true.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "spec/core.md",
+          "quote": "A valid signature does not establish the truth of an assertion."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "A signature over a report attests who produced it, not what the comparison means."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-090",
+      "sentence": "A registration shows that the named bytes existed and that a key signed a statement naming them; only time evidence your trust policy accepts bounds when, and a date the registrant wrote in is a claim, not proof.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "spec/registration-record.md",
+          "quote": "A **registration record** lets a registrant later show: *these exact bytes existed, and my key signed a statement naming them, no later than time T.* It is a signed in-toto statement (DSSE), plus time evidences attached as separate objects."
+        },
+        {
+          "kind": "decision",
+          "path": "docs/decisions/timestamp-adapter-decision.md",
+          "quote": "When no valid time evidence is present, per-signature time outcomes MUST be reported as `none-valid`, and any self-declared `claims.createdAt` or `recordedAt` MUST be reported strictly as `claimed-only`"
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-091",
+      "sentence": "Anyone who obtains a copy can register it, so first to register is not first to create.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "spec/registration-record.md",
+          "quote": "A registration does not show **authorship**, **originality**, **ownership** or **permission**. It does not show that the registrant **created** the content rather than copied it, or that they were first: anyone who obtains a copy can register it, and an earlier creator may never have registered. **First to register is not first to create.**"
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
       "id": "README-062",
       "sentence": "Python 3.11 or newer is required.",
       "evidence": [
@@ -1036,7 +1073,7 @@
     },
     {
       "id": "README-063",
-      "sentence": "After fetching the pinned development dependencies below, the validation commands run strictly offline with zero network requests:",
+      "sentence": "After installing the pinned development dependencies, the checks run fully offline:",
       "evidence": [
         {
           "kind": "review",
@@ -1048,7 +1085,7 @@
     },
     {
       "id": "README-111",
-      "sentence": "The validator checks the schemas, synthetic examples, fixture digests, every published test-vector checker, and the local Markdown links.",
+      "sentence": "The validator checks schemas, examples, fixture digests, every test-vector checker and local Markdown links.",
       "evidence": [
         {
           "kind": "review",
@@ -1065,7 +1102,7 @@
     },
     {
       "id": "README-065",
-      "sentence": "These fixture checks do **not** authenticate a production signer, establish trust in a production timestamp authority, measure clone detection, or establish a false-positive rate.",
+      "sentence": "These checks do **not** authenticate a production signer or timestamp authority, measure clone detection, or establish a false-positive rate.",
       "evidence": [
         {
           "kind": "review",
@@ -1077,7 +1114,7 @@
     },
     {
       "id": "README-039",
-      "sentence": "| [Core](spec/core.md) | Record semantics, exact subjects, private commitments, and salted possession |",
+      "sentence": "| [Core](spec/core.md) | Record semantics, exact subjects and private commitments |",
       "evidence": [
         {
           "kind": "review",
@@ -1128,7 +1165,7 @@
     },
     {
       "id": "README-103",
-      "sentence": "| [Registration record](spec/registration-record.md) | Offline-first DSSE registration statements, key events, time evidence, `tw1-` references, and verification |",
+      "sentence": "| [Registration record](spec/registration-record.md) | Signed, offline-first registration statements, key events, time evidence and verification |",
       "evidence": [
         {
           "kind": "decision",
@@ -1145,7 +1182,7 @@
     },
     {
       "id": "README-042",
-      "sentence": "| [Trust policy](spec/trust-policy.md) | Verifier-local policy, key-event trust propagation, independence groups, and revocation freshness |",
+      "sentence": "| [Trust policy](spec/trust-policy.md) | The verifier's local trust policy, key-event trust and revocation freshness |",
       "evidence": [
         {
           "kind": "review",
@@ -1162,7 +1199,7 @@
     },
     {
       "id": "README-040",
-      "sentence": "| [Attestations](spec/attestations.md) | DSSE/in-toto integration, commitment/disclosure verification, and trust/time boundaries |",
+      "sentence": "| [Attestations](spec/attestations.md) | DSSE/in-toto integration and commitment/disclosure verification |",
       "evidence": [
         {
           "kind": "review",
@@ -1202,83 +1239,8 @@
       "rationale": "Navigation/scope audit inspects the linked documents; no implementation or measurement claim is inferred."
     },
     {
-      "id": "README-048",
-      "sentence": "| [Code profile](profiles/code.md) | First fingerprinting experiment and reproducibility requirements |",
-      "evidence": [
-        {
-          "kind": "review",
-          "path": "research/reviews/core-gates-m1-m2-review.md",
-          "quote": "## 3. M1.1: the registration item map"
-        },
-        {
-          "kind": "review",
-          "path": "docs/release/readme-scope-review.md",
-          "quote": "| Extraction / catalogue-report / code profile | Deterministic tokens, k-grams, original spans and configuration binding; catalogues, suppression and reports; profile registration/reproducibility checklist. |"
-        }
-      ],
-      "rationale": "Navigation/scope audit inspects the linked documents; no implementation or measurement claim is inferred."
-    },
-    {
-      "id": "README-106",
-      "sentence": "| [TypeScript / JavaScript profile](profiles/typescript.md) | The `ts-tokens` profile |",
-      "evidence": [
-        {
-          "kind": "review",
-          "path": "research/reviews/extraction-profile-typescript-review.md",
-          "quote": "# Independent review: TypeScript/JavaScript token profile (`ts-tokens`, `tsx-tokens`)"
-        },
-        {
-          "kind": "review",
-          "path": "docs/release/readme-scope-review.md",
-          "quote": "| TypeScript / Python / text profiles | Stage-1 `ts-tokens`, `py-tokens` and `text-plain`; deferred TSX and draft Markdown. These are separate from transformation-recall evidence. |"
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-107",
-      "sentence": "| [Python profile](profiles/python.md) | The `py-tokens` profile |",
-      "evidence": [
-        {
-          "kind": "review",
-          "path": "research/reviews/promotion-m4-py-review.md",
-          "quote": "### 2.3 `PY.1` — **met**"
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-108",
-      "sentence": "| [Text profile](profiles/text.md) | The `text-plain` profile |",
-      "evidence": [
-        {
-          "kind": "review",
-          "path": "research/reviews/extraction-profile-text-review.md",
-          "quote": "# Review: text extraction profile (`text-plain`, `text-markdown`, draft-1)"
-        },
-        {
-          "kind": "review",
-          "path": "docs/release/readme-scope-review.md",
-          "quote": "| TypeScript / Python / text profiles | Stage-1 `ts-tokens`, `py-tokens` and `text-plain`; deferred TSX and draft Markdown. These are separate from transformation-recall evidence. |"
-        }
-      ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
-    },
-    {
-      "id": "README-052",
-      "sentence": "| [Other content profiles](profiles/README.md) | Image, audio, video, and binary research scope |",
-      "evidence": [
-        {
-          "kind": "review",
-          "path": "docs/release/readme-scope-review.md",
-          "quote": "| Other content profiles | Still-image, audio, video and binary research scope, not registered perceptual algorithms for all media. |"
-        }
-      ],
-      "rationale": "Navigation/scope audit inspects the linked documents; no implementation or measurement claim is inferred."
-    },
-    {
       "id": "README-053",
-      "sentence": "| [Schemas](schemas/README.md) | Machine-readable JSON Schema (Draft 2020-12) formats |",
+      "sentence": "| [Schemas](schemas/README.md) | JSON Schema (Draft 2020-12) formats |",
       "evidence": [
         {
           "kind": "review",
@@ -1290,7 +1252,7 @@
     },
     {
       "id": "README-054",
-      "sentence": "| [Test vectors](test-vectors/README.md) | Commitment, DSSE, in-toto adapter, registration, extraction, matching, TypeScript, Python, and text vectors with independent checkers |",
+      "sentence": "| [Test vectors](test-vectors/README.md) | Commitment, DSSE, registration, extraction, matching and profile vectors with independent checkers |",
       "evidence": [
         {
           "kind": "review",
@@ -1316,6 +1278,33 @@
         }
       ],
       "rationale": "Navigation/scope audit inspects the linked documents; no implementation or measurement claim is inferred."
+    },
+    {
+      "id": "README-048",
+      "sentence": "| [Code profile research plan](profiles/code.md) | Design notes behind the Go and Rust token profiles |",
+      "evidence": [
+        {
+          "kind": "review",
+          "path": "research/reviews/core-gates-m1-m2-review.md",
+          "quote": "## 3. M1.1: the registration item map"
+        },
+        {
+          "kind": "review",
+          "path": "docs/release/readme-scope-review.md",
+          "quote": "| Extraction / catalogue-report / code profile | Deterministic tokens, k-grams, original spans and configuration binding; catalogues, suppression and reports; profile registration/reproducibility checklist. |"
+        },
+        {
+          "kind": "decision",
+          "path": "profiles/code.md",
+          "quote": "# Code profile research plan"
+        },
+        {
+          "kind": "decision",
+          "path": "profiles/code.md",
+          "quote": "Go and Rust are the initial pilot languages"
+        }
+      ],
+      "rationale": "Renamed on 2026-12-11 to the document's own title; profiles/code.md is the research plan behind the Go and Rust token profiles, whose normative text is in spec/extraction.md."
     },
     {
       "id": "README-109",
@@ -1379,7 +1368,7 @@
     },
     {
       "id": "README-068",
-      "sentence": "Discussion should distinguish proposed mechanisms, measured results, and normative requirements.",
+      "sentence": "Discussion should keep proposals, measured results and requirements distinct.",
       "evidence": [
         {
           "kind": "review",
@@ -1391,7 +1380,7 @@
     },
     {
       "id": "README-069",
-      "sentence": "**Specification prose and Markdown documentation:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSES/CC-BY-4.0.txt)",
+      "sentence": "**Specification and documentation:** [CC BY 4.0](LICENSES/CC-BY-4.0.txt)",
       "evidence": [
         {
           "kind": "review",
@@ -1403,7 +1392,7 @@
     },
     {
       "id": "README-070",
-      "sentence": "**Schemas, examples, test vectors, source code, and configuration:** [Apache License, Version 2.0 (Apache-2.0)](LICENSES/Apache-2.0.txt)",
+      "sentence": "**Schemas, examples, test vectors, code and configuration:** [Apache-2.0](LICENSES/Apache-2.0.txt)",
       "evidence": [
         {
           "kind": "review",
@@ -1439,7 +1428,7 @@
     },
     {
       "id": "README-073",
-      "sentence": "These licenses cover this repository only and do not change the rights in content processed by an implementation.",
+      "sentence": "These licenses cover this repository only, not content processed by an implementation.",
       "evidence": [
         {
           "kind": "review",
