@@ -675,6 +675,12 @@ class WTypeArgsLtMerge(tslex.Lexer):
         return True
 
 
+class WTypeArgsLtSlash(tslex.Lexer):
+    """'</' opens type arguments after a tag name, and is '<' '/' in type-argument mode (review of draft-4)."""
+    def lt_slash(self, i):
+        return False
+
+
 class WTypeArgsAnyName(tslex.Lexer):
     """Type arguments may open after any name in an opening tag, attribute names included (draft-4)."""
     def typeargs_name_ok(self, t):
@@ -690,7 +696,7 @@ class WTypeSlash(tslex.Lexer):
 # WExtendsComment is defined but not listed: it is observationally equivalent to the
 # profile (the unterminated comment fails at the same offset in either mode; profile §5.2).
 WRONG_LEXERS = [V1, V5, V25, V22, V11, V21, V13, V26, WNewline, WLFOnly, WArrow, WEscape, WNonOctalSep, WHeader, WBang,
-                WJsxStringEscape, WTrimTSSpace, WReservedLookahead, WTypeArgsLtMerge, WTypeArgsAnyName, WTypeSlash]
+                WJsxStringEscape, WTrimTSSpace, WReservedLookahead, WTypeArgsLtMerge, WTypeArgsLtSlash, WTypeArgsAnyName, WTypeSlash]
 
 
 def wrong_lexer_test(docs):

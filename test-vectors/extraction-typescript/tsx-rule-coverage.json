@@ -218,7 +218,8 @@
     "tsx-typeargs-template-type",
     "tsx-typeargs-inner-lt",
     "tsx-typeargs-nested-elements",
-    "tsx-typeargs-empty"
+    "tsx-typeargs-empty",
+    "tsx-typeargs-lt-comment"
    ],
    "error": [
     "tsx-err-typeargs-lt-merge",
@@ -231,7 +232,9 @@
     "tsx-err-typeargs-slash",
     "tsx-err-typeargs-eof",
     "tsx-err-typeargs-wrong-closer",
-    "tsx-err-typeargs-stray-gt"
+    "tsx-err-typeargs-stray-gt",
+    "tsx-err-typeargs-lt-slash",
+    "tsx-err-typeargs-inner-lt-slash"
    ]
   }
  },

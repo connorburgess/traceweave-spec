@@ -169,9 +169,18 @@ class Lexer:
         """§5.12: type arguments may open only right after the complete tag name of an opening tag."""
         return t["name"] == "ident" and not t["closing"]
 
+    def lt_slash(self, i):
+        """§5.12: '</' not followed by '*' is one token for TypeScript (LessThanSlashToken)."""
+        return self.at(i + 1) == "/" and self.at(i + 2) != "*"
+
     def typeargs_open_ok(self, i):
-        """§5.12: not when '<' or '=' follows at once (TypeScript scans '<<' or '<=' there)."""
-        return self.at(i + 1) not in ("<", "=")
+        """§5.12: not when '<', '=' or '/' (unless '*' follows) comes at once: TypeScript scans
+        '<<', '<=' or '</' there as one token."""
+        return self.at(i + 1) not in ("<", "=") and not self.lt_slash(i)
+
+    def type_lt_ok(self, i):
+        """§5.12: a '<' in type-argument mode is illegal when '/' (not '/*') follows."""
+        return not self.lt_slash(i)
 
     def type_slash(self, i):
         """§5.12: '/' that does not start a comment is illegal in type-argument mode."""
@@ -608,6 +617,8 @@ class Lexer:
         """Type-argument mode (§5.12): the stack top is 'targ', or a bracket or '${' pushed in this mode."""
         c = self.s[i]
         if c == "<":
+            if not self.type_lt_ok(i):
+                raise LexError("illegal-character", i)
             self.emit("punct", i, i + 1)
             self.stack.append({"k": "targ", "at": i})
             return i + 1

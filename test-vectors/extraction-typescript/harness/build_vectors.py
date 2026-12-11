@@ -116,7 +116,7 @@ def write(name, profile, cfgfile, limit, items):
            "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes "
                           "every input with tslex.py and harness/crosscheck.js compares them with the TypeScript "
                           "6.0.3 parser and scanner." + (
-                              " Vectors tagged crosschecked-ts-6.0.3 (profile revision draft-3) were derived by "
+                              " Vectors tagged crosschecked-ts-6.0.3 (profile revisions draft-3 and draft-4) were derived by "
                               "hand and then compared with TypeScript 6.0.3 by the non-author review. A vector "
                               "tagged not-crosschecked has not been run against TypeScript. Vectors tagged "
                               "author-crosschecked-ts-6.0.3 (profile revision draft-4) were compared with "

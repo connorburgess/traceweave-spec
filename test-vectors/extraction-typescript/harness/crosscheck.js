@@ -344,6 +344,9 @@ const PROBES = [
   ["tsx-tokens", "const q = <A<{ f: <T>(x: T) => T; g(): void }> />;\n", "agree"],
   ["tsx-tokens", "const r = <A<B<C<D>>>>t</A>;\n", "agree"],
   ["tsx-tokens", "const u = <A<B;C> />;\n", "diverge:D-19 type-argument contents are not checked"],
+  ["tsx-tokens", "const w = <A<B>=c />;\n", "diverge:D-19 opening-tag token order after type arguments"],
+  ["tsx-tokens", "const y = <A<B>.c />;\n", "diverge:D-19 opening-tag token order after type arguments"],
+  ["tsx-tokens", "const z = <a:b:c<T> />;\n", "diverge:D-19 a tag name TypeScript rejects"],
   ["tsx-tokens", "const v = <A<B> />;\n", "diverge:D-21 type arguments on a JSX element in a JavaScript file", "jsx"],
 ];
 if (process.argv.includes("--probes")) {
