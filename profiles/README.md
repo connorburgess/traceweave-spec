@@ -5,7 +5,7 @@ The shared core handles exact subjects, private commitments, extraction configur
 | Profile | Status | Questions before implementation |
 | --- | --- | --- |
 | [Code](code.md) | First planned experiment | Scope normalization, partial fragments, generated code, AI refactoring |
-| [TypeScript/JavaScript](typescript.md) | `ts-tokens` frozen; `tsx-tokens` draft-3, not frozen (pending TSOD-8) | Open decisions are listed in the profile |
+| [TypeScript/JavaScript](typescript.md) | `ts-tokens` frozen; `tsx-tokens` profile revision draft-4 (`profileVersion` `draft-3`), not frozen (pending the TSOD-8 re-measurement) | Open decisions are listed in the profile |
 | [Python](python.md) | `py-tokens` frozen (`draft-1`) | Stage-1 frozen; own M3 split (`PY.4`) remains open |
 | [Text](text.md) | `text-plain` frozen; `text-markdown` draft | Open decisions are listed in the profile; translations and paraphrases remain research only |
 | Image | Research only | Decoding, orientation, crops, resizing, composites, near-identical independent images |

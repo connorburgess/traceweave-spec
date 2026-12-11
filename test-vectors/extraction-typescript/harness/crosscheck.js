@@ -18,6 +18,11 @@
 //                white-space-only JsxText is dropped.
 //   word         keyword vs ident is the profile's textual rule (§4.1); TS has
 //                keyword kinds for contextual words, so both compare as 'word'.
+//   lt-rescan    TS re-scans '<<' as '<' '<' where type arguments open a generic
+//                function type (B<<T>() => T>), but its syntax tree then has no
+//                leaf for the first '<'. Accepted only when the profile has '<'
+//                immediately followed by another '<' and TS's next leaf is that
+//                second '<' (profile §5.12).
 // Inputs TS reports parse diagnostics for are compared against the raw scanner
 // instead (no regex/template/JSX rescans) and are listed separately.
 "use strict";
@@ -120,11 +125,15 @@ function scannerTokens(text, variant) {
   return out;
 }
 
-function compare(mine, theirs, adj) {
+function compare(mine, theirs, adj, buf) { // buf: input bytes (spans are byte offsets)
   let i = 0, j = 0;
   while (i < mine.length && j < theirs.length) {
     const [c, a, b] = mine[i], [tc, ta, tb] = theirs[j];
     if (c === tc && a === ta && b === tb) { i++; j++; continue; }
+    if (buf && c === "punct" && b === a + 1 && buf[a] === 0x3c && buf[b] === 0x3c && i + 1 < mine.length && mine[i + 1][0] === "punct" && mine[i + 1][1] === b
+        && ta === b && tc === "punct" && tb === b + 1) { // lt-rescan: TS has no leaf for the first '<' of '<<'
+      adj["lt-rescan"] = (adj["lt-rescan"] || 0) + 1; i++; continue;
+    }
     if (c === "punct" && tc === "punct" && a === ta && tb < b) { // gt-merge
       let k = j, end = tb;
       while (end < b && k + 1 < theirs.length && theirs[k + 1][0] === "punct" && theirs[k + 1][1] === end) {
@@ -187,7 +196,7 @@ for (const [file, kind, name] of FILES) {
     const toBytes = list => list.map(([c, a, b]) => [c, bm[a], bm[b]]);
     const local = {};
     if (diags.length === 0) {
-      const d = compare(mine, toBytes(parserTokens(sf, text)), local);
+      const d = compare(mine, toBytes(parserTokens(sf, text)), local, Buffer.from(text));
       rec.oracle = "parser";
       if (d && isDeparture(v)) { rec.outcome = "documented divergence: " + d; tally.documented_divergence++; }
       else if (d) { rec.outcome = "DIVERGE: " + d; tally.ok_diverge++; }
@@ -217,7 +226,7 @@ for (const v of JSON.parse(fs.readFileSync(path.join(DIR, "tsx.json"), "utf8")).
   if (r.status === "error") d = sf.parseDiagnostics.length ? null : "profile rejects, TypeScript (JSX) parses";
   else if (sf.parseDiagnostics.length) d = "profile accepts, TypeScript (JSX) reports diagnostics";
   else d = compare(r.tokens.map(t => [ours(t.class), t.span[0], t.span[1]]),
-    parserTokens(sf, text).map(([c, a, b]) => [c, bm[a], bm[b]]), {});
+    parserTokens(sf, text).map(([c, a, b]) => [c, bm[a], bm[b]]), {}, Buffer.from(text));
   if (d && isDeparture(v)) d = null; // documented divergence, as in the TSX pass
   if (d) jsxKind.diverge.push(`${v.id}: ${d}`); else jsxKind.agree++;
 }
@@ -251,7 +260,7 @@ if (process.argv.includes("--corpus")) {
       if (got.error) { corpus.diverge.push(`${name}: profile ${got.error.join("@")}, TypeScript parses`); continue; }
       const mine = got.tokens.map(([c, a, b]) => [ours(c), a, b]);
       const theirs = parserTokens(sf, text).map(([c, a, b]) => [c, bm[a], bm[b]]);
-      const d = compare(mine, theirs, adj);
+      const d = compare(mine, theirs, adj, Buffer.from(text));
       corpus.tokens += mine.length;
       if (d) corpus.diverge.push(`${name}: ${d}`); else corpus.agree++;
     }
@@ -328,6 +337,14 @@ const PROBES = [
   ["tsx-tokens", "const g = <yield,>(x) => x;\n", "diverge:D-20 'yield' is reserved in the look-ahead"],
   ["tsx-tokens", "const g = <await,>(x) => x;\n", "diverge:D-20 'await' is reserved in the look-ahead"],
   ["tsx-tokens", "async function f() { return <await,>(x) => x; }\n", "agree"],
+  // Draft-4 (profileVersion draft-3): type arguments on a JSX element (§5.12, D-21).
+  ["tsx-tokens", "const t = <GalleryTile<AreaProps> title=\"a\" />;\n", "agree"],
+  ["tsx-tokens", "const s = <Select<ColourOption | GroupBase<ColourOption>, true> isMulti options={o} />;\n", "agree"],
+  ["tsx-tokens", "const p = <Projection<Datum> data={d}>{(x) => <path d={x.path(f) || ''} />}</Projection>;\n", "agree"],
+  ["tsx-tokens", "const q = <A<{ f: <T>(x: T) => T; g(): void }> />;\n", "agree"],
+  ["tsx-tokens", "const r = <A<B<C<D>>>>t</A>;\n", "agree"],
+  ["tsx-tokens", "const u = <A<B;C> />;\n", "diverge:D-19 type-argument contents are not checked"],
+  ["tsx-tokens", "const v = <A<B> />;\n", "diverge:D-21 type arguments on a JSX element in a JavaScript file", "jsx"],
 ];
 if (process.argv.includes("--probes")) {
   const { spawnSync } = require("child_process");
@@ -343,9 +360,11 @@ if (process.argv.includes("--probes")) {
     res.stdout.trim().split("\n").forEach((line, n) => { lexed[idx[n]] = JSON.parse(line); });
   }
   const probes = { agreeAsExpected: 0, divergeAsExpected: 0, unexpected: 0, rows: [] };
-  PROBES.forEach(([prof, src, expect], i) => {
-    const kind = prof === "tsx-tokens" ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-    const sf = ts.createSourceFile(prof === "tsx-tokens" ? "p.tsx" : "p.ts", src, ts.ScriptTarget.Latest, true, kind);
+  PROBES.forEach(([prof, src, expect, as], i) => {
+    // as === "jsx": the input stands for a .js/.jsx file routed to tsx-tokens (§5.10), parsed as ScriptKind.JSX.
+    const kind = as === "jsx" ? ts.ScriptKind.JSX : prof === "tsx-tokens" ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+    const sf = ts.createSourceFile(as === "jsx" ? "p.jsx" : prof === "tsx-tokens" ? "p.tsx" : "p.ts", src,
+      ts.ScriptTarget.Latest, true, kind);
     const bm = byteMap(src);
     const got = lexed[i];
     let outcome;
@@ -353,10 +372,10 @@ if (process.argv.includes("--probes")) {
     else if (got.error) outcome = "agree";
     else if (sf.parseDiagnostics.length) outcome = `profile accepts, TypeScript diagnostic ${sf.parseDiagnostics[0].code}@${bm[sf.parseDiagnostics[0].start]}`;
     else outcome = compare(got.tokens.map(([c, a, b]) => [ours(c), a, b]),
-      parserTokens(sf, src).map(([c, a, b]) => [c, bm[a], bm[b]]), {}) || "agree";
+      parserTokens(sf, src).map(([c, a, b]) => [c, bm[a], bm[b]]), {}, Buffer.from(src)) || "agree";
     const ok = expect === "agree" ? outcome === "agree" : outcome !== "agree";
     if (!ok) probes.unexpected++; else if (expect === "agree") probes.agreeAsExpected++; else probes.divergeAsExpected++;
-    probes.rows.push({ profile: prof, input: src, expect, outcome, asExpected: ok });
+    probes.rows.push({ profile: prof, input: src, scriptKind: as === "jsx" ? "JSX" : undefined, expect, outcome, asExpected: ok });
     if (!ok || expect !== "agree") console.log(`  ${ok ? "" : "UNEXPECTED "}probe ${JSON.stringify(src)} [${prof}] expect ${expect}: ${outcome}`);
   });
   report.probes = probes;

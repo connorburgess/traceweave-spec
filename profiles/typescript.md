@@ -2,9 +2,9 @@
 
 Status: experimental draft, normative for conformance of this draft version; decided-in-draft items confirmed by the owner's delegation on 2026-11-23.
 
-Profiles in this document: **`ts-tokens` is frozen for implementation** (draft-2). **`tsx-tokens` is draft-3, freeze-ready pending TSOD-8 and review**. It is not frozen and not yet normative. Implementations may build against §5, but its bytes can still change until TSOD-8 is measured (§5.11) and the review is done.
+Profiles in this document: **`ts-tokens` is frozen for implementation** (draft-2). **`tsx-tokens` is profile revision draft-4, `profileVersion` `draft-3`, freeze-ready pending the TSOD-8 re-measurement and review**. It is not frozen and not yet normative. Implementations may build against §5, but its bytes can still change until TSOD-8 is measured (§5.11) and the review is done.
 
-Revision status (before promotion): **draft for review, revision draft-3, 2026-12-07.** Draft-3 changes only `tsx-tokens`: §5 is completed, the open TSOD items other than TSOD-8 are resolved (§12), and vectors are added (§18). `ts-tokens` text, vectors and digests are unchanged from draft-2. Draft-2 history follows. Roadmap items TS.1 and TS.2. TS.3 (two implementations) and TS.4 (own M3 split) are implementation gates and are not claimed here. Draft-2 resolves the [clean-room review](../research/reviews/extraction-profile-typescript-review.md) of draft-1 (F1–F6, A1–A6). The dispositions are in §15 and the output changes in §16.
+Revision status (before promotion): **draft for review, revision draft-4, 2026-12-11.** Draft-4 changes only `tsx-tokens`: a `<` right after a JSX tag name opens type arguments (§5.12, TSOD-18), so `profileVersion` becomes `draft-3` (§19). Draft-3 (2026-12-07) also changed only `tsx-tokens`: §5 is completed, the open TSOD items other than TSOD-8 are resolved (§12), and vectors are added (§18). `ts-tokens` text, vectors and digests are unchanged from draft-2. Draft-2 history follows. Roadmap items TS.1 and TS.2. TS.3 (two implementations) and TS.4 (own M3 split) are implementation gates and are not claimed here. Draft-2 resolves the [clean-room review](../research/reviews/extraction-profile-typescript-review.md) of draft-1 (F1–F6, A1–A6). The dispositions are in §15 and the output changes in §16.
 
 **`ts-tokens` `draft-2` is frozen for stage-1 implementation, pending owner confirmation of the decided-in-draft items** (§17 lists the frozen files and digests).
 
@@ -271,14 +271,15 @@ The classes, in order: `ident punct template-head ident punct template-head iden
 
 ## 5. JSX (`tsx-tokens` only)
 
-**Status: draft-3, freeze-ready pending TSOD-8 and review. Not frozen.** The `profileVersion` stays `draft-2`: draft-3 adds text and vectors but changes no output of any draft-2 vector, so the configuration bytes and every draft-2 hash are unchanged (§18). The `tsx-tokens` vectors written for draft-3 were derived by hand from this section. The non-author review then cross-checked them against TypeScript 6.0.3 (§11): 47 are tagged `crosschecked-ts-6.0.3`, the 4 pre-lexing vectors are not compared, and `tsx-element-then-lt`, which TypeScript rejects, is a documented departure (D-18; [review](../research/reviews/tsx-tokens-draft3-review.md) F1). `tsx-err-await-generic` (D-20), added after the review, was run in the review's confirmation pass and is tagged `departure` and `crosschecked-ts-6.0.3`. The rule labels J1–J16 below are the keys of [tsx-rule-coverage.json](../test-vectors/extraction-typescript/tsx-rule-coverage.json). For every label it lists at least one accepted vector and at least one error vector, and the checker enforces that.
+**Status: draft-4, `profileVersion` `draft-3`, freeze-ready pending the TSOD-8 re-measurement (§5.11) and review. Not frozen.** Draft-4 adds type arguments on JSX elements (§5.12, J17). That turns some rejected inputs into accepted ones and changes one vector's error offset, so the `profileVersion` is bumped from `draft-2` to `draft-3`, which changes the configuration bytes and every `tsx-tokens` hash (§19, TSOD-15). Draft-3 had kept `draft-2` because it changed no draft-2 output (§18). The `tsx-tokens` vectors written for draft-3 were derived by hand from this section. The non-author review then cross-checked them against TypeScript 6.0.3 (§11): 47 are tagged `crosschecked-ts-6.0.3`, the 4 pre-lexing vectors are not compared, and `tsx-element-then-lt`, which TypeScript rejects, is a documented departure (D-18; [review](../research/reviews/tsx-tokens-draft3-review.md) F1). `tsx-err-await-generic` (D-20), added after the review, was run in the review's confirmation pass and is tagged `departure` and `crosschecked-ts-6.0.3`. The rule labels J1–J17 below are the keys of [tsx-rule-coverage.json](../test-vectors/extraction-typescript/tsx-rule-coverage.json). For every label it lists at least one accepted vector and at least one error vector, and the checker enforces that.
 
-**State.** Besides `(`, `[`, `{` and `${` (§4.2), the stack holds three JSX entries:
-- **`tag`**, pushed by a `<` that opens a tag. It records the byte offset of that `<`. It also records whether the tag has had a first token yet, whether it is a **closing** tag, and whether it is **self-closing-pending** (a `/` was read later in an opening tag).
+**State.** Besides `(`, `[`, `{` and `${` (§4.2), the stack holds three JSX entries and one type-argument entry:
+- **`tag`**, pushed by a `<` that opens a tag. It records the byte offset of that `<`. It also records whether the tag has had a first token yet, whether it is a **closing** tag, whether it is **self-closing-pending** (a `/` was read later in an opening tag), and the **name state** of §5.12 (draft-4).
 - **`elem`**, pushed when an opening tag ends with `>`. It records the offset of that opening tag's `<`.
 - **`jbrace`**, pushed by a `{` read in tag or children mode. It records the offset of that `{`.
+- **`targ`** (draft-4), pushed by a `<` that opens a type-argument list on a JSX element, or by any `<` read in type-argument mode (§5.12). It records the offset of that `<`. A `(`, `[`, `{` or `${` pushed in type-argument mode is marked **typed**.
 
-The stack top selects the mode (§4.2): `tag` gives tag mode (§5.3), `elem` gives children mode (§5.4), and anything else gives normal mode. A **JSX name** is an IdentifierStartChar followed by any number of IdentifierPartChars and `-` (JSXIdentifier). It is written without escapes.
+The stack top selects the mode (§4.2): `tag` gives tag mode (§5.3), `elem` gives children mode (§5.4), `targ` or a typed entry gives type-argument mode (§5.12), and anything else gives normal mode. A **JSX name** is an IdentifierStartChar followed by any number of IdentifierPartChars and `-` (JSXIdentifier). It is written without escapes.
 
 ### 5.1 Trigger (J1)
 
@@ -322,7 +323,8 @@ Trivia, including comments, is skipped as in normal mode. Every token emitted in
 - **`.`, `:` and `=`** are `punct`.
 - **`"…"` or `'…'`** is `jsx-string`: no escapes, line terminators allowed, ending at the same quote. With no closing quote, the result is `unterminated-literal` at the opening quote.
 - **`{`** is `punct`; push `jbrace` (normal mode, `exprEnd` false).
-- **`<`**, only when the previous token is `=`, opens an attribute-value element (push `tag`). Trivia may come between them (vector `tsx-attr-element-space`). Anywhere else in a tag, `<` is `illegal-character` (vector `tsx-err-attr-lt`).
+- **`<`**, when the previous token is `=`, opens an attribute-value element (push `tag`). Trivia may come between them (vector `tsx-attr-element-space`).
+- **`<`** right after the complete tag name of an opening tag opens a type-argument list (push `targ`, §5.12, draft-4). Anywhere else in a tag, `<` is `illegal-character` (vectors `tsx-err-attr-lt-after-attr`, `tsx-err-typeargs-after-targs`, `tsx-err-typeargs-closing`).
 - **`/` as the first token after `<`** makes this a closing tag. The entry below `tag` MUST be `elem`; otherwise the result is `unbalanced-delimiter` at the tag's `<` (vector `tsx-err-stray-close`).
 - **`/` later in an opening tag** marks it self-closing. The next non-trivia character MUST be `>`, otherwise `illegal-character` at that character (vector `tsx-err-self-closing`).
 - **`>`** is `punct`, and pops `tag`:
@@ -351,7 +353,7 @@ Tag names are not matched against each other (`<a></b>` is lexically fine; match
 | `=` | `punct` | `punct` | `illegal-character` (vector `tsx-err-closing-attr`) |
 | `{` | `punct`, push `jbrace` | `punct`, push `jbrace` | `illegal-character` |
 | `"` or `'` | `jsx-string` | `jsx-string` | `illegal-character` |
-| `<` | `illegal-character` (the previous token is the tag's own `<`) | `punct` and push `tag` if the previous token is `=`, else `illegal-character` | `illegal-character` |
+| `<` | `illegal-character` (the previous token is the tag's own `<`) | `punct` and push `tag` if the previous token is `=`; `punct` and push `targ` if the name state is *name* and the next character is neither `<` nor `=` (§5.12); else `illegal-character` | `illegal-character` |
 | anything else | `illegal-character` | `illegal-character` | `illegal-character` |
 
 "First token" means that no token has yet been emitted in this tag after its `<`. Trivia does not count, so `< /a>` and `</ >` are closing tags (vector `tsx-closing-forms`). **Where a JSX name ends.** A JSX name ends at the first character that is neither an IdentifierPartChar nor `-`, and the name read so far is emitted as `ident`. A `\` therefore ends the name, and the next step reports `illegal-character` at the `\`'s own offset. It is not `malformed-identifier` at the name's start, because tag mode has no escapes: `<a\u0062/>` gives `ident` `a`, then `illegal-character` at offset 2 (vector `tsx-err-tag-name-escape`). "Anything else" includes a digit or `-` at the start of a name (vector `tsx-err-tag-digit`), `\` (vector `tsx-err-tag-backslash`), `}`, `)`, `]`, `,`, `!` and `@`.
@@ -359,9 +361,10 @@ Tag names are not matched against each other (`<a></b>` is lexically fine; match
 Further rules:
 - **`>` is always one token in tag mode.** It never forms `>=`, `>>` or `>>>`, and `/>` is the two tokens `/` and `>`. So `<a>=b</a>` is `>` followed by the text `=b` (vector `tsx-gt-not-merged`), and in `<a>></a>` the second `>` is in children mode and is illegal (vector `tsx-err-tag-gt-gt`).
 - **A closing tag's names are not checked** against the element it closes, and it may hold any sequence of names, `.` and `:`.
-- **An opening tag's token order is not checked either.** Any sequence of names, `.`, `:`, `=`, `jsx-string`, containers and attribute-value elements is lexically valid. For example, `<{x}>` is accepted; rejecting it is the parser's job (D-19).
+- **An opening tag's token order is not checked either.** Any sequence of names, `.`, `:`, `=`, `jsx-string`, containers and attribute-value elements is lexically valid. The one positional rule is §5.12's: type arguments only right after the tag name. For example, `<{x}>` is accepted; rejecting it is the parser's job (D-19).
 - **`jsx-string`** runs from the quote to the next occurrence of the same quote character. A `\` is ordinary content, so `"x\"` is a complete string (vector `tsx-jsx-string-raw`), and in `b="x\"y"` the third `"` starts a string with no end (vector `tsx-err-jsx-string-escape`). Line terminators and every other character are content.
 - **When an element finishes.** An element finishes when the `>` of a closing tag pops its `elem`, or when the `>` of a self-closing tag pops the `tag`. If the new top is then neither `tag` nor `elem`, `exprEnd` becomes true (vectors `tsx-element-division` and `tsx-element-then-lt`). If the new top is `tag`, the element was an attribute value and tag mode resumes. If it is `elem`, the element was a child and children mode resumes.
+- **When a type-argument list ends.** The `>` that pops the `targ` pushed from tag mode makes `tag` the top again, and tag mode resumes with the name state *done* (§5.12).
 
 ### 5.4 Children mode (stack top `elem`)
 
@@ -391,6 +394,8 @@ A generic signature or generic function type written with a leading `<` in a pos
 
 Such an input usually ends in `illegal-character` at the `>` of `=>`, or in `unbalanced-delimiter`, so the file is rejected rather than mis-fingerprinted (vector `tsx-err-generic-type-position`; probes for the construct-signature and `(` cases). Telling these apart needs to know whether the position is a type or an expression, which is the parser's job.
 
+**Not part of this limitation: type arguments on a JSX element** (`<Select<Option> …>`, draft-4). They follow the tag name in tag mode, not an expression position, and §5.12 lexes them as type tokens. Inside type-argument mode a generic function type or signature is lexed correctly too, because there `<` is never JSX: `<A< <T>(x: T) => T>` and `<A<{ <T>(x: T): T }>` are accepted (vectors `tsx-typeargs-function-types`, `tsx-typeargs-object-tuple`). The step-4a TSOD-8 measurement on the TypeScript tuning split (profile revision draft-3, `profileVersion` `draft-2`) found 109 TypeScript-valid `.tsx` files rejected for this reason, 9.9% of *N*tsx, all in *R*other and outside every D-n. That is what draft-4 fixes (TSOD-18).
+
 **Frequency is unmeasured on real `.tsx` code.** The review found no `.tsx`/`.jsx` sources available offline. As a proxy only, 7 of TypeScript's 110 `lib/*.d.ts` files (6.4%) are rejected when lexed as `tsx-tokens`, partly because of construct signatures. Declaration files are excluded in practice, so the proxy only shows that the pattern is common in type-heavy code. This measurement is the condition for freezing `tsx-tokens`. §5.11 states how it is measured.
 
 ### 5.6 Containers (stack top `jbrace`, J12)
@@ -410,6 +415,7 @@ There is no entity processing. `&`, entity names and numeric references (`&amp;`
 - `tag`: the tag's `<`. That holds for opening, closing and self-closing-pending tags (vectors `tsx-err-tag-eof`, `tsx-err-closing-eof` and `tsx-err-self-closing-eof`);
 - `elem`: the `<` of the element's opening tag, or of `<>` for a fragment (vectors `tsx-err-unclosed-element` and `tsx-err-deep-unclosed`);
 - `jbrace`: its `{` (vector `tsx-err-jbrace-eof`);
+- `targ`: its `<` (vector `tsx-err-typeargs-eof`). A typed `(`, `[` or `{` follows §4.2 like any bracket;
 - `${`: `unterminated-literal`, as in §4.2.
 
 Because names are not matched, `<a><b></a>` closes `<b>`, reads `;` as text and ends with `<a>` unclosed (vector `tsx-err-mismatched-nesting`). A comment, string, `jsx-string` or template that is unterminated at the end of input reports its own error first (§7).
@@ -418,10 +424,10 @@ Because names are not matched, `<a><b></a>` closes `<b>`, reads `;` as text and 
 
 | Code | Where JSX produces it | Error vectors | Accepted counterpart |
 | --- | --- | --- | --- |
-| `illegal-character` | a JSX `<` followed by `<`; a tag-mode character outside §5.3's table; `>` or `}` in text; a reserved word or escape that turns a generic into JSX | `tsx-err-jsx-lt-merge`, `tsx-err-tag-digit`, `tsx-err-tag-backslash`, `tsx-err-attr-lt`, `tsx-err-self-closing`, `tsx-err-closing-attr`, `tsx-err-closing-slash`, `tsx-err-text-gt`, `tsx-err-brace-in-text`, `tsx-err-tag-gt-gt`, `tsx-err-entity-gt`, `tsx-err-generic-reserved`, `tsx-err-extends-escape`, … | `tsx-tag-names`, `tsx-closing-forms`, `tsx-self-closing-trivia`, `tsx-gt-not-merged`, `tsx-entities` |
+| `illegal-character` | a JSX `<` followed by `<`; a tag-mode character outside §5.3's table; `>` or `}` in text; a reserved word or escape that turns a generic into JSX; a `<` in a tag that opens neither an attribute value nor type arguments; `/` in type-argument mode | `tsx-err-typeargs-lt-merge`, `tsx-err-typeargs-after-targs`, `tsx-err-typeargs-slash`, `tsx-err-jsx-lt-merge`, `tsx-err-tag-digit`, `tsx-err-tag-backslash`, `tsx-err-attr-lt`, `tsx-err-self-closing`, `tsx-err-closing-attr`, `tsx-err-closing-slash`, `tsx-err-text-gt`, `tsx-err-brace-in-text`, `tsx-err-tag-gt-gt`, `tsx-err-entity-gt`, `tsx-err-generic-reserved`, `tsx-err-extends-escape`, … | `tsx-tag-names`, `tsx-closing-forms`, `tsx-self-closing-trivia`, `tsx-gt-not-merged`, `tsx-entities` |
 | `unterminated-comment` | a comment in a tag or in the look-ahead | `tsx-err-tag-comment`, `tsx-err-extends-comment` | `tsx-self-closing-trivia`, `tsx-comment-container` |
 | `unterminated-literal` | `jsx-string` without its closing quote | `tsx-err-unterminated-attr`, `tsx-err-jsx-string-escape` | `tsx-jsx-string-raw` |
-| `unbalanced-delimiter` | end of input in a tag, element or container; a closing tag with no element; a container closed by `)` or `]` | `tsx-err-tag-eof`, `tsx-err-closing-eof`, `tsx-err-self-closing-eof`, `tsx-err-unclosed-element`, `tsx-err-stray-close`, `tsx-err-jbrace-paren`, `tsx-err-jbrace-eof`, `tsx-err-mismatched-nesting`, `tsx-err-deep-unclosed` | `tsx-closing-forms`, `tsx-jbrace-nesting`, `tsx-deep-nesting` |
+| `unbalanced-delimiter` | end of input in a tag, element, container or type-argument list; a closing tag with no element; a container closed by `)` or `]`; a closer that does not match in type-argument mode | `tsx-err-tag-eof`, `tsx-err-closing-eof`, `tsx-err-self-closing-eof`, `tsx-err-unclosed-element`, `tsx-err-stray-close`, `tsx-err-jbrace-paren`, `tsx-err-jbrace-eof`, `tsx-err-mismatched-nesting`, `tsx-err-deep-unclosed`, `tsx-err-typeargs-eof`, `tsx-err-typeargs-wrong-closer`, `tsx-err-typeargs-stray-gt` | `tsx-closing-forms`, `tsx-jbrace-nesting`, `tsx-deep-nesting` |
 | `malformed-literal`, `malformed-identifier` | normal-mode tokens inside a container | `tsx-err-jbrace-number`, `tsx-err-jbrace-escape` | `tsx-jbrace-nesting` |
 | `bom`, `nul`, `invalid-utf8`, `input-too-large` | contract §3, before lexing | `tsx-err-bom`, `tsx-err-nul-in-text`, `tsx-err-invalid-utf8-in-text`, `tsx-limit-over` | `tsx-limit-exact` |
 | `unsupported-config` | contract §10 | the negatives in `config-negative-typescript.json` | `config-tsx.json` |
@@ -430,7 +436,7 @@ Because names are not matched, `<a><b></a>` closes `<b>`, reads `;` as text and 
 
 - **Input size.** The only limit is the contract's `maxInputBytes` (§10, contract §10a), checked before lexing (vectors `tsx-limit-exact` and `tsx-limit-over`, under `config-tsx-limit16.json`).
 - **No nesting limit.** The profile sets no limit on stack depth and has no error code for one. Every push consumes at least one input byte, so the depth never exceeds the input length. An implementation that stops or fails below that depth, for example through recursion, does not conform to this profile. Vector `tsx-deep-nesting` nests 32 elements, and implementations are expected to test far deeper inputs themselves.
-- **Linear time.** Each character is consumed once, except the characters the generic look-ahead (§5.2) reads ahead. Consecutive look-aheads overlap by at most one character, so total work is linear in the input. JSX text, `jsx-string` and comments need no backtracking.
+- **Linear time.** Each character is consumed once, except the characters the generic look-ahead (§5.2) reads ahead. Consecutive look-aheads overlap by at most one character, so total work is linear in the input. JSX text, `jsx-string`, comments and type-argument mode (§5.12, one character of look-ahead after the opening `<`) need no backtracking.
 
 ### 5.10 Keywords, normalization and file routing (J15, J16)
 
@@ -505,6 +511,42 @@ The thresholds are one fifth of the protocol's exclusion bound (5% overall, 25% 
 
 Either is a new `profileVersion`, re-measured with the same rule. The measurement needs the pinned TypeScript 6.0.3 harness and the corpus. Neither is run by this revision.
 
+**Rule 4 at work (draft-4).** The step-4a run on the tuning split, at profile revision draft-3 (`profileVersion` `draft-2`), found 109 *R*other files: TypeScript-valid `.tsx` files whose JSX elements carry type arguments (§5.5). No D-n covered them, so rule 4 failed for them, and draft-4 fixes them by a profile change (§5.12, TSOD-18). **Step 4a has to be re-measured at `profileVersion` `draft-3`** with the same rule and population, and the content pass that follows it reruns on the new result. Neither is run by this revision, and nothing measured under `draft-2` carries over: every `tsx-tokens` hash changed (§19).
+
+### 5.12 Type arguments on a JSX element (J17, draft-4)
+
+TypeScript allows type arguments right after the tag name of an opening or self-closing element: `<Select<Option> isMulti />`, `<GalleryTile<AreaProps> …>`, `<Projection<Datum>>…</Projection>`. This profile lexes them as type tokens, then returns to tag mode.
+
+**TypeScript's behaviour** (6.0.3, `lib/typescript.js` of the pinned package). `parseJsxOpeningOrSelfClosingElementOrOpeningFragment` calls `parseJsxElementName()` and then, unless the file is JavaScript (`contextFlags & JavaScriptFile`), `tryParseTypeArguments()`, before any attribute. `tryParseTypeArguments` parses `parseBracketedList(TypeArguments, parseType, <, >)` only if the current token is exactly `LessThanToken`; the token after the name comes from the ordinary scanner, so `<<` and `<=` there are single tokens and no type arguments are parsed. `parseJsxElementName` reads `this`, a name, a namespaced name `a:b` or a member chain `a.b.c`; JSX names may contain `-`. `parseJsxClosingElement` parses no type arguments. Inside the list the type parser reads ordinary tokens: the scanner never merges `>` (only `reScanGreaterToken` does, in expressions), and type references re-scan `<<` into two `<` (`parseTypeArgumentsOfTypeReference`, `reScanLessThanToken`). Each of these was confirmed by parsing the vector inputs below with TypeScript 6.0.3 (§11).
+
+**Name state.** Each `tag` entry has a name state: *start* when pushed; after a name token, *name* if the state was *start* or *sep*, otherwise *done*; after `.` or `:`, *sep* if the state was *name*, otherwise *done*; after any other token of the tag (`/`, `=`, `{`, `jsx-string`, an attribute-value `<`, a type-argument `<`), *done*. So the state is *name* exactly when every token of the tag after its `<` forms `name ((. | :) name)*`, which is a tag name. A second name after a name (`<a b`) is an attribute, and the state becomes *done*. The lexer does not check that `.` and `:` are not mixed; TypeScript does (D-19).
+
+**Opening.** In tag mode, a `<` opens a type-argument list if and only if all of these hold:
+1. the previous token is not `=` (that `<` is an attribute-value element, §5.3);
+2. the tag is not a closing tag;
+3. the name state is *name*;
+4. the next character is neither `<` nor `=`. With `<<` or `<=` there, the `<` is `illegal-character` at its own offset (vectors `tsx-err-typeargs-lt-merge`, `tsx-err-typeargs-lt-eq`), as TypeScript parses no type arguments there.
+
+Trivia, comments and line terminators may come between the name and the `<` (vector `tsx-typeargs-trivia`); TypeScript does not check for a line break there. The scanner emits `punct` `<`, pushes `targ` and sets the name state to *done*. Any other `<` in a tag is `illegal-character` (§5.3).
+
+**Type-argument mode** (stack top `targ`, or a typed `(`, `[`, `{` or `${`). Trivia is skipped as in normal mode. Then:
+- **`<`** is always `punct` `<`, one byte, and pushes `targ`. It never forms `<<`, `<=` or `<<=`, and it never opens JSX, even after `(`, `,`, `:` or `{`. So generic function types and signatures are type tokens here (vectors `tsx-typeargs-function-types`, `tsx-typeargs-inner-lt`).
+- **`>`** is always `punct` `>`, one byte; it never forms `>>`, `>>>`, `>=` or `>>=` (vector `tsx-typeargs-nested-gt`). If the top is `targ`, it pops it. Otherwise (a typed bracket or `${` is innermost) the result is `unbalanced-delimiter` at the `>` (vector `tsx-err-typeargs-stray-gt`). A `>` that starts `=>` is not affected: `=` is read first, and longest match gives `=>`.
+- **`/`** that does not start a comment is `illegal-character` (vector `tsx-err-typeargs-slash`). Types contain no division and no regular expression, so `exprEnd` is never consulted in this mode.
+- **`(`, `[`, `{`** are `punct` and push a typed entry. Their closers pop them as in §4.2. A `)`, `]` or `}` with `targ` innermost does not match and is `unbalanced-delimiter` at the closer (vector `tsx-err-typeargs-wrong-closer`).
+- **A template** is scanned as in §4.7; a `${` pushed in this mode is typed, so a substitution in a template literal type stays in type-argument mode (vector `tsx-typeargs-template-type`).
+- **Everything else** is scanned exactly as in normal mode (§4.2): names with the keyword rule of §4.1 (`typeof`, `new`, `extends` and `import` are `keyword`; `keyof`, `infer` and `readonly` are `ident`), numbers, strings, private names and every other punctuator under longest match (`=>`, `?`, `:`, `|`, `&`, `.`, `...`, `,`, `;`, `-`). Errors are those of normal mode.
+
+**Closing.** When the `>` pops the `targ` that was pushed from tag mode, `tag` is the top again and tag mode resumes, with the name state *done*: attributes, `/` and `>` follow as in §5.3 (vector `tsx-typeargs-element`). A second type-argument list is `illegal-character` (vector `tsx-err-typeargs-after-targs`).
+
+**Tokens emitted.** Every token is emitted in source order with its ordinary class: the two angle brackets and every punctuator as `punct`, names as `keyword` or `ident`, literals in their literal classes. No token is dropped, and no class is added. Normalization (§6) treats them like any other token, so `<Select<Option> />` and `<Select<Item> />` have the same normalized stream. The `<` of a type-argument list is not a JSX opening, so the §5.11 harness does not record it.
+
+**End of input** with `targ` innermost is `unbalanced-delimiter` at that `targ`'s `<` (§5.8, vector `tsx-err-typeargs-eof`).
+
+**Where it applies.** In every opening or self-closing tag, whatever pushed the `tag`: normal mode, an attribute value or children mode (vector `tsx-typeargs-nested-elements`). Never in a closing tag (vector `tsx-err-typeargs-closing`) or a fragment `<>`, whose first token is `>`.
+
+**What is not checked.** As in D-19, the contents of the list are not parsed. `<A<>` (TypeScript reports the empty list only in its checker, vector `tsx-typeargs-empty`), `<A<B;C>`, and a type reference split by a line break before its `<` are accepted. In a `.js` or `.jsx` file TypeScript parses no type arguments, while this profile, which never sees file names, accepts them (D-21).
+
 ## 6. Serializations
 
 Contract §6 applies, with one change.
@@ -545,8 +587,11 @@ The vector files repeat the declaration as `normalizedExclusions`, and the check
 | End of input in a tag, including right after a self-closing `/` | `unbalanced-delimiter` at the tag's `<` (§5.8), not `illegal-character` |
 | `\` in a tag, including inside a name | The name read so far is `ident`; `illegal-character` at the `\` (§5.3) |
 | `)` or `]` with a JSX container innermost | `unbalanced-delimiter` at the closer (§5.6) |
+| `<<` or `<=` right after a tag name | `illegal-character` at the `<`; no type arguments open (§5.12) |
+| `)`, `]` or `}` with a type-argument `<` innermost; `>` with a typed bracket or `${` innermost | `unbalanced-delimiter` at the closer or the `>` (§5.12) |
+| End of input in type arguments | `unbalanced-delimiter` at the innermost `targ`'s `<` (§5.8) |
 
-**Offsets** follow contract §2, OD-13: the first byte of the token, comment or literal being scanned. TypeScript usually reports later, at the failing character. Of the 67 lexical error vectors (draft-3), 30 share an offset with a TypeScript diagnostic, 32 are rejected by TypeScript at another offset, and 5 are documented divergences that TypeScript accepts (§11).
+**Offsets** follow contract §2, OD-13: the first byte of the token, comment or literal being scanned. TypeScript usually reports later, at the failing character. Of the 77 lexical error vectors (draft-4), 40 share an offset with a TypeScript diagnostic, 32 are rejected by TypeScript at another offset, and 5 are documented divergences that TypeScript accepts (§11).
 
 ## 8. What this profile does not cover
 
@@ -558,7 +603,7 @@ The vector files repeat the declaration as `normalizedExclusions`, and the check
 
 | ID | Construct | ECMA-262 2026 | TypeScript 6.0.3 | This profile | Why |
 | --- | --- | --- | --- | --- | --- |
-| D-1 | `>>`, `>=`, … closing type arguments | longest match (no type syntax) | `>` single; parser re-scans | longest match | Lexical grammar without a parser; deterministic |
+| D-1 | `>>`, `>=`, … closing type arguments | longest match (no type syntax) | `>` single; parser re-scans | longest match, except in `tsx-tokens` type-argument mode on a JSX element, where `>` is always single (§5.12) | Lexical grammar without a parser; deterministic |
 | D-2 | Escaped reserved word `if` | IdentifierName; not a keyword | `IfKeyword` with an escape flag | `ident` | §12.7.2 Note 1 |
 | D-3 | Invalid escape in an untagged template | lexically valid (NotEscapeSequence); early error | diagnostic | accepted | Early error, not lexical |
 | D-4 | Legacy octal `010`, `08.5`, `\01`, `\8` | lexically valid; strict-mode early error | diagnostic | accepted | Early error, not lexical |
@@ -576,7 +621,8 @@ The vector files repeat the declaration as `normalizedExclusions`, and the check
 | D-16 | Text-free self-closing JSX in a `.js` file under `ts-tokens` (`<br/>`) | — | JSX element (`.js` is JSX-capable) | punctuators, accepted | Stage 1 routes `.js` to `ts-tokens` (§2); gone at stage 2 (§5.10) |
 | D-17 | Sloppy-script JavaScript under `tsx-tokens` (stage 2 routing): a strict-mode reserved word, `await` or `yield` used as an identifier and followed by `<` (`x = let < 2`); an Annex B `<!--` in expression position | `<` is less-than; `<!--` is a comment (Script goal) | JSX in `.js` files | JSX, then usually `illegal-character` | `.js` is routed without detection (§5.10); these words stay keywords as in D-15 |
 | D-18 | `<` right after a JSX element in normal mode (`<a/> < b`) | an element is a PrimaryExpression, so `<` is less-than | opens a second element; parse diagnostics (2657 and others) | `<` less-than (§5.1), accepted | JSX grammar; no TypeScript-valid file is affected |
-| D-19 | Lexically valid JSX syntax errors: mismatched tag names (`<a><b></a></b>`), names after a closing tag's name (`</a b>`), opening-tag token order (`<{x}>t</a>`) | syntax errors | parse diagnostics | accepted (§5.3) | Matching and order are syntax, like the early errors of D-3 to D-5; no TypeScript-valid file is affected |
+| D-19 | Lexically valid JSX syntax errors: mismatched tag names (`<a><b></a></b>`), names after a closing tag's name (`</a b>`), opening-tag token order (`<{x}>t</a>`); and, from draft-4, the contents of a JSX element's type arguments (`<A<B;C> />`, a mixed name `<a:b.c<T>>`, a line break before a nested type reference's `<`) | syntax errors | parse diagnostics | accepted (§5.3, §5.12) | Matching, order and type syntax are syntax, like the early errors of D-3 to D-5; no TypeScript-valid file is affected |
+| D-21 | Type arguments on a JSX element in a `.js`, `.jsx`, `.mjs` or `.cjs` file (`x = <A<B> />`), routed to `tsx-tokens` (§5.10) | — | not parsed in a JavaScript file (`contextFlags & JavaScriptFile`); parse diagnostic 1003 | type arguments, accepted (§5.12) | The extractor never sees file names (§2); TypeScript syntax in a JavaScript file is a syntax error, and no TypeScript-valid file is affected (draft-4, probe in §11) |
 | D-20 | `<await,>` and `<yield,>` (and `<await extends …>`, `<yield = …>`) outside async functions and generators in `.tsx` | — | generic arrow (`await` and `yield` are identifiers there) | JSX (§5.2 reserved check), then usually `illegal-character` | The look-ahead knows no function context; these words stay reserved as in D-15. TypeScript-valid files are affected; rare
 
 ## 10. Configuration
@@ -589,16 +635,24 @@ Contract §10 applies, including the draft-2 bounds of contract §10a (k ≤ 16,
 
 **Digests:**
 - `ts-tokens`: `aeeed14177cd3be8fea69e453c825e74f2fd301d03babbf49329bde0cc4754de`;
-- `tsx-tokens` (the same bytes with `"profile":"tsx-tokens"`): `4f121891d73b98b51032e4f3bcb823a215b3edc6afaee6493ea9025a2a8564e6`;
 - `ts-tokens` with `maxInputBytes` 16: `94403dd3e71a8105a9dcec894fc0d05d09cb771efaada28802dcf43ecd08f8d6`.
 
-`draft-1` is no longer accepted. [config-negative-typescript.json](../test-vectors/extraction-typescript/config-negative-typescript.json) lists 19 rejections, among them both superseded `draft-1` pairs, `typescript-tokens`, `js-tokens`, one value just above each contract bound, and an escaped profile string. k = 5 and w = 4 are contract OD-10.
+**`tsx-tokens` is `profileVersion` `draft-3`** from profile revision draft-4 (§19, TSOD-15). Its canonical bytes are:
+
+```
+{"contract":"traceweave-token-winnow-draft-1","profile":"tsx-tokens","profileVersion":"draft-3","channels":["exact","normalized"],"k":5,"window":4,"hash":"sha256-first8-u64be","maxInputBytes":1048576}
+```
+
+- `tsx-tokens`: `c57ec8a61d268dca7b12c9e8e95e5b122ec8b1189dd78a28085f81a91590a810` (was `4f121891…a8564e6` at `draft-2`);
+- `tsx-tokens` with `maxInputBytes` 16: `ef087cd7f7afa0adc289e35633451c192c968f1eaf328321bdfec8a5bf70b469` (was `47a9b37d…3627bba`).
+
+The supported pairs are (`ts-tokens`, `draft-2`) and (`tsx-tokens`, `draft-3`). `draft-1` is no longer accepted. [config-negative-typescript.json](../test-vectors/extraction-typescript/config-negative-typescript.json) lists 19 rejections, among them both superseded `draft-1` pairs, `typescript-tokens`, `js-tokens`, one value just above each contract bound, and an escaped profile string. It is frozen with `ts-tokens` (§17) and unchanged, so the `tsx-tokens` rejections added in draft-4 are in a separate file, [config-negative-tsx.json](../test-vectors/extraction-typescript/config-negative-tsx.json): the superseded (`tsx-tokens`, `draft-2`) and the unknown (`tsx-tokens`, `draft-4`). k = 5 and w = 4 are contract OD-10.
 
 ## 11. Requirement-to-check map and verification
 
 | Requirement | Check |
 | --- | --- |
-| Config bytes, pairs and bounds (§10) | Checker validates three configs and rejects 19 negatives |
+| Config bytes, pairs and bounds (§10) | Checker validates four configs and rejects 19 + 2 negatives |
 | Contract §3 order | `ts-err-invalid-utf8`, `-bom`, `-nul`, `ts-limit-*`; recomputed by the checker |
 | Every token: class, text, byte span; every error: code and offset | Checker re-lexes each input with [tslex.py](../test-vectors/extraction-typescript/tslex.py) and requires identity |
 | Keyword list, property and JSX positions, escapes (§4.1, §5.3) | Checker invariants plus re-lex; `ts-contextual-keywords`, `ts-property-keywords`, `ts-unicode-escape-ident`, `tsx-attr-keyword-names`; corruptions: `return` as ident, `type`, `.catch`, `\u0069f` and JSX `class` as keyword |
@@ -607,12 +661,21 @@ Contract §10 applies, including the draft-2 bounds of contract §10a (k ≤ 16,
 | Strings, templates, regex (§4.6–§4.8) | Vectors tagged `strings`, `template`, `regex`; corruptions: nested template merged, substitution closed at the wrong `}`, template-head relabelled, regex flags split; wrong lexer V13 |
 | `exprEnd` (§4.9), every row and every departure | The vectors named in the §4.9 tables; corruptions: regex as division (twice); wrong lexers V1, V5, V25, V22, WNewline, WArrow, WHeader, WBang |
 | `;` excluded from normalized (§6, contract OD-23) | Checker: declared `normalizedExclusions` equals the profile's; `tokenIndices` against it, placed before `values`; `ts-semi-a/b` pair invariant, `ts-exact-k`; corruptions: normalized keeps `;`, `tokenIndices` omitted |
-| JSX (§5) | 41 accepted and 43 error vectors in `tsx.json` (84 in all), plus 2 in `limits-tsx.json`. [tsx-rule-coverage.json](../test-vectors/extraction-typescript/tsx-rule-coverage.json) gives each rule J1–J16 and each error code at least one accepted and one error vector, and the checker enforces it. Corruptions: JSX text as identifiers, untrimmed JSX text. Wrong lexers: V11, V21, V22, WEscape, plus WJsxStringEscape, WTrimTSSpace and WReservedLookahead (draft-3) |
+| JSX (§5) | 52 accepted and 53 error vectors in `tsx.json` (105 in all), plus 2 in `limits-tsx.json`. [tsx-rule-coverage.json](../test-vectors/extraction-typescript/tsx-rule-coverage.json) gives each rule J1–J17 and each error code at least one accepted and one error vector, and the checker enforces it. Corruptions: JSX text as identifiers, untrimmed JSX text, `>>>` merged in JSX type arguments (draft-4). Wrong lexers: V11, V21, V22, WEscape, plus WJsxStringEscape, WTrimTSSpace and WReservedLookahead (draft-3), and WTypeArgsLtMerge, WTypeArgsAnyName and WTypeSlash (draft-4) |
 | Hashbang, HTML-like comments, no ASI | `ts-hashbang`, `ts-html-comment`, `ts-no-asi`; corruptions: hashbang tokenized, `<!--` as a comment, an inserted `;` |
 | Unicode (§3.1, §3.2) | `ts-unicode-boundary`, `ts-err-u2e2f`, `-u180e`, `tsx-nbsp-text`; `derive_deltas.py` against UCD 17.0.0; crosscheck table sweep; corruption: U+309B rejected |
 | Errors and precedence (§7) | 45 error vectors with exact offsets; corruptions: invented code, moved offset, malformed before unterminated |
 | Hash, winnowing, ties, pairs | Checker recomputation; 22 tie windows; format, rename and semi pairs; corruptions: leftmost tie, flipped hash bit |
 | Toolchain agreement | [harness/crosscheck.js](../test-vectors/extraction-typescript/harness/crosscheck.js): parser oracle, corpus, probes, table sweep |
+
+**Results, draft-4, 2026-12-11** (author; Python 3, Node 22.23.2, TypeScript 6.0.3 from the pinned lock; one sequential run of `check_vectors.py` and one of `harness/crosscheck.js --probes`).
+- **Checker:** PASS. 77 `ts`, 105 `tsx`, 3 `limits-ts` and 2 `limits-tsx` vectors, with 1,939 tokens and 87 errors, each token stream and each error's code and offset re-derived; 19 + 2 negative configurations rejected; the coverage check over 17 rules and 11 error codes (156 references); 29 of 29 corruptions rejected; 21 of 21 wrong lexers rejected. `ts.json`, `limits-ts.json`, the `ts-tokens` configurations and `config-negative-typescript.json` are byte-identical (§17 digests).
+- **Cross-check, the 21 draft-4 vectors and the changed `tsx-err-attr-lt`:** all 11 accepted vectors agree with TypeScript's parser. `tsx-typeargs-inner-lt` needs a new declared adjustment, `lt-rescan`: TypeScript re-scans `<<` into two `<` there and parses without diagnostics, but its syntax tree has no leaf for the first `<` (the same holds for `type Q = B<<T>() => T>`). The adjustment applies only where the profile has `<` directly followed by `<` and TypeScript's next leaf is the second one. Of the 11 error vectors, 10 are rejected by TypeScript at the same offset and 1 (`tsx-err-typeargs-eof`) at another.
+- **Cross-check, all files:** 90 accepted vectors agree with the parser and 7 with the raw scanner, 0 diverge; 40 + 32 lexical errors are rejected by both, 0 are accepted by TypeScript outside the documented departures; 9 documented divergences; 9 pre-lexing vectors not compared. Adjustments: `gt-merge` 2, `lt-rescan` 1. The 5 routing vectors agree under `ScriptKind.JSX`.
+- **Probes:** 68 (7 added in draft-4): 41 agree as expected, 27 diverge as documented, 0 unexpected. The new ones are three inputs of the measured kind (`<GalleryTile<AreaProps> …/>`, `<Select<ColourOption | GroupBase<ColourOption>, true> …/>`, `<Projection<Datum> …>`), a signature type in type arguments and `>>>>`, all agreeing, plus `<A<B;C> />` (D-19) and `<A<B> />` parsed as `ScriptKind.JSX` (D-21). Probes now take an optional fourth field, `"jsx"`, to parse as `ScriptKind.JSX`.
+- **Not run:** the `lib/` corpus (no `ts-tokens` rule or byte changed, and it has no JSX), and the TSOD-8 measurement (§5.11).
+
+The draft-4 vectors were derived by hand from §5.12 and compared with TypeScript by their author only; they are tagged `author-crosschecked-ts-6.0.3` until the non-author review. The draft-3 results below are from before the version bump; their counts cover the 84 draft-3 `tsx` vectors.
 
 **Results, draft-3, 2026-12-07** (checker only). The checker passes:
 - 77 `ts`, 84 `tsx`, 3 `limits-ts` and 2 `limits-tsx` vectors, with 1,686 tokens and 77 errors (after the F1–F5 fixes). Every token stream and every error's code and offset is re-derived;
@@ -678,7 +741,7 @@ The draft-2 results below cover the 33 draft-2 `tsx` vectors.
 | TSOD-1 (revised; owner) | Staged. `tsx-tokens` is stage 2, freeze-ready pending TSOD-8 and review. Once frozen, it takes `.tsx`, `.jsx`, `.js`, `.mjs` and `.cjs` (§5.10) | Owner direction of 2026-12-07: JSX/TSX support, and `.js`, `.jsx` and `.tsx` measured |
 | TSOD-2, TSOD-2b | Unchanged. In a tag every name, reserved words included, is `ident` (§4.1 rule 4, §5.3). There is no separate class for JSX names | The class stays textual. A tag name is a component or element name, so treating it like any other identifier keeps renames robust |
 | TSOD-3 | The §4.9 table plus three JSX rows: an element ending in normal mode sets `exprEnd` true; a container opens with it false; and the `}` closing a container leaves it unchanged, which is unobservable (§5.1, §5.4, §5.6) | Same table-driven rule, with no parser |
-| TSOD-4 | Longest match in normal mode, including after an element (`<a/> >= b`). In tag mode `>` is always one token (§5.3) | A tag holds no operators, so a merged `>` there could only be wrong |
+| TSOD-4 | Longest match in normal mode, including after an element (`<a/> >= b`). In tag mode `>` is always one token (§5.3), and from draft-4 so are `<` and `>` in type-argument mode (§5.12) | A tag holds no operators, so a merged `>` there could only be wrong; type arguments hold no shift or comparison operators, and TypeScript reads them one `>` at a time |
 | TSOD-5a, TSOD-5b | No ASI. Only `punct` `;` is dropped from `normalized`; a `;` inside JSX text stays in its `jsx-text` (§5.4) | Exclusions are by class and text (contract OD-23) |
 | TSOD-6 | `<!--` opens JSX where `exprEnd` is false (then `illegal-character`) and is `<` `!` `--` where it is true. This also holds in children mode (§5.1, D-17) | Module goal; deterministic |
 | TSOD-7 | The §2 exclusions apply unchanged to `.tsx` and `.jsx`. No `.d.tsx` or `.min.jsx` rule is added | TypeScript emits no `.d.tsx`. Minified JSX output is `.js`, which the suffix rule already covers, and the 4096-byte line rule catches the rest. Thresholds are tuned in TS.4 |
@@ -687,13 +750,14 @@ The draft-2 results below cover the 33 draft-2 `tsx` vectors.
 | TSOD-11 (owner, before promotion) | The ECMA-262 HTML digest of §1 stays the authority for draft-3. The formal Ecma PDF is pinned before promotion, which needs an approved download | Not a lexical rule; it does not block the `tsx-tokens` freeze |
 | TSOD-12 | TypeScript 6.0.3 stays the oracle for `tsx-tokens`. TypeScript 7 is re-checked only once it ships a public scanner or parser API (§1); that is not a freeze condition | The oracle is a cross-check, not the authority |
 | TSOD-14 (new; owner) | Stage-2 routing by extension, per file, with no detection and no per-repository flag (§5.10). `.mjs` and `.cjs` follow `.js` | No lexical JSX detection exists (D-16), and TypeScript reads `.js` with JSX enabled. Cost: `.js` and `.ts` files never share fingerprints |
-| TSOD-15 (new) | `tsx-tokens` keeps `profileVersion` `draft-2` through draft-3, because no draft-2 output changed (§18). If TSOD-8 leads to (b) or (c), the version is bumped | Implementations built against draft-2 stay valid |
+| TSOD-15 (new; applied in draft-4) | `tsx-tokens` kept `profileVersion` `draft-2` through draft-3, because no draft-2 output changed (§18). Any profile change that the TSOD-8 measurement leads to bumps it. Draft-4 does: `tsx-tokens` is `draft-3` (§19). `ts-tokens` stays `draft-2` | Implementations built against `draft-2` stay valid until a change of output; the TSOD-18 change accepts inputs `draft-2` rejected and moves one error offset |
+| TSOD-18 (new, draft-4; pending non-author review) | A `<` right after the complete tag name of an opening tag opens type arguments, lexed in type-argument mode up to the matching `>`, then tag mode resumes (§5.12). Chosen over a new D-n documenting the rejection | The step-4a TSOD-8 run on the tuning split found 109 TypeScript-valid `.tsx` files (9.9% of *N*tsx; 100 of 504 in one repository) rejected only for this, outside every D-n, which fails §5.11 rule 4. The rule is positional, needs one character of look-ahead and agrees with TypeScript on every TypeScript-valid input tried. A D-n would have spent most of the protocol's exclusion bound |
 | TSOD-16 (new) | No nesting limit below `maxInputBytes`; scanning is linear (§5.9) | The contract has no depth error code. A limit would differ between implementations |
 | TSOD-17 (new) | No entity decoding or validation in text or `jsx-string` (§5.7) | Exact values are original bytes, and the normalized value is `""` either way |
 
 **Must be settled before `tsx-tokens` freezes:**
-- **TSOD-8 frequency**, measured on a real `.tsx`/`.jsx` corpus by the rule of §5.11. Then the choice between (a), (b) one more look-ahead, and (c) a minimal type/expression context tracker.
-- The non-author review of draft-3.
+- **TSOD-8 frequency**, measured on a real `.tsx`/`.jsx` corpus by the rule of §5.11, **re-measured at `profileVersion` `draft-3`** (draft-4) after the step-4a run at `draft-2` found the type-argument gap, followed by a rerun of the content pass. Then the choice between (a), (b) one more look-ahead, and (c) a minimal type/expression context tracker.
+- The non-author review of draft-3, and of draft-4 (§5.12, TSOD-18).
 - The owner's confirmation of TSOD-1 (revised), TSOD-14 and the §5.11 thresholds.
 
 **Can wait:** TSOD-11 (the Ecma PDF pin, before promotion), TSOD-12 (as above), TSOD-7 threshold tuning (TS.4 corpus), and k and w for this profile (TW-05, contract OD-10).
@@ -783,7 +847,7 @@ N2 adds one vector and changes no existing output, so `profileVersion` stays `dr
 
 ## 17. Freeze record: `ts-tokens` `draft-2`
 
-**Frozen for stage-1 implementation, pending owner confirmation of the decided-in-draft items** (§12: TSOD-1 to TSOD-10 and TSOD-2b). Implementations target these exact bytes. Any change to them needs a new `profileVersion` (contract §10 versioning). `tsx.json`, `limits-tsx.json`, `config-tsx.json`, `config-tsx-limit16.json` and §5 are **not** frozen (draft-3, freeze-ready pending TSOD-8 and review).
+**Frozen for stage-1 implementation, pending owner confirmation of the decided-in-draft items** (§12: TSOD-1 to TSOD-10 and TSOD-2b). Implementations target these exact bytes. Any change to them needs a new `profileVersion` (contract §10 versioning). `tsx.json`, `limits-tsx.json`, `config-tsx.json`, `config-tsx-limit16.json`, `config-negative-tsx.json` and §5 are **not** frozen (draft-4, `profileVersion` `draft-3`, freeze-ready pending the TSOD-8 re-measurement and review).
 
 | File (in [extraction-typescript/](../test-vectors/extraction-typescript/README.md)) | SHA-256 |
 | --- | --- |
@@ -826,3 +890,30 @@ N2 adds one vector and changes no existing output, so `profileVersion` stays `dr
 
 **Catalogue.** [Catalogue contract](../spec/catalogue-report.md) amendment A18 adds a `tsx-tokens` row to §3.6 step 5. It is registered only from the `tsx-tokens` freeze record.
 
+## 19. Changes from draft-3 to draft-4 (`tsx-tokens` only)
+
+**Why.** The step-4a TSOD-8 measurement on the TypeScript tuning split (§5.11), run at profile revision draft-3, found 109 TypeScript-valid `.tsx` files that the profile rejected because their JSX elements carry type arguments (`<GalleryTile<AreaProps> …>`, `<Select<ColourOption | …> …>`, `<Projection<Datum>>`; 32 distinct tag names, two repositories). §5.3 allowed `<` in a tag only after `=`, and no D-n covered the construct, so §5.11 rule 4 failed. Draft-4 fixes it in the lexer (TSOD-18).
+
+**Version.** `tsx-tokens` `profileVersion` `draft-2` → `draft-3` (TSOD-15). `config-tsx.json`, `config-tsx-limit16.json` and their digests changed (§10). The profile version is part of every k-gram hash input (contract §7), so **every k-gram hash and fingerprint of every accepted `tsx-tokens` vector changed**. (`tsx-tokens`, `draft-2`) is no longer accepted (`config-negative-tsx.json`). `ts-tokens` is untouched: its text, vectors, configurations and §17 digests are byte-identical.
+
+**Output.**
+- **Token streams:** unchanged for all 84 draft-3 `tsx.json` vectors and both `limits-tsx.json` vectors, except one error result.
+- **`tsx-err-attr-lt`** (`<a <b/> />`): the `<` after the tag name `a` now opens type arguments, so the error moves from `illegal-character` at 13 (that `<`) to `illegal-character` at 15 (the `/` in type-argument mode). TypeScript reports a diagnostic at 15 too. The rule it used to pin, `<` elsewhere in a tag, is now pinned by the new `tsx-err-attr-lt-after-attr` (`<a b <c/> />`), which also catches the wrong lexer V21, and the J5 coverage entry points to it.
+- **Accept/reject:** inputs with type arguments right after a tag name, which `draft-2` rejected with `illegal-character`, are now accepted.
+
+**Text.** §5.12 (J17) is new: the trigger, the name state, type-argument mode, how tokens are emitted, end of input, where it applies, and TypeScript 6.0.3's behaviour with the functions cited. §5 gains the `targ` entry, typed brackets and the name state; §5.3's `<` rule and table row point to §5.12; §5.5 says that JSX type arguments are not part of the TSOD-8 limitation and records the finding; §5.8 and §7 gain end-of-input and closer rows; §5.11 records that step 4a is re-measured at `draft-3` and the content pass reruns; §9 extends D-1 and D-19 and adds D-21; §10 has the new configuration; §12 adds TSOD-18 and applies TSOD-15. No threshold, routing rule or pass rule changes.
+
+**Vectors.**
+- **Added to `tsx.json`:** 21 hand-derived vectors, 11 accepted (`tsx-typeargs-element`, `-nested-gt`, `-names`, `-trivia`, `-function-types`, `-object-tuple`, `-type-operators`, `-template-type`, `-inner-lt`, `-nested-elements`, `-empty`) and 10 errors (`tsx-err-typeargs-lt-merge`, `-lt-eq`, `-after-targs`, `-closing`, `-after-dot`, `-slash`, `-eof`, `-wrong-closer`, `-stray-gt`, and `tsx-err-attr-lt-after-attr`). `tsx.json` now has 105 vectors: 52 accepted, 53 errors.
+- **Changed:** `tsx-err-attr-lt` (above); every accepted `tsx-tokens` vector's hashes (version bump).
+- **New file:** `config-negative-tsx.json` (2 negatives).
+- **`tsx-rule-coverage.json`:** rule J17 with 11 accepted and 11 error vectors; J5's error entry is `tsx-err-attr-lt-after-attr`.
+- **Tag:** `author-crosschecked-ts-6.0.3` on the 21 new vectors, until the non-author review compares them.
+
+**Tooling.**
+- `tslex.py`: type-argument mode, the name state, typed brackets and `${`, and three policy methods (`typeargs_name_ok`, `typeargs_open_ok`, `type_slash`).
+- `check_vectors.py`: a per-profile version, the second negatives file, rules J1–J17, the wrong lexers WTypeArgsLtMerge (`<<` opens type arguments), WTypeArgsAnyName (type arguments after an attribute name) and WTypeSlash (`/` as in normal mode), and one corruption (`>>>` merged in type arguments).
+- `harness/build_vectors.py`: a per-profile version.
+- `harness/crosscheck.js`: the `lt-rescan` adjustment, 7 probes, and the optional `ScriptKind.JSX` probe field.
+
+**What has to follow.** The non-author review of draft-4; then Go and Rust `tsx-tokens` implementations at `draft-3`; then the step-4a re-measurement at `draft-3` and the content-pass rerun (§5.11). Nothing measured at `draft-2` carries over.
