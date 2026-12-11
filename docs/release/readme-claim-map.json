@@ -554,10 +554,10 @@
         {
           "kind": "decision",
           "path": "profiles/typescript.md",
-          "quote": "**`tsx-tokens` is draft-3, freeze-ready pending TSOD-8 and review**. It is not frozen and not yet normative."
+          "quote": "**`tsx-tokens` is profile revision draft-4, `profileVersion` `draft-3`, freeze-ready pending the TSOD-8 re-measurement and review**. It is not frozen and not yet normative."
         }
       ],
-      "rationale": "tsx-tokens is a separate profile at draft-3 and not frozen; ts-tokens alone is the frozen TypeScript/JavaScript profile."
+      "rationale": "tsx-tokens is a separate profile at revision draft-4 (profileVersion draft-3) and not frozen; ts-tokens alone is the frozen TypeScript/JavaScript profile."
     },
     {
       "id": "README-116",
