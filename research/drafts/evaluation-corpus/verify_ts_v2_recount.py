@@ -5,6 +5,10 @@ Usage:
   python3 -I verify_ts_v2_recount.py [COUNTS [MANIFEST [DEPENDENCIES]]]   exit 0 valid, 1 invalid, 2 usage or I/O error
   python3 -I verify_ts_v2_recount.py --self-test           exit 0 when the committed files pass and every
                                                            generated broken copy is rejected with its expected code
+  python3 -I verify_ts_v2_recount.py --v1-manifest PATH     also check the version-1 counts against the version-1
+                                                           manifest, given as a file whose SHA-256 must equal
+                                                           V1_MANIFEST_SHA256 (manifest-proposal-ts-py.json at
+                                                           roadmap-v2 960fdb0, for example from git show)
 
 Reads ts-v2-path-counts.json (per-extension eligible path counts at the pinned revisions, from read-only tree
 listings) and manifest-proposal-ts-py.json (pool snapshot, walk order, pinned revisions, licence facts). Checks:
@@ -13,7 +17,9 @@ listings) and manifest-proposal-ts-py.json (pool snapshot, walk order, pinned re
   eligiblePathCount, eligiblePathBytes and oversizePathCount at every position (so the counting reproduces the
   committed walk): the version-1 counts against the version-1 manifest (git history up to the regeneration, for
   example roadmap-v2 at 960fdb0), the version-2 counts against the regenerated manifest (selectionRulesVersion 2),
-  whose adapter verify_manifest_ts_py.py checks the same equality with the path-rule exclusions (E-PATH-COUNTS);
+  whose adapter verify_manifest_ts_py.py checks the same equality with the path-rule exclusions (E-PATH-COUNTS).
+  Against a version-2 manifest this repeats the adapter's check on purpose, so that this checker stands alone;
+  the version-1 reproduction is then checked with --v1-manifest (R-V1 as well);
 - R-SUM: the version-2 per-extension counts sum to the version-2 eligiblePathCount;
 - R-WALK: the walk recomputed under version 2 (owner exclusions, list marker, one repository per owner, licence
   outcome from the recorded licence files, at least minEligiblePaths eligible paths, at most maxEligiblePathBytes)
@@ -26,10 +32,13 @@ listings) and manifest-proposal-ts-py.json (pool snapshot, walk order, pinned re
   ts-v2-dependency-facts.json (names and dependency keys of every counted package.json at the pinned revisions):
   a position linked to an earlier accepted one is rejected and the walk continues. The accepted and rejected
   positions within the counted positions equal LINKED_V2 below. Positions after the counted ones (walk 36 onward)
-  have no pinned facts, so the walk cannot be completed here.
+  are not in COUNTS: their pinned facts (2026-12-11) are in ts-v2-walk-36-40.json, which verify_manifest_ts_py.py
+  checks; this checker continues the walk only on the provisional facts below.
 - R-CONTINUE: the walk continued from position 36 with the provisional facts of ts-v2-walk-36-55.json (licence by
   GitHub's detection), until 24 acceptances; the added positions equal CONTINUED_V2, and the coverage figures of
   section 3.4 for the resulting provisional split, per profile and per extension group, equal FLOOR_CONTINUED_V2.
+  These are the provisional figures as frozen in protocol section 4.3 (held-out 3,302 paths); the pinned facts give
+  3,304, because xyflow/xyflow's pinned head has two more .ts paths.
 Rule 7 (compiled-sibling) includes declaration siblings (s.d.ts, s.d.mts, s.d.cts). A package.json below the
 repository root whose private field is true contributes no name (section 4.1 rule 1, version 2); the root
 package.json always does.
@@ -45,6 +54,7 @@ sys.path.insert(0, str(HERE))
 import verify_manifest as vm  # noqa: E402
 
 LANGUAGE = "TypeScript"
+V1_MANIFEST_SHA256 = "2454cfb5d85c93931f81da066e54fae5c56cdb7ca4b8ed89803953f566904457"
 EXTENSIONS = (".ts", ".mts", ".cts", ".tsx", ".js", ".mjs", ".cjs", ".jsx")
 TSX_TOKENS = (".tsx", ".jsx", ".js", ".mjs", ".cjs")  # TSOD-14 / TSOD-1 (revised): routing by extension
 FLOOR_MIN_FILES, FLOOR_MIN_GROUPS, FLOOR_MIN_SHARE_PERCENT = 10, 6, 20
@@ -187,7 +197,8 @@ def floor(counts, m, accepted):
     return out, rows
 
 
-def verify(counts, m, dep_doc=None, cont=None):
+def verify_positions(counts, m):
+    """R-POSITION, R-V1 and R-SUM against one manifest, with the counts of the rules version it pins."""
     walk = m["walks"][LANGUAGE]
     for i, c in enumerate(counts["positions"], 1):
         if c["position"] != i or i > len(walk):
@@ -202,6 +213,11 @@ def verify(counts, m, dep_doc=None, cont=None):
         v2 = c["version2"]
         if tuple(v2["byExtension"]) != EXTENSIONS or sum(v2["byExtension"].values()) != v2["eligiblePathCount"]:
             raise Invalid("R-SUM", f"position {i} {c['fullName']}: per-extension counts do not sum to the total")
+
+
+def verify(counts, m, dep_doc=None, cont=None):
+    walk = m["walks"][LANGUAGE]
+    verify_positions(counts, m)
     accepted = walk_v2(counts, m)
     if accepted != ACCEPTED_V2:
         raise Invalid("R-WALK", f"recomputed accepted positions {accepted}, expected {ACCEPTED_V2}")
@@ -305,8 +321,18 @@ def main(argv):
     selftest = "--self-test" in args
     if selftest:
         args.remove("--self-test")
+    v1_path = None
+    if "--v1-manifest" in args:
+        i = args.index("--v1-manifest")
+        if i + 1 >= len(args):
+            print("usage: verify_ts_v2_recount.py [--self-test] [--v1-manifest PATH] [COUNTS [MANIFEST [DEPENDENCIES]]]",
+                  file=sys.stderr)
+            return 2
+        v1_path = Path(args[i + 1])
+        del args[i:i + 2]
     if len(args) > 3 or any(a.startswith("-") for a in args):
-        print("usage: verify_ts_v2_recount.py [--self-test] [COUNTS [MANIFEST [DEPENDENCIES]]]", file=sys.stderr)
+        print("usage: verify_ts_v2_recount.py [--self-test] [--v1-manifest PATH] [COUNTS [MANIFEST [DEPENDENCIES]]]",
+              file=sys.stderr)
         return 2
     cpath = Path(args[0]) if args else HERE / "ts-v2-path-counts.json"
     mpath = Path(args[1]) if len(args) > 1 else HERE / "manifest-proposal-ts-py.json"
@@ -320,6 +346,18 @@ def main(argv):
         print(f"error: {err}", file=sys.stderr)
         return 2
     try:
+        v1_bytes = v1_path.read_bytes() if v1_path else None
+    except OSError as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 2
+    try:
+        if v1_bytes is not None:
+            if hashlib.sha256(v1_bytes).hexdigest() != V1_MANIFEST_SHA256:
+                raise Invalid("R-V1", f"{v1_path} is not the version-1 manifest (SHA-256 differs from {V1_MANIFEST_SHA256})")
+            m1 = json.loads(v1_bytes.decode("utf-8"))
+            if rules_key(m1) != "version1":
+                raise Invalid("R-V1", f"{v1_path} does not pin selection rules version 1")
+            verify_positions(counts, m1)
         accepted, figures, rows, links = verify(counts, m, dep_doc, cont)
     except Invalid as err:
         print(f"INVALID {err}")
@@ -350,11 +388,14 @@ def main(argv):
     print(f"with dependency links: accepted within the counted positions {links['accepted']} ({len(links['accepted'])}); "
           f"rejected as dependency-linked {links['rejected']} ({len(links['rejected'])}"
           f"{', over the limit of ' + str(REPLACEMENT_LIMIT) + ' replacements' if over else ''})")
-    print(f"continued from walk 36 (provisional pins and licences): adds {CONTINUED_V2}")
+    print(f"continued from walk 36 (provisional pins and licences): adds {CONTINUED_V2}; "
+          "figures below are provisional, as frozen in protocol section 4.3")
     for split, row in links["floor"].items():
         print(f"  {split}: " + "; ".join(f"{g} {k} of 12 groups >= {FLOOR_MIN_FILES}, {t} of {a} ({100 * t / a:.1f}%), "
                                          f"{'met' if k >= FLOOR_MIN_GROUPS and t * 100 >= FLOOR_MIN_SHARE_PERCENT * a else 'not met'}"
                                          for g, (k, t, a) in row.items()))
+    if v1_bytes is not None:
+        print(f"version1 counts reproduce the version-1 manifest {v1_path} (SHA-256 {V1_MANIFEST_SHA256[:12]}...)")
     print(f"VALID: {len(counts['positions'])} positions; {rules_key(m)} counts reproduce the manifest; "
           f"version-2 walk accepts {accepted}")
     return 0

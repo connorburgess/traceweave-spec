@@ -38,12 +38,14 @@ Go/Rust ones. Checks added (harness change 6 of the protocol):
   facts (ts-v2-dependency-facts.json for walk 1 to 35, ts-v2-walk-36-40.json after it): the names of a repository
   are the name values of its counted package.json files, except one below the repository root whose private field
   is true (the private-package exception); a position is linked to an earlier accepted one when a dependency key
-  of one equals a name of the other. The manifest's dependency-linked rejections, their linkedTo (the earliest
+  of one equals a name of the other. A dependency-linked position must first pass the walk rules (licence, path
+  minimum, byte limit) on its own facts, which verify_manifest.check skips for link reasons. The manifest's dependency-linked rejections, their linkedTo (the earliest
   linked accepted position) and dependencyEdges (one per rejection, from the declaring repository to the
   declared one, declaredIn package.json) must equal the recomputation. TypeScript links are read before
   acquisition from the pinned package.json files (protocol section 4.3, version 2), so a proposed manifest may
   carry them; every other acquisition-time rejection, and any Python one, still needs an acquired manifest
-  (E-STATUS).
+  (E-STATUS), and so does any eligibleFileCountAfterContentRules fact. Acquisition recomputes the links from the
+  fetched package.json bytes and stops on any difference (coordinator ruling Q3, 2026-12-11).
 --self-test uses its own TypeScript/Python mutations; the Go/Rust self-test of verify_manifest.py is not run on
 this manifest.
 """
@@ -195,10 +197,22 @@ def expected_links(m, facts):
     names = lambda d: {n["name"] for n in d["names"] if not (n["private"] and n["path"] != "package.json")}
     keys = lambda d: set(d["dependencyKeys"])
     pool = pool_order(m, "TypeScript")
+    sel = m["selection"]
     accepted, out = [], {}
     for pos, w in enumerate(m["walks"]["TypeScript"], 1):
         if w["verdict"] == "rejected" and w.get("reason") != "dependency-linked":
             continue
+        if w.get("reason") == "dependency-linked":
+            # verify_manifest.check skips the walk rules for link reasons; a link rejection must first pass them.
+            f = w["facts"]
+            rule = vm.licence_outcome(f.get("licenceFiles", []), sel["licenceAllowlist"])
+            if rule is None and f.get("eligiblePathCount", 0) < sel["minEligiblePaths"]:
+                rule = "too-few-eligible-files"
+            if rule is None and f.get("eligiblePathBytes", 0) > sel["maxEligiblePathBytes"]:
+                rule = "eligible-bytes-over-limit"
+            if rule is not None:
+                raise vm.Invalid("E-LINKS", f"TypeScript walk {pos} {w['fullName']}: rejected as dependency-linked, "
+                                            f"but the walk rules reject it first ({rule})")
         d = deps.get(pos)
         if d is None or d["fullName"] != w["fullName"] or d["revision"] != w["facts"]["revision"]:
             raise vm.Invalid("E-LINKS", f"TypeScript walk {pos} {w['fullName']}: no package.json facts at the pinned revision")
@@ -251,6 +265,14 @@ def verify(m, schema, facts):
     check_selection_digest(m, facts)
     check_path_rules(m)
     check_path_counts(m, facts)
+    if m["status"] != "acquired":
+        # verify_manifest.check also counts content-rule rejections as acquisition-time; their fact exists only after
+        # acquisition, so refuse it here rather than let the status exception below cover it.
+        for lang in LANGUAGES:
+            for w in m["walks"][lang]:
+                if "eligibleFileCountAfterContentRules" in w.get("facts", {}):
+                    raise vm.Invalid("E-STATUS", f"{lang} {w['fullName']}: eligibleFileCountAfterContentRules in a "
+                                                 "manifest that is not acquired")
     acquisition_time = [(lang, w) for lang in LANGUAGES for w in m["walks"][lang]
                         if w.get("reason") in vm.NO_FACT_REASONS | vm.LINK_REASONS]
     try:
@@ -422,6 +444,13 @@ def mutations(m, facts):
         **{"from": b["dependencyEdges"][0]["to"], "to": b["dependencyEdges"][0]["from"]}))
     yield mut("edge dropped", "E-LINKS", lambda b: b["dependencyEdges"].pop())
     yield mut("Python link rejection before acquisition", "E-STATUS", python_link)
+    yield mut("content-rule count in a proposed manifest", "E-STATUS",
+              lambda b: walk(b, "TypeScript", "catppuccin/catppuccin")["facts"].update(eligibleFileCountAfterContentRules=9))
+    yield mut("link rejection that the licence rule rejects first", "E-LINKS",
+              lambda b: walk(b, "TypeScript", "alan2207/bulletproof-react")["facts"]["licenceFiles"][0].update(spdx="GPL-3.0"))
+    yield mut("link rejection below the path minimum", "E-LINKS",
+              lambda b: walk(b, "TypeScript", "vueuse/vueuse")["facts"].update(eligiblePathCount=9),
+              lambda fb: fpos(fb, "counts", 29)["version2"].update(eligiblePathCount=9))
     yield mut("query relabelled Go", "E-SCHEMA",
               lambda b: b["selection"]["queries"].update(Python=b["selection"]["queries"]["Python"].replace("Python", "Go", 1)))
     yield mut("query differs from bounds", "E-QUERY",

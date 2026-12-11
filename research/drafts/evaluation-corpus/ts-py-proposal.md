@@ -18,7 +18,7 @@ INVALID E-SCHEMA: $.manifestVersion: must equal 'traceweave-m3-corpus-manifest-d
 $ python3 -I research/drafts/evaluation-corpus/verify_manifest_ts_py.py
 VALID: 48 entries; split digest edbabcc6d12a37c4a850c78bd0395859d302f9c664818686d3b8f72ed8f75e57; 132 held-out negative searches; 19 labelled same-domain; 5 TypeScript dependency-linked rejections recomputed from the pinned package.json files   (exit 0)
 $ python3 -I research/drafts/evaluation-corpus/verify_manifest_ts_py.py --self-test
-self-test: manifest valid; 53 broken copies rejected with the expected code; 0 failures   (exit 0)
+self-test: manifest valid; 56 broken copies rejected with the expected code; 0 failures   (exit 0)
 ```
 
 These are the outputs for the regenerated manifest (2026-12-11). The version-1 manifest gave `VALID: 48 entries; split digest d2d1481012969a565d3020d3dcd4a0be2238c0fbf4b1f4da72cbfe8be4e18a9a; 132 held-out negative searches; 21 labelled same-domain` and a self-test of 25 broken copies (22 when first committed). The rest of this section, and "Measured" below, describe the version-1 manifest of 2026-12-06.
@@ -82,7 +82,7 @@ Added 2026-12-07; **revised after the [draft-5 review](../../reviews/tspy-draft5
 
 The review's path counts stand: rule 7 (`compiled-sibling`) keeps its declaration clause (protocol §14, decision on the draft-5 review), so [ts-v2-path-counts.json](ts-v2-path-counts.json) differs from the review's only in its description and digest. Added since the review:
 - [ts-v2-dependency-facts.json](ts-v2-dependency-facts.json): for the 27 positions that are accepted or rejected only as `too-few-eligible-files`, every counted `package.json` (outside excluded directories, protocol §3.6) with its path, name and `private` flag, and the keys of its four dependency tables. Read-only `git/trees` and `git/blobs` requests at the pinned revisions; all 358 files parsed.
-- [ts-v2-walk-36-55.json](ts-v2-walk-36-55.json): the same facts and the version-2 path counts for walk positions 36 to 55, which the manifest does not pin, at **provisional** revisions (the last default-branch commit at or before 2026-12-06T12:06:27Z, the manifest's latest resolution time) and with GitHub's detected licence in place of the classifier.
+- [ts-v2-walk-36-55.json](ts-v2-walk-36-55.json): the same facts and the version-2 path counts for walk positions 36 to 55, which the manifest does not pin, at **provisional** revisions (the last default-branch commit at or before 2026-12-06T12:06:27Z, the manifest's latest resolution time) and with GitHub's detected licence in place of the classifier. That commits query is not the snapshot-date head and is not stable over time: it orders by commit date, so pull requests merged later with older commit dates change its answer. For `xyflow/xyflow` it gave `f1f7a4e7` on 2026-12-07 and gives `cfe019ed` on 2026-12-11, while the branch head at the snapshot was `510a0c40` ([below](#regenerated-manifest-under-selection-rules-version-2-2026-12-11), "The snapshot-date heads").
 - [verify_ts_v2_recount.py](verify_ts_v2_recount.py): adds R-LINKS (protocol §4.1 rule 1 in walk order, private sub-packages' names left out) and R-CONTINUE (the walk continued from position 36, and the per-profile and per-group floors of the resulting split); `--self-test` builds 15 broken copies.
 
 **Result** (protocol §4.3 has the tables):
@@ -137,7 +137,9 @@ Step 1 of the TS.4 readiness list, and harness change 6 of the [protocol](../eva
 
 The facts are committed in [ts-v2-walk-36-40.json](ts-v2-walk-36-40.json) and [py-v2-path-counts.json](py-v2-path-counts.json). The generating script is not kept, as for the earlier walks; the adapter rechecks everything that follows from the committed facts.
 
-**Pinned revisions for walk 36 onward.** These positions were first visited on 2026-12-11. They are resolved as M3 resolved the positions its walk visited after its snapshot: the branch endpoint at the time of the visit, recorded in `resolvedAt` (M3's acquired manifest resolved Go walk 33 to 38 and Rust walk 40 to 52 on 2026-12-02, after its 2026-11-22 snapshot). The pool snapshot, its order and the facts of walk 1 to 35 are unchanged.
+**Pinned revisions for walk 36 onward.** These positions were first visited on 2026-12-11. They are resolved as M3 resolved the positions its walk visited after its snapshot: the branch endpoint at the time of the visit, recorded in `resolvedAt`. M3's acquired manifest (implementation repository, `7bd827e`) resolved Go walk 19 and 30 to 38, and Rust walk 40 to 52 except 42 and 50, on 2026-12-02, after its 2026-11-22 snapshot. This is coordinator ruling Q2 below. The pool snapshot, its order and the facts of walk 1 to 35 are unchanged.
+
+**The snapshot-date heads, for comparison.** GitHub's repository Activity API (`repos/{owner}/{repo}/activity`, branch pushes and merges with before and after commits) gives each branch's head at any time. On it, the heads of walk 36, 38, 39 and 40 have not moved since the snapshot, so they equal the pinned revisions. `xyflow/xyflow`'s `main` was at `510a0c40` from 2026-12-02T17:38Z until 2026-12-07T09:33Z. At `510a0c40` it has 372 paths and 1,063,863 bytes, the same licence blob and the same `package.json` facts, so pinning the snapshot-date head would give the same verdicts, links, split and floors (non-author review of PR #55, 2026-12-11). The provisional `f1f7a4e7` is not that head: it is a commit merged on 2026-12-07 that carries an older commit date. If the snapshot-date head is ever wanted, take it from the Activity API, not from the commits query.
 
 **The counting reproduces the committed records.** The path counter used here reproduces, at every position with facts:
 - the version-1 `eligiblePathCount`, `eligiblePathBytes`, `oversizePathCount`, `submoduleCount` and `symlinkCount` of the version-1 manifest, in both languages;
@@ -159,7 +161,12 @@ The classifier agrees with GitHub's detection at all five positions. The only ch
 
 ### The TypeScript list and its replacements
 
-Rejected as `dependency-linked`, in walk order. That is **5 replacements** as `verify_manifest.py` counts them, within the limit of 8:
+Rejected as `dependency-linked`, in walk order. That is **5 replacements** as `verify_manifest.py` counts them, within the limit of 8. Acquisition counts on from there, so the remaining budget is:
+
+- **TypeScript: 5 of 8 used, at most 3 more.** A fourth acquisition-time rejection stops TypeScript acquisition (M3 §4.3). `catppuccin/catppuccin`, at exactly 10 paths, could take one of the three by itself.
+- **Python: 0 used, 2 likely** (`psf/requests` and `pallets/flask`, decided at acquisition), leaving at least 6.
+
+The D6 renewal must say this when it names the replacement limit: "at most 8 per language" includes these 5.
 
 | Walk | Rejected | `linkedTo` (earliest linked acceptance) | Edge (`from` declares `to`) |
 | --- | --- | --- | --- |
@@ -247,9 +254,9 @@ These are the provisional figures of §4.3, except that the held-out denominator
 - they are recomputed from the pinned `package.json` files, which §4.3 (version 2) reads before acquisition;
 - acquisition reads the same files at the same revisions (§3.6), so it must reach the same result.
 
-Python links, `duplicate-content`, `revision-unresolved`, `tree-truncated` and the content-rule rejections still need an acquired manifest (`E-STATUS`).
+Python links, `duplicate-content`, `revision-unresolved`, `tree-truncated` and the content-rule rejections still need an acquired manifest (`E-STATUS`). So does any `eligibleFileCountAfterContentRules` fact: the adapter refuses it in a proposed manifest. Without that, a content-rule rejection could pass under the link exception. A `dependency-linked` position must also pass the walk rules (licence, path minimum, byte limit) on its own facts, because `verify_manifest.py` skips them for link reasons (`E-LINKS`). Acquisition recomputes the links from the fetched `package.json` bytes and stops on any difference (ruling Q3 below).
 
-**The adapter's `--self-test`** builds 53 broken copies, up from 25. It covers:
+**The adapter's `--self-test`** builds 56 broken copies, up from 25. It covers:
 - the version-1 constants and path text;
 - an edited §3;
 - missing or wrong `empty-file`, `minified-name` and `compiled-sibling` counts in either language;
@@ -260,9 +267,20 @@ Python links, `duplicate-content`, `revision-unresolved`, `tree-truncated` and t
 - a missing declaration;
 - the earliest-link rule, edge direction and a dropped edge;
 - a Python link rejection before acquisition;
+- a content-rule count in a proposed manifest;
+- a link rejection that the licence rule, or the path minimum, rejects first;
 - the 25 earlier mutations, carried over (adjusted where the regenerated manifest needed it: the older protocol version is now draft 4, and the walk-order swap uses two positions without facts).
 
-**`verify_ts_v2_recount.py`** compares the manifest with the counts of the rules version the manifest pins. Against the version-1 manifest (git history) it still checks the version-1 counts. Against the regenerated manifest it checks the version-2 counts. Both pass, with 15 of 15 self-test mutations rejected in each mode.
+**`verify_ts_v2_recount.py`** compares the manifest with the counts of the rules version the manifest pins. Against the version-1 manifest (git history) it still checks the version-1 counts. Against the regenerated manifest it checks the version-2 counts, which repeats the adapter's check on purpose so that the recount checker stands alone. `--v1-manifest PATH` also checks the version-1 counts against the version-1 manifest, given as a file whose SHA-256 must equal that of `manifest-proposal-ts-py.json` at `960fdb0` (`2454cfb5…6904457`), for example `git show 960fdb0:research/drafts/evaluation-corpus/manifest-proposal-ts-py.json`. Its continued walk prints the provisional figures, labelled as frozen in protocol §4.3 (held-out 3,302 paths, against the pinned 3,304). Every mode passes, with 15 of 15 self-test mutations rejected.
+
+### Coordinator rulings (2026-12-11)
+
+Made by the coordinator on the non-author review of PR #55 (2026-12-11), which found nothing blocking and re-derived every fact. These are harness and method rulings. They change no text of protocol §3–§4, and the selection-rules digest is unchanged.
+- **Q1, reads.** Reading the root licence files and the counted `package.json` files as git blobs at the pinned revision, in memory, deriving facts only, is within the walk's allowed reads. This adds to the 2026-12-07 ruling on tree listings. No source file is read and nothing is cloned.
+- **Q2, revisions for positions visited after the snapshot.** Walk positions 36 onward are pinned at the default-branch head on the day the walk visits them, as M3 did, with `resolvedAt` recorded.
+- **Q3, link rejections before acquisition.** TypeScript `dependency-linked` rejections are admitted in a proposed manifest only when recomputed from the pinned `package.json` blobs. Acquisition recomputes them from the fetched bytes and stops on any difference.
+
+Protocol §14's status notes are left as they are, for the next protocol version.
 
 ## Review dispositions
 
