@@ -12,7 +12,7 @@
    "text": ";"
   }
  ],
- "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes every input with tslex.py and harness/crosscheck.js compares them with the TypeScript 6.0.3 parser and scanner. Vectors tagged crosschecked-ts-6.0.3 (profile revisions draft-3 and draft-4) were derived by hand and then compared with TypeScript 6.0.3 by the non-author review. A vector tagged not-crosschecked has not been run against TypeScript. Vectors tagged author-crosschecked-ts-6.0.3 (profile revision draft-4) were compared with TypeScript 6.0.3 by their author only.",
+ "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes every input with tslex.py and harness/crosscheck.js compares them with the TypeScript 6.0.3 parser and scanner. Vectors tagged crosschecked-ts-6.0.3 (profile revisions draft-3 and draft-4) were derived by hand and then compared with TypeScript 6.0.3 by the non-author review. A vector tagged not-crosschecked has not been run against TypeScript.",
  "vectors": [
   {
    "id": "tsx-element",
@@ -39793,7 +39793,7 @@
     "comments",
     "crosschecked-ts-6.0.3"
    ],
-   "description": "'</*' is '<' then a comment, both after the tag name and in type-argument mode.",
+   "description": "'</*' right after the tag name is '<' then a comment; in type-argument mode a line break and a comment may follow a '<'.",
    "inputBase64": "eCA9IDxBPC8qYyovQjwKLypkKi9DPj4gLz47Cg==",
    "inputText": "x = <A</*c*/B<\n/*d*/C>> />;\n",
    "pairedRejection": "tsx-err-typeargs-lt-slash",
@@ -40152,6 +40152,381 @@
         "span": [
          13,
          25
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "tsx-typeargs-inner-lt-comment",
+   "derivation": "hand",
+   "tags": [
+    "jsx",
+    "typeargs",
+    "comments",
+    "crosschecked-ts-6.0.3"
+   ],
+   "description": "'</*' in type-argument mode is '<' then a comment, not TypeScript's '</' token.",
+   "inputBase64": "eCA9IDxBPEI8LypkKi9DPj4gLz47Cg==",
+   "inputText": "x = <A<B</*d*/C>> />;\n",
+   "pairedRejection": "tsx-err-typeargs-inner-lt-slash",
+   "result": {
+    "status": "ok",
+    "tokenCount": 13,
+    "tokens": [
+     {
+      "class": "ident",
+      "text": "x",
+      "span": [
+       0,
+       1
+      ]
+     },
+     {
+      "class": "punct",
+      "text": "=",
+      "span": [
+       2,
+       3
+      ]
+     },
+     {
+      "class": "punct",
+      "text": "<",
+      "span": [
+       4,
+       5
+      ]
+     },
+     {
+      "class": "ident",
+      "text": "A",
+      "span": [
+       5,
+       6
+      ]
+     },
+     {
+      "class": "punct",
+      "text": "<",
+      "span": [
+       6,
+       7
+      ]
+     },
+     {
+      "class": "ident",
+      "text": "B",
+      "span": [
+       7,
+       8
+      ]
+     },
+     {
+      "class": "punct",
+      "text": "<",
+      "span": [
+       8,
+       9
+      ]
+     },
+     {
+      "class": "ident",
+      "text": "C",
+      "span": [
+       14,
+       15
+      ]
+     },
+     {
+      "class": "punct",
+      "text": ">",
+      "span": [
+       15,
+       16
+      ]
+     },
+     {
+      "class": "punct",
+      "text": ">",
+      "span": [
+       16,
+       17
+      ]
+     },
+     {
+      "class": "punct",
+      "text": "/",
+      "span": [
+       18,
+       19
+      ]
+     },
+     {
+      "class": "punct",
+      "text": ">",
+      "span": [
+       19,
+       20
+      ]
+     },
+     {
+      "class": "punct",
+      "text": ";",
+      "span": [
+       20,
+       21
+      ]
+     }
+    ],
+    "channels": {
+     "exact": {
+      "kgrams": [
+       {
+        "position": 0,
+        "hash": "cc7cb4c9b6f5b89f",
+        "span": [
+         0,
+         7
+        ]
+       },
+       {
+        "position": 1,
+        "hash": "a1eca8b0fe81033f",
+        "span": [
+         2,
+         8
+        ]
+       },
+       {
+        "position": 2,
+        "hash": "72f514c541cc118e",
+        "span": [
+         4,
+         9
+        ]
+       },
+       {
+        "position": 3,
+        "hash": "45d97186b32d78bd",
+        "span": [
+         5,
+         15
+        ]
+       },
+       {
+        "position": 4,
+        "hash": "2c067dc4129177fc",
+        "span": [
+         6,
+         16
+        ]
+       },
+       {
+        "position": 5,
+        "hash": "77f8fe8027da19bd",
+        "span": [
+         7,
+         17
+        ]
+       },
+       {
+        "position": 6,
+        "hash": "2fee57aa0009836b",
+        "span": [
+         8,
+         19
+        ]
+       },
+       {
+        "position": 7,
+        "hash": "4edf61719ce3e606",
+        "span": [
+         14,
+         20
+        ]
+       },
+       {
+        "position": 8,
+        "hash": "eb7f2d653d724868",
+        "span": [
+         15,
+         21
+        ]
+       }
+      ],
+      "windowSelections": [
+       3,
+       4,
+       4,
+       4,
+       4,
+       6
+      ],
+      "partialWindow": false,
+      "fingerprints": [
+       {
+        "position": 3,
+        "hash": "45d97186b32d78bd",
+        "span": [
+         5,
+         15
+        ]
+       },
+       {
+        "position": 4,
+        "hash": "2c067dc4129177fc",
+        "span": [
+         6,
+         16
+        ]
+       },
+       {
+        "position": 6,
+        "hash": "2fee57aa0009836b",
+        "span": [
+         8,
+         19
+        ]
+       }
+      ]
+     },
+     "normalized": {
+      "tokenIndices": [
+       0,
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11
+      ],
+      "values": [
+       "",
+       "=",
+       "<",
+       "",
+       "<",
+       "",
+       "<",
+       "",
+       ">",
+       ">",
+       "/",
+       ">"
+      ],
+      "kgrams": [
+       {
+        "position": 0,
+        "hash": "b3e0fbb1f7087114",
+        "span": [
+         0,
+         7
+        ]
+       },
+       {
+        "position": 1,
+        "hash": "00d4e15f8c9a8257",
+        "span": [
+         2,
+         8
+        ]
+       },
+       {
+        "position": 2,
+        "hash": "3f9bc6350d0d3420",
+        "span": [
+         4,
+         9
+        ]
+       },
+       {
+        "position": 3,
+        "hash": "89087d36a06ca51c",
+        "span": [
+         5,
+         15
+        ]
+       },
+       {
+        "position": 4,
+        "hash": "f40131c4c302f535",
+        "span": [
+         6,
+         16
+        ]
+       },
+       {
+        "position": 5,
+        "hash": "ce396f05aa910898",
+        "span": [
+         7,
+         17
+        ]
+       },
+       {
+        "position": 6,
+        "hash": "9dc03e997d1a14d2",
+        "span": [
+         8,
+         19
+        ]
+       },
+       {
+        "position": 7,
+        "hash": "f0914dbd52c6a3fd",
+        "span": [
+         14,
+         20
+        ]
+       }
+      ],
+      "windowSelections": [
+       1,
+       1,
+       2,
+       3,
+       6
+      ],
+      "partialWindow": false,
+      "fingerprints": [
+       {
+        "position": 1,
+        "hash": "00d4e15f8c9a8257",
+        "span": [
+         2,
+         8
+        ]
+       },
+       {
+        "position": 2,
+        "hash": "3f9bc6350d0d3420",
+        "span": [
+         4,
+         9
+        ]
+       },
+       {
+        "position": 3,
+        "hash": "89087d36a06ca51c",
+        "span": [
+         5,
+         15
+        ]
+       },
+       {
+        "position": 6,
+        "hash": "9dc03e997d1a14d2",
+        "span": [
+         8,
+         19
         ]
        }
       ]

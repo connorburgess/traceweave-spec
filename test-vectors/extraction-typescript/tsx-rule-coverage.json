@@ -219,7 +219,8 @@
     "tsx-typeargs-inner-lt",
     "tsx-typeargs-nested-elements",
     "tsx-typeargs-empty",
-    "tsx-typeargs-lt-comment"
+    "tsx-typeargs-lt-comment",
+    "tsx-typeargs-inner-lt-comment"
    ],
    "error": [
     "tsx-err-typeargs-lt-merge",

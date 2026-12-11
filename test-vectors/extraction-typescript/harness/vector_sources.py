@@ -581,8 +581,7 @@ TSX += [
 
 # ---- added in draft-4 (profileVersion draft-3): type arguments on a JSX element (§5.12, TSOD-18).
 # Hand-derived from §5.12. The first 21 were compared with TypeScript 6.0.3 by the non-author review of
-# draft-4 (NC). AC marks a vector added after that review, compared with TypeScript by its author only.
-AC = "author-crosschecked-ts-6.0.3"
+# draft-4, and the 4 added after it by that review's confirmation pass (NC).
 TSX += [
     ("tsx-typeargs-element", ["jsx", "typeargs", NC],
      "Type arguments right after the tag name; tag mode resumes for the attribute and the '>'.",
@@ -683,8 +682,14 @@ TSX += [
      "'<//' in type-argument mode: '</' is one TypeScript token, so the inner '<' is illegal-character.",
      "x = <A<B<//c\nC>> />;\n", E("illegal-character", 8)),
     ("tsx-typeargs-lt-comment", ["jsx", "typeargs", "comments", NC],
-     "'</*' is '<' then a comment, both after the tag name and in type-argument mode.",
+     "'</*' right after the tag name is '<' then a comment; in type-argument mode a line break and a "
+     "comment may follow a '<'.",
      "x = <A</*c*/B<\n/*d*/C>> />;\n",
+     T("i:x", "p:=", "p:<", "i:A", "p:<", "i:B", "p:<", "i:C", "p:>", "p:>", "p:/", "p:>", "p:;")),
+    # added in the confirmation pass of the draft-4 review: '</*' directly in type-argument mode
+    ("tsx-typeargs-inner-lt-comment", ["jsx", "typeargs", "comments", NC],
+     "'</*' in type-argument mode is '<' then a comment, not TypeScript's '</' token.",
+     "x = <A<B</*d*/C>> />;\n",
      T("i:x", "p:=", "p:<", "i:A", "p:<", "i:B", "p:<", "i:C", "p:>", "p:>", "p:/", "p:>", "p:;")),
 ]
 
@@ -713,6 +718,7 @@ PAIRED_TSX = {
     "tsx-typeargs-type-operators": "tsx-err-typeargs-slash", "tsx-typeargs-template-type": "tsx-err-typeargs-wrong-closer",
     "tsx-typeargs-inner-lt": "tsx-err-typeargs-lt-merge", "tsx-typeargs-nested-elements": "tsx-err-typeargs-closing",
     "tsx-typeargs-empty": "tsx-err-typeargs-lt-eq", "tsx-typeargs-lt-comment": "tsx-err-typeargs-lt-slash",
+    "tsx-typeargs-inner-lt-comment": "tsx-err-typeargs-inner-lt-slash",
 }
 
 # Positive vector -> rejection vector exercising the same rule (ROADMAP M1.2 pairing).

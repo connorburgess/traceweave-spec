@@ -118,9 +118,7 @@ def write(name, profile, cfgfile, limit, items):
                           "6.0.3 parser and scanner." + (
                               " Vectors tagged crosschecked-ts-6.0.3 (profile revisions draft-3 and draft-4) were derived by "
                               "hand and then compared with TypeScript 6.0.3 by the non-author review. A vector "
-                              "tagged not-crosschecked has not been run against TypeScript. Vectors tagged "
-                              "author-crosschecked-ts-6.0.3 (profile revision draft-4) were compared with "
-                              "TypeScript 6.0.3 by their author only." if profile == "tsx-tokens" else ""),
+                              "tagged not-crosschecked has not been run against TypeScript." if profile == "tsx-tokens" else ""),
            "vectors": [build(*it, profile, limit) for it in items]}
     (OUT / name).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {name}: {len(items)} vectors, config {cfgfile} sha256={doc['configSha256']}")
