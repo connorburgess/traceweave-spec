@@ -64,7 +64,7 @@ import verify_manifest as vm  # noqa: E402
 LANGUAGES = ("TypeScript", "Python")
 EXTRA_EXCLUDED_OWNERS = {"microsoft": "development-exposed", "python": "development-exposed"}
 PROTOCOL = HERE.parent / "evaluation-protocol-ts-py.md"
-SELECTION_RULES_DIGEST = "eaa7c4ae578f5cc70ee916210418de1c152c712d3e35e5d3f2e361b522f8c7b8"
+SELECTION_RULES_DIGEST = "7f3ae31481f37c57a3815e48e475302f30618e760c0342d2c74c3b37ab8442ce"
 PATH_RULES = {
     "TypeScript": "ends in .ts, .mts, .cts, .tsx, .js, .mjs, .cjs or .jsx; not .d.ts, .d.mts, .d.cts or *.d.*.ts; "
                   "not .min.js, .min.mjs, .min.cjs or .min.jsx (minified-name); no extension preceded by .test or "

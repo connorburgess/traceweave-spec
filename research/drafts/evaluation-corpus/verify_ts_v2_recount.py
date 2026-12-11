@@ -17,7 +17,8 @@ listings) and manifest-proposal-ts-py.json (pool snapshot, walk order, pinned re
   eligiblePathCount, eligiblePathBytes and oversizePathCount at every position (so the counting reproduces the
   committed walk): the version-1 counts against the version-1 manifest (git history up to the regeneration, for
   example roadmap-v2 at 960fdb0), the version-2 counts against the regenerated manifest (selectionRulesVersion 2,
-  or 3, whose path rules are version 2's), whose adapter verify_manifest_ts_py.py checks the same equality with the path-rule exclusions (E-PATH-COUNTS).
+  or 3, whose path rules are version 2's; any other value is R-V1), whose adapter verify_manifest_ts_py.py checks
+  the same equality with the path-rule exclusions (E-PATH-COUNTS).
   Against a version-2 manifest this repeats the adapter's check on purpose, so that this checker stands alone;
   the version-1 reproduction is then checked with --v1-manifest (R-V1 as well);
 - R-SUM: the version-2 per-extension counts sum to the version-2 eligiblePathCount;
@@ -87,7 +88,12 @@ def rules_key(m):
     """The recount the manifest's walk facts must reproduce: version 1 before the regeneration, version 2 after.
     Selection rules version 3 changes only the exclusion bound (protocol section 3.3), not the path rules, so a
     version-3 manifest reproduces the version-2 counts."""
-    return "version2" if m.get("selectionRulesVersion") in (2, 3) else "version1"
+    version = m.get("selectionRulesVersion")
+    if version is None:
+        return "version1"
+    if version in (2, 3):
+        return "version2"
+    raise Invalid("R-V1", f"selectionRulesVersion {version!r} is not 2 or 3 (version 1 manifests carry none)")
 
 
 def order_key(salt, name):
@@ -298,6 +304,7 @@ def mutations(counts, m, dep_doc, cont):
     yield mut("positions swapped", "R-POSITION",
               lambda c, _: c["positions"].__setitem__(slice(0, 2), [c["positions"][1], c["positions"][0]]))
     yield mut("pinned version's count changed", "R-V1", lambda c, mm: pos(c, 1)[rules_key(mm)].update(eligiblePathCount=12))
+    yield mut("unknown selection-rules version", "R-V1", lambda _, mm: mm.update(selectionRulesVersion=4))
     yield mut("extension counts do not sum", "R-SUM", lambda c, _: pos(c, 5)["version2"]["byExtension"].update({".tsx": 99}))
     yield mut("catppuccin one path short", "R-WALK", bump_catppuccin_down)
     yield mut("postcss counted without the declaration clause", "R-WALK", postcss_up)
