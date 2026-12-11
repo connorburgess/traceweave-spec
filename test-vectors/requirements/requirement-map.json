@@ -713,7 +713,7 @@
       "id": "M5-037",
       "document": "spec/catalogue-report.md",
       "section": "line 194 (locator only; exact passage is authoritative)",
-      "sentence": "   `tsx-tokens` and `text-markdown` are not registered: they are not frozen for stage 1. The TEST-ONLY profiles (`go-tokens-exclusion-test`, `go-tokens-three-channel-test`) are accepted only in vectors flagged as such and are never registered. Registering a profile adds lists to the set `modes` may name (\u00a74 step 4); it changes no existing byte. **\"Specified, not implemented\"** (A13) means the profile is registered for everything that needs no lexer: catalogue validation, comparison and building from records (\u00a73.8, K2) MUST accept it. Only extraction of that profile may be missing from an implementation, and the implementation documents that.",
+      "sentence": "   `text-markdown` is not registered: it is not frozen for stage 1. The TEST-ONLY profiles (`go-tokens-exclusion-test`, `go-tokens-three-channel-test`) are accepted only in vectors flagged as such and are never registered. Registering a profile adds lists to the set `modes` may name (\u00a74 step 4); it changes no existing byte. **\"Specified, not implemented\"** (A13) means the profile is registered for everything that needs no lexer: catalogue validation, comparison and building from records (\u00a73.8, K2) MUST accept it. Only extraction of that profile may be missing from an implementation, and the implementation documents that.",
       "clauses": [
         {
           "kind": "testable",

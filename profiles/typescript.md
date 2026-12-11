@@ -2,13 +2,13 @@
 
 Status: experimental draft, normative for conformance of this draft version; decided-in-draft items confirmed by the owner's delegation on 2026-11-23.
 
-Profiles in this document: **`ts-tokens` is frozen for implementation** (draft-2). **`tsx-tokens` is profile revision draft-4, `profileVersion` `draft-3`, freeze-ready pending the TSOD-8 re-measurement and review**. It is not frozen and not yet normative. Implementations may build against §5, but its bytes can still change until TSOD-8 is measured (§5.11) and the review is done.
+Profiles in this document: **`ts-tokens` is frozen for implementation** (draft-2). **`tsx-tokens` `draft-3` is frozen for stage-2 implementation** (profile revision draft-4; §20 lists the frozen files and digests). The TSOD-8 re-measurement at `draft-3` passed the §5.11 rule, so TSOD-8 option (a) stands.
 
-Revision status (before promotion): **draft for review, revision draft-4, 2026-12-11.** Draft-4 changes only `tsx-tokens`: a `<` right after a JSX tag name opens type arguments (§5.12, TSOD-18), so `profileVersion` becomes `draft-3` (§19). §7, §9 and §10, which are part of the frozen `ts-tokens` text (§17), gain `tsx-tokens`-only rows; no `ts-tokens` rule, vector or digest changes. Draft-3 (2026-12-07) also changed only `tsx-tokens`: §5 is completed, the open TSOD items other than TSOD-8 are resolved (§12), and vectors are added (§18). `ts-tokens` text, vectors and digests are unchanged from draft-2. Draft-2 history follows. Roadmap items TS.1 and TS.2. TS.3 (two implementations) and TS.4 (own M3 split) are implementation gates and are not claimed here. Draft-2 resolves the [clean-room review](../research/reviews/extraction-profile-typescript-review.md) of draft-1 (F1–F6, A1–A6). The dispositions are in §15 and the output changes in §16.
+Revision status (before promotion): **draft for review, revision draft-4, 2026-12-11.** The `tsx-tokens` freeze record (§20, 2026-12-11) changes no rule, vector or digest. Draft-4 changes only `tsx-tokens`: a `<` right after a JSX tag name opens type arguments (§5.12, TSOD-18), so `profileVersion` becomes `draft-3` (§19). §7, §9 and §10, which are part of the frozen `ts-tokens` text (§17), gain `tsx-tokens`-only rows; no `ts-tokens` rule, vector or digest changes. Draft-3 (2026-12-07) also changed only `tsx-tokens`: §5 is completed, the open TSOD items other than TSOD-8 are resolved (§12), and vectors are added (§18). `ts-tokens` text, vectors and digests are unchanged from draft-2. Draft-2 history follows. Roadmap items TS.1 and TS.2. TS.3 (two implementations) and TS.4 (own M3 split) are implementation gates and are not claimed here. Draft-2 resolves the [clean-room review](../research/reviews/extraction-profile-typescript-review.md) of draft-1 (F1–F6, A1–A6). The dispositions are in §15 and the output changes in §16.
 
 **`ts-tokens` `draft-2` is frozen for stage-1 implementation, pending owner confirmation of the decided-in-draft items** (§17 lists the frozen files and digests).
 
-**Staging** (decided in draft, pending owner confirmation, TSOD-1, revised in draft-3 after the owner's direction of 2026-12-07 to add JSX/TSX support and measure `.js`, `.jsx` and `.tsx`): **`ts-tokens` is stage 1** and is the frozen profile. Until stage 2 it also takes plain `.js`, `.mjs` and `.cjs`. **`tsx-tokens` is stage 2, freeze-ready pending TSOD-8 and review.** It freezes when a real `.tsx`/`.jsx` corpus measures TSOD-8 under the rule of §5.11. From then on it takes `.tsx`, `.jsx`, `.js`, `.mjs` and `.cjs` (§5.10, TSOD-14).
+**Staging** (TSOD-1, revised in draft-3 after the owner's direction of 2026-12-07 to add JSX/TSX support and measure `.js`, `.jsx` and `.tsx`; confirmed by the owner on 2026-12-11): **`ts-tokens` is stage 1.** Until stage 2 it also took plain `.js`, `.mjs` and `.cjs`. **`tsx-tokens` is stage 2 and is frozen** (§20), after a real `.tsx`/`.jsx` corpus measured TSOD-8 under the rule of §5.11. From the freeze on it takes `.tsx`, `.jsx`, `.js`, `.mjs` and `.cjs` (§5.10, TSOD-14), and `ts-tokens` takes `.ts`, `.mts` and `.cts`.
 
 This document is normative for conformance of this draft version, as stated in its status line. It plugs into the [extraction contract](../spec/extraction.md) and does not modify it. "MUST" describes what this draft proposes for an implementation claiming to follow it. Nothing here is a registered algorithm.
 
@@ -41,7 +41,7 @@ The vectors are in [extraction-typescript/](../test-vectors/extraction-typescrip
 | --- | --- | --- | --- |
 | `.ts`, `.mts`, `.cts` | `ts-tokens` | 1 | No JSX: `<` at expression start is a type assertion or a generic |
 | `.js`, `.mjs`, `.cjs` | `ts-tokens` | 1 | Valid JavaScript without JSX lexes identically under both profiles, because `<` at expression start is not valid JavaScript outside JSX (vectors `ts-plain-js` and `tsx-plain-js`). JSX in such a file usually becomes an explicit error (`ts-err-jsx-in-js`) |
-| `.tsx`, `.jsx` | `tsx-tokens` | 2 (freeze-ready pending TSOD-8) | JSX recognized (§5) |
+| `.tsx`, `.jsx` | `tsx-tokens` | 2 (frozen, §20) | JSX recognized (§5) |
 | `.js`, `.mjs`, `.cjs` from stage 2 | `tsx-tokens` | 2 | Routed by extension, with no JSX detection (§5.10, TSOD-14) |
 
 **JSX in a `.js` file under `ts-tokens` is not always rejected.** Any element with a closing tag or with text makes `</` start a regular expression that runs to the end of the line. That gives `unterminated-literal` unless the line happens to contain another `/` (`ts-err-jsx-in-js`). A text-free self-closing element such as `x = <br/>;` lexes as the punctuators `< br / > ;` and is fingerprinted (`ts-jsx-selfclosing-in-js`, D-16). **`.js` files containing JSX are deferred to stage 2** (decided in draft, pending owner confirmation). The selecting tool (TW-01/TW-03) MUST record each such file as **deferred to stage 2**, whether it detects the JSX before extraction or meets it as an extraction error. It MUST NOT drop such files silently, and MUST NOT count them as ordinary lexical rejections. Text-free self-closing elements are a **known stage-1 misread (D-16)**: they are fingerprinted as punctuators and cannot be told apart lexically from comparison and type syntax. A repository with JSX in `.js` should map those files to `tsx-tokens` once stage 2 exists.
@@ -271,7 +271,7 @@ The classes, in order: `ident punct template-head ident punct template-head iden
 
 ## 5. JSX (`tsx-tokens` only)
 
-**Status: draft-4, `profileVersion` `draft-3`, freeze-ready pending the TSOD-8 re-measurement (§5.11) and review. Not frozen.** Draft-4 adds type arguments on JSX elements (§5.12, J17). That turns some rejected inputs into accepted ones and changes one vector's error offset, so the `profileVersion` is bumped from `draft-2` to `draft-3`, which changes the configuration bytes and every `tsx-tokens` hash (§19, TSOD-15). Draft-3 had kept `draft-2` because it changed no draft-2 output (§18). The `tsx-tokens` vectors written for draft-3 were derived by hand from this section. The non-author review then cross-checked them against TypeScript 6.0.3 (§11): 47 are tagged `crosschecked-ts-6.0.3`, the 4 pre-lexing vectors are not compared, and `tsx-element-then-lt`, which TypeScript rejects, is a documented departure (D-18; [review](../research/reviews/tsx-tokens-draft3-review.md) F1). `tsx-err-await-generic` (D-20), added after the review, was run in the review's confirmation pass and is tagged `departure` and `crosschecked-ts-6.0.3`. The rule labels J1–J17 below are the keys of [tsx-rule-coverage.json](../test-vectors/extraction-typescript/tsx-rule-coverage.json). For every label it lists at least one accepted vector and at least one error vector, and the checker enforces that.
+**Status: draft-4, `profileVersion` `draft-3`, frozen for stage-2 implementation on 2026-12-11** (§20), after the TSOD-8 re-measurement passed (§5.11) and the reviews were done. Draft-4 adds type arguments on JSX elements (§5.12, J17). That turns some rejected inputs into accepted ones and changes one vector's error offset, so the `profileVersion` is bumped from `draft-2` to `draft-3`, which changes the configuration bytes and every `tsx-tokens` hash (§19, TSOD-15). Draft-3 had kept `draft-2` because it changed no draft-2 output (§18). The `tsx-tokens` vectors written for draft-3 were derived by hand from this section. The non-author review then cross-checked them against TypeScript 6.0.3 (§11): 47 are tagged `crosschecked-ts-6.0.3`, the 4 pre-lexing vectors are not compared, and `tsx-element-then-lt`, which TypeScript rejects, is a documented departure (D-18; [review](../research/reviews/tsx-tokens-draft3-review.md) F1). `tsx-err-await-generic` (D-20), added after the review, was run in the review's confirmation pass and is tagged `departure` and `crosschecked-ts-6.0.3`. The rule labels J1–J17 below are the keys of [tsx-rule-coverage.json](../test-vectors/extraction-typescript/tsx-rule-coverage.json). For every label it lists at least one accepted vector and at least one error vector, and the checker enforces that.
 
 **State.** Besides `(`, `[`, `{` and `${` (§4.2), the stack holds three JSX entries and one type-argument entry:
 - **`tag`**, pushed by a `<` that opens a tag. It records the byte offset of that `<`. It also records whether the tag has had a first token yet, whether it is a **closing** tag, whether it is **self-closing-pending** (a `/` was read later in an opening tag), and the **name state** of §5.12 (draft-4).
@@ -396,7 +396,7 @@ Such an input usually ends in `illegal-character` at the `>` of `=>`, or in `unb
 
 **Not part of this limitation: type arguments on a JSX element** (`<Select<Option> …>`, draft-4). They follow the tag name in tag mode, not an expression position, and §5.12 lexes them as type tokens. Inside type-argument mode a generic function type or signature is lexed correctly too, because there `<` is never JSX: `<A< <T>(x: T) => T>` and `<A<{ <T>(x: T): T }>` are accepted (vectors `tsx-typeargs-function-types`, `tsx-typeargs-object-tuple`). The step-4a TSOD-8 measurement on the TypeScript tuning split (profile revision draft-3, `profileVersion` `draft-2`) found 109 TypeScript-valid `.tsx` files rejected for this reason, 9.9% of *N*tsx, all in *R*other and outside every D-n. That is what draft-4 fixes (TSOD-18).
 
-**Frequency is unmeasured on real `.tsx` code.** The review found no `.tsx`/`.jsx` sources available offline. As a proxy only, 7 of TypeScript's 110 `lib/*.d.ts` files (6.4%) are rejected when lexed as `tsx-tokens`, partly because of construct signatures. Declaration files are excluded in practice, so the proxy only shows that the pattern is common in type-heavy code. This measurement is the condition for freezing `tsx-tokens`. §5.11 states how it is measured.
+**Frequency on real `.tsx` code** was measured at `draft-3` by the rule of §5.11 on the TypeScript tuning split: 2 of 1,099 `.tsx` files (0.18%) are rejected for this limitation, both in one repository and both a generic function type after `:` (`const throttle: <T>(f: T, t: number) => T = …`). The rule passed, so TSOD-8 option (a) stands (§20). Before that measurement, the review found no `.tsx`/`.jsx` sources available offline. As a proxy only, 7 of TypeScript's 110 `lib/*.d.ts` files (6.4%) are rejected when lexed as `tsx-tokens`, partly because of construct signatures. Declaration files are excluded in practice, so the proxy only shows that the pattern is common in type-heavy code. That measurement was the condition for freezing `tsx-tokens`. §5.11 states how it is measured and §20 records the result.
 
 ### 5.6 Containers (stack top `jbrace`, J12)
 
@@ -444,7 +444,7 @@ Because names are not matched, `<a><b></a>` closes `<b>`, reads `;` as text and 
 - **Names inside a tag** (attribute and tag names, including reserved words) are `ident` (§4.1 rule 4). Names inside a container are normal mode, so `{if}` gives the `keyword` `if`.
 - **Normalized values.** `jsx-text` and `jsx-string` normalize to `""` (§6). Tag punctuators keep their text. The layout pair `tsx-format-a`/`tsx-format-b` has identical streams.
 
-**File routing at stage 2 (J16, TSOD-14, decided in draft, pending owner confirmation).** Once `tsx-tokens` is frozen, the selecting tool (TW-01/TW-03) maps files **by extension alone, per file**, with no per-repository flag and no JSX detection:
+**File routing at stage 2 (J16, TSOD-14, confirmed by the owner on 2026-12-11).** `tsx-tokens` is frozen (§20), so the selecting tool (TW-01/TW-03) maps files **by extension alone, per file**, with no per-repository flag and no JSX detection:
 
 | Extension | Profile at stage 2 |
 | --- | --- |
@@ -452,7 +452,7 @@ Because names are not matched, `<a><b></a>` closes `<b>`, reads `;` as text and 
 | `.tsx` | `tsx-tokens` |
 | `.jsx`, `.js`, `.mjs`, `.cjs` | `tsx-tokens` |
 
-The §2 exclusions apply unchanged to every extension. The stage-1 deferral of §2 then no longer arises, because no `.js` file reaches `ts-tokens`. Until `tsx-tokens` is frozen, the stage-1 rules of §2 stay in force.
+The §2 exclusions apply unchanged to every extension. The stage-1 deferral of §2 no longer arises, because no `.js` file reaches `ts-tokens`. The stage-1 rules of §2 applied until the `tsx-tokens` freeze.
 
 **Why every JavaScript extension, not only files that contain JSX:**
 - **There is no lexical JSX detection.** A text-free self-closing element lexes under `ts-tokens` without error (D-16). A per-file rule would therefore need a detector that this profile cannot define, and a per-repository flag would need one too, to set it.
@@ -495,7 +495,7 @@ The same counts are recomputed on the held-out repositories after their run. The
 
 *R8* is also broken down by the token before the `<`: `=`, `:`, `{`, `;`, `new`, `(`, `|`, `&`, `,`, `<` or other. *R8*tsx is the part of *R8* in `.tsx` files. All counts are reported overall, per extension and per repository.
 
-**Pass/fail rule** (decided in draft, pending owner confirmation). TSOD-8 (a) stands, and `tsx-tokens` can freeze, if and only if all four hold:
+**Pass/fail rule** (confirmed by the owner on 2026-12-11, with the thresholds). TSOD-8 (a) stands, and `tsx-tokens` can freeze, if and only if all four hold:
 1. *R8*tsx / *N*tsx ≤ 1% overall;
 2. *R8*tsx / *N*tsx ≤ 5% in every repository with at least 20 `.tsx` files in the population;
 3. *S* has no case outside a documented departure;
@@ -509,9 +509,20 @@ The thresholds are one fifth of the protocol's exclusion bound (5% overall, 25% 
 - **(b)** a targeted look-ahead, if at most two preceding-token positions account for at least 90% of *R8*;
 - **(c)** a type/expression context tracker otherwise.
 
-Either is a new `profileVersion`, re-measured with the same rule. The measurement needs the pinned TypeScript 6.0.3 harness and the corpus. Neither is run by this revision.
+Either is a new `profileVersion`, re-measured with the same rule. The measurement needs the pinned TypeScript 6.0.3 harness and the corpus.
 
-**Rule 4 at work (draft-4).** The step-4a run on the tuning split, at profile revision draft-3 (`profileVersion` `draft-2`), found 109 *R*other files: TypeScript-valid `.tsx` files whose JSX elements carry type arguments (§5.5). No D-n covered them, so rule 4 failed for them, and draft-4 fixes them by a profile change (§5.12, TSOD-18). **Step 4a has to be re-measured at `profileVersion` `draft-3`** with the same rule and population, and the content pass that follows it reruns on the new result. Neither is run by this revision, and nothing measured under `draft-2` carries over: every `tsx-tokens` hash changed (§19).
+**Measurement rulings** (confirmed by the owner on 2026-12-11). The measurement tool raised questions that §5.11 did not answer in words. A non-author review classified them, and the owner confirmed these readings before the `draft-3` run:
+- **Base of the breakdown** (ruling 4): the (b)/(c) breakdown is over *R8*tsx, and "other" is not one position.
+- **The token before the `<`** (ruling 5): the last TypeScript parser leaf token ending at or before the `<`; the start of the file counts as other.
+- **Which openings count** (ruling 6): the literal reading of this section. Openings are the `<` that pushed `tag` from normal mode (§5.1), and a rejected TS-valid file with no divergent opening is *R*other.
+- **Program options** (ruling 7): `allowJs`, `noResolve`, `noEmit`, `types: []` and target Latest. None of them changes a file's syntactic diagnostics.
+- **No `.tsx` file in the population** (ruling 8): the TS/PY protocol §3.4 applies; the rule cannot be met and `tsx-tokens` does not freeze.
+- **Who annotates *S* and *R*other files** (ruling 9): the harness author drafts each entry and a non-author confirms it. Each entry names an existing D-n; a new D-n is a profile change, and a fix is a new `profileVersion` and a re-measurement.
+- **Population** (ruling 10): the whole TypeScript tuning split, as the protocol's step 4a says.
+
+The same tool also checks that both stamped implementations give the same status, error code, error offset and tokens as `tslex.py` on every file (ruling 1); any difference blocks the freeze. Byte-identical files in one repository are kept, as the population lists them, and a deduplicated *R8*tsx / *N*tsx is reported beside the main figure without deciding anything (ruling 2).
+
+**Rule 4 at work (draft-4).** The step-4a run on the tuning split, at profile revision draft-3 (`profileVersion` `draft-2`), found 109 *R*other files: TypeScript-valid `.tsx` files whose JSX elements carry type arguments (§5.5). No D-n covered them, so rule 4 failed for them, and draft-4 fixes them by a profile change (§5.12, TSOD-18). **Step 4a has to be re-measured at `profileVersion` `draft-3`** with the same rule and population, and the content pass that follows it reruns on the new result. Nothing measured under `draft-2` carries over: every `tsx-tokens` hash changed (§19). Both were done on 2026-12-11: the re-measurement passed with *R*other 0, and all 109 files now agree with TypeScript (§20).
 
 ### 5.12 Type arguments on a JSX element (J17, draft-4)
 
@@ -728,7 +739,7 @@ The draft-2 results below cover the 33 draft-2 `tsx` vectors.
 | TSOD-5b | (c) `;` kept in `exact`, dropped from `normalized` | Coordinator decision. Measured survival on a semi→no-semi reformat: 61.1% (review) or 62.5%–67.3% (this revision) with `;`, and 100% without (§4.10) |
 | TSOD-6 | (a) HTML-like comments and conflict markers are not trivia | Module goal; deterministic |
 | TSOD-7 | (a) The exclusions in §2 (`.d.ts` family, `@generated`/`DO NOT EDIT` in the first 2048 bytes, `.min.*` or a line over 4096 bytes) | A file-selection rule (TW-01/TW-03), not an extractor rule. The thresholds are unmeasured |
-| TSOD-8 | (a) for `tsx-tokens`: accept the §5.5 limitation and reject those inputs, if the §5.11 measurement passes | Options (b) and (c) need corpus numbers first; §5.11 states the rule that chooses |
+| TSOD-8 | (a) for `tsx-tokens`: accept the §5.5 limitation and reject those inputs, if the §5.11 measurement passes. **Settled:** the measurement at `draft-3` passed, so (a) stands (§20) | Options (b) and (c) need corpus numbers first; §5.11 states the rule that chooses |
 | TSOD-9 | (a) `jsx-text` trimmed with the full trivia set; white-space-only text dropped | Layout invariance (`tsx-format-a/b`, `tsx-nbsp-text`) |
 | TSOD-10 | (a) ID_Start/ID_Continue from the pinned UCD (§3.2), not XID; no NFC | ECMA-262 2026 |
 
@@ -738,7 +749,7 @@ The draft-2 results below cover the 33 draft-2 `tsx` vectors.
 
 | ID | Rule for `tsx-tokens` | Reason |
 | --- | --- | --- |
-| TSOD-1 (revised; owner) | Staged. `tsx-tokens` is stage 2, freeze-ready pending TSOD-8 and review. Once frozen, it takes `.tsx`, `.jsx`, `.js`, `.mjs` and `.cjs` (§5.10) | Owner direction of 2026-12-07: JSX/TSX support, and `.js`, `.jsx` and `.tsx` measured |
+| TSOD-1 (revised; owner, confirmed 2026-12-11) | Staged. `tsx-tokens` is stage 2, frozen (§20). It takes `.tsx`, `.jsx`, `.js`, `.mjs` and `.cjs` (§5.10) | Owner direction of 2026-12-07: JSX/TSX support, and `.js`, `.jsx` and `.tsx` measured |
 | TSOD-2, TSOD-2b | Unchanged. In a tag every name, reserved words included, is `ident` (§4.1 rule 4, §5.3). There is no separate class for JSX names | The class stays textual. A tag name is a component or element name, so treating it like any other identifier keeps renames robust |
 | TSOD-3 | The §4.9 table plus three JSX rows: an element ending in normal mode sets `exprEnd` true; a container opens with it false; and the `}` closing a container leaves it unchanged, which is unobservable (§5.1, §5.4, §5.6) | Same table-driven rule, with no parser |
 | TSOD-4 | Longest match in normal mode, including after an element (`<a/> >= b`). In tag mode `>` is always one token (§5.3), and from draft-4 so are `<` and `>` in type-argument mode (§5.12) | A tag holds no operators, so a merged `>` there could only be wrong; type arguments hold no shift or comparison operators, and TypeScript reads them one `>` at a time |
@@ -749,16 +760,16 @@ The draft-2 results below cover the 33 draft-2 `tsx` vectors.
 | TSOD-10 | Unchanged. JSX names use the same `id_start`/`id_continue` | One identifier table |
 | TSOD-11 (owner, before promotion) | The ECMA-262 HTML digest of §1 stays the authority for draft-3. The formal Ecma PDF is pinned before promotion, which needs an approved download | Not a lexical rule; it does not block the `tsx-tokens` freeze |
 | TSOD-12 | TypeScript 6.0.3 stays the oracle for `tsx-tokens`. TypeScript 7 is re-checked only once it ships a public scanner or parser API (§1); that is not a freeze condition | The oracle is a cross-check, not the authority |
-| TSOD-14 (new; owner) | Stage-2 routing by extension, per file, with no detection and no per-repository flag (§5.10). `.mjs` and `.cjs` follow `.js` | No lexical JSX detection exists (D-16), and TypeScript reads `.js` with JSX enabled. Cost: `.js` and `.ts` files never share fingerprints |
+| TSOD-14 (new; owner, confirmed 2026-12-11) | Stage-2 routing by extension, per file, with no detection and no per-repository flag (§5.10). `.mjs` and `.cjs` follow `.js` | No lexical JSX detection exists (D-16), and TypeScript reads `.js` with JSX enabled. Cost: `.js` and `.ts` files never share fingerprints |
 | TSOD-15 (new; applied in draft-4) | `tsx-tokens` kept `profileVersion` `draft-2` through draft-3, because no draft-2 output changed (§18). Any profile change that the TSOD-8 measurement leads to bumps it. Draft-4 does: `tsx-tokens` is `draft-3` (§19). `ts-tokens` stays `draft-2` | Implementations built against `draft-2` stay valid until a change of output; the TSOD-18 change accepts inputs `draft-2` rejected and moves one error offset |
 | TSOD-18 (new, draft-4; non-author review done, §11) | A `<` right after the complete tag name of an opening tag opens type arguments, lexed in type-argument mode up to the matching `>`, then tag mode resumes (§5.12). Chosen over a new D-n documenting the rejection | The step-4a TSOD-8 run on the tuning split found 109 TypeScript-valid `.tsx` files (9.9% of *N*tsx; 100 of 504 in one repository) rejected only for this, outside every D-n, which fails §5.11 rule 4. The rule is positional, needs one character of look-ahead and agrees with TypeScript on every TypeScript-valid input tried. A D-n would have spent most of the protocol's exclusion bound |
 | TSOD-16 (new) | No nesting limit below `maxInputBytes`; scanning is linear (§5.9) | The contract has no depth error code. A limit would differ between implementations |
 | TSOD-17 (new) | No entity decoding or validation in text or `jsx-string` (§5.7) | Exact values are original bytes, and the normalized value is `""` either way |
 
-**Must be settled before `tsx-tokens` freezes:**
-- **TSOD-8 frequency**, measured on a real `.tsx`/`.jsx` corpus by the rule of §5.11, **re-measured at `profileVersion` `draft-3`** (draft-4) after the step-4a run at `draft-2` found the type-argument gap, followed by a rerun of the content pass. Then the choice between (a), (b) one more look-ahead, and (c) a minimal type/expression context tracker.
-- The non-author review of draft-3, and of draft-4 (§5.12, TSOD-18; done, §11).
-- The owner's confirmation of TSOD-1 (revised), TSOD-14 and the §5.11 thresholds.
+**Settled before `tsx-tokens` froze** (§20):
+- **TSOD-8 frequency**, measured on a real `.tsx`/`.jsx` corpus by the rule of §5.11 and **re-measured at `profileVersion` `draft-3`** (draft-4) after the step-4a run at `draft-2` found the type-argument gap, followed by a rerun of the content pass. The rule passed, so (a) stands, and neither (b) one more look-ahead nor (c) a minimal type/expression context tracker is needed.
+- The non-author reviews of draft-3 and of draft-4 (§5.12, TSOD-18; §11).
+- The owner's confirmation of TSOD-1 (revised), TSOD-14, the §5.11 thresholds and the measurement rulings, on 2026-12-11.
 
 **Can wait:** TSOD-11 (the Ecma PDF pin, before promotion), TSOD-12 (as above), TSOD-7 threshold tuning (TS.4 corpus), and k and w for this profile (TW-05, contract OD-10).
 
@@ -847,7 +858,7 @@ N2 adds one vector and changes no existing output, so `profileVersion` stays `dr
 
 ## 17. Freeze record: `ts-tokens` `draft-2`
 
-**Frozen for stage-1 implementation, pending owner confirmation of the decided-in-draft items** (§12: TSOD-1 to TSOD-10 and TSOD-2b). Implementations target these exact bytes. Any change to them needs a new `profileVersion` (contract §10 versioning). `tsx.json`, `limits-tsx.json`, `config-tsx.json`, `config-tsx-limit16.json`, `config-negative-tsx.json` and §5 are **not** frozen (draft-4, `profileVersion` `draft-3`, freeze-ready pending the TSOD-8 re-measurement and review).
+**Frozen for stage-1 implementation, pending owner confirmation of the decided-in-draft items** (§12: TSOD-1 to TSOD-10 and TSOD-2b). Implementations target these exact bytes. Any change to them needs a new `profileVersion` (contract §10 versioning). `tsx.json`, `limits-tsx.json`, `config-tsx.json`, `config-tsx-limit16.json`, `config-negative-tsx.json` and §5 are not part of this record; they are frozen by their own record (§20, `tsx-tokens` `draft-3`).
 
 | File (in [extraction-typescript/](../test-vectors/extraction-typescript/README.md)) | SHA-256 |
 | --- | --- |
@@ -917,3 +928,47 @@ N2 adds one vector and changes no existing output, so `profileVersion` stays `dr
 - `harness/crosscheck.js`: the `lt-rescan` adjustment, 10 probes, and the optional `ScriptKind.JSX` probe field.
 
 **What has to follow.** The non-author review of draft-4 is done (§11); next, Go and Rust `tsx-tokens` implementations at `draft-3`; then the step-4a re-measurement at `draft-3` and the content-pass rerun (§5.11). Nothing measured at `draft-2` carries over.
+
+## 20. Freeze record: `tsx-tokens` `draft-3`
+
+**Frozen for stage-2 implementation on 2026-12-11** (profile revision draft-4). Implementations target these exact bytes. Any change to them needs a new `profileVersion` (contract §10 versioning). TSOD-8 option (a) stands: the §5.5 limitation is accepted, and the inputs it covers are rejected.
+
+| File (in [extraction-typescript/](../test-vectors/extraction-typescript/README.md)) | SHA-256 |
+| --- | --- |
+| `tsx.json` (109 vectors) | `a4c689e67144b982c94b4783f6cfccfef976b4cd1fdca69f72323e7a20dee644` |
+| `limits-tsx.json` (2 vectors) | `6f62b2179494c5489db8617d803fcb8ee72e4cc6a40db3a3a03244fda2d200fb` |
+| `config-tsx.json` (= `configSha256`) | `c57ec8a61d268dca7b12c9e8e95e5b122ec8b1189dd78a28085f81a91590a810` |
+| `config-tsx-limit16.json` | `ef087cd7f7afa0adc289e35633451c192c968f1eaf328321bdfec8a5bf70b469` |
+| `config-negative-tsx.json` (2 negatives) | `66875ca27890084c0a8da6083a851cc96fcd1e22ebc21a0973b054799914d332` |
+| `../extraction/unicode-17.0.0-tables.json` (shared, contract §3a) | `9363b97eb849cb236c786098f017728ad04688782f07c2969afddf93b03ac29f` |
+
+`config-negative-typescript.json` (19 negatives, among them the superseded (`tsx-tokens`, `draft-1`) pair) stays frozen with `ts-tokens` (§17).
+
+**The normative text** is §5 of this document, with the `tsx-tokens` rows of §6, §7, §9 and §10, and with `normalizedExclusions` `punct` `;`. Sections §1–§4 apply to `tsx-tokens` as §5 states. Its digest is the git blob at the commit that adds this record. The checker (`check_vectors.py`), `tslex.py`, `tsx-rule-coverage.json` and the cross-check harness are verification tooling, not frozen artifacts. They may change without a version bump as long as the frozen bytes above still pass.
+
+**What the freeze rests on** (§12, "Settled before `tsx-tokens` froze"):
+- **The TSOD-8 re-measurement passed** (§5.11, protocol step 4a). It was run on the TypeScript tuning split at `profileVersion` `draft-3`, with the spec files at `bd3d8b4` and TypeScript 6.0.3 as pinned. The Go and Rust implementations at implementation commit `6b5cb86` were checked on every file. The report is at implementation commit `fd9616b`. A non-author confirmed it and the content-pass rerun, recomputing the counts with verdict pass (implementation commit `f407a61`, `eval/tspy/results/tsod8/tuning-confirmation.json`):
+
+  | Count | Value |
+  | --- | --- |
+  | *N* | 1,198 (`.tsx` 1,099, `.js` 87, `.mjs` 11, `.jsx` 1) |
+  | Accepted, all agreeing with TypeScript's parser | 1,196 |
+  | *R8* = *R8*tsx | 2, both after `:`, both D-11 (§5.5): `const throttle: <T>(f: T, t: number) => T = …` in two files of `tusen-ai/naive-ui` |
+  | *R8*tsx / *N*tsx | 2 / 1,099 = 0.18% (deduplicated, 2 / 1,048 = 0.19%) |
+  | *R*other, *R*invalid, *S*, *A*invalid | 0, 0, 0, 0 |
+  | Implementation disagreements | 0 |
+
+  Rule 1 holds (0.18% ≤ 1%). Rule 2 holds in all four repositories with at least 20 `.tsx` files: `airbnb/visx` 0 of 504, `tusen-ai/naive-ui` 2 of 305 (0.66%), `react-bootstrap/react-bootstrap` 0 of 154 and `JedWatson/react-select` 0 of 118. Rule 3 holds (*S* = 0), and rule 4 holds (*R*other = 0). The 109 *R*other files of the `draft-2` run (§19) all agree with TypeScript at `draft-3`.
+- **The content pass was rerun** at lexing commit `6b5cb86` (implementation commit `11ec730`), as protocol step 4a requires when the frozen lexer differs from the one used at acquisition. Every `ts-tokens` and `py-tokens` record is unchanged. 123 `tsx-tokens` records in `.tsx` files moved from `lex-error` to eligible, 109 in the tuning split and 14 in the held-out split. The TypeScript exclusion bound (`lex-error` files) is now 2 of 3,682 in the tuning split and 0 of 3,063 in the held-out split.
+- **Reviews.** Non-author reviews of draft-3 and draft-4, and a confirmation pass of draft-4 (§11).
+- **Two implementations.** Non-author reviews approved the Go and Rust `tsx-tokens` implementations at `draft-3` (implementation commits `d3f12fe` and `1053c9f`). Their differential check (`6b5cb86`, report `b45b707`) ran 19,027,467 cases with 0 divergences.
+- **Owner confirmation, 2026-12-11:** TSOD-1 (revised), TSOD-14, the §5.11 thresholds and the measurement rulings 4–10 (§5.11).
+
+**Text since the measured revision.** Between `bd3d8b4` and `86f18ba`, the base of this record, only two sentences of the profile changed, and neither is a lexing rule: the §5.11 sentence on the exclusion bound (selection rules version 3) and TSOD-18's review status. The commit that adds this record changes only status lines, the §5.5 frequency note, the tense of the §5.10 routing text and the §5.11 list of measurement rulings, besides this section; none of them is a lexing rule. The vector and configuration files above are byte-identical to `bd3d8b4`.
+
+**What follows from the freeze.**
+- Stage-2 routing (§5.10) is in force: `.tsx`, `.jsx`, `.js`, `.mjs` and `.cjs` go to `tsx-tokens`, and `ts-tokens` takes `.ts`, `.mts` and `.cts`.
+- [Catalogue contract](../spec/catalogue-report.md) amendment A18 takes effect: the `tsx-tokens` / `draft-3` row of §3.6 step 5 is registered from the commit that adds this record.
+- `ts-tokens` is untouched: its text, vectors, configurations and §17 digests are byte-identical.
+
+**Still open, and not a freeze condition:** the §5.11 counts on the held-out repositories, which are reported after their run and do not change the profile; how §5.11 counts a TS-valid file rejected before lexing as `invalid-utf8` (no such file occurred in this measurement); TSOD-11 (the Ecma PDF pin, before promotion); TSOD-12 (TypeScript 7).

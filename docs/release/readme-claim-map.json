@@ -493,15 +493,20 @@
     },
     {
       "id": "README-099",
-      "sentence": "| TypeScript and JavaScript | [`ts-tokens`](profiles/typescript.md) |",
+      "sentence": "| TypeScript (`.ts`, `.mts`, `.cts`) | [`ts-tokens`](profiles/typescript.md) |",
       "evidence": [
+        {
+          "kind": "decision",
+          "path": "profiles/typescript.md",
+          "quote": "**File routing at stage 2 (J16, TSOD-14, confirmed by the owner on 2026-12-11).** `tsx-tokens` is frozen (§20), so the selecting tool (TW-01/TW-03) maps files **by extension alone, per file**"
+        },
         {
           "kind": "decision",
           "path": "ROADMAP.md",
           "quote": "| TS.3 | E | Two implementations without a shared lexer match the TS.2 expected bytes **Status: met** (`connorburgess/traceweave` `main` @ `8011b6d`; non-author review `docs/reviews/text-ts-review.md`). Independent Rust + Go implementations match `ts-tokens` 132/132 vendored vectors and 3,684 integrator + 768 reviewer + 102 adversarial differential cases with 0 divergences; `tsx-tokens` is rejected as `unsupported-config`. | I |"
         }
       ],
-      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+      "rationale": "Stage-2 routing (profile section 5.10, in force since the tsx-tokens freeze of 2026-12-11) sends .ts, .mts and .cts to ts-tokens and every JavaScript extension to tsx-tokens; the TS.3 closure supports the ts-tokens implementation claim. Implementation evidence is recorded, not rerun for this map."
     },
     {
       "id": "README-100",
@@ -549,15 +554,25 @@
     },
     {
       "id": "README-115",
-      "sentence": "JSX and TSX files need a separate profile, `tsx-tokens`, which is still a draft.",
+      "sentence": "JavaScript, JSX and TSX files (`.js`, `.mjs`, `.cjs`, `.jsx`, `.tsx`) use a separate profile, `tsx-tokens`, whose specification was frozen on 2026-12-11; its implementations are not yet released.",
       "evidence": [
         {
           "kind": "decision",
           "path": "profiles/typescript.md",
-          "quote": "**`tsx-tokens` is profile revision draft-4, `profileVersion` `draft-3`, freeze-ready pending the TSOD-8 re-measurement and review**. It is not frozen and not yet normative."
+          "quote": "**`tsx-tokens` `draft-3` is frozen for stage-2 implementation** (profile revision draft-4; §20 lists the frozen files and digests)."
+        },
+        {
+          "kind": "decision",
+          "path": "profiles/typescript.md",
+          "quote": "**File routing at stage 2 (J16, TSOD-14, confirmed by the owner on 2026-12-11).** `tsx-tokens` is frozen (§20), so the selecting tool (TW-01/TW-03) maps files **by extension alone, per file**"
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "are not yet on the implementation repository's main branch"
         }
       ],
-      "rationale": "tsx-tokens is a separate profile at revision draft-4 (profileVersion draft-3) and not frozen; ts-tokens alone is the frozen TypeScript/JavaScript profile."
+      "rationale": "tsx-tokens is a separate profile; its profileVersion draft-3 (profile revision draft-4) was frozen on 2026-12-11 after the TSOD-8 re-measurement passed (profile section 20), and stage-2 routing (section 5.10) sends .js, .mjs, .cjs, .jsx and .tsx to it. Its Go and Rust implementations are approved but not merged or released (ROADMAP TS row)."
     },
     {
       "id": "README-116",

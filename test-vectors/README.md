@@ -12,7 +12,7 @@ Promoted experimental vector sets, each with a checker that must exit 0 (`tools/
 | --- | --- | --- |
 | [extraction](extraction/README.md) | Go and Rust token-fingerprint vectors, configurations, Unicode tables, checker and cross-check harness | [Extraction contract](../spec/extraction.md) |
 | [matching](matching/README.md) | Catalogue, comparison and report vectors, extraction records, behaviour checklist, checker (with self-tests) and builder | [Catalogue and report contract](../spec/catalogue-report.md); schemas in [schemas](../schemas/README.md) |
-| [extraction-typescript](extraction-typescript/README.md) | `ts-tokens` vectors (frozen); `tsx-tokens` vectors (draft: profile revision draft-4, not frozen) | [TypeScript/JavaScript profile](../profiles/typescript.md) |
+| [extraction-typescript](extraction-typescript/README.md) | `ts-tokens` vectors (frozen); `tsx-tokens` vectors (frozen on 2026-12-11, `profileVersion` `draft-3`; [profile §20](../profiles/typescript.md#20-freeze-record-tsx-tokens-draft-3)) | [TypeScript/JavaScript profile](../profiles/typescript.md) |
 | [extraction-python](extraction-python/README.md) | `py-tokens` vectors (frozen, `draft-1`) | [Python profile](../profiles/python.md) |
 | [extraction-text](extraction-text/README.md) | `text-plain` vectors (frozen); `text-markdown` vectors (draft) | [Text profile](../profiles/text.md) |
 | [intoto-adapter](intoto-adapter/README.md) | Restricted in-toto Statement v1 / DSSE adapter accept and reject fixtures (`0.1.0-draft.1` and `registration-draft-5`) | [Attestations](../spec/attestations.md); [trust policy](../spec/trust-policy.md) |
