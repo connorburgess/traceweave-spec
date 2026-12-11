@@ -168,6 +168,22 @@ Per channel of the profile (§8 of [text.md](../../profiles/text.md)):
 
 **Flag: accusation risk.** A provider signal attached to a person's text is, in practice, an accusation. Spoofing is shown on the scheme family (W5, W13). Classifier false positives fall disproportionately on non-native and autistic writers (D1, D10). An ombudsman has already faulted reliance on a detector against a non-native student (D13). A tool must therefore never produce a provider-signal result about content the user did not create or does not have the right to submit. It must never present one as a finding about a person. Any education, employment or disciplinary use is out of scope, and the tool should say so on the record (I; no operator published a prohibited-use list, N).
 
+### 7.1 Registration and rendering choices carried over (2026-12-11)
+
+Moved here unchanged in substance from the retired registration-record next-increment proposal of 2026-11-24, whose other items were adopted (the `tw1-` text reference, [registration-record.md §9.1](../../spec/registration-record.md#91-text-reference-normative-frozen-2026-11-24); self-declared AI use, [§4.7](../../spec/registration-record.md#47-self-declared-ai-use-normative-owner-decision-2026-11-24)), superseded by the [C2PA interop design](../drafts/c2pa-interop-design.md), or already live here (provider-signal records, option (b) and AIO.5). Proposals only; no gate is added.
+
+**Worth adopting:**
+- **Re-association by fingerprint, locally.** Providers pair signed metadata with a soft binding so that a stripped copy can find its manifest again. The equivalent here needs no service: a registrant's own fingerprint catalogue finds which registration a stripped or edited copy came from, as a **comparison** result (UC-1, UC-8), with the registration then verified separately. It adds recovery when the `tw1-` reference was dropped; it must never claim that a match proves the copy is the registered work; it costs nothing new and changes no format. Evidence: a walkthrough fixture.
+- **Disclosure levels in renderings** (C2PA Appendix B, "Disclosure Levels"): a one-line summary, with the full outcome list one step away. That fits the registration record's §11 allow-list, as an ordering of the same templates. No format change; checked under REG.4.
+
+**Not adopting, with reasons:**
+- **Keyed statistical watermarks for existing text.** They are applied at generation by the model's operator. They cannot mark text a person already wrote, and their detection needs the operator's secret key (§1, Decision). Lane 09 found no text mark that survives the cheapest fold.
+- **Unkeyed "AI text detectors".** They have measured false positives that fall disproportionately on non-native writers, and no defensible error unit (§5, §7 "accusation risk"). Never ship one.
+- **Anything that needs a provider secret, account or approved access.** That includes running a provider's detector on the user's behalf. It breaks "content never leaves the machine", and it waits on AIO.4 and AIO.7.
+- **Invisible-character reference carriers in text.** They are erased by folding (lane 09) and look like tampering. The visible `tw1-` reference replaces them.
+- **A hosted lookup or registry by default** ("is this text registered?"). It is an enumeration oracle and an accusation tool, and it needs an operator (SK.5). Lookup stays at the registrant's chosen location.
+- **An "AI-generated" label as a property of content.** Only declarations (registration §4.7) and provider signals (option (b)) exist, each attributed to whoever made it.
+
 ## 8. Proposed roadmap gates (AIO track; ROADMAP.md is not changed here)
 
 | ID | Type | Verifiable criterion | Owner |
