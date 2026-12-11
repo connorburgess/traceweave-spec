@@ -1,7 +1,0 @@
-# Independent disposition: fixed-notice count correction
-
-Exact reviewed source: `975a3d761a2081dfe8f52cc7494932dc26f7b8b9`, tree `899171c4e0e9b353b00cd5ee65a5eb126eace176`, parent curated `cb2daa8d73e7e3bd7e886d5d32832299ed4dd1e8`. Independent exact-source review accepts with no findings.
-
-The entire source tree delta is the single word “two” to “three” in registration §19.5, matching the existing three fixed §11 sentences. The three complete notice strings, separate agent notice, per-key conditions and every other tracked path are unchanged. This is a factual count correction. I4 witness/request version choice remains unadopted; its prose and conditional README/test annotations are excluded. I2/I3/C1, checker, schemas, fixtures, criteria, gate statuses, counts and all holds are preserved. No SK.4 client/schema, hosting, privacy, runtime or broader conformance claim follows.
-
-This is a labelled portable summary of the private independent source review, omitting private filesystem/evidence locators. Original report SHA256 `7311f790bebf4005fa8495cbbfcd11e3cd2b13e064cec254dc3a8206aed784c6`, 2875 bytes. Its independent checks compare the entire Git tree and exact corrected bytes and verify the standalone cleared patch; author validator/all-links/claims/requirements/hygiene logs were inspected rather than rerun by the reviewer. This summary is not the original report and does not claim independent acceptance of subsequent map or sanitized-candidate metadata. The identity record retains original and summary hashes; historical reviews remain unchanged.
