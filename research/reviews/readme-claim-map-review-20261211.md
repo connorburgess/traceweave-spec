@@ -2,7 +2,44 @@
 
 Reviewed: PR #52, exact commit `ee8636e` (base `roadmap-v2` at `a38dee1`). Files: `README.md`, `docs/release/readme-claim-map.json`, `docs/release/readme-claim-map.md`, and the README notes in `ROADMAP.md` and `research/work-queue.md`. Reviewer: not the author of the refresh or the map.
 
-## Verdict at ee8636e
+## Confirmation pass at 067fb41
+
+Reviewed: PR #52, exact commit `067fb41` (the author's fixes and a further distill pass on top of this review's commit `3e08783`). Compared claim by claim with the approved map at `a38dee1`.
+
+**Not approved.** F1, F2, N1 and N2 are fixed. One reworded privacy sentence, README-085, is now inaccurate (F3). It needs a one-phrase README fix; everything else checked below is supported. The approval field stays at "Pending".
+
+`python3 tools/check_readme_claims.py` at `067fb41` prints `PASS M5.2 README claims: 71 mapped, 0 unmapped; 36 excluded source lines`.
+
+### Earlier items
+
+- **F1: fixed.** README-117 now also cites [evaluation-protocol.md](../drafts/evaluation-protocol.md) "A group lies in exactly one split.", and its rationale says the phrase describes the frozen design, with M3.2 and M3.3 not yet checked on this branch.
+- **F2: fixed.** The ROADMAP 2026-12-11 evaluation update ends "The held-out run has finished; this supersedes the 2026-12-06 statement that no held-out result exists." The dated line stays as history, and README-117 cites the new sentence.
+- **N1: fixed.** README-118 reads "Until that report is reviewed and merged, no detection or false-alarm rate is claimed here."
+- **N2: fixed.** The ROADMAP queue item and the work-queue section both say "Among jobs that are ready, gate work runs before descriptive studies."
+
+### F3 — README-085 now says a report holds no hashes
+
+README at `067fb41`: "A report holds no source text or hashes but shows which files were compared and where matches sit; sharing it is your call."
+
+[catalogue-report.md](../../spec/catalogue-report.md) §6.7 says a report body discloses "the digests of both catalogues and of every compared artifact, which confirm a guessed whole file", and that it "contains no source text and no fingerprint hashes". So a report does hold hashes: SHA-256 digests that let anyone holding a guessed file confirm it was compared. The approved wording said "no fingerprint hashes, but its digests and byte spans still reveal …". Dropping "fingerprint" and "digests" turns a correct privacy warning into a false reassurance.
+
+Fix (README and map sentence, same evidence): "A report holds no source text or fingerprint hashes, but its file digests and spans show which files were compared and where matches sit; sharing it is your call."
+
+### Reworded claims (33) and new claims
+
+Every other reworded claim keeps its meaning and is supported by its unchanged evidence: README-016, -019, -021, -039, -040, -042, -053, -054, -063, -065, -068, -069, -070, -073, -074, -077, -081, -082, -083, -084, -086, -088, -090, -097 to -102, -103 and -111. Of these, README-084 now states the rule as "Implementations must refuse …", which matches the spec's "An implementation MUST refuse (exit 2) …". README-097 and -098 link the Go and Rust profile names to spec/extraction.md, which holds both profiles (§4, §5).
+
+README-048 is now "Code profile research plan | Design notes behind the Go and Rust token profiles". This is supported by the document's title, by "Go and Rust are the initial pilot languages", and by its "Go and Rust token profiles" section pointing to the normative text in spec/extraction.md.
+
+The new and changed units are all supported. README-113 is reworded with the same evidence. README-114 and README-122 split pipeline step 3, both with README-020's evidence. README-117 and README-118 are covered above. README-120 and README-121 keep their meaning with shorter wording; "not guaranteed to find … text in scripts written without spaces" matches profiles/text.md §13.
+
+### Removals (13) and the reordering
+
+README-052, -106, -107 and -108 are the four profile index rows. The same documents are now linked from the profile names in the "What works today" table and from "research topics" (README-102), so a reader loses no destination. The other nine removals were checked in the first pass.
+
+Moving "What works today" and "What has been measured" ahead of "How matching works", and folding README-092 into the opening paragraph, changes order only. Every limit a reader needs is still present: experimental status, no detection rate, the plain-text limits, what a match and a registration do not show, and what catalogues and reports reveal (subject to F3).
+
+## Verdict at ee8636e (first pass)
 
 **Not approved.** Every one of the 74 units is true, and none is overstated in a way a reader would act on, but one new unit's cited evidence does not contain part of its claim (F1, map-only fix), and the roadmap still carries a dated line that contradicts that unit (F2, ledger fix). The approval field stays at "Pending". A confirmation pass on the fixing commit can approve without re-reading the unchanged units.
 
