@@ -735,7 +735,7 @@
   ],
   "sourceRevision": "1c8f09a62faabfa2304b14315ee80d1b324304d7",
   "sourceSha256": {
-    "profiles/typescript.md": "bcfe23fcf8423c6a676015f58869f0a00f28386ea8c49e8c7ebde83276cc65a5",
+    "profiles/typescript.md": "89b6a29e620702ecee8dedb49c19a7daa46746eb53662216d2226cb307244e2c",
     "test-vectors/extraction-typescript/ts.json": "be290174a694e3124c510518203220ab6675ac5d44081f89980c08b594f4dc81",
     "test-vectors/extraction-typescript/limits-ts.json": "b9db6d79758873db321cee28b7b5161465337666b4c3db18e1efd390f018eb9f",
     "test-vectors/extraction-typescript/config-ts.json": "aeeed14177cd3be8fea69e453c825e74f2fd301d03babbf49329bde0cc4754de",

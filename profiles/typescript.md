@@ -947,7 +947,7 @@ N2 adds one vector and changes no existing output, so `profileVersion` stays `dr
 **The normative text** is §5 of this document, with the `tsx-tokens` rows of §6, §7, §9 and §10, and with `normalizedExclusions` `punct` `;`. Sections §1–§4 apply to `tsx-tokens` as §5 states. Its digest is the git blob at the commit that adds this record. The checker (`check_vectors.py`), `tslex.py`, `tsx-rule-coverage.json` and the cross-check harness are verification tooling, not frozen artifacts. They may change without a version bump as long as the frozen bytes above still pass.
 
 **What the freeze rests on** (§12, "Settled before `tsx-tokens` froze"):
-- **The TSOD-8 re-measurement passed** (§5.11, protocol step 4a). It was run on the TypeScript tuning split at `profileVersion` `draft-3`, with the spec files at `bd3d8b4` and TypeScript 6.0.3 as pinned. The Go and Rust implementations at implementation commit `6b5cb86` were checked on every file. The report is at implementation commit `fd9616b`, and a non-author confirmed it:
+- **The TSOD-8 re-measurement passed** (§5.11, protocol step 4a). It was run on the TypeScript tuning split at `profileVersion` `draft-3`, with the spec files at `bd3d8b4` and TypeScript 6.0.3 as pinned. The Go and Rust implementations at implementation commit `6b5cb86` were checked on every file. The report is at implementation commit `fd9616b`. A non-author confirmed it and the content-pass rerun, recomputing the counts with verdict pass (implementation commit `f407a61`, `eval/tspy/results/tsod8/tuning-confirmation.json`):
 
   | Count | Value |
   | --- | --- |
