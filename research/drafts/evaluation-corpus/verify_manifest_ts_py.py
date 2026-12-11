@@ -12,9 +12,11 @@ This is an adapter, not a second checker. It imports verify_manifest.py unchange
 subset and the same semantic checks (licence, exclusions, walk recomputed from the pool snapshot, groups,
 split rule and digest, totals, status) with only the language-specific values replaced:
 - languages TypeScript and Python instead of Go and Rust (pool, walk and query keys, entry language, id prefix);
-- manifestVersion traceweave-m3-corpus-manifest-ts-py-draft-2, protocolVersion m3-eval-tspy-draft-5 and protocol
+- manifestVersion traceweave-m3-corpus-manifest-ts-py-draft-2, protocolVersion m3-eval-tspy-draft-6 and protocol
   research/drafts/evaluation-protocol-ts-py.md (the TypeScript/Python revision of M3, decision D1);
-- selectionRulesVersion 2 and selectionRulesDigest, the protocol's selection-rules digest (protocol header);
+- selectionRulesVersion 3 and selectionRulesDigest, the protocol's selection-rules digest (protocol header). Version 3
+  changes only the exclusion bound of protocol section 3.3, which this checker does not see; its path rules, walk
+  and links are version 2's;
 - selection.eligiblePathRules, the path rules of protocol section 3.2 (selection rules version 2), pinned to the
   exact text in PATH_RULES below;
 - dependencyEdges.declaredIn: the file name package.json, pyproject.toml, setup.cfg or requirements*.txt (the files the
@@ -62,7 +64,7 @@ import verify_manifest as vm  # noqa: E402
 LANGUAGES = ("TypeScript", "Python")
 EXTRA_EXCLUDED_OWNERS = {"microsoft": "development-exposed", "python": "development-exposed"}
 PROTOCOL = HERE.parent / "evaluation-protocol-ts-py.md"
-SELECTION_RULES_DIGEST = "133709f122dfbe6a28fdc2114bd31b7ef1869250f87927a3a5f540def3402a68"
+SELECTION_RULES_DIGEST = "eaa7c4ae578f5cc70ee916210418de1c152c712d3e35e5d3f2e361b522f8c7b8"
 PATH_RULES = {
     "TypeScript": "ends in .ts, .mts, .cts, .tsx, .js, .mjs, .cjs or .jsx; not .d.ts, .d.mts, .d.cts or *.d.*.ts; "
                   "not .min.js, .min.mjs, .min.cjs or .min.jsx (minified-name); no extension preceded by .test or "
@@ -87,9 +89,9 @@ def adapted_schema(base):
     s = copy.deepcopy(base)
     p = s["properties"]
     p["manifestVersion"]["const"] = "traceweave-m3-corpus-manifest-ts-py-draft-2"
-    p["protocolVersion"]["const"] = "m3-eval-tspy-draft-5"
+    p["protocolVersion"]["const"] = "m3-eval-tspy-draft-6"
     p["protocol"]["const"] = "research/drafts/evaluation-protocol-ts-py.md"
-    p["selectionRulesVersion"] = {"const": 2}
+    p["selectionRulesVersion"] = {"const": 3}
     p["selectionRulesDigest"] = {"const": SELECTION_RULES_DIGEST}
     s["required"] += ["selectionRulesVersion", "selectionRulesDigest"]
     sel = p["selection"]
@@ -393,10 +395,14 @@ def mutations(m, facts):
     yield mut("golang exclusion dropped", "E-EXCLUSION-LIST", lambda b: b["exclusions"]["excludedOwners"].pop("golang"))
     yield mut("M3 protocol version", "E-SCHEMA", lambda b: b.update(protocolVersion="m3-eval-draft-10"))
     yield mut("older TS/PY protocol version", "E-SCHEMA", lambda b: b.update(protocolVersion="m3-eval-tspy-draft-4"))
+    yield mut("draft-5 protocol version", "E-SCHEMA", lambda b: b.update(protocolVersion="m3-eval-tspy-draft-5"))
     yield mut("M3 protocol file", "E-SCHEMA", lambda b: b.update(protocol="research/drafts/evaluation-protocol.md"))
     yield mut("selection-rules version 1", "E-SCHEMA", lambda b: b.update(selectionRulesVersion=1))
     yield mut("selection-rules digest of version 1", "E-SCHEMA", lambda b: b.update(
         selectionRulesDigest="424cd883d8d0bcb0b225d6305cba1002897670e23d007243b513299c80423735"))
+    yield mut("selection-rules version 2", "E-SCHEMA", lambda b: b.update(selectionRulesVersion=2))
+    yield mut("selection-rules digest of version 2", "E-SCHEMA", lambda b: b.update(
+        selectionRulesDigest="133709f122dfbe6a28fdc2114bd31b7ef1869250f87927a3a5f540def3402a68"))
     yield mut("selection-rules digest missing", "E-SCHEMA", lambda b: b.pop("selectionRulesDigest"))
     yield mut("protocol section 3 edited", "E-SELECTION-DIGEST", lambda b: None,
               lambda fb: fb.update(protocol=fb["protocol"].replace(b"at least **6 of the 12", b"at least **5 of the 12", 1)))

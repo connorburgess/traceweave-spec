@@ -16,8 +16,8 @@ listings) and manifest-proposal-ts-py.json (pool snapshot, walk order, pinned re
 - R-V1: the counts of the selection-rules version the manifest pins equal the manifest's recorded
   eligiblePathCount, eligiblePathBytes and oversizePathCount at every position (so the counting reproduces the
   committed walk): the version-1 counts against the version-1 manifest (git history up to the regeneration, for
-  example roadmap-v2 at 960fdb0), the version-2 counts against the regenerated manifest (selectionRulesVersion 2),
-  whose adapter verify_manifest_ts_py.py checks the same equality with the path-rule exclusions (E-PATH-COUNTS).
+  example roadmap-v2 at 960fdb0), the version-2 counts against the regenerated manifest (selectionRulesVersion 2,
+  or 3, whose path rules are version 2's), whose adapter verify_manifest_ts_py.py checks the same equality with the path-rule exclusions (E-PATH-COUNTS).
   Against a version-2 manifest this repeats the adapter's check on purpose, so that this checker stands alone;
   the version-1 reproduction is then checked with --v1-manifest (R-V1 as well);
 - R-SUM: the version-2 per-extension counts sum to the version-2 eligiblePathCount;
@@ -84,8 +84,10 @@ class Invalid(Exception):
 
 
 def rules_key(m):
-    """The recount the manifest's walk facts must reproduce: version 1 before the regeneration, version 2 after."""
-    return "version2" if m.get("selectionRulesVersion") == 2 else "version1"
+    """The recount the manifest's walk facts must reproduce: version 1 before the regeneration, version 2 after.
+    Selection rules version 3 changes only the exclusion bound (protocol section 3.3), not the path rules, so a
+    version-3 manifest reproduces the version-2 counts."""
+    return "version2" if m.get("selectionRulesVersion") in (2, 3) else "version1"
 
 
 def order_key(salt, name):
