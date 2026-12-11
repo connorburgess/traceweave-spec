@@ -937,7 +937,7 @@
     },
     {
       "id": "README-085",
-      "sentence": "A report holds no source text or hashes but shows which files were compared and where matches sit; sharing it is your call.",
+      "sentence": "A report holds no source text or fingerprint hashes, but its file digests and spans show which files were compared and where matches sit; sharing it is your call.",
       "evidence": [
         {
           "kind": "decision",

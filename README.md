@@ -64,7 +64,7 @@ The specification is public; your keys, catalogues and investigation records sta
 
 - A catalogue holds hashes and spans, not text, but can be probed with guessed content and reveals file structure; treat it like the work itself.
 - Implementations must refuse to write catalogues and reports inside a version-controlled working tree unless you name that directory.
-- A report holds no source text or hashes but shows which files were compared and where matches sit; sharing it is your call.
+- A report holds no source text or fingerprint hashes, but its file digests and spans show which files were compared and where matches sit; sharing it is your call.
 - Publishing a registration, signature identity or timestamp is your choice; fetching external time evidence contacts outside services.
 
 ## What a result does not show
