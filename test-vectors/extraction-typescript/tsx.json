@@ -39750,7 +39750,7 @@
     "error",
     "jsx",
     "typeargs",
-    "author-crosschecked-ts-6.0.3"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "'</' right after the tag name: TypeScript scans one '</' token and parses no type arguments; the '<' is illegal-character.",
    "inputBase64": "eCA9IDxBPC9CPiAvPjsK",
@@ -39771,7 +39771,7 @@
     "jsx",
     "typeargs",
     "comments",
-    "author-crosschecked-ts-6.0.3"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "'<//' in type-argument mode: '</' is one TypeScript token, so the inner '<' is illegal-character.",
    "inputBase64": "eCA9IDxBPEI8Ly9jCkM+PiAvPjsK",
@@ -39791,7 +39791,7 @@
     "jsx",
     "typeargs",
     "comments",
-    "author-crosschecked-ts-6.0.3"
+    "crosschecked-ts-6.0.3"
    ],
    "description": "'</*' is '<' then a comment, both after the tag name and in type-argument mode.",
    "inputBase64": "eCA9IDxBPC8qYyovQjwKLypkKi9DPj4gLz47Cg==",

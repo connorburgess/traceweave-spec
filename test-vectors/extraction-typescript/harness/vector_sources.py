@@ -675,14 +675,14 @@ TSX += [
      "'>' with a '(' opened in type-argument mode innermost: unbalanced-delimiter at the '>'.",
      "x = <A<(B>)> />;\n", E("unbalanced-delimiter", 9)),
     # added after the non-author review of draft-4 (its finding 1): '</' is one TypeScript token
-    ("tsx-err-typeargs-lt-slash", ["error", "jsx", "typeargs", AC],
+    ("tsx-err-typeargs-lt-slash", ["error", "jsx", "typeargs", NC],
      "'</' right after the tag name: TypeScript scans one '</' token and parses no type arguments; "
      "the '<' is illegal-character.",
      "x = <A</B> />;\n", E("illegal-character", 6)),
-    ("tsx-err-typeargs-inner-lt-slash", ["error", "jsx", "typeargs", "comments", AC],
+    ("tsx-err-typeargs-inner-lt-slash", ["error", "jsx", "typeargs", "comments", NC],
      "'<//' in type-argument mode: '</' is one TypeScript token, so the inner '<' is illegal-character.",
      "x = <A<B<//c\nC>> />;\n", E("illegal-character", 8)),
-    ("tsx-typeargs-lt-comment", ["jsx", "typeargs", "comments", AC],
+    ("tsx-typeargs-lt-comment", ["jsx", "typeargs", "comments", NC],
      "'</*' is '<' then a comment, both after the tag name and in type-argument mode.",
      "x = <A</*c*/B<\n/*d*/C>> />;\n",
      T("i:x", "p:=", "p:<", "i:A", "p:<", "i:B", "p:<", "i:C", "p:>", "p:>", "p:/", "p:>", "p:;")),
