@@ -67,6 +67,8 @@ PROFILES[("ts-tokens", "draft-2")] = {
               "unterminated-literal", "malformed-literal", "malformed-identifier", "unbalanced-delimiter"},
     "literals": {"number", "bigint", "string", "template", "template-head", "template-middle", "template-tail", "regex",
                  "jsx-text", "jsx-string"}}
+# tsx-tokens draft-3 (A18; registered from the TypeScript profile's section 20 freeze record): the ts-tokens lists.
+PROFILES[("tsx-tokens", "draft-3")] = dict(PROFILES[("ts-tokens", "draft-2")])
 # py-tokens draft-1 (frozen at 58c25a9; registered as specified, not implemented by the reference lanes): zero-width
 # NEWLINE/INDENT/DEDENT tokens with empty text, so k-grams can have empty spans and equal span starts (§3.6).
 PROFILES[("py-tokens", "draft-1")] = {

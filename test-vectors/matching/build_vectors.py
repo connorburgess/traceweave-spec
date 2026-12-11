@@ -33,12 +33,12 @@ REPORT_VERSION = "traceweave-report-draft-2"
 COMPARISON_ID = "traceweave-seed-merge-draft-2"
 CHANNELS = ("exact", "normalized")
 SUPPORTED_PROFILES = {("go-tokens", "draft-1"), ("rust2024-tokens", "draft-1"), ("ts-tokens", "draft-2"), ("text-plain", "draft-1"),
-                      ("py-tokens", "draft-1"),
+                      ("py-tokens", "draft-1"), ("tsx-tokens", "draft-3"),
                       ("go-tokens-three-channel-test", "draft-1")}   # last: TEST-ONLY, flagged in vectors
 # Declared channel lists (contract §2b). Comparison `modes` must equal one of them.
 CHANNEL_LISTS = {"go-tokens": ["exact", "normalized"], "rust2024-tokens": ["exact", "normalized"],
                  "ts-tokens": ["exact", "normalized"], "text-plain": ["exact", "folded", "skeleton"],
-                 "py-tokens": ["exact", "normalized"],
+                 "py-tokens": ["exact", "normalized"], "tsx-tokens": ["exact", "normalized"],
                  "go-tokens-three-channel-test": ["exact", "normalized", "classes"]}
 CH3 = ["exact", "normalized", "classes"]
 TEST_CONTEXT = [True]   # the builder accepts the TEST-ONLY list except when writing negatives
@@ -1968,7 +1968,7 @@ def record_bytes(cfg_raw, data, result):
 
 
 REGISTERED = {("go-tokens", "draft-1"), ("rust2024-tokens", "draft-1"), ("ts-tokens", "draft-2"), ("text-plain", "draft-1"),
-              ("py-tokens", "draft-1")}
+              ("py-tokens", "draft-1"), ("tsx-tokens", "draft-3")}
 
 
 def catalogue_from_records(cfg_raw, items, allow_test=True):

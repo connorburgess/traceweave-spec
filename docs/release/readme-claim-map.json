@@ -549,15 +549,15 @@
     },
     {
       "id": "README-115",
-      "sentence": "JSX and TSX files need a separate profile, `tsx-tokens`, which is still a draft.",
+      "sentence": "JSX and TSX files need a separate profile, `tsx-tokens`, whose specification was frozen on 2026-12-11.",
       "evidence": [
         {
           "kind": "decision",
           "path": "profiles/typescript.md",
-          "quote": "**`tsx-tokens` is profile revision draft-4, `profileVersion` `draft-3`, freeze-ready pending the TSOD-8 re-measurement and review**. It is not frozen and not yet normative."
+          "quote": "**`tsx-tokens` `draft-3` is frozen for stage-2 implementation** (profile revision draft-4; §20 lists the frozen files and digests)."
         }
       ],
-      "rationale": "tsx-tokens is a separate profile at revision draft-4 (profileVersion draft-3) and not frozen; ts-tokens alone is the frozen TypeScript/JavaScript profile."
+      "rationale": "tsx-tokens is a separate profile; its profileVersion draft-3 (profile revision draft-4) was frozen on 2026-12-11 after the TSOD-8 re-measurement passed (profile section 20). The README claims only the frozen specification, not implementation support."
     },
     {
       "id": "README-116",

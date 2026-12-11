@@ -31,7 +31,7 @@ Each profile below has a frozen specification and published, hand-derived test v
 | Python | [`py-tokens`](profiles/python.md) |
 | Plain text | [`text-plain`](profiles/text.md) |
 
-JSX and TSX files need a separate profile, `tsx-tokens`, which is still a draft.
+JSX and TSX files need a separate profile, `tsx-tokens`, whose specification was frozen on 2026-12-11.
 
 The signed registration record and the verifier's trust policy are specified as well, with fixtures that check them offline.
 
