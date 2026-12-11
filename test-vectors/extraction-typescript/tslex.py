@@ -1,4 +1,5 @@
-"""Reference lexer for the draft ts-tokens / tsx-tokens profiles (profile revision draft-3).
+"""Reference lexer for the draft ts-tokens / tsx-tokens profiles (profile revision draft-4;
+ts-tokens profileVersion draft-2, tsx-tokens profileVersion draft-3).
 
 Written from the profile text (profiles/typescript.md §3-§6) for the
 checker. It is NOT how the vectors were made: their token streams are
@@ -113,7 +114,9 @@ class Lexer:
     def __init__(self, text, jsx):
         self.s, self.n, self.jsx = text, len(text), jsx
         self.toks = []          # (class, start_index, end_index)
-        self.stack = []         # dicts with key 'k' in ( [ { ${ jbrace tag elem
+        self.stack = []         # dicts with key 'k' in ( [ { ${ jbrace tag elem targ; 'type' marks a
+                                # bracket or ${ pushed in type-argument mode (§5.12)
+        self.in_type = False    # the current step runs in type-argument mode
         self.expr_end = False
         self.nl_before = False  # a line terminator lies between the previous token and this one
         self.jsx_opens = []     # offsets of every '<' that pushed 'tag' from normal mode (§5.11 measurement)
@@ -161,6 +164,27 @@ class Lexer:
     def lookahead_reserved(self, word):
         """§5.2 step 2: a reserved first name makes the '<' JSX (the 38 ReservedWords only)."""
         return word in RESERVED_WORDS
+
+    def typeargs_name_ok(self, t):
+        """§5.12: type arguments may open only right after the complete tag name of an opening tag."""
+        return t["name"] == "ident" and not t["closing"]
+
+    def lt_slash(self, i):
+        """§5.12: '</' not followed by '*' is one token for TypeScript (LessThanSlashToken)."""
+        return self.at(i + 1) == "/" and self.at(i + 2) != "*"
+
+    def typeargs_open_ok(self, i):
+        """§5.12: not when '<', '=' or '/' (unless '*' follows) comes at once: TypeScript scans
+        '<<', '<=' or '</' there as one token."""
+        return self.at(i + 1) not in ("<", "=") and not self.lt_slash(i)
+
+    def type_lt_ok(self, i):
+        """§5.12: a '<' in type-argument mode is illegal when '/' (not '/*') follows."""
+        return not self.lt_slash(i)
+
+    def type_slash(self, i):
+        """§5.12: '/' that does not start a comment is illegal in type-argument mode."""
+        raise LexError("illegal-character", i)
 
     def jsx_string_end(self, i, q):
         """§5.3: a jsx-string ends at the next same quote; no escapes. -1 if unterminated."""
@@ -260,10 +284,13 @@ class Lexer:
                 i = j
             if i >= self.n:
                 break
+            self.in_type = bool(self.stack) and (top == "targ" or self.stack[-1].get("type", False))
             if top == "elem":
                 i = self.children(i)
             elif top == "tag":
                 i = self.tag(i)
+            elif self.in_type:
+                i = self.typeargs(i)
             else:
                 i = self.normal(i)
         if self.stack:
@@ -316,7 +343,7 @@ class Lexer:
         if c == "<" and self.jsx and not self.expr_end and not self.generic_arrow(i):
             self.jsx_opens.append(i)
             self.emit("punct", i, i + 1)
-            self.stack.append({"k": "tag", "at": i, "closing": False, "started": False, "slash": False})
+            self.stack.append(self.new_tag(i))
             return i + 1
         if c in "([{":
             hdr = bool(c == "(" and self.toks and self.toks[-1][0] == "keyword" and prev in HEADER_KEYWORDS)
@@ -548,7 +575,7 @@ class Lexer:
                 return j + 1
             if c == "$" and self.at(j + 1) == "{":
                 self.emit("template-head" if from_backtick else "template-middle", start, j + 2)
-                self.stack.append({"k": "${", "at": j, "tok": start})
+                self.stack.append({"k": "${", "at": j, "tok": start, "type": self.in_type})
                 self.expr_end = False
                 return j + 2
             j += 1
@@ -580,6 +607,35 @@ class Lexer:
         return j
 
     # ------------------------------------------------------------ JSX
+    @staticmethod
+    def new_tag(i):
+        # name: "start" (no token yet), "ident" (the tag name so far ends in a name),
+        # "sep" (it ends in '.' or ':'), "done" (any other token was read; §5.12)
+        return {"k": "tag", "at": i, "closing": False, "started": False, "slash": False, "name": "start"}
+
+    def typeargs(self, i):
+        """Type-argument mode (§5.12): the stack top is 'targ', or a bracket or '${' pushed in this mode."""
+        c = self.s[i]
+        if c == "<":
+            if not self.type_lt_ok(i):
+                raise LexError("illegal-character", i)
+            self.emit("punct", i, i + 1)
+            self.stack.append({"k": "targ", "at": i})
+            return i + 1
+        if c == ">":
+            if self.stack[-1]["k"] != "targ":
+                raise LexError("unbalanced-delimiter", i)
+            self.stack.pop()
+            self.emit("punct", i, i + 1)
+            return i + 1
+        if c == "/":
+            return self.type_slash(i)
+        if c in "([{":
+            self.emit("punct", i, i + 1)
+            self.stack.append({"k": c, "at": i, "type": True})
+            return i + 1
+        return self.normal(i)
+
     def element_done(self):
         if not self.stack or self.stack[-1]["k"] not in ("elem", "tag"):
             self.expr_end = self.element_end_expr_end()
@@ -596,7 +652,7 @@ class Lexer:
             return i + 1
         if c == "<":
             self.emit("punct", i, i + 1)
-            self.stack.append({"k": "tag", "at": i, "closing": False, "started": False, "slash": False})
+            self.stack.append(self.new_tag(i))
             return i + 1
         if c in ">}":
             raise LexError("illegal-character", i)
@@ -631,6 +687,7 @@ class Lexer:
             else:
                 t["slash"] = True
             t["started"] = True
+            t["name"] = "done"
             self.emit("punct", i, i + 1)
             return i + 1
         if c == ">":
@@ -646,7 +703,10 @@ class Lexer:
             return i + 1
         prev = self.last_text()
         t["started"] = True
+        name = t["name"]
+        t["name"] = "done"  # every branch below except a name, '.' or ':' ends the tag name
         if c in ".:":
+            t["name"] = "sep" if name == "ident" else "done"
             self.emit("punct", i, i + 1)
             return i + 1
         if c in "={\"'<" and t["closing"]:
@@ -666,15 +726,22 @@ class Lexer:
             self.emit("jsx-string", i, j + 1)
             return j + 1
         if c == "<":
-            if not self.attr_element_ok(prev):
-                raise LexError("illegal-character", i)
-            self.emit("punct", i, i + 1)
-            self.stack.append({"k": "tag", "at": i, "closing": False, "started": False, "slash": False})
-            return i + 1
+            if self.attr_element_ok(prev):
+                self.emit("punct", i, i + 1)
+                self.stack.append(self.new_tag(i))
+                return i + 1
+            t["name"] = name
+            if self.typeargs_name_ok(t) and self.typeargs_open_ok(i):
+                t["name"] = "done"
+                self.emit("punct", i, i + 1)
+                self.stack.append({"k": "targ", "at": i})
+                return i + 1
+            raise LexError("illegal-character", i)
         if ident_start_char(ord(c)):
             j = i + 1
             while j < self.n and (s[j] == "-" or ident_part_char(ord(s[j]))):
                 j += 1
+            t["name"] = "ident" if name in ("start", "sep") else "done"
             self.emit("ident", i, j)
             return j
         raise LexError("illegal-character", i)

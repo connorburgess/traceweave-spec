@@ -2,7 +2,7 @@
 
 Status: experimental draft, normative for conformance of this draft version; decided-in-draft items confirmed by the owner's delegation on 2026-11-23.
 
-Vector status: **`ts-tokens` vectors are frozen** (draft-2). **`tsx-tokens` vectors (`tsx.json`, `limits-tsx.json`, `config-tsx.json`, `config-tsx-limit16.json`) are profile revision draft-3, freeze-ready pending TSOD-8 and review. They are not frozen.** Their `profileVersion` is still `draft-2`, because no draft-2 output changed. The 52 vectors added in draft-3 were derived by hand. The non-author review compared them with TypeScript 6.0.3: 47 are tagged `crosschecked-ts-6.0.3`, the 4 pre-lexing vectors are not compared, and `tsx-element-then-lt` is a documented departure (D-18), also tagged `crosschecked-ts-6.0.3`. `tsx-err-await-generic` (D-20), added after the review and run in its confirmation pass, is a documented departure tagged `crosschecked-ts-6.0.3` (profile §11, [review](../../research/reviews/tsx-tokens-draft3-review.md)).
+Vector status: **`ts-tokens` vectors are frozen** (draft-2). **`tsx-tokens` vectors (`tsx.json`, `limits-tsx.json`, `config-tsx.json`, `config-tsx-limit16.json`, `config-negative-tsx.json`) are profile revision draft-4, `profileVersion` `draft-3`, freeze-ready pending the TSOD-8 re-measurement and review. They are not frozen.** Draft-4 adds type arguments on JSX elements (profile §5.12) and bumps the `profileVersion` from `draft-2`, so every `tsx-tokens` hash changed ([profile §19](../../profiles/typescript.md#19-changes-from-draft-3-to-draft-4-tsx-tokens-only)). All 25 of its new vectors are tagged `crosschecked-ts-6.0.3`: the non-author review compared the first 21 with TypeScript 6.0.3, and a non-author confirmation pass the 4 added after it (`</` and `</*`). Before draft-4: The 52 vectors added in draft-3 were derived by hand. The non-author review compared them with TypeScript 6.0.3: 47 are tagged `crosschecked-ts-6.0.3`, the 4 pre-lexing vectors are not compared, and `tsx-element-then-lt` is a documented departure (D-18), also tagged `crosschecked-ts-6.0.3`. `tsx-err-await-generic` (D-20), added after the review and run in its confirmation pass, is a documented departure tagged `crosschecked-ts-6.0.3` (profile §11, [review](../../research/reviews/tsx-tokens-draft3-review.md)).
 
 Revision status (before promotion): draft for review, 2026-11-22, **draft-2**. Draft-2 resolves the [review](../../research/reviews/extraction-profile-typescript-review.md) of draft-1, and the changes are listed in [profile §16](../../profiles/typescript.md#16-changes-from-draft-1-to-draft-2). These vectors go with the [draft TypeScript/JavaScript profile](../../profiles/typescript.md), which plugs into the [extraction contract](../../spec/extraction.md). **`ts-tokens` (`ts.json`, `limits-ts.json`) is stage 1 and frozen for stage-1 implementation, pending owner confirmation of the decided-in-draft items. The digests are in [profile §17](../../profiles/typescript.md#17-freeze-record-ts-tokens-draft-2). `tsx-tokens` (`tsx.json`) is deferred:** it is kept as a draft and is not to be frozen yet (profile TSOD-1). They are research fixtures, not files in `test-vectors/`, and they make no detection-accuracy claim.
 
@@ -13,11 +13,12 @@ Revision status (before promotion): draft for review, 2026-11-22, **draft-2**. D
 | `config-ts.json`, `config-tsx.json` | Exact configuration bytes (contract §10) for `ts-tokens` and `tsx-tokens`, 1 MiB limit. Do not reformat: the digest covers the trailing LF |
 | `config-ts-limit16.json` | `ts-tokens` with `maxInputBytes` 16, used by `limits-ts.json` |
 | `config-tsx-limit16.json` | `tsx-tokens` with `maxInputBytes` 16, used by `limits-tsx.json` (draft-3) |
-| `config-negative-typescript.json` | 19 configuration byte strings that MUST be rejected as `unsupported-config` (base64) |
+| `config-negative-typescript.json` | 19 configuration byte strings that MUST be rejected as `unsupported-config` (base64). Frozen with `ts-tokens` |
+| `config-negative-tsx.json` | 2 more (draft-4): the superseded (`tsx-tokens`, `draft-2`) and an unknown (`tsx-tokens`, `draft-4`) |
 | `ts.json` | 77 vectors for `ts-tokens`/`draft-2`: 46 accepted, 31 errors |
-| `tsx.json` | 84 vectors for `tsx-tokens`/`draft-2` (profile revision draft-3): 41 accepted, 43 errors. 51 of them were added in draft-3, one of them after the review |
+| `tsx.json` | 109 vectors for `tsx-tokens`/`draft-3` (profile revision draft-4): 54 accepted, 55 errors. 51 were added in draft-3 (one after the review) and 25 in draft-4 (4 after its review) |
 | `limits-tsx.json` | 2 vectors: exactly the limit and over it, for `tsx-tokens` (draft-3) |
-| `tsx-rule-coverage.json` | For each profile §5 rule J1–J16 and each error code, accepted and error vectors; the checker requires at least one of each (draft-3) |
+| `tsx-rule-coverage.json` | For each profile §5 rule J1–J17 and each error code, accepted and error vectors; the checker requires at least one of each (draft-4) |
 | `limits-ts.json` | 3 vectors: exactly the limit, over it, and over it with a BOM (size is checked first) |
 | `tslex.py` | The checker's lexer, written from the profile text. Its policy methods are the rule choices that wrong-lexer variants override |
 | `check_vectors.py` | Checker, standard library only |
@@ -59,6 +60,7 @@ Every accepted vector names a `pairedRejection`: an error vector that exercises 
 | Strings | `ts-strings`, `ts-err-cr-in-string`, `ts-err-unterminated-string`, `ts-err-string-bad-hex`, `ts-err-unterminated-before-malformed` |
 | Encoding, size, delimiters, comments | `ts-err-invalid-utf8`, `-bom`, `-nul`, `ts-limit-*`, `ts-err-unbalanced-closer`, `ts-err-unclosed`, `ts-err-unterminated-comment`, `ts-err-backslash` |
 | Known limitation | `tsx-err-generic-type-position` |
+| `tsx-tokens` type arguments on JSX elements (draft-4, §5.12) | `tsx-typeargs-*`, `tsx-err-typeargs-*`, `tsx-err-attr-lt`, `tsx-err-attr-lt-after-attr` |
 | `tsx-tokens` draft-3: every §5 rule and error class | see `tsx-rule-coverage.json`; `.jsx` and stage-2 `.js` routing: `tsx-jsx-file-component`, `tsx-js-routing-*`, `tsx-err-js-let-identifier` (D-17), `tsx-err-jsx-arrow-text` |
 
 ## 1. Checker
@@ -67,22 +69,23 @@ Every accepted vector names a `pairedRejection`: an error vector that exercises 
 python3 -I test-vectors/extraction-typescript/check_vectors.py
 ```
 
-Output on 2026-12-07 (profile revision draft-3):
+Output on 2026-12-11 (profile revision draft-4):
 
 ```
 PASS config-negative-typescript.json: 19/19 invalid configurations rejected
+PASS config-negative-tsx.json: 2/2 invalid configurations rejected
 PASS ts.json profile=ts-tokens/draft-2 config=aeeed14177cd3be8... vectors=77 tokens=648 kgrams=469 fingerprints=292 tie-windows=22 errors=31 (code and offset re-derived) pairs=3 classes=12
-PASS tsx.json profile=tsx-tokens/draft-2 config=4f121891d73b98b5... vectors=84 tokens=1020 kgrams=856 fingerprints=584 tie-windows=61 errors=43 (code and offset re-derived) pairs=1 classes=9
+PASS tsx.json profile=tsx-tokens/draft-3 config=c57ec8a61d268dca... vectors=109 tokens=1299 kgrams=1083 fingerprints=711 tie-windows=62 errors=55 (code and offset re-derived) pairs=1 classes=10
 PASS limits-ts.json profile=ts-tokens/draft-2 config=94403dd3e71a8105... vectors=3 tokens=7 kgrams=3 fingerprints=2 tie-windows=0 errors=2 (code and offset re-derived) pairs=0 classes=3
-PASS limits-tsx.json profile=tsx-tokens/draft-2 config=47a9b37d90fafbad... vectors=2 tokens=11 kgrams=7 fingerprints=4 tie-windows=0 errors=1 (code and offset re-derived) pairs=0 classes=3
+PASS limits-tsx.json profile=tsx-tokens/draft-3 config=ef087cd7f7afa0ad... vectors=2 tokens=11 kgrams=7 fingerprints=4 tie-windows=0 errors=1 (code and offset re-derived) pairs=0 classes=3
 PASS every accepted vector has derivation=hand and a pairedRejection that is an error vector
-PASS tsx rule coverage: 16 rules and 11 error codes each have an accepted and an error vector (128 references); 0 vectors tagged not-crosschecked
-PASS mutation self-test: 28/28 corruptions rejected (24 lexical)
-PASS wrong-lexer self-test: 18/18 wrong lexers rejected (the review's 8 accepted variants V1 V5 V25 V22 V11 V21 V13 V26, plus 10 more)
+PASS tsx rule coverage: 17 rules and 11 error codes each have an accepted and an error vector (160 references); 0 vectors tagged not-crosschecked
+PASS mutation self-test: 29/29 corruptions rejected (25 lexical)
+PASS wrong-lexer self-test: 22/22 wrong lexers rejected (the review's 8 accepted variants V1 V5 V25 V22 V11 V21 V13 V26, plus 14 more)
 ```
 
 **What it checks.**
-- **Configuration:** contract §10 validation, including the §10a bounds, the shipped digests, and rejection of the 19 negatives.
+- **Configuration:** contract §10 validation, including the §10a bounds, the shipped digests, the per-profile version (`ts-tokens` `draft-2`, `tsx-tokens` `draft-3`), and rejection of the 19 + 2 negatives.
 - **Shared pre-lexing checks:** size, UTF-8, BOM and NUL, recomputed from the input bytes.
 - **Re-lexing:** every input is lexed with `tslex.py`. Class, text and byte span of every token, and the code and offset of every error, must be identical.
 - **Invariants on the recorded stream,** independent of `tslex.py`:
@@ -107,7 +110,8 @@ PASS wrong-lexer self-test: 18/18 wrong lexers rejected (the review's 8 accepted
 - a tokenized hashbang; `<!--` as a comment; an inserted ASI `;`;
 - split regex flags; a template-head relabelled;
 - U+309B rejected;
-- an invented error code, a moved offset, and malformed before unterminated.
+- an invented error code, a moved offset, and malformed before unterminated;
+- `>>>` merged where it closes JSX type arguments (draft-4).
 
 Draft-2 adds a corruption that treats `++` after a line break as postfix. The four non-lexical corruptions are a leftmost tie, a flipped hash bit (both left unrehashed), a normalized channel that keeps `;`, and `tokenIndices` omitted.
 
@@ -115,7 +119,7 @@ Draft-2 adds a corruption that treats `++` after a line break as postfix. The fo
 - the review's 8: V1 `}` always followed by a regex, V5 `await`/`yield` end an expression, V25 most keywords end an expression, V22 `exprEnd` false after a JSX element, V11 ASCII-only JSX trimming, V21 `<` anywhere in a tag, V13 a lone CR not ending a string, V26 `0_1` accepted;
 - 7 more: the draft-1 newline rule, an LF-only newline rule (the review's W5), the draft-1 arrow-body rule, escapes in the look-ahead, no separators in a NonOctalDecimal fraction, no header marking, and `!` resetting the flag.
 
-Draft-3 adds three more: WJsxStringEscape (`\\` escapes a quote in a `jsx-string`), WTrimTSSpace (JSX text also trimmed of U+0085 and U+200B) and WReservedLookahead (no reserved check on the first look-ahead name). All 18 are rejected, each by the vector added for it. `WExtendsComment` is shipped but not counted: it is observationally equivalent to the profile (profile §5.2).
+Draft-3 adds three more: WJsxStringEscape (`\\` escapes a quote in a `jsx-string`), WTrimTSSpace (JSX text also trimmed of U+0085 and U+200B) and WReservedLookahead (no reserved check on the first look-ahead name). Draft-4 adds WTypeArgsLtMerge (`<<` or `<=` after a tag name opens type arguments), WTypeArgsLtSlash (`</` opens type arguments or is `<` `/` inside them), WTypeArgsAnyName (type arguments after an attribute name) and WTypeSlash (`/` in type arguments lexed as in normal mode). All 22 are rejected, each by the vector added for it. `WExtendsComment` is shipped but not counted: it is observationally equivalent to the profile (profile §5.2).
 
 **Limits.** The hand-written streams, `tslex.py` and the wrong-lexer variants were written by the same author from the same text. The review's independent lexer reproduced the 89 draft-1 vectors and, in its confirmation pass, all 112 draft-2 vectors. `ts-newline-prefix-cr-ls-ps` was added afterwards. Their agreement shows the profile text was applied consistently. It does not show that two independent readers would agree; that is TS.3.
 
@@ -133,6 +137,9 @@ If the user npm cache is not writable, add `--cache "$TMPDIR/npmcache"`. No glob
 - **`gt-merge`:** TypeScript's separate `>` tokens are merged where the profile has `>>` and the like.
 - **`jsx-trim`:** TypeScript's JsxText is trimmed with the profile's trivia set.
 - **`word`:** keyword and ident compare as one class, because the profile's class is textual (§4.1).
+- **`lt-rescan`** (draft-4): TypeScript re-scans `<<` into two `<` where type arguments open a generic function type (`B<<T>() => T>`), but its syntax tree has no leaf for the first `<`. Skipped only where the profile has `<` directly followed by `<` and TypeScript's next leaf is the second one.
+
+Run on 2026-12-11 over the draft-4 vectors by their author (`node crosscheck.js --probes`; the corpus was not re-run, as no `ts-tokens` byte changed), after the non-author review's fixes, and re-run in a non-author confirmation pass: the 13 new accepted vectors agree with the parser (one with `lt-rescan`); of the 13 new or changed error vectors, 12 are rejected by TypeScript at the same offset and 1 at another. Over all files: 92 accepted vectors agree with the parser, 7 with the raw scanner, 0 diverge, 9 documented divergences. Probes: 71, with 41 agreeing and 30 diverging as documented (D-19 and D-21 added), 0 unexpected. The non-author review's own cross-check agreed with the 21 vectors it compared, and a non-author confirmation pass with the 4 added after it. Details: profile §11.
 
 Run on 2026-12-07 over the draft-3 vectors by the non-author review: 20 of the 21 new accepted vectors agree with the parser, and `tsx-element-then-lt` only with the raw scanner (TypeScript reads `<a/> < b` as a second element). Of the 27 new lexical error vectors, 25 are rejected by TypeScript too and 2 are documented departures (D-17, D-6). The harness now also reads `limits-tsx.json` and compares the `js-routing`/`jsx-file` vectors under `ScriptKind.JSX` (5 of 5 agree). Details: profile §11 and the [review](../../research/reviews/tsx-tokens-draft3-review.md).
 

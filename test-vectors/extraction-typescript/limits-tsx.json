@@ -1,9 +1,9 @@
 {
  "contract": "traceweave-token-winnow-draft-1",
  "profile": "tsx-tokens",
- "profileVersion": "draft-2",
+ "profileVersion": "draft-3",
  "configFile": "config-tsx-limit16.json",
- "configSha256": "47a9b37d90fafbad8854f865fcf373cb14389e60ba0805199480b98a03627bba",
+ "configSha256": "ef087cd7f7afa0adc289e35633451c192c968f1eaf328321bdfec8a5bf70b469",
  "k": 5,
  "window": 4,
  "normalizedExclusions": [
@@ -12,7 +12,7 @@
    "text": ";"
   }
  ],
- "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes every input with tslex.py and harness/crosscheck.js compares them with the TypeScript 6.0.3 parser and scanner. Vectors tagged crosschecked-ts-6.0.3 (profile revision draft-3) were derived by hand and then compared with TypeScript 6.0.3 by the non-author review. A vector tagged not-crosschecked has not been run against TypeScript.",
+ "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes every input with tslex.py and harness/crosscheck.js compares them with the TypeScript 6.0.3 parser and scanner. Vectors tagged crosschecked-ts-6.0.3 (profile revisions draft-3 and draft-4) were derived by hand and then compared with TypeScript 6.0.3 by the non-author review. A vector tagged not-crosschecked has not been run against TypeScript.",
  "vectors": [
   {
    "id": "tsx-limit-exact",
@@ -124,7 +124,7 @@
       "kgrams": [
        {
         "position": 0,
-        "hash": "e2b137d489e34716",
+        "hash": "a2aeb9630f136b49",
         "span": [
          0,
          8
@@ -132,7 +132,7 @@
        },
        {
         "position": 1,
-        "hash": "d623e2dd5e4a6fa5",
+        "hash": "15f586ae5b60d5aa",
         "span": [
          2,
          9
@@ -140,7 +140,7 @@
        },
        {
         "position": 2,
-        "hash": "e2989ff0c53ce26b",
+        "hash": "53583654c8eb099b",
         "span": [
          4,
          10
@@ -148,7 +148,7 @@
        },
        {
         "position": 3,
-        "hash": "fc5b186168403a01",
+        "hash": "efc2fb054a7e7b7e",
         "span": [
          5,
          11
@@ -156,7 +156,7 @@
        },
        {
         "position": 4,
-        "hash": "e365e69825683ed5",
+        "hash": "83e8fe20e9244470",
         "span": [
          7,
          13
@@ -164,7 +164,7 @@
        },
        {
         "position": 5,
-        "hash": "4e8709e3745c0f79",
+        "hash": "eb29dc5e9381d48f",
         "span": [
          8,
          14
@@ -172,7 +172,7 @@
        },
        {
         "position": 6,
-        "hash": "3309512a753d7171",
+        "hash": "6a983275cd26c094",
         "span": [
          9,
          15
@@ -182,30 +182,30 @@
       "windowSelections": [
        1,
        1,
-       5,
+       2,
        6
       ],
       "partialWindow": false,
       "fingerprints": [
        {
         "position": 1,
-        "hash": "d623e2dd5e4a6fa5",
+        "hash": "15f586ae5b60d5aa",
         "span": [
          2,
          9
         ]
        },
        {
-        "position": 5,
-        "hash": "4e8709e3745c0f79",
+        "position": 2,
+        "hash": "53583654c8eb099b",
         "span": [
-         8,
-         14
+         4,
+         10
         ]
        },
        {
         "position": 6,
-        "hash": "3309512a753d7171",
+        "hash": "6a983275cd26c094",
         "span": [
          9,
          15
@@ -241,7 +241,7 @@
       "kgrams": [
        {
         "position": 0,
-        "hash": "f908f80836de5b28",
+        "hash": "ff4680ad415b5064",
         "span": [
          0,
          8
@@ -249,7 +249,7 @@
        },
        {
         "position": 1,
-        "hash": "91429910976ffa75",
+        "hash": "317127ae5d75da3d",
         "span": [
          2,
          9
@@ -257,7 +257,7 @@
        },
        {
         "position": 2,
-        "hash": "598fb18faef98817",
+        "hash": "75f7a69e7f84d7c3",
         "span": [
          4,
          10
@@ -265,7 +265,7 @@
        },
        {
         "position": 3,
-        "hash": "93508a2dd84a7f95",
+        "hash": "0dc24f159d6ee4e3",
         "span": [
          5,
          11
@@ -273,7 +273,7 @@
        },
        {
         "position": 4,
-        "hash": "ce0e01a18b0970c5",
+        "hash": "e85ca8d46b81d8e8",
         "span": [
          7,
          13
@@ -281,7 +281,7 @@
        },
        {
         "position": 5,
-        "hash": "b1815a6cb45868dc",
+        "hash": "9835e2c915a9f46b",
         "span": [
          8,
          14
@@ -289,18 +289,18 @@
        }
       ],
       "windowSelections": [
-       2,
-       2,
-       2
+       3,
+       3,
+       3
       ],
       "partialWindow": false,
       "fingerprints": [
        {
-        "position": 2,
-        "hash": "598fb18faef98817",
+        "position": 3,
+        "hash": "0dc24f159d6ee4e3",
         "span": [
-         4,
-         10
+         5,
+         11
         ]
        }
       ]

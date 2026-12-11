@@ -1,5 +1,5 @@
 {
- "description": "Profile §5 (tsx-tokens, revision draft-3): for each rule label J1-J16 and each error code, accepted vectors that exercise it and error vectors that reject a violation. check_vectors.py requires at least one of each and checks every id and status.",
+ "description": "Profile §5 (tsx-tokens, revision draft-4): for each rule label J1-J17 and each error code, accepted vectors that exercise it and error vectors that reject a violation. check_vectors.py requires at least one of each and checks every id and status.",
  "rules": {
   "J1": {
    "rule": "§5.1 trigger: '<' with exprEnd false opens a tag as a one-byte token; with exprEnd true it is an operator",
@@ -68,7 +68,7 @@
     "tsx-attr-element-space"
    ],
    "error": [
-    "tsx-err-attr-lt"
+    "tsx-err-attr-lt-after-attr"
    ]
   },
   "J6": {
@@ -204,6 +204,39 @@
     "tsx-err-js-let-identifier",
     "tsx-err-jsx-arrow-text"
    ]
+  },
+  "J17": {
+   "rule": "§5.12 type arguments on a JSX element: a '<' right after the complete tag name of an opening tag opens type-argument mode up to its matching '>'",
+   "accepted": [
+    "tsx-typeargs-element",
+    "tsx-typeargs-nested-gt",
+    "tsx-typeargs-names",
+    "tsx-typeargs-trivia",
+    "tsx-typeargs-function-types",
+    "tsx-typeargs-object-tuple",
+    "tsx-typeargs-type-operators",
+    "tsx-typeargs-template-type",
+    "tsx-typeargs-inner-lt",
+    "tsx-typeargs-nested-elements",
+    "tsx-typeargs-empty",
+    "tsx-typeargs-lt-comment",
+    "tsx-typeargs-inner-lt-comment"
+   ],
+   "error": [
+    "tsx-err-typeargs-lt-merge",
+    "tsx-err-typeargs-lt-eq",
+    "tsx-err-typeargs-after-targs",
+    "tsx-err-typeargs-closing",
+    "tsx-err-typeargs-after-dot",
+    "tsx-err-attr-lt-after-attr",
+    "tsx-err-attr-lt",
+    "tsx-err-typeargs-slash",
+    "tsx-err-typeargs-eof",
+    "tsx-err-typeargs-wrong-closer",
+    "tsx-err-typeargs-stray-gt",
+    "tsx-err-typeargs-lt-slash",
+    "tsx-err-typeargs-inner-lt-slash"
+   ]
   }
  },
  "errorCodes": {
@@ -221,7 +254,10 @@
     "tsx-err-closing-attr",
     "tsx-err-closing-slash",
     "tsx-err-text-gt",
-    "tsx-err-entity-gt"
+    "tsx-err-entity-gt",
+    "tsx-err-typeargs-lt-merge",
+    "tsx-err-typeargs-after-targs",
+    "tsx-err-typeargs-slash"
    ]
   },
   "unterminated-comment": {
@@ -252,7 +288,10 @@
     "tsx-err-tag-eof",
     "tsx-err-self-closing-eof",
     "tsx-err-jbrace-paren",
-    "tsx-err-stray-close"
+    "tsx-err-stray-close",
+    "tsx-err-typeargs-eof",
+    "tsx-err-typeargs-wrong-closer",
+    "tsx-err-typeargs-stray-gt"
    ]
   },
   "malformed-literal": {
@@ -308,7 +347,8 @@
     "config-tsx.json"
    ],
    "error": [
-    "config-negative-typescript.json"
+    "config-negative-typescript.json",
+    "config-negative-tsx.json"
    ]
   }
  }
