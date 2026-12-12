@@ -11,13 +11,13 @@ Each answer has one of two labels:
 
 | Field | Value |
 | --- | --- |
-| Shelf revision read | `origin/main` = `c66979c5a6d24b16d2e8cae20311545ce3bd8a20` (2026-12-07, "Merge pull request #7 from connorburgess/ux-followups"). All Shelf `path:line` citations below are at this commit |
+| Shelf revision read | `c66979c5a6d24b16d2e8cae20311545ce3bd8a20` (2026-12-07, "Merge pull request #7 from connorburgess/ux-followups"), `origin/main` at the time of reading. All Shelf `path:line` citations below are at this commit. Shelf `main` has since moved to `87e9f35`, which only deletes `.greptile/config.json` (`git diff --stat c66979c 87e9f35`); no cited file changes |
 | Method | `git show c66979c:<path>` and `git grep` only |
 | Relation to the audit | The audited `b6116d9` is an ancestor of `c66979c`; `git rev-list --count b6116d9..c66979c` = 39. The ledger pin `86036c4` is also an ancestor (`git rev-list --count 86036c4..c66979c` = 54) |
 | Engine and loader | Unchanged since the audit: `public/wasm/tw_wasm.wasm` 1,129,029 B, SHA-256 `3001cdcd5f29412cdf32131b5755364c704ac54915cd1ab397817eb52c18d61c`; `public/wasm/tw-wasm.js` SHA-256 `e694710ab2e5ae648a4445dd0018a9e20df25f01e4f230f704aa07e702afcf5b` (same values as audit §1) |
 | Testing-page fixtures | `git diff --stat b6116d9 c66979c -- public/testing-fixtures` is empty |
 
-**What changed since `b6116d9` that bears on the audit.** The pasted-text Compare tab and the Verify registration tab now run the engine in workers under the shared job lease, with Cancel (`docs/legacy-compare-verify-workers.md:3-12`; `src/components/CompareTab.tsx:165-167,232-233`; `src/components/VerifyTab.tsx:57-59,157-163`; `src/workers/text-compare.worker.ts:10-25`; `src/workers/verify.worker.ts:10-24`). The lease comment now reads "One app-owned lease for F/C/V and the pasted Compare and Verify tabs. No promise of cross-tab or Register exclusion" (`src/lib/core-job.ts:10`), and `ShelfApp.tsx:532,536-539` passes the lease to Verify, Fingerprint, pasted Compare, Catalogue comparison and Replay report. Register and sample-card generation still call the engine on the main thread through the cached instance (`src/lib/wasm.ts:409-425`, `:319-333`; `src/components/RegisterTab.tsx:341`; `src/lib/storage.ts:474`; `src/components/ShelfApp.tsx:231`). So these parts of the audit describe `b6116d9` correctly but are now out of date: the worker/cancel guard row (pasted Compare and Verify on the main thread, no lease, no Cancel), the one-active-job row ("does not cover legacy Compare, R, Verify"), the P5 row, and open question 8. The audit's other citations were spot-checked at `c66979c` for the files used below. Line numbers in `fingerprint.ts`, `catalogue-compare.ts`, `report-replay.ts`, `core-admission.ts` and `input-limits.ts` are unchanged; in `RegisterTab.tsx` and `ShelfApp.tsx` they moved, and the current lines are given below.
+**What changed since `b6116d9` that bears on the audit.** The pasted-text Compare tab and the Verify registration tab now run the engine in workers under the shared job lease, with Cancel (`docs/legacy-compare-verify-workers.md:3-12`; `src/components/CompareTab.tsx:165-167,232-233`; `src/components/VerifyTab.tsx:57-59,157-163`; `src/workers/text-compare.worker.ts:10-25`; `src/workers/verify.worker.ts:10-24`). The lease comment now reads "One app-owned lease for F/C/V and the pasted Compare and Verify tabs. No promise of cross-tab or Register exclusion" (`src/lib/core-job.ts:10`), and `ShelfApp.tsx:532,536-539` passes the lease to Verify, Fingerprint, pasted Compare, Catalogue comparison and Replay report. Register and sample-card generation still call the engine on the main thread through the cached instance (`src/lib/wasm.ts:409-425`, `:319-333`; `src/components/RegisterTab.tsx:341`; `src/lib/storage.ts:474`; `src/components/ShelfApp.tsx:231`). So these parts of the audit describe `b6116d9` correctly but are now out of date: the worker/cancel guard row (pasted Compare and Verify on the main thread, no lease, no Cancel), the one-active-job row ("does not cover legacy Compare, R, Verify"), the P5 row, and open question 8. The audit's other citations were spot-checked at `c66979c` for the files used below. Line numbers in `fingerprint.ts`, `catalogue-compare.ts`, `report-replay.ts`, `core-admission.ts`, `input-limits.ts`, `fingerprint.worker.ts` and `tw-wasm.js` are unchanged. Files the audit cites that did change between `b6116d9` and `c66979c` include `RegisterTab.tsx`, `ShelfApp.tsx`, `VerifyTab.tsx`, `FingerprintTab.tsx`, `TestingPageTab.tsx`, `core-job.ts` and `use-core-job.ts`. Some audit line numbers in those files have therefore moved, even where the audit's statement still holds for `b6116d9` (for example, download `Blob` creation is now `FingerprintTab.tsx:57`, the Testing-page fixture fetch `TestingPageTab.tsx:33`, and the Verify bundle checks `VerifyTab.tsx:84,94,177`). Every citation in this document is a current line at `c66979c`.
 
 ## 2. Summary
 
@@ -53,7 +53,7 @@ Each answer has one of two labels:
 - `export-L`/`export-Lplus1` → `C-catalogue-catalogue` (report body), plus a V pair (`V-export-L`/`V-export-Lplus1`) for the recomputed body;
 - new `F-catalogue-output-L`/`F-catalogue-output-Lplus1` at 4,194,304/4,194,305 B, the F export dimension, equal to `documentBytes`, so an F output can always be loaded again as a C input.
 
-This changes slot scope and adds slots, so it needs acceptance and a ledger revision. Whether any admitted input can make a body reach exactly 8,388,608 B is not established. README §3 already requires that an infeasible output boundary is declared before any run, not fabricated.
+This changes slot scope and adds slots, so it needs acceptance and a ledger revision. Whether any admitted input can make a body reach exactly 8,388,608 B is not established. One constraint is structural: the loaded V report/body is capped at `REPORT_LIMIT` 4,194,304 B (`report-replay.ts:31,41`), so a recomputed body of 8,388,608 B can never reproduce the loaded one. `V-export-L` can therefore only be a mismatch case, with a loaded body of at most 4,194,304 B and a combined input of at most 8,388,608 B (`:36`); its expected outcome class is fixed by that, not by a run. README §3 already requires that an infeasible output boundary is declared before any run, not fabricated.
 
 ### Q3. Config cap and suppression catalogue
 
@@ -62,7 +62,7 @@ This changes slot scope and adds slots, so it needs acceptance and a ledger revi
 **Proposed, needs acceptance.**
 
 - Add `configBytes` = 65,536 B as a candidate target taken from source. Add slots `config-L`/`config-Lplus1` for each of the three config inputs (C comparison, C-files extraction, V), each a valid config padded only in ways the grammar allows, or declared infeasible if the grammar does not allow it.
-- Add V slots `V-suppression-present` (valid suppression, CLI-bound outcome), `V-suppression-L`/`V-suppression-Lplus1` (4,194,304/4,194,305 B) and `V-suppression-entries-Nplus1`. Suppression becomes part of each V profile/config tuple, so V tuples double where suppression is offered.
+- Add V slots `V-suppression-present` (valid suppression, CLI-bound outcome), `V-suppression-L`/`V-suppression-Lplus1` (4,194,304/4,194,305 B) and `V-suppression-entries-Nplus1`. Suppression is not a separate axis: the comparison config binds it by digest in `suppressionCatalogueSha256` ([catalogue-report.md](../../../spec/catalogue-report.md) lines 255, 268-270 and 279-283; a supplied catalogue must have exactly that SHA-256, and `none` with a supplied catalogue is rejected). A suppression-present case is therefore a config variant with its own config digest (line 314), and Shelf's built-in comparison config uses `none` (`src/lib/wasm.ts:314`). Each extra V tuple is counted as a config variant. `V-suppression-L` must pair a 4,194,304 B suppression catalogue with a config whose digest matches it; otherwise it tests the binding mismatch, not the byte boundary.
 
 Adding a target and changing tuple counts changes scope and the P7/P8 denominators (README §5: 60 × Σ p_s), so this needs acceptance and a schema revision.
 
@@ -107,9 +107,9 @@ A page-level definition would make every second job's engine fetch a P14 failure
 **Resolution — factual (the premise has narrowed).** At `c66979c`, pasted Compare and Verify no longer run the engine on the main thread (§1). The remaining main-thread engine calls are:
 
 - Register: `runOfflineVerify` after signing (`RegisterTab.tsx:341`), via the cached instance (`wasm.ts:422-425,319-333`);
-- sample cards: `generateSampleShelfCards` → `runOfflineVerify` per seed (`storage.ts:456-478`), started from the Keys/Backup "load samples" handler (`ShelfApp.tsx:225-236`).
+- sample cards: `generateSampleShelfCards` → `runOfflineVerify` per seed (`storage.ts:456-478`), started from the Keys/Backup "load samples" handler (`ShelfApp.tsx:225-239`).
 
-The Testing page runs in its own worker outside the lease (`TestingPageTab.tsx:48,80`). Download `Blob` creation stays on the main thread (audit §4, P5).
+The Testing page runs in its own worker outside the lease (`TestingPageTab.tsx:48,80`). Download `Blob` creation stays on the main thread (`FingerprintTab.tsx:57`; audit §4, P5, cited it at `:56` for `b6116d9`).
 
 **Proposed, needs acceptance.** P5's "attributable UI processing" applies to long tasks caused by Shelf code during a scoped flow:
 
@@ -144,12 +144,12 @@ The schema fixes `fixtureId` and both self-check fields to `null`, so binding ne
 
 **Facts.** `boundCatalogue` checks bytes first, then counts entries only if the engine validator accepts the catalogue. An invalid catalogue goes to the engine unchanged and gets the engine's rejection (`catalogue-compare.ts:74-82`, comment at `:76-77`). It is used for both C inputs (`:87`) and the C-files candidate (`:110`). V applies the same rule to reference, candidate and suppression (`report-replay.ts:57-62`). This repository's catalogue schema sets `artifacts` `minItems: 1` and no `maxItems` (`schemas/catalogue.schema.json`), so a 1,001-entry catalogue can be schema-valid and reach the product refusal "Catalogue exceeds 1000 entries." (`catalogue-compare.ts:80`) before `compare` (`:88`).
 
-**Resolution — factual.** As the recipe implies, `entries-Nplus1` needs a schema-valid catalogue. An invalid one tests the engine's rejection instead. Precedence in source: document bytes → engine validity → entry count → compare.
+**Resolution — factual.** As the recipe implies, `entries-Nplus1` needs a schema-valid catalogue. An invalid one tests the engine's rejection instead. Precedence in source holds **per input**, not across inputs: for each catalogue, document bytes → engine validity → entry count; compare runs only after every input passes. In C, `boundCatalogue(reference)` runs before `boundCatalogue(candidate)` (`catalogue-compare.ts:87`), and an invalid catalogue does not throw there, so an invalid reference paired with a valid 1,001-entry candidate gets the product entry refusal, not the engine rejection. In V, the loaded report/body is validated first (`report-replay.ts:56`, which can throw), and the catalogue entry checks follow (`:59-62`).
 
 **Proposed, needs acceptance.**
 
 - Accept that precedence for the ledger.
-- Add a separate `entries-Nplus1-invalid` slot, so the engine-rejection branch is pinned to its CLI reason rather than mistaken for an entry refusal.
+- Add a separate `entries-Nplus1-invalid` slot, so the engine-rejection branch is pinned to its CLI reason rather than mistaken for an entry refusal. Because the order is per input, that slot needs every other input valid with at most 1,000 entries (and, in V, a valid loaded report/body); otherwise another input's refusal fires first.
 - Test each side independently, as the recipe already says, and V's suppression side if Q3 is accepted.
 
 Whether a 1,001-entry valid catalogue fits within 4,194,304 B for each profile is a fixture-feasibility item for the preparation review, not established here.
