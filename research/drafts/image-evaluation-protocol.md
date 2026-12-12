@@ -1,12 +1,12 @@
 # IMGF.6 evaluation protocol: real-image false-match and transformation measurement
 
-Protocol version: `imgf6-eval-draft-1`. Status: **draft 1; not frozen; not run; no real images acquired** (2026-12-10). Roadmap gate IMGF.6 ([roadmap](../../ROADMAP.md), later-profile table; [work queue](../work-queue.md)). Profiles under test: [extraction-profile-image.md](extraction-profile-image.md) (`draft-2`) and [extraction-profile-image-draft3.md](extraction-profile-image-draft3.md) (`draft-3`, explicit ISCC normalization), together with the IMGF.5 exact PDQ arithmetic findings ([assessment](../reviews/imgf5-assessment-20261206.md), [recheck](../reviews/imgf5-recheck-20261206.md)). Prior synthetic contract check: [image-experiment-protocol.md](image-experiment-protocol.md) (`e-img-f-2`). Evidence: [lane 08](../lanes/08-evidence-review.md), [lane 10](../lanes/10-evidence-review.md) and its [report audit](../lanes/10-report-audit.md). Follows the pre-registration structure of [evaluation-protocol.md](evaluation-protocol.md) (`m3-eval-draft-10`).
+Protocol version: `imgf6-eval-draft-2`. Status: **draft 2; owner decisions D1–D7 recorded (2026-12-12, [§14](#14-owner-decisions)); not frozen; not run; no real images acquired.** Draft 1 (`imgf6-eval-draft-1`, 2026-12-10) was merged as `bd1bfbe` (PR #41). Roadmap gate IMGF.6 ([roadmap](../../ROADMAP.md), later-profile table; [work queue](../work-queue.md)). Profiles under test: [extraction-profile-image.md](extraction-profile-image.md) (`draft-2`) and [extraction-profile-image-draft3.md](extraction-profile-image-draft3.md) (`draft-3`, explicit ISCC normalization), together with the IMGF.5 exact PDQ arithmetic findings ([assessment](../reviews/imgf5-assessment-20261206.md), [recheck](../reviews/imgf5-recheck-20261206.md)). Prior synthetic contract check: [image-experiment-protocol.md](image-experiment-protocol.md) (`e-img-f-2`). Evidence: [lane 08](../lanes/08-evidence-review.md), [lane 10](../lanes/10-evidence-review.md) and its [report audit](../lanes/10-report-audit.md). Follows the pre-registration structure of [evaluation-protocol.md](evaluation-protocol.md) (`m3-eval-draft-10`).
 
 The freeze has two stages (§2):
 - **Selection-rules digest** (SHA-256): `0000000000000000000000000000000000000000000000000000000000000000` (all zeros: **not frozen**). Computed as the SHA-256 of the bytes of this file from the first byte of the line whose entire content before LF is `## 3. Real-image corpus and licence criteria` up to, not including, the first byte of the line whose entire content before LF is `## 5. Tuning and threshold selection`. Filled in at Step 0, before any corpus acquisition.
 - **Protocol digest** (SHA-256, self-excluding): `0000000000000000000000000000000000000000000000000000000000000000` (all zeros: **not frozen**). Computed as the SHA-256 of this file's bytes with the 64 hex digits on this line replaced by 64 zeros (with the selection-rules digest above included as filled in). Filled in at Step 6, before the first tuning run.
 
-This is a research protocol draft. It changes nothing in `spec/`, `schemas/`, `profiles/` or `test-vectors/`, changes no gate status in `ROADMAP.md`, and closes no gate. **No real images have been downloaded, acquired, hashed, or inspected.** Corpus acquisition remains strictly owner-gated under `ROADMAP.md` and requires explicit owner approval of the open decisions in [§14](#14-owner-decisions).
+This is a research protocol draft. It changes nothing in `spec/`, `schemas/`, `profiles/` or `test-vectors/`, changes no gate status in `ROADMAP.md`, and closes no gate. **No real images have been downloaded, acquired, hashed, or inspected.** Corpus acquisition remains strictly owner-gated under `ROADMAP.md`. The owner decided D1–D7 in [§14](#14-owner-decisions) on 2026-12-12; acquisition still needs the owner's second sign-off, on the reviewed list of image records (Step 1), before any image is downloaded.
 
 ---
 
@@ -38,9 +38,9 @@ Both still-image fingerprint extractors from `traceweave-image-fingerprint` are 
 
 1. **PDQ (256-bit DCT perceptual hash)** ([extraction-profile-image.md](extraction-profile-image.md) §4):
    - 256-bit hash (16 × 16-bit words, vendor hex order), 0–100 quality score, quality abstention `low-quality` at `quality <= 49`, 8 dihedral query variants (`orig`, `rot90`, `rot180`, `rot270`, `flipx`, `flipy`, `flipp`, `flipm`), catalogue stores `orig` only, query distance = minimum Hamming distance over the 8 query variants.
-   - **IMGF.5 arithmetic baseline:** [IMGF.5](../reviews/imgf5-assessment-20261206.md) and its [independent recheck](../reviews/imgf5-recheck-20261206.md) established exact agreement (240/240 IMGF.2 vector hashes, 30/30 quality; 11,200/11,200 frozen synthetic hashes, 1,400/1,400 quality) on macOS arm64 across three independent implementations on identical decoded RGB: ThreatExchange C++ at `9f627fb1…` built with `-std=c++11 -O2 -fno-fast-math -ffp-contract=off`, Rust `tw-pdq`, and Go `pdq` (`3f8db38`). Those three differ by 2 bits on 4/10,482 compared hashes from the vendored ThreatExchange Python reference. **Decision D3 (§14.3)** pins which arithmetic is authoritative for IMGF.6 before freeze (recommended: contraction-off C++ / Rust `tw-pdq` / Go `pdq`, cross-checked byte-for-byte between Rust and Go).
+   - **IMGF.5 arithmetic baseline:** [IMGF.5](../reviews/imgf5-assessment-20261206.md) and its [independent recheck](../reviews/imgf5-recheck-20261206.md) established exact agreement (240/240 IMGF.2 vector hashes, 30/30 quality; 11,200/11,200 frozen synthetic hashes, 1,400/1,400 quality) on macOS arm64 across three independent implementations on identical decoded RGB: ThreatExchange C++ at `9f627fb1…` built with `-std=c++11 -O2 -fno-fast-math -ffp-contract=off`, Rust `tw-pdq`, and Go `pdq` (`3f8db38`). Those three differ by 2 bits on 4/10,482 compared hashes from the vendored ThreatExchange Python reference. **Decision D3 (§14.3)**, decided 2026-12-12 as option (a), pins the authoritative arithmetic for IMGF.6: contraction-off C++ / Rust `tw-pdq` / Go `pdq`, cross-checked byte-for-byte between Rust and Go.
 2. **ISCC Content-Code Image v0 (64-bit DCT hash)** ([extraction-profile-image.md](extraction-profile-image.md) §5; [extraction-profile-image-draft3.md](extraction-profile-image-draft3.md)):
-   - Proposed default (subject to **Decision D3 (§14.3)**): border trim (tolerant trim, tolerance 16, max 16 passes), exact integer greyscale `L = floor((19595*R + 38470*G + 7471*B + 32768) / 65536)`, exact IEEE-754 binary64 / fixed-point `2^22` bicubic resize to 32×32 (`traceweave-iscc-normalization-draft-1`, `draft-3` extraction config SHA-256 `38b2dc7c534cc93e321160a9bba1f885e0106f8212760559d0c744f4ddb8654d`), `iscc-core` 1.5.0 `soft_hash_image_v0` (64 bits, DC included), no quality abstention, 8 dihedral query variants on the 32×32 array, minimum Hamming distance over the 8 variants. If the owner selects D3(b) (`draft-2` Pillow-13.0.0-defined normalization), this clause, §7 item 3, and the extraction config digest are updated before the Step 6 protocol freeze.
+   - Pinned by **Decision D3 (§14.3)**, option (a), decided 2026-12-12: border trim (tolerant trim, tolerance 16, max 16 passes), exact integer greyscale `L = floor((19595*R + 38470*G + 7471*B + 32768) / 65536)`, exact IEEE-754 binary64 / fixed-point `2^22` bicubic resize to 32×32 (`traceweave-iscc-normalization-draft-1`, `draft-3` extraction config SHA-256 `38b2dc7c534cc93e321160a9bba1f885e0106f8212760559d0c744f4ddb8654d`), `iscc-core` 1.5.0 `soft_hash_image_v0` (64 bits, DC included), no quality abstention, 8 dihedral query variants on the 32×32 array, minimum Hamming distance over the 8 variants. The `draft-2` Pillow-13.0.0-defined normalization (D3 (b)) was not chosen.
    - **No combined verdict:** PDQ and ISCC are reported side by side. Distances are never added, multiplied, or combined into a joint score ([lane 08](../lanes/08-evidence-review.md), [extraction-profile-image.md](extraction-profile-image.md) §6).
 
 ### 0.4 External context (not our measurement) and what IMGF.6 does not claim
@@ -79,7 +79,7 @@ Each step is a commit (spec repository `[S]` or implementation repository `[I]`)
 | --- | --- | --- | --- |
 | 0 | Non-author review of this protocol draft; owner records decisions D1–D7 (§14); **selection-rules digest** (§3–§4) filled in and committed. | S | Owner (D1–D7) |
 | 1 | Candidate corpus manifest constructed from public metadata snapshots (no image bytes downloaded yet); licence & grouping verifier (`verify_image_manifest.py`) reviewed and passing; owner approves manifest & acquisition. | I / S | Step 0, Owner |
-| 2 | **Acquisition (online, once):** download pinned image bytes into `TRACEWEAVE_EVAL_DIR/corpus/` (outside all git trees); verify per-file `sha256`, `byteLength`, and fail-closed licence metadata; run decode-only eligibility check (no perceptual hashes computed on held-out images). | I | Step 1; M3 / TS.4 boundary (D7) |
+| 2 | **Acquisition (online, once):** download pinned image bytes into `TRACEWEAVE_EVAL_DIR/corpus/` (outside all git trees); verify per-file `sha256`, `byteLength`, and fail-closed licence metadata; run decode-only eligibility check (no perceptual hashes computed on held-out images). | I | Step 1; owner sign-off of the Step 1 list (§14.2); scheduling per D7 (§14.7) |
 | 3 | **Grouping & split:** apply global (within-group and cross-group) exact-byte and exact-pixel deduplication before the per-group cap (§4.1); compute deterministic `splits.tsv` and commit its SHA-256 digest (`eval/imgf6/splits.tsv`). | I | Step 2 |
 | 4 | **Timing & memory pilot (tuning split only):** run extraction, transformation generation, and search on the tuning split to verify runtime, peak RSS, and disk margins (§9). No held-out image is hashed or transformed. | I | Step 3 |
 | 5 | **Harness rulings (if any):** resolve any implementation ambiguities found before tuning in a new draft that leaves the selection-rules digest unchanged; non-author review. | S | Step 4 |
@@ -96,7 +96,7 @@ Each step is a commit (spec repository `[S]` or implementation repository `[I]`)
 
 ## 3. Real-image corpus and licence criteria
 
-> **Acquisition hold:** No real images are downloaded, cached, or inspected during protocol drafting. Every source, licence rule, and scale target below is a proposal subject to owner decision **D2 (§14.2)** and explicit manifest approval at Step 1.
+> **Acquisition hold:** No real images are downloaded, cached, or inspected during protocol drafting. The owner decided the source (**D2 (§14.2)**: Option S1) and the scale (**D1 (§14.1)**: option A) on 2026-12-12. Explicit owner approval of the Step 1 list of image records is still required before any image bytes are fetched.
 
 ### 3.1 Licence allowlist (fail closed)
 
@@ -105,8 +105,8 @@ Every image in the corpus MUST carry a machine-verifiable, permissive licence th
 | SPDX / standard identifier | Allowed | Rationale |
 | --- | --- | --- |
 | `CC0-1.0` | **Yes** | Public domain dedication; zero attribution or derivative ambiguity. |
-| `PDM-1.0` (Public Domain Mark 1.0) / verified US-PD / pre-1929 PD | **Yes** (subject to D2) | Public domain works with machine-readable archive tag. |
-| `CC-BY-4.0` / `CC-BY-3.0` / `CC-BY-2.0` | **Conditional (D2)** | Permissive with attribution; corpus images are never redistributed by Traceweave, and manifest retains creator/licence metadata. |
+| `PDM-1.0` (Public Domain Mark 1.0) / verified US-PD / pre-1929 PD | **Yes** (D2: Option S1) | Public domain works with machine-readable archive tag. |
+| `CC-BY-4.0` / `CC-BY-3.0` / `CC-BY-2.0` | **No under Option S1 (D2)** | Permissive with attribution, but outside Option S1. Only the D2 fallback to Option S2 would admit `CC-BY-4.0`, and that fallback is a new selection-rules version with a new digest (§14.2). |
 | `CC-BY-SA-*`, `CC-BY-NC-*`, `CC-BY-ND-*`, `All Rights Reserved`, custom/ambiguous licences, missing licence metadata | **No (rejected)** | Excluded to avoid share-alike, non-commercial, or no-derivatives constraints. |
 
 **Fail-closed rule:** At acquisition (Step 2), the harness re-verifies each entry's licence identifier from the pinned source metadata snapshot. Any missing, altered, or non-allowlisted licence identifier aborts acquisition (exit 2); no image is silently admitted or skipped without a recorded walk verdict.
@@ -119,7 +119,7 @@ The corpus MUST draw from structured archives that expose stable, content-addres
 2. **Option S2 (Wikimedia Commons CC0 + CC-BY-4.0 photographic pool):** Single-schema API snapshot of Wikimedia Commons JPEG/PNG files with structured `CC0-1.0` or `CC-BY-4.0` licence templates, non-empty uploader/author field, and category tags, ordered deterministically by `SHA-256("traceweave-imgf6-select-v1\n" || source_id)`.
 3. **Option S3 (Open Images / YFCC100M CC0+CC-BY subset, metadata-pinned):** Fixed public metadata CSV snapshot filtered strictly to `CC0-1.0` / `CC-BY-2.0` rows with non-empty `AuthorProfileURL` / `UserNSID` for photographer grouping and original URL/hash pinning.
 
-Candidate selection and exact pool query are decided in **D2 (§14.2)** and frozen in the Step 1 manifest before any image bytes are fetched.
+**D2 (§14.2)** chose Option S1 on 2026-12-12, falling back to Option S2 only if S1 lacks variety. The exact pool query is frozen in the Step 1 manifest before any image bytes are fetched.
 
 ### 3.3 Per-entry manifest fields and eligibility rules
 
@@ -135,7 +135,7 @@ Each manifest entry MUST record:
 An acquired image is **eligible** if and only if:
 1. File size $\le 67{,}108{,}864$ bytes (64 MiB);
 2. `PIL.Image.open` + `load()` succeeds cleanly;
-3. Signature-detected format is `JPEG` or `PNG` (unless WebP is admitted by D4);
+3. Signature-detected format is `JPEG` or `PNG` (WebP is not admitted: D4 (a));
 4. PNG IHDR bit depth is 8 for colour types 0, 2, 4, 6 or 1/2/4/8 for colour type 3;
 5. Single-frame only (animated PNGs/MPOs excluded as `multi-frame`);
 6. Pixel count $W \times H \le 50{,}000{,}000$;
@@ -171,7 +171,7 @@ Let $G$ be the total number of surviving groups after §4.1. Sort all $G$ groups
 | **Held-out catalogue** | `[c2, c3)` (~35% of groups; target $M$ images) | Enrolled originals for IMGF.6 measurement and §6 positives |
 | **Held-out negatives** | `[c3, G)` (~35% of groups; target $N$ images) | Unrelated negative queries for the IMGF.6 verdict (§12) |
 
-Exact target counts $(M, N)$ are tied to the owner-chosen false-alarm budget in **D1 (§14.1)** (default proposal: **$M = 2{,}000$** held-out enrolled catalogue images and **$N = 2{,}000$** held-out unrelated negative queries, with tuning split scaled proportionally at $M_{\text{tune}} \approx 850$, $N_{\text{tune}} \approx 850$). `eval/imgf6/splits.tsv` records `(image_id, group_id, partition, stratum)` and its SHA-256 digest is committed at Step 3.
+Exact target counts $(M, N)$ are tied to the owner-chosen false-alarm budget in **D1 (§14.1)** (option A, decided 2026-12-12: **$M = 2{,}000$** held-out enrolled catalogue images and **$N = 2{,}000$** held-out unrelated negative queries, with tuning split scaled proportionally at $M_{\text{tune}} \approx 850$, $N_{\text{tune}} \approx 850$). `eval/imgf6/splits.tsv` records `(image_id, group_id, partition, stratum)` and its SHA-256 digest is committed at Step 3.
 
 ### 4.3 Stratified negative queries
 
@@ -222,7 +222,7 @@ Applied to a deterministic stratified subset of **$P = \min(500, M_{\text{eligib
 | --- | --- | --- | --- |
 | **Lossless / format** | `png-rt` | Lossless PNG re-encode (`compress_level=1`, `optimize=False`) | PNG |
 | **Lossless / format** | `format-convert` | Cross-format conversion: JPEG originals → PNG (`compress_level=6, optimize=False`); PNG originals → baseline JPEG (`quality=95, subsampling=2, optimize=False, progressive=False`). Reported as one rung (denominator $P$) and broken out by source format as `jpeg-to-png` ($P_{\text{jpeg}}$) and `png-to-jpeg95` ($P_{\text{png}}$), where $P_{\text{jpeg}} + P_{\text{png}} = P$. | PNG / JPEG |
-| **Format (WebP)** | `webp-q80-to-png` | Encode to lossy WebP (`quality=80`, `method=4`, pinned libwebp), then decode and re-encode as PNG (`compress_level=6, optimize=False`) to isolate WebP compression distortion under `draft-3` JPEG/PNG decode. *(Native WebP input tested per D4.)* | PNG (or WebP under D4b) |
+| **Format (WebP)** | `webp-q80-to-png` | Encode to lossy WebP (`quality=80`, `method=4`, pinned libwebp), then decode and re-encode as PNG (`compress_level=6, optimize=False`) to isolate WebP compression distortion under `draft-3` JPEG/PNG decode. *(Native WebP input is tested only as the §6.2 decode-rejection control, D4 (a).)* | PNG |
 | **JPEG quality ladder** | `jpeg90`, `jpeg75`, `jpeg50`, `jpeg30` (4 rungs) | Baseline JPEG: `quality=q`, `subsampling=2` (4:2:0), `optimize=False`, `progressive=False` | JPEG |
 | **Resize / downscale** | `downscale50`, `downscale25` (2 rungs) | Direct downscale to `(max(32, W//2), max(32, H//2))` and `(max(32, W//4), max(32, H//4))` with `LANCZOS`, `reducing_gap=None` | PNG |
 | **Resize round-trip** | `resize50`, `resize25` (2 rungs) | Downscale to `(max(32, W//2), max(32, H//2))` / `(max(32, W//4), max(32, H//4))` with `LANCZOS`, then upscale back to `(W, H)` with `BICUBIC`, both `reducing_gap=None` (matching `e-img-f-2`) | PNG |
@@ -253,7 +253,7 @@ Before and during the held-out run (Step 8), the harness enforces:
 
 1. **Fresh reference-vector check (IMGF.2):** re-runs `check_vectors.py` against the 30 pinned `pdq/data` vectors and `iscc-core` 1.5.0 conformance vectors before hashing any corpus image; requires clean tree afterward.
 2. **PDQ two-implementation exact parity (IMGF.5):** every held-out catalogue entry and every held-out negative query (and a deterministic 1-in-20 sample of positive queries, plus 100% of any positive query that hits or abstains) is hashed on identical decoded RGB frames by **both** stamped Rust `tw-pdq` and stamped Go `pdq` binaries built from the pinned implementation commit. Any single-bit hash or quality divergence is a fatal error (exit 2, no verdict).
-3. **ISCC exact normalization check:** under D3(a) (proposed default), uses the `draft-3` explicit integer/binary64 normalization (`traceweave-iscc-normalization-draft-1`, checked against the 15+1 `draft-3` fixtures before the run starts). If the owner selects D3(b) (`draft-2`), this clause is updated before Step 6 freeze to pin Pillow 13.0.0 normalization.
+3. **ISCC exact normalization check:** under D3 (a) (decided 2026-12-12), uses the `draft-3` explicit integer/binary64 normalization (`traceweave-iscc-normalization-draft-1`, checked against the 15+1 `draft-3` fixtures before the run starts).
 4. **Offline execution proof:** Steps 7–8 run under OS network denial (`sandbox-exec` deny-network on macOS, or `scripts/offline` on Linux), with the loopback bind/connect probe (`127.0.0.1:0` and `127.0.0.1:1`) confirmed refused with `EPERM`/`EACCES` before any image is read.
 5. **Determinism check:** two independent processes on a 100-image held-out smoke check (or full rerun at Step 10) must produce byte-identical `counts.json`, `searches.jsonl`, decompressed `positives.jsonl.gz`, and private `catalogue.json` outputs (§10).
 
@@ -267,7 +267,7 @@ Matching [evaluation-protocol.md](evaluation-protocol.md) §8, ancestry checks a
    - **In `[S]` (`traceweave-spec`):** `git merge-base --is-ancestor "$PROTO_FREEZE" "$SPEC_COMMIT"` exits 0 (where `$PROTO_FREEZE` is the Step 6 protocol freeze commit and `$SPEC_COMMIT` is the spec commit recorded in `freeze.json`), and `research/drafts/image-evaluation-protocol.md` at `$SPEC_COMMIT` hashes to the exact self-excluding protocol digest recorded in `freeze.json`.
    - **In `[I]` (`traceweave`):** `git merge-base --is-ancestor "$SPLIT" "$FIRST"` and `git merge-base --is-ancestor "$FREEZE" "$FIRST"` both exit 0 (where `$SPLIT` is the Step 3 split commit, `$FREEZE` is the Step 7 freeze commit, and `$FIRST` is the Step 9 first held-out result commit), AND `git diff --quiet "$FREEZE" "$FIRST" -- eval/imgf6/freeze.json eval/imgf6/splits.tsv eval/imgf6/manifest.json eval/imgf6/acquisition.json` exits 0 so frozen artifacts cannot be altered between freeze and the first held-out result commit.
 2. **Clean tree:** the harness refuses to run tuning or held-out evaluation if `git status --porcelain --untracked-files=all` is non-empty.
-3. **Identity record (`eval/imgf6/results/heldout/identity.json`):** records spec commit, implementation commit, protocol version (`imgf6-eval-draft-1`), selection-rules digest, self-excluding protocol digest, extraction and matching config digests, corpus root path (redacted to placeholder in committed public summaries), manifest SHA-256, `splits.tsv` SHA-256, `freeze.json` SHA-256, Rust/Go/Python/Pillow/libjpeg-turbo/iscc-core versions, network probe result, and `crossHost: not-tested` (unless a second platform is run).
+3. **Identity record (`eval/imgf6/results/heldout/identity.json`):** records spec commit, implementation commit, protocol version (the version in force at the Step 6 freeze), selection-rules digest, self-excluding protocol digest, extraction and matching config digests, corpus root path (redacted to placeholder in committed public summaries), manifest SHA-256, `splits.tsv` SHA-256, `freeze.json` SHA-256, Rust/Go/Python/Pillow/libjpeg-turbo/iscc-core versions, network probe result, and `crossHost: not-tested` (unless a second platform is run).
 
 ---
 
@@ -332,11 +332,11 @@ Inputs: `searches.jsonl`, `counts.json`, `eligibility.json`, and `identity.json`
    - failed repo-scoped ancestry, immutability, freeze-digest, or code-identity check (§8);
    - Step 2 decode exclusion rate $> 5\%$ (`excluded * 20 > acquired_candidates`, where `excluded` covers decode rejections and Step 2 `decode-timeout` only, excluding §4.1 deduplication removals);
    - any Step 8 per-image timeout (§9);
-   - PDQ `low-quality` abstention rate $> 5\%$ on held-out negatives (`L_neg_pdq * 20 > N_total_neg`) OR $> 5\%$ on the held-out catalogue (`L_cat_pdq * 20 > M_total_cat`, symmetric cap preventing silent catalogue shrinkage; subject to D5);
+   - PDQ `low-quality` abstention rate $> 5\%$ on held-out negatives (`L_neg_pdq * 20 > N_total_neg`) OR $> 5\%$ on the held-out catalogue (`L_cat_pdq * 20 > M_total_cat`, symmetric cap preventing silent catalogue shrinkage; D5 (a));
    - any Rust/Go PDQ parity divergence ($> 0$) or reference-vector failure;
    - aborted run status.
 3. **Exact integer decision rule (computed separately for `pdq` and `iscc`):**
-   - **`met`** (exit 0) iff $A_{\text{ext}} \times q \le N_{\text{ext}} \times p$ (where $N_{\text{ext}}$ is all eligible non-abstaining held-out negative queries, and abstentions are bounded by the 5% caps above — or, if D5 selects strict inclusion, $N_{\text{ext}}$ is all eligible held-out negative queries and abstentions count as alarms);
+   - **`met`** (exit 0) iff $A_{\text{ext}} \times q \le N_{\text{ext}} \times p$ (where $N_{\text{ext}}$ is all eligible non-abstaining held-out negative queries, and abstentions are bounded by the 5% caps above: D5 (a), decided 2026-12-12; strict inclusion, D5 (b), was not chosen);
    - **`negative-result`** (exit 3) iff $A_{\text{ext}} \times q > N_{\text{ext}} \times p$.
    - Every rendering of the verdict MUST report $M_{\text{enrolled,ext}}$ beside $M_{\text{total,cat}}$ for each extractor.
 4. **Invocation and exit-code precedence:**
@@ -373,7 +373,43 @@ A second person, on their own machine:
 
 ## 14. Owner decisions
 
-Nothing in this protocol is frozen and **no real images may be downloaded** until the owner decides D1–D7 below.
+The owner decided D1–D7 on 2026-12-12 (below). Nothing in this protocol is frozen yet, and **no real images may be downloaded** until the owner also signs off the Step 1 list of image records (§2, §14.2).
+
+### Decisions recorded, 2026-12-12
+
+On 2026-12-12 the owner accepted every recommendation of the IMGF.6 decision packet for D1–D7, as relayed by the coordinator. The packet put the questions in plain words, each with its recommendation; the options and the author's recommendations of draft 1 are kept below each decision as history.
+
+| Decision | Chosen | Where it applies |
+| --- | --- | --- |
+| D1 | Option **A**: budget $p / q$ = `1/100` per query; $M = 2{,}000$ held-out catalogue images and $N = 2{,}000$ held-out negative queries (`met` iff $A \le 20$ at $N = 2{,}000$) | §4.2, §5.2, §12 |
+| D2 | Option **S1** (CC0 and public-domain only: Wikimedia Commons CC0, Smithsonian Open Access, Met Open Access), falling back to **S2** only if S1 lacks variety. Storage root `TRACEWEAVE_EVAL_DIR` = `~/traceweave-eval-imgf6`, outside every repository, never synced. The second sign-off, on the list of image records before any download, stands | §3.1, §3.2, §3.3 |
+| D3 | PDQ **(a)**: contraction-off C++ / Rust `tw-pdq` / Go `pdq`. ISCC **(a)**: `draft-3` explicit integer/binary64 normalization (`traceweave-iscc-normalization-draft-1`) | §0.3, §7 |
+| D4 | The §6.1 ladder bounds confirmed (JPEG down to `q=30`, downscale to 25%, crop to 50% area, brightness ±15%, contrast ±20%, rotations 5° and 15°, corner and banner overlays). WebP **(a)**: no new profile; native WebP tested only as a §6.2 rejection control, plus `webp-q80-to-png` | §3.3, §6.1, §6.2 |
+| D5 | Separate verdicts for PDQ and ISCC, no combined score. PDQ `low-quality` **(a)**: left out of $N_{\text{pdq}}$ and $M_{\text{enrolled,pdq}}$, error (exit 2) above either 5% cap, counts reported beside the verdict | §0.2, §12 |
+| D6 | **Single host** (this macOS arm64 machine), `crossHost: not-tested` recorded, Linux as a later follow-up. The independent reproducer (§13) and the alarm-audit labeller (§12a) are **not yet named**; the owner names both before the freeze | §8, §12a, §13 |
+| D7 | Confirmed: IMGF.6 never runs while another heavy job runs | §2, §9 |
+
+**Scheduling, as stated in the packet the owner accepted.** Step 1 (the list of image records) puts no load on the machine, and the download (about 2–8 GB, after the owner's second sign-off) is network and disk only; both may happen at any time. The packet does not say whether Step 2's decode-only eligibility check is a heavy job; until the owner or coordinator says otherwise, it waits for the queue like the timing pilot. The timing pilot, tuning and held-out run are heavy jobs: they wait their turn in the heavy-job queue of the [owner decisions of 2026-12-11](../../ROADMAP.md#owner-decisions-2026-12-11), after the jobs listed there (the running STRUCT.1/KEYED.1 tuning, then TS.4, RES.2, the scanner comparison and the rename-channel sweep), unless the owner moves them up.
+
+### Step 0 status: selection-rules digest not filled in
+
+Step 0 (§2) needs the owner's decisions D1–D7 (now recorded) and the selection-rules digest over §3–§4. The protocol does not need the reproducer or labeller to be named for that digest: §14.6 places the names in `freeze.json`, before Step 7. The digest is still left at all zeros in this draft, because the digested text (§3–§4) still leaves choices open that the Step 1 list would otherwise settle by hand:
+
+1. **Museum grouping under S1.** §4.1's note says Step 1 must "restrict S1 to records with individual artist/photographer IDs **or** use accession/batch sub-grouping". This is an open choice inside the digested rules. Proposed: restrict to records with an individual creator or photographer ID, and reject the rest as `missing-group-key`; this keeps the §4.1 group key as written and needs no new key form.
+2. **The S2 fallback.** §3.1 now admits `CC0-1.0` and `PDM-1.0` only. Falling back to S2 adds `CC-BY-4.0` and a different source list, so it is a change to §3 and needs a new selection-rules version and digest, as the TS/PY protocol's versions 2 and 3 did. "Lacks variety" has no mechanical test in this protocol. Proposed reading: the owner judges it at the Step 1 sign-off, from the per-stratum and per-source counts in the list; if the owner chooses S2 then, §3 is rewritten and re-digested before acquisition.
+3. **Exact sources and stratum mapping for S1.** §3.2 names the S1 archives with "e.g." and §3.3 gives a closed stratum set without saying how each archive's metadata maps onto it. Proposed: name exactly the three archives the owner accepted (Wikimedia Commons CC0, Smithsonian Open Access, Met Open Access) and leave the per-source query and stratum mapping to the Step 1 manifest, which §3.2 already freezes, reviewed with it.
+4. **Non-author review.** Step 0 also lists a non-author review of the protocol. The draft-1 review findings were addressed before PR #41 merged; this draft's changes to §3 (the decided allowlist, WebP rule and acquisition note) still need one.
+
+Once items 1–3 are ruled on and item 4 is done, the digest is computed exactly as the header says and committed; that commit completes Step 0.
+
+### Step 1: the list of image records (not started)
+
+The list of image records is Step 1's candidate manifest: per candidate, the §3.3 fields (source, pinned source ID, licence and its metadata hash, creator key, stratum, byte length, raw-file SHA-256 and format), built from public metadata only, with no image bytes. Step 1 has Step 0 as its prerequisite, and a licence and grouping verifier (`verify_image_manifest.py`) that is reviewed and passing; neither exists yet (no IMGF.6 tool is in the implementation repository). So the list has not been generated and **no metadata query has been made**. When Step 0 is done, Step 1 is:
+
+1. Write the per-source metadata queries for the three S1 archives, restricted to CC0 / public-domain records with an individual creator ID (item 1 above), fetching metadata records only, never image files, and pin each snapshot (query, date, response SHA-256) in a private acquisition manifest outside every repository.
+2. Size the candidate pool so that, after the 5% decode-exclusion allowance, the §4.1 deduplication and the per-group cap of 5, the §4.2 split reaches at least $M = 2{,}000$ and $N = 2{,}000$; record the pool size and its reasoning in the manifest.
+3. Run the verifier on the manifest (licence allowlist, group keys, stratum mapping, no image bytes), have it reviewed, and give the owner the list with counts per source, stratum and licence.
+4. The owner's second sign-off on that list approves the download into `~/traceweave-eval-imgf6` (Step 2). Nothing is downloaded before it.
 
 ### 14.1 D1: False-alarm budget ($p / q$), catalogue size ($M$), and held-out negative count ($N$)
 
@@ -388,7 +424,7 @@ Operating characteristics under exact binomial calculations (assuming independen
 - **Option A (`1/100` at $M = 2{,}000, N = 2{,}000$)** cleanly separates half from double the budget (0.998 vs 0.0003), aligns directly with the 1.00% natural-image order of magnitude cited in X1, and keeps corpus download size modest (~2–8 GB).
 - **Option C (`1/1000` at $M = 5{,}000, N = 5{,}000$)** tests a stricter production-registry target but requires ~2.5× more images (~14,000+ total across tuning + held-out, ~7–20 GB disk).
 
-**Status:** Open (owner decision required).
+**Status:** Decided 2026-12-12: option A (`1/100`, $M = 2{,}000$, $N = 2{,}000$).
 
 ### 14.2 D2: Corpus source, licence allowlist, and acquisition approval
 
@@ -396,14 +432,14 @@ Operating characteristics under exact binomial calculations (assuming independen
 - **Storage root:** `TRACEWEAVE_EVAL_DIR` = `~/traceweave-eval-imgf6` (absolute path outside all git working trees, never synced to public storage).
 - **Acquisition approval:** Explicit owner sign-off is required both here (source/allowlist) and again at Step 1 once the metadata-only manifest is generated and reviewed, before any image bytes are downloaded.
 
-**Status:** Open (owner decision required; **zero real images acquired**).
+**Status:** Decided 2026-12-12: Option S1, falling back to S2 only if S1 lacks variety (see Step 0 status, item 2); storage root as above. Second sign-off on the Step 1 list still required; **zero real images acquired**.
 
 ### 14.3 D3: Normative arithmetic pin (IMGF.5 follow-up)
 
 - **PDQ:** (a) **Recommended:** contraction-off ThreatExchange C++ / Rust `tw-pdq` / Go `pdq` (`-ffp-contract=off`), which three independent implementations agree on 100% in IMGF.5; or (b) vendored ThreatExchange Python reference (which differs by 2 bits on 4/10,482 compared hashes).
 - **ISCC normalization:** (a) **Recommended:** `draft-3` explicit integer/binary64 arithmetic (`traceweave-iscc-normalization-draft-1`, config SHA-256 `38b2dc7c…654d`); or (b) `draft-2` Pillow-13.0.0-defined normalization.
 
-**Status:** Open (owner decision required).
+**Status:** Decided 2026-12-12: PDQ (a) and ISCC (a).
 
 ### 14.4 D4: Transformation ladder bounds and WebP handling
 
@@ -412,7 +448,7 @@ Operating characteristics under exact binomial calculations (assuming independen
   - **(a) Recommended:** keep `draft-3` decode scope unchanged; test native WebP as a §6.2 decode-rejection control (`unsupported-format`), and test WebP compression distortion via `webp-q80-to-png` in §6.1; or
   - **(b)** author a `draft-4` image profile pinning `libwebp` version/settings to admit native WebP inputs before freezing IMGF.6.
 
-**Status:** Open (owner decision required).
+**Status:** Decided 2026-12-12: ladder bounds confirmed; WebP (a).
 
 ### 14.5 D5: Per-extractor gate verdict and PDQ `low-quality` abstention handling
 
@@ -421,20 +457,20 @@ Operating characteristics under exact binomial calculations (assuming independen
   - **(a) Recommended:** exclude `low-quality` from $N_{\text{pdq}}$ and $M_{\text{enrolled,pdq}}$ only up to symmetric hard 5% caps (`L_neg_pdq * 20 <= N_total_neg` AND `L_cat_pdq * 20 <= M_total_cat`; exceeding either is exit 2 error) and report $L_{\text{neg,pdq}}$, $L_{\text{cat,pdq}}$, and $M_{\text{enrolled,pdq}}$ prominently beside the verdict; or
   - **(b)** count every `low-quality` abstention on an eligible held-out negative as an alarm (strict M3 §1 rule), while keeping the symmetric 5% catalogue abstention cap.
 
-**Status:** Open (owner decision required).
+**Status:** Decided 2026-12-12: separate per-extractor verdicts; `low-quality` (a).
 
 ### 14.6 D6: Cross-host scope, reproducer, and alarm-audit labellers
 
 - **Host scope:** **Recommended:** single-host (macOS arm64) for IMGF.6, with `crossHost: not-tested` recorded explicitly and Linux x86-64 tracked as a separate follow-up.
 - **Named roles:** Owner/coordinator names the independent reproducer (§13) and post-verdict alarm-audit labeller (§12a) in `freeze.json` prior to Step 7.
 
-**Status:** Open (owner decision required).
+**Status:** Decided 2026-12-12: single host. The reproducer and the alarm-audit labeller are still to be named by the owner before the freeze.
 
 ### 14.7 D7: Execution scheduling boundary
 
 - Confirm that IMGF.6 acquisition and evaluation runs will not run concurrently with M3 or TS.4/PY.4 resource-recording runs on the shared evaluation machine (matching [evaluation-protocol-ts-py.md](evaluation-protocol-ts-py.md) §2).
 
-**Status:** Open (owner decision required).
+**Status:** Decided 2026-12-12, in the owner's wider form: IMGF.6 never runs while another heavy job runs (not only M3, TS.4 or PY.4).
 
 ---
 
