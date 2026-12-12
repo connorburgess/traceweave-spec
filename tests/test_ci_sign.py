@@ -377,7 +377,10 @@ class RefusalTests(SignerTestCase):
 
     def test_token_that_disagrees_with_the_run_is_refused(self):
         cases = {
-            "aud": lambda aud: mint(aud[:-1] + "0", sha=self.sha, ref="refs/heads/main", event="push"),
+            # The audience comes from a signature with a fresh random key, so its last hex digit
+            # varies; change it to a digit it cannot already be.
+            "aud": lambda aud: mint(aud[:-1] + ("1" if aud.endswith("0") else "0"), sha=self.sha,
+                                    ref="refs/heads/main", event="push"),
             "sha": lambda aud: mint(aud, sha="0" * 40, ref="refs/heads/main", event="push"),
             "ref": lambda aud: mint(aud, sha=self.sha, ref="refs/heads/other", event="push"),
             "event_name": lambda aud: mint(aud, sha=self.sha, ref="refs/heads/main", event="release"),
