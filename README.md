@@ -80,6 +80,8 @@ The specification is public; your keys, catalogues and investigation records sta
 Python 3.11 or newer is required. After installing the pinned development dependencies, the checks run fully offline:
 
 ```sh
+git clone https://github.com/connorburgess/traceweave-spec.git
+cd traceweave-spec
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 .venv/bin/python tools/validate.py
