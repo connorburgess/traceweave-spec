@@ -409,7 +409,7 @@ None of the items below is decided by this draft. **Owner decisions, 2026-12-12:
 
 ### 14.1 `OD-TXT-1`: UC-8 wording (`TXT.0`) and `TXT.4` → `TXT.6` gate dependency
 
-- **Context:** Proposed [UC-8](../../docs/use-cases.md#proposed-uc-8-find-reused-passages-in-prose) awaits owner acceptance (`TXT.0`). Meanwhile `TXT.4` (`e-txt-1`) closed `negative-result` at `minRegionDistinctHashes = 1`, while `ROADMAP.md` currently words `TXT.6` as "only after TXT.4 met and TXT.5 recorded".
+- **Context (as drafted, before the 2026-12-12 decisions):** [UC-8](../../docs/use-cases.md#uc-8-find-reused-passages-in-prose) was then proposed and awaited owner acceptance (`TXT.0`). Meanwhile `TXT.4` (`e-txt-1`) had closed `negative-result` at `minRegionDistinctHashes = 1`, while `ROADMAP.md` then worded `TXT.6` as "only after TXT.4 met and TXT.5 recorded". Since 2026-12-12, UC-8 is accepted, `TXT.0` is met and `TXT.6` is reworded (see **Decided** below).
 - **Options:**
   - **(a) Recommended:** Accept (or amend) UC-8 wording to close `TXT.0`, and record an explicit roadmap ruling that Stage 2 proceeds under this protocol with `minRegionDistinctHashes ≥ 2` without reopening or rewriting `TXT.4`'s historical `negative-result` (keeping `TXT.5` separate for PAN-PC-10).
   - **(b):** Keep Stage 2 blocked until a revised Stage-1 experiment re-runs `TXT.4`.
