@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Check a Traceweave CI signing record for a commit of a local git clone, offline.
+
+    python3 -I tools/verify_repo_signature.py --bundle B --binding C --policy P [--repo DIR]
+        [--manifest git-tree-manifest.txt] [--release-manifest release-manifest.txt] [--artifact FILE]...
+        [--json]
+
+A thin wrapper around the CI.1 independent checker (test-vectors/ci-signing/check_ci_signing.py,
+function verify_material), which runs the design section 2.4 checks in their fixed order. The
+checker runs no git, so this wrapper reads the objects of the token's commit from the clone
+(`git cat-file --batch`: the commit, every tree under it and every blob), recomputes each object
+id, and hands them to the checker, which rebuilds the traceweave-git-tree-manifest-v1 bytes
+itself and compares them with the signed subject. The working tree is never read.
+
+Inputs are the record's files (bundle, binding; for a release record also the release manifest
+and, optionally, the artifacts) and the verifier's own `ciIdentities` policy, whose issuer keys
+the verifier copied from a JWKS snapshot it trusts. Nothing is fetched: no socket is opened and
+no key is looked up anywhere but the policy. Python 3.11 or later and git; standard library only.
+
+It checks the bound signature and the CI identity only, not the rest of draft-5 section 10
+(time evidence, possession digests and claims are left to a draft-5 verifier).
+
+Exit status: 0 when `ciIdentity` is `verified`, 1 when the record is refused, 2 on a usage error.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECKER = ROOT / "test-vectors" / "ci-signing" / "check_ci_signing.py"
+FIXED_SENTENCE = ("A CI identity names a workflow run, not a person who wrote the content; "
+                  "a signing time is not a creation time.")
+
+
+def load_checker():
+    spec = importlib.util.spec_from_file_location("check_ci_signing", CHECKER)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class GitObjects:
+    """Reads the objects reachable from one commit's tree out of a clone, with ids recomputed."""
+
+    def __init__(self, repo: str):
+        self.repo = repo
+
+    def _git(self, *args) -> bytes:
+        return subprocess.run(["git", "-C", self.repo, *args], check=True, capture_output=True).stdout
+
+    def __call__(self, commit: str) -> dict:
+        try:
+            fmt = self._git("rev-parse", "--show-object-format").decode().strip()
+        except subprocess.CalledProcessError as e:
+            raise ValueError(f"not a git repository: {e.stderr.decode(errors='replace').strip()}")
+        if fmt != "sha1":
+            raise ValueError(f"object format {fmt}: the checker reads sha1 repositories only")
+        store: dict[str, tuple[str, bytes]] = {}
+        proc = subprocess.Popen(["git", "-C", self.repo, "cat-file", "--batch"],
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        try:
+            def read(oid: str, want: str) -> bytes:
+                proc.stdin.write(oid.encode() + b"\n")
+                proc.stdin.flush()
+                header = proc.stdout.readline().split()
+                if len(header) != 3 or header[0].decode() != oid or header[1].decode() != want:
+                    raise ValueError(f"the clone has no {want} {oid}")
+                size = int(header[2])
+                content = proc.stdout.read(size)
+                if len(content) != size or proc.stdout.read(1) != b"\n":
+                    raise ValueError("cat-file output is malformed")
+                if hashlib.sha1(b"%s %d\x00" % (want.encode(), size) + content).hexdigest() != oid:
+                    raise ValueError(f"object {oid} does not hash to its id")
+                store[oid] = (want, content)
+                return content
+
+            body = read(commit, "commit")
+            if not body.startswith(b"tree ") or body[45:46] != b"\n":
+                raise ValueError(f"commit {commit} has no tree line")
+            pending = [body[5:45].decode()]
+            while pending:
+                tree_id = pending.pop()
+                if tree_id in store:
+                    continue
+                data = read(tree_id, "tree")
+                at = 0
+                while at < len(data):
+                    space = data.index(b" ", at)
+                    nul = data.index(b"\x00", space)
+                    mode, oid = data[at:space], data[nul + 1:nul + 21].hex()
+                    at = nul + 21
+                    if mode == b"40000":
+                        pending.append(oid)
+                    elif mode in (b"100644", b"100755", b"120000") and oid not in store:
+                        read(oid, "blob")
+                    # 160000 (submodule): the manifest records the gitlink id; there is no object to read.
+        finally:
+            proc.stdin.close()
+            proc.stdout.close()
+            proc.wait()
+        return store
+
+
+def render(report: dict) -> list[str]:
+    """The registration section 11 CI lines (design section 2.6), filled from the verified report."""
+    c = report["claims"]
+    lines = [
+        f"CI identity: workflow {c['workflowRef']} in repository {c['repository']} (id {c['repositoryId']}), "
+        f"event {c['eventName']}, ref {c['ref']}, commit {c['sha']}, run {c['runId']} attempt {c['runAttempt']}.",
+        f"GitHub says it issued the token naming this signature at {report['issuerAssertedNotAfter']}. "
+        "That is GitHub's clock alone, not independent time evidence.",
+        FIXED_SENTENCE,
+    ]
+    return lines
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--bundle", required=True, help="the record's draft-5 bundle")
+    ap.add_argument("--binding", required=True, help="the record's traceweave-ci-binding-draft-1 file")
+    ap.add_argument("--policy", required=True, help="the verifier's ciIdentities policy")
+    ap.add_argument("--repo", default=".", help="a local clone holding the signed commit (default: .)")
+    ap.add_argument("--manifest", help="optional git tree manifest bytes shipped with the record; "
+                                       "compared byte for byte with the one rebuilt from the clone")
+    ap.add_argument("--release-manifest", help="the release manifest (release records)")
+    ap.add_argument("--artifact", action="append", default=[],
+                    help="optional release artifact; its subject name is the label of its file name")
+    ap.add_argument("--json", action="store_true", help="print only the report, as JSON")
+    a = ap.parse_args(argv)
+
+    checker = load_checker()
+    try:
+        manifests = {}
+        if a.manifest:
+            manifests["git-tree-manifest"] = Path(a.manifest).read_bytes()
+        if a.release_manifest:
+            manifests["release-manifest"] = Path(a.release_manifest).read_bytes()
+        artifacts = {}
+        for path in map(Path, a.artifact):
+            name = checker.subject_label(path.name)
+            if name in artifacts:
+                raise ValueError(f"two artifacts have the subject name {name}")
+            artifacts[name] = path.read_bytes()
+        policy, binding, bundle = (Path(p).read_bytes() for p in (a.policy, a.binding, a.bundle))
+    except (OSError, ValueError) as e:
+        print(f"verify_repo_signature: {e}", file=sys.stderr)
+        return 2
+
+    try:
+        report = checker.verify_material(policy=policy, binding=binding, bundle=bundle, manifests=manifests,
+                                         artifacts=artifacts, objects=GitObjects(a.repo))
+        detail = None
+    except checker.Refused as e:
+        report = {"reportVersion": checker.REPORT_VERSION, "ciIdentity": e.code}
+        detail = str(e)
+
+    if a.json:
+        print(json.dumps(report, indent=2, sort_keys=True))
+    else:
+        print(f"ciIdentity: {report['ciIdentity']}")
+        if report["ciIdentity"] == "verified":
+            for line in render(report):
+                print(line)
+            print(f"mode: {report['mode']}; issuer key {report['issuerKeySha256']} "
+                  f"({report['issuerKeyWindow']} its observed window)")
+            print({"rebuilt": "manifest: rebuilt from clone",
+                   "not-rebuilt": "manifest: not rebuilt",
+                   "absent": "manifest: absent (the record has no tree manifest)"}[report["sourceManifest"]])
+        else:
+            print(f"reason: {detail}")
+    return 0 if report["ciIdentity"] == "verified" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

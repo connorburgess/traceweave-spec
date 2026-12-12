@@ -1,0 +1,105 @@
+name: Traceweave sign
+
+# Keyless signing of this repository with Traceweave CI signing (CI.4 trial; design
+# research/drafts/ci-signing-design.md, signer tools/ci-sign/). Each run makes one fresh
+# Ed25519 key, signs a draft-5 registration of the commit's git tree manifest (and, for a
+# release, a tar archive of the tagged commit), and binds that one signature to this job's
+# GitHub OIDC token. No secret is stored or used.
+#
+# Triggers: a push to main (commit mode) and a published release on a v* tag (release mode).
+# Never pull_request, pull_request_target, workflow_run, comment events, schedule or
+# workflow_dispatch: a record would then vouch for code the repository has not accepted, or
+# for a ref chosen by whoever dispatched it. The signer refuses those events too.
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+
+permissions: {}
+
+concurrency:
+  group: traceweave-sign-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    # Any step in this job can request a token with any audience, so the job holds only the
+    # pinned checkout, the signer from this commit and the pinned artifact upload.
+    if: github.event_name == 'push' || (github.event_name == 'release' && startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      token-exp: ${{ steps.sign.outputs.token-exp }}
+    steps:
+      # The default shallow checkout holds the commit's objects, which is all the manifest
+      # reads; the working tree is never hashed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Sign
+        id: sign
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/traceweave-ci"
+          case "$GITHUB_EVENT_NAME" in
+            push)
+              python3 -I -B tools/ci-sign/sign.py --out-dir "$out" --mode commit ;;
+            release)
+              tag="${GITHUB_REF#refs/tags/}"
+              python3 -I -B tools/ci-sign/sign.py --out-dir "$out" --mode release \
+                --source-archive "traceweave-spec-$tag.tar" ;;
+            *)
+              echo "traceweave-sign: refused: event $GITHUB_EVENT_NAME" >&2
+              exit 2 ;;
+          esac
+      # Push records stay run artifacts (90 days). The binding holds the raw token, which names
+      # the account that triggered the run; on this public repository, run artifacts can be
+      # downloaded by signed-in GitHub users.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: traceweave-record
+          path: ${{ runner.temp }}/traceweave-ci/
+          retention-days: 90
+          if-no-files-found: error
+
+  publish:
+    # Release records only: attach the record to the release as permanent assets (owner
+    # decision of 2026-12-12). This job can write contents but cannot request an OIDC token,
+    # and it publishes only after the token has expired (design section 2.5).
+    needs: sign
+    if: github.event_name == 'release'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: traceweave-record
+          path: record
+      - name: Wait until the token has expired
+        env:
+          TOKEN_EXP: ${{ needs.sign.outputs.token-exp }}
+        run: |
+          set -euo pipefail
+          case "$TOKEN_EXP" in ''|*[!0-9]*) echo "no token exp" >&2; exit 2 ;; esac
+          wait=$(( TOKEN_EXP + 60 - $(date +%s) ))
+          if [ "$wait" -gt 3600 ]; then echo "token exp is more than an hour away" >&2; exit 2; fi
+          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+      - name: Attach the record to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          if [ "refs/tags/$TAG" != "$GITHUB_REF" ]; then echo "tag and ref differ" >&2; exit 2; fi
+          cp record/registration.bundle.json "$TAG.traceweave-bundle.json"
+          cp record/ci-binding.json "$TAG.traceweave-ci-binding.json"
+          cp record/release-manifest.txt "$TAG.traceweave-release-manifest.txt"
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" \
+            "$TAG.traceweave-bundle.json" "$TAG.traceweave-ci-binding.json" \
+            "$TAG.traceweave-release-manifest.txt" "record/traceweave-spec-$TAG.tar"
