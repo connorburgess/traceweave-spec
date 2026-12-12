@@ -24,6 +24,9 @@ It is not a draft-5 registration verifier: time evidence, possession digests, cl
 the rest of draft-5 section 10 are left to test-vectors/registration/. Only the bound
 signature is verified here (draft-5 section 10.1 rule set), as design step 1 requires.
 
+verify_material() runs the same checks on bytes already read, with the object store supplied by a
+callable; tools/verify_repo_signature.py uses it to check a record against objects read from a git clone.
+
 Usage: python3 -I check_ci_signing.py [--verbose]
 Exit status 0 when every case and self-test behaves as expected, 1 otherwise.
 """
@@ -762,7 +765,7 @@ def check_subjects(subjects, claims, manifests: dict, artifacts: dict, store, wr
     if store is None:
         return mode, "not-rebuilt"
     try:
-        rebuilt = rebuild_manifest(store, sha, wrong, header["filters"])
+        rebuilt = rebuild_manifest(store(sha), sha, wrong, header["filters"])
     except (ValueError, KeyError) as e:
         raise Refused("ci-manifest-mismatch", f"cannot rebuild at {sha}: {e}")
     if manifest is None and hashlib.sha256(rebuilt).hexdigest() != digests["git-tree-manifest"] and "clone-only-unchecked" not in wrong:
@@ -808,17 +811,40 @@ def verify(inputs: dict, wrong: frozenset = frozenset()) -> dict:
 
 
 def _verify(inputs: dict, wrong: set) -> dict:
-    entries = read_policy(strict_json(inside(inputs["policy"]).read_bytes(), "ci-policy"), wrong)
-    binding, signature, subjects, bundle = check_binding(inside(inputs["binding"]).read_bytes(),
-                                                 inside(inputs["bundle"]).read_bytes(), wrong)
+    store = None
+    if inputs["repository"]:
+        def store(_commit):
+            try:
+                return load_objects(strict_json(inside(inputs["repository"]).read_bytes(), "ci-manifest-mismatch"))
+            except (ValueError, KeyError, TypeError, binascii.Error) as e:
+                raise Refused("ci-manifest-mismatch", f"object store: {e}")
+    return verify_material(
+        policy=inside(inputs["policy"]).read_bytes(),
+        binding=inside(inputs["binding"]).read_bytes(),
+        bundle=inside(inputs["bundle"]).read_bytes(),
+        producer_jwks=inside(inputs["producerJwks"]).read_bytes() if inputs["producerJwks"] else None,
+        time_evidence=inputs["timeEvidence"],
+        manifests={name: inside(rel).read_bytes() for name, rel in inputs["manifests"].items()},
+        artifacts={name: inside(rel).read_bytes() for name, rel in inputs["artifacts"].items()},
+        objects=store, wrong=wrong)
+
+
+def verify_material(*, policy: bytes, binding: bytes, bundle: bytes, producer_jwks: bytes | None = None,
+                    time_evidence=None, manifests: dict, artifacts: dict, objects=None, wrong=frozenset()) -> dict:
+    """The design section 2.4 checks on bytes already read. `objects` is None or a callable returning the loose
+    object store ({id: (type, content)}) holding the commit it is given; it is called only when step 6 rebuilds the
+    tree manifest. Raises Refused; verify() turns that into the refusal report."""
+    wrong = set(wrong)
+    entries = read_policy(strict_json(policy, "ci-policy"), wrong)
+    binding, signature, subjects, bundle = check_binding(binding, bundle, wrong)
     header, claims, signed, token_signature = parse_token(binding["token"], wrong)
     producer = None
-    if inputs["producerJwks"]:
+    if producer_jwks is not None:
         try:
-            producer = strict_json(inside(inputs["producerJwks"]).read_bytes(), "ci-jwks-unpinned")
+            producer = strict_json(producer_jwks, "ci-jwks-unpinned")
         except Refused:
             producer = None
-    evidence = in_run_evidence(inputs["timeEvidence"], bundle, binding["signatureIndex"], signature, wrong)
+    evidence = in_run_evidence(time_evidence, bundle, binding["signatureIndex"], signature, wrong)
     first_refusal = None
     for entry in entries:
         try:
@@ -831,15 +857,7 @@ def _verify(inputs: dict, wrong: set) -> dict:
             first_refusal = e if "or-last-code" in wrong else first_refusal or e
     else:
         raise first_refusal
-    manifests = {name: inside(rel).read_bytes() for name, rel in inputs["manifests"].items()}
-    artifacts = {name: inside(rel).read_bytes() for name, rel in inputs["artifacts"].items()}
-    store = None
-    if inputs["repository"]:
-        try:
-            store = load_objects(strict_json(inside(inputs["repository"]).read_bytes(), "ci-manifest-mismatch"))
-        except (ValueError, KeyError, TypeError, binascii.Error) as e:
-            raise Refused("ci-manifest-mismatch", f"object store: {e}")
-    mode, source = check_subjects(subjects, claims, manifests, artifacts, store, wrong)
+    mode, source = check_subjects(subjects, claims, manifests, artifacts, objects, wrong)
     return {
         "reportVersion": REPORT_VERSION,
         "ciIdentity": "verified",
