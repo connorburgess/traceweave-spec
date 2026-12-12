@@ -208,7 +208,7 @@ Each record's `stratum` comes from the table below (coordinator ruling as owner'
 **How the verifier reads it.** `verify_image_manifest.py` gets its reference copy from this protocol, not from code:
 1. It reads this file from the spec commit pinned in the manifest (`git show`).
 2. It checks that the file's §3–§4 bytes hash to the selection-rules digest in its header.
-3. It parses this table's rows: the lines after the header and delimiter rows, up to the first blank line.
+3. It finds the table's header line, which is exactly `| source | rule | clause | field | match | values | stratum |` and must occur exactly once as a whole line in §3–§4, and parses the table's rows: the lines after that header and the delimiter row, up to the first blank line.
 4. It fails unless the TSV equals them line for line.
 
 It then recomputes every record's `licence`, `creatorKey`, `imageIndex`, `stratum` and `stratumRule` from the record's pinned metadata, under §3.2, this section and §4.1. It reports:
@@ -221,7 +221,7 @@ It then recomputes every record's `licence`, `creatorKey`, `imageIndex`, `stratu
 - rejections by reason;
 - the variety test and the projected partition sizes.
 
-**Frozen before the list is seen.** The TSV, with its SHA-256 recorded in the manifest, is committed before the Step 1 list is generated. After the list is seen, one kind of change is allowed: a listed value that the per-value counts show matches no record may be replaced by the archive's own spelling of the same term. No value or rule may be added, and no value may move to another stratum. Such a correction is a new selection-rules version: the digest is recomputed, a non-author reviews it, and the owner sees the variety test before and after. From then on the TSV is in the §8 no-change check, and its SHA-256 is in the identity record.
+**Frozen before the list is seen.** The TSV, with its SHA-256 recorded in the manifest, is committed before the Step 1 list is generated. After the list is seen, one kind of change is made, and it is mandatory, not optional and not chosen value by value: every listed value that the per-value counts show matches no record, and whose spelling in the archive can be identified, is replaced by the archive's own spelling of the same term. All such corrections go together into one new selection-rules version: the digest is recomputed, a non-author reviews it, the owner sees the variety test before and after, and the §3.2 S2 fallback is judged on the corrected version. No value or rule may be added, and no value may move to another stratum. From then on the TSV is in the §8 no-change check, and its SHA-256 is in the identity record. The §3.2 list of Met creator roles is under the same freeze: the verifier reports a count for each listed role, and after the list is seen the only change allowed is the same spelling correction, under the same conditions and in the same single version.
 
 **Verifier tests.** At Step 1, the verifier is reviewed together with unit tests on synthetic metadata fixtures (no archive data) that cover:
 - each licence branch, including rank handling;
