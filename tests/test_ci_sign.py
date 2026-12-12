@@ -148,11 +148,14 @@ class SignerTestCase(unittest.TestCase):
                "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "not-a-real-request-token",
                "GITHUB_OUTPUT": str(self.tmp / "github-output")}
         env.update(extra_env or {})
+        unset = [k for k, v in env.items() if v is None]
         env = {k: v for k, v in env.items() if v is not None}
         source = token or (lambda aud: mint(aud, sha=self.sha, ref=ref, event=event))
         err = io.StringIO()
         with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(io.StringIO()), \
                 contextlib.redirect_stderr(err):
+            for k in unset:  # also when the test itself runs inside GitHub Actions
+                os.environ.pop(k, None)
             code = sign.main(["--out-dir", str(self.out), "--repo-dir", str(self.repo), *args], token_source=source)
         return code, err.getvalue()
 
