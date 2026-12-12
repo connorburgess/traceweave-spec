@@ -736,12 +736,18 @@ A registration does not show **authorship**, **originality**, **ownership** or *
 | `No proved time for key <key>.` | step 10, for a signature with no bound |
 | `Creation time claimed by the registrant, not proved: <T>.` | step 11 |
 | `Witnessed: the caller <subject> presented the signature digest no later than <T>, according to the witness's time-stamp authority.` | §19 witness: **required, one line per counted witness evidence** (`valid` or `placeholder-assumed-valid`, with a bound), in evidence order after the time lines. The subject is the witness statement's `caller.subject`, and T is that evidence's `notAfter`: the witness's TSA bound, not its clock (S8; `rendering-agent`) |
+| `CI identity: workflow <workflow_ref> in repository <repository> (id <repository_id>), event <event_name>, ref <ref>, commit <sha>, run <run_id> attempt <run_attempt>.` | CI signing binding ([ci-signing-design.md](../research/drafts/ci-signing-design.md) §2.6, CI.6): verified `claims` (`workflowRef`, `repository`, `repositoryId`, `eventName`, `ref`, `sha`, `runId`, `runAttempt`) |
+| `GitHub says it issued the token naming this signature at <iat>. That is GitHub's clock alone, not independent time evidence.` | CI signing binding ([ci-signing-design.md](../research/drafts/ci-signing-design.md) §2.6, CI.6): verified `issuerAssertedNotAfter` (`iat`, UTC `YYYY-MM-DDTHH:MM:SSZ`) |
 
-The text must also contain the three fixed sentences, and for agent-made registrations the §19.5 sentence:
+The text must also contain the three fixed sentences, for agent-made registrations the §19.5 sentence, and for CI-bound registrations (whenever a CI rendering line is shown or `context` is `ci`) the fixed CI sentence ([ci-signing-design.md](../research/drafts/ci-signing-design.md) §2.6, CI.6):
 
 > It does not show who created the content, that it is original, that the registrant was first to create it, who owns it, or that its use is permitted.
 > First to register is not first to create.
 > Comparing the times of two registrations does not show which was made first.
+
+Fixed CI sentence:
+
+> A CI identity names a workflow run, not a person who wrote the content; a signing time is not a creation time.
 
 The third sentence is new in draft-3 (S8). Each bound is an upper bound, so an earlier bound on A than on B does not show that A was registered first: B's registrant may simply have obtained evidence later.
 
@@ -751,7 +757,7 @@ The third sentence is new in draft-3 (S8). Each bound is an upper bound, so an e
 - An unlisted line that orders registrations or times (`before`, `after`, `earlier`, `later`, `first`, `sooner`, `precede`, `predate`, `older`, `newer`) is additionally `ordering-claim` (`neg-ordering-claim`).
 - A bound sentence for a key without that bound is `key-bound-misattributed`, and so is a "Witnessed:" line that matches no counted witness's caller and bound (`neg-rendering-witness-misattributed`, `neg-rendering-witness-without-witness`).
 - A bound sentence carrying the claimed time is `claimed-as-proved`.
-- A missing fixed sentence, a missing bound sentence for a key that has a bound, or a missing "Witnessed:" line for a counted witness is `notice-missing` (`neg-rendering-witness-missing`).
+- A missing fixed sentence (including the fixed CI sentence on a CI rendering, `neg-ci-notice-missing`), a missing bound sentence for a key that has a bound, or a missing "Witnessed:" line for a counted witness is `notice-missing` (`neg-rendering-witness-missing`).
 - **Never shown** (§4.7): "AI-generated", "AI-written" or "made by AI" as a property of the content; "human-written", "human-made", "written by a human" or "not AI"; any sentence with a person as subject. An unlisted line with such words is `ai-origin-claim`.
 - A rendering of a simulated result without the marker as its first line is `simulated-unmarked` (D6; review case `neg-simulated-unmarked`). A production renderer refuses simulated results outright (REG.4).
 
@@ -796,7 +802,7 @@ Two TSAs plus OpenTimestamps give **three independent sources with q = 2**, so o
 ## 14. What a registrant would do in practice
 
 1. **Once:** generate a signing key with the tool, stored in the private location of contract §6.8 B11, and back it up in two places. Optionally publish the public key somewhere dated (I1), or choose per-work keys (I0′).
-2. **For each piece of work:** run a local `register` command on the original files. It hashes them, draws a nonce, computes the possession digests, and optionally builds the private catalogue and its commitment. It then signs the statement and sends **only the SHA-256 of the signature bytes** to two TSAs, each with a fresh request nonce that it checks, and to OpenTimestamps calendars. No content and no identity leaves the machine. It reports `pending` for the Bitcoin part.
+2. **For each piece of work:** run a local `register` command on the original files. It hashes them, draws a nonce, computes the possession digests, and optionally builds the private catalogue and its commitment. It then signs the statement and sends **only the SHA-256 of the signature bytes** to two TSAs, each with a fresh request nonce that it checks, and to OpenTimestamps calendars. No content and no signing identity leaves the machine; each time service sees the requester's IP address and the time (a TSA also sees the user agent and TLS metadata) (§12, §17). It reports `pending` for the Bitcoin part.
 3. **A few hours later:** upgrade the OpenTimestamps proof and save the bundle again. The tool can do this on its next run.
 4. **Keep, unchanged and backed up:** the original bytes, the bundle, the catalogue and its opening (retained as exact raw bytes `C` without re-serialization), the TSA certificate chains, and access to a Bitcoin header source.
 5. **Renew** before a TSA certificate expires, on any non-compromise revocation notice, or on reported weakness in SHA-256 or Ed25519: run `renew` to add renewal evidence over the existing tokens (§6.6). Also keep the revocation data fetched at each check, with its date (§6.7).

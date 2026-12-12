@@ -83,6 +83,8 @@ REQUIRED_SENTENCES = [SENTENCE_LIMITS, SENTENCE_FIRST, SENTENCE_ORDER]
 AGENT_SENTENCE = ("A registration made by or through an agent shows which key signed it and, for a hosted witness, which "
                   "authenticated caller presented the digest; it does not show whether a person or an agent created the "
                   "content, or on whose behalf.")
+CI_SENTENCE = ("A CI identity names a workflow run, not a person who wrote the content; "
+               "a signing time is not a creation time.")
 
 # type -> (root kind, body key for placeholders)
 EVIDENCE_TYPES = {"rfc3161": ("tsa-certificate-chain", "rfc3161"), "opentimestamps": ("bitcoin-proof-of-work", "opentimestamps"),
@@ -139,6 +141,13 @@ TEMPLATES = {
     "ai-unchecked": re.compile(r"^Traceweave did not check this declaration\.$"),
     "ai-absent": re.compile(r"^The registrant made no declaration about AI use\.$"),
     "witness": re.compile(r"^Witnessed: the caller ([A-Za-z0-9._-]+) presented the signature digest no later than " + T + r", according to the witness's time-stamp authority\.$"),
+    "ci-identity": re.compile(
+        r"^CI identity: workflow ([^\s,]+@[^\s,]+) in repository ([A-Za-z0-9._-]+/[A-Za-z0-9._-]+) "
+        r"\(id ([0-9]+)\), event ([a-z0-9_]+), ref (refs/[^\s,]+), commit ([0-9a-f]{40}|[0-9a-f]{64}), "
+        r"run ([0-9]+) attempt ([0-9]+)\.\Z"),
+    "ci-iat": re.compile(
+        r"^GitHub says it issued the token naming this signature at " + T
+        + r"\. That is GitHub's clock alone, not independent time evidence\.\Z"),
 }
 
 CODES = [
@@ -2038,11 +2047,16 @@ def witness_lines(result, bundle):
 def check_rendering(ren, meta, out):
     """Allow-list of line templates (design section 11), checked against the result they render."""
     if not isinstance(ren, dict) or not {"renderingVersion", "result", "lines"} <= set(ren) <= {"renderingVersion", "result", "lines", "context"} \
-            or ren["renderingVersion"] != RENDERING_VERSION or ren.get("context", "creator") not in ("creator", "agent"):
+            or ren["renderingVersion"] != RENDERING_VERSION or ren.get("context", "creator") not in ("creator", "agent", "ci"):
         out.add("fixture-shape")
         return
     lines = ren["lines"]
-    fixed = REQUIRED_SENTENCES + ([AGENT_SENTENCE] if ren.get("context") == "agent" else [])
+    has_ci_line = any(isinstance(line, str) and (TEMPLATES["ci-identity"].match(line) or TEMPLATES["ci-iat"].match(line)) for line in lines)
+    fixed = list(REQUIRED_SENTENCES)
+    if ren.get("context") == "agent":
+        fixed.append(AGENT_SENTENCE)
+    if ren.get("context") == "ci" or has_ci_line:
+        fixed.append(CI_SENTENCE)
     for sentence in fixed:
         if sentence not in lines:
             out.add("notice-missing")
@@ -2120,6 +2134,97 @@ def check_rendering(ren, meta, out):
             out.add("notice-missing")
     if set(witnessed) - shown_witnessed:
         out.add("notice-missing")  # every counted witness has its line
+
+
+def render_ci_signing_case(ci_dir, case):
+    """Render a positive CI.1 fixture into section 11 allow-list lines."""
+    bundle = strict_loads((ci_dir / case["inputs"]["bundle"]).read_text(encoding="utf-8"))
+    payload = b64d(bundle["envelope"]["payload"])
+    statement = strict_loads(payload.decode("utf-8"))
+    expected = case["expected"]
+    claims = expected["claims"]
+    simulated = any(e.get("placeholder") for e in bundle["timeEvidence"])
+    lines = []
+    if simulated:
+        lines.append("Simulated: time evidence is placeholder only.")
+    for subject in statement["subject"]:
+        digest = subject["digest"]["sha256"]
+        lines.append(f"Registration of {subject['name']} (SHA-256 {digest[:8]}…{digest[-4:]}).")
+    lines.append("Content digest: matches the file you supplied.")
+    key_hex = bundle["verificationMaterial"]["publicKeys"][0]["publicKeyHex"]
+    key_id32 = sha(bytes.fromhex(key_hex))[:32]
+    lines.append(f"Signature by key {key_id32}: valid; signer not trusted under your policy.")
+    if bundle["timeEvidence"]:
+        bound = case["inputs"]["timeEvidence"]["signatureNotAfter"]
+        lines.append(f"This record shows that the content existed, and that key {key_id32} signed a statement naming it, "
+                     f"no later than {bound} (according to one time source only).")
+        lines.append(f"Time sources for key {key_id32}: 1 independent, 2 required; the earliest single source says {bound}.")
+    else:
+        lines.append(f"No proved time for key {key_id32}.")
+    lines.append(
+        f"CI identity: workflow {claims['workflowRef']} in repository {claims['repository']} "
+        f"(id {claims['repositoryId']}), event {claims['eventName']}, ref {claims['ref']}, "
+        f"commit {claims['sha']}, run {claims['runId']} attempt {claims['runAttempt']}.")
+    lines.append(
+        f"GitHub says it issued the token naming this signature at {expected['issuerAssertedNotAfter']}. "
+        f"That is GitHub's clock alone, not independent time evidence.")
+    lines.append(f"Reference: {text_reference(sha(payload))}.")
+    lines.extend(REQUIRED_SENTENCES)
+    lines.append(CI_SENTENCE)
+    return lines, payload, simulated
+
+
+def check_ci_rendering_lines(lines, payload, simulated, out):
+    """Apply the REG.4 section 11 allow-list and fixed-sentence rules to a CI rendering."""
+    has_ci_line = any(isinstance(line, str) and (TEMPLATES["ci-identity"].match(line) or TEMPLATES["ci-iat"].match(line)) for line in lines)
+    fixed = list(REQUIRED_SENTENCES) + ([CI_SENTENCE] if has_ci_line else [])
+    for sentence in fixed:
+        if sentence not in lines:
+            out.add("notice-missing")
+    marked = TEMPLATES["simulated"].match(lines[0]) if lines else None
+    if simulated and not marked:
+        out.add("simulated-unmarked")
+    if marked and not simulated:
+        out.add("result-mismatch")
+    for line in lines:
+        if line in fixed:
+            continue
+        tm = TEMPLATES["ai-tool"].match(line)
+        if AI_ORIGIN_TEXT.search(line) or (tm and tool_states_origin(tm.group(1))):
+            out.add("ai-origin-claim")
+        kind, m = next(((k, rx.match(line)) for k, rx in TEMPLATES.items() if rx.match(line)), (None, None))
+        if kind is None:
+            out.add("rendering-unlisted-line")
+            if DENY_TEXT.search(line):
+                out.add("authorship-claim")
+            if ORDER_TEXT.search(line):
+                out.add("ordering-claim")
+            if re.search(r"(?i)\b(authentic\w*|verified|genuine)\b", line):
+                out.add("single-verdict")
+            continue
+        if kind == "reference":
+            if check_reference_string(m.group(1), out) and m.group(1) != text_reference(sha(payload)):
+                out.add("reference-mismatch")
+
+
+def check_ci_signing_renderings(verbose=False):
+    """CI.6: check REG.4 rendering allow-list across every positive CI.1 fixture."""
+    ci_dir = HERE.parent / "ci-signing"
+    index = strict_loads((ci_dir / "cases" / "index.json").read_text(encoding="utf-8"))
+    failures = 0
+    positives = index["positive"]
+    for name in positives:
+        case = strict_loads((ci_dir / "cases" / "positive" / f"{name}.json").read_text(encoding="utf-8"))
+        lines, payload, simulated = render_ci_signing_case(ci_dir, case)
+        got = set()
+        check_ci_rendering_lines(lines, payload, simulated, got)
+        missing_ci = set()
+        check_ci_rendering_lines([l for l in lines if l != CI_SENTENCE], payload, simulated, missing_ci)
+        ok = got == set() and missing_ci == {"notice-missing"}
+        failures += not ok
+        if verbose or not ok:
+            print(f"{'ok  ' if ok else 'FAIL'} ci-signing/{name}: got {sorted(got)}, without CI sentence {sorted(missing_ci)}")
+    return failures, len(positives)
 
 
 # ------------------------------------------------------------------ key events
@@ -2852,6 +2957,13 @@ def wrong_implementation_self_test(verbose):
     cases.append(("declaration rendered as a property of the content (4.7)", True, "ai-origin-claim" in got))
     got = mutated("fixtures/rendering-ai-use-generated.json", lambda r: r["lines"].remove("Traceweave did not check this declaration."))
     cases.append(("not-checked sentence dropped (4.7)", True, "notice-missing" in got))
+    # CI.6: CI signing rendering lines require the fixed CI sentence.
+    got = mutated("fixtures/rendering-ci.json", lambda r: r["lines"].remove(CI_SENTENCE))
+    cases.append(("CI rendering without the fixed CI sentence (CI.6)", True, "notice-missing" in got))
+    got = mutated("fixtures/rendering-ci.json", lambda r: (r.pop("context", None), r["lines"].remove(CI_SENTENCE)))
+    cases.append(("CI rendering without context or fixed CI sentence (CI.6)", True, "notice-missing" in got))
+    got = mutated("fixtures/rendering-ci.json", lambda r: r["lines"].insert(1, "CI identity: authored by example-actor."))
+    cases.append(("CI rendering with unlisted authorship line (CI.6)", True, {"rendering-unlisted-line", "authorship-claim"} <= got))
     got = mutated("fixtures/verification-result-ai-use-modified.json", lambda r: r["outcomes"]["signerTrust"][0].update(outcome="disputed"))
     cases.append(("declaration changes a trust outcome (4.7)", True, "ai-use-affected-outcome" in got))
     # A1: a pattern-only tool check accepts tokens that state human origin; the part check rejects them all.
@@ -3021,6 +3133,8 @@ def main(argv):
                 print(f"{'ok  ' if ok else 'FAIL'} {folder}/{path.name}: got {sorted(got)} want {sorted(want)}")
     wrong_failures, wrong_count = wrong_implementation_self_test(verbose)
     failures += wrong_failures
+    ci_failures, ci_count = check_ci_signing_renderings(verbose)
+    failures += ci_failures
     text = DOC.read_text(encoding="utf-8")
     missing = [c for c in CODES if f"`{c}`" not in text]
     if missing:
@@ -3036,7 +3150,8 @@ def main(argv):
     if unexercised:
         failures += 1
         print("FAIL codes without a negative fixture:", ", ".join(unexercised))
-    print(f"{counts['fixtures']} positive fixtures, {counts['negative']} negative fixtures, {wrong_count} wrong-implementation "
+    print(f"{counts['fixtures']} positive fixtures, {counts['negative']} negative fixtures, {ci_count} CI.1 fixture renderings, "
+          f"{wrong_count} wrong-implementation "
           f"cases, {len(CODES)} codes ({len(set(CODES) & exercised)} exercised by a negative, "
           f"{len(SELF_TESTED_CODES - exercised)} by a wrong-implementation case); "
           f"{'all as expected' if not failures else f'{failures} failure(s)'}")

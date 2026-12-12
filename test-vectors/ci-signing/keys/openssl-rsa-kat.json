@@ -1,0 +1,8 @@
+{
+  "keySha256OpenSsl": "f1ef154c977a140f3ede79fe2d34b6b874b44199bf2b3cbeae891c686de9f4df",
+  "keySha256Source": "`openssl pkey -pubin -outform DER | shasum -a 256` of the public key",
+  "kid": "TEST-ONLY-ci1-issuer-key-1",
+  "message": "traceweave ci1 RSA known-answer test: RSASSA-PKCS1-v1_5 SHA-256",
+  "notice": "TEST ONLY. A known-answer vector made once, outside this repository's tools, with OpenSSL 4.1.0 (`openssl dgst -sha256 -sign` over the message, using the TEST-ONLY issuer key written as a PKCS#1 PEM). The checker verifies it with its own RSA code; build_fixtures.py's signer produced byte-identical signature bytes.",
+  "signature": "Sw1b-QZGnt1r_XrI7dA067eKFZ5COGcruWy3lM2ssuKAnXSn507LG-8nYan0MNclOkxeOyVjj6umHmrldcE6AAughn7NQKcZYmBzZM6yIUm3i3kPqssVSz7c5FGp2Un3efdyd0wrWCrSTA4yXWc3aAJKXoWCbrBoN0TFhb6A3bmW2NScj_kw9t7PLtZknINqkpr2B5K2rmJIwKsaFz57CfV8BSaboQ7xPj3XsM4ApgihkOXmBNfx7l1rB55hmfczZuVeSsJDfuaFTUEkeXgG6MWyoWk7NfmMFgPV11qLRqGXBhtzV5MtVGs4rMlGMTHcGMZ2u5Qi0VMjWZGNlyUvsg"
+}

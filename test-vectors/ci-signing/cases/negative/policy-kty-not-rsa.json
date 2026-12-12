@@ -1,0 +1,23 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "change": "jwks[0].kty is EC",
+  "description": "A JWKS entry whose kty is not RSA.",
+  "design": "§2.4 policy rules; review S1",
+  "expected": {
+    "ciIdentity": "ci-policy",
+    "reportVersion": "traceweave-ci-signing-report-draft-1"
+  },
+  "inputs": {
+    "artifacts": {},
+    "binding": "cases/negative/policy-kty-not-rsa.binding.json",
+    "bundle": "records/commit-push.bundle.json",
+    "manifests": {
+      "git-tree-manifest": "records/commit-push.git-tree-manifest"
+    },
+    "policy": "policies/invalid/kty-not-rsa.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

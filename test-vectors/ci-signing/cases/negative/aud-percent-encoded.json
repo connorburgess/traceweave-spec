@@ -1,0 +1,23 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "change": "aud is percent-encoded",
+  "description": "aud is the percent-encoded request value, not its decoded form: the issued aud must be byte-equal to the requested value.",
+  "design": "§2.2 step 5; review S7, N6",
+  "expected": {
+    "ciIdentity": "ci-audience-mismatch",
+    "reportVersion": "traceweave-ci-signing-report-draft-1"
+  },
+  "inputs": {
+    "artifacts": {},
+    "binding": "cases/negative/aud-percent-encoded.binding.json",
+    "bundle": "records/commit-push.bundle.json",
+    "manifests": {
+      "git-tree-manifest": "records/commit-push.git-tree-manifest"
+    },
+    "policy": "policies/commit.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

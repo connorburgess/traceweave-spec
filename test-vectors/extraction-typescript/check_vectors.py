@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Checker for the draft ts-tokens / tsx-tokens vectors (draft-2).
+"""Checker for the draft ts-tokens / tsx-tokens vectors (profile revision draft-4; profileVersion draft-2 for
+ts-tokens, draft-3 for tsx-tokens).
 
     python3 -I test-vectors/extraction-typescript/check_vectors.py
 
@@ -34,8 +35,12 @@ import tslex  # noqa: E402
 DOMAIN = b"traceweave/token-kgram/draft-1"
 CONTRACT = "traceweave-token-winnow-draft-1"
 KEY_ORDER = ["contract", "profile", "profileVersion", "channels", "k", "window", "hash", "maxInputBytes"]
-FILES = [("ts.json", "ts-tokens"), ("tsx.json", "tsx-tokens"), ("limits-ts.json", "ts-tokens")]
-VERSION = "draft-2"
+FILES = [("ts.json", "ts-tokens"), ("tsx.json", "tsx-tokens"), ("limits-ts.json", "ts-tokens"),
+         ("limits-tsx.json", "tsx-tokens")]
+COVERAGE = "tsx-rule-coverage.json"
+TSX_RULES = ["J%d" % n for n in range(1, 18)]
+VERSION = {"ts-tokens": "draft-2", "tsx-tokens": "draft-3"}  # profile §10, TSOD-15
+NEGATIVES = ["config-negative-typescript.json", "config-negative-tsx.json"]
 PAIRS = {"format": [("ts-format-a", "ts-format-b"), ("tsx-format-a", "tsx-format-b")],
          "rename": [("ts-rename-a", "ts-rename-b")],
          "semi": [("ts-semi-a", "ts-semi-b")]}
@@ -81,14 +86,14 @@ def validate_config(raw):
         require(type(cfg[key]) is int and 1 <= cfg[key] <= BOUNDS[key], key)
     require(cfg["channels"] == ["exact", "normalized"], "channels")
     require(cfg["contract"] == CONTRACT and cfg["hash"] == "sha256-first8-u64be", "contract/hash")
-    require(cfg["profile"] in tslex.PROFILES and cfg["profileVersion"] == VERSION, "profile pair")
+    require(cfg["profile"] in tslex.PROFILES and cfg["profileVersion"] == VERSION[cfg["profile"]], "profile pair")
     canon = json.dumps(cfg, separators=(",", ":"), ensure_ascii=False) + "\n"
     require(canon.encode() == raw, "not canonical")
     return cfg
 
 
-def check_negative_configs():
-    items = json.loads((HERE / "config-negative-typescript.json").read_text(encoding="utf-8"))
+def check_negative_configs(name):
+    items = json.loads((HERE / name).read_text(encoding="utf-8"))
     n = 0
     for it in items:
         raw = base64.b64decode(it["configBase64"])
@@ -217,7 +222,9 @@ def stream_invariants(v, data, cfg):
                     f"reserved word {txt!r} classed ident outside a property position")
         if cls == "punct":
             require(txt in tslex.PUNCTUATORS, f"{txt!r} is not a punctuator")
-            for q in tslex.PUNCTUATORS:
+            # A JSX '<' and a tag-mode '>' are always one byte (profile §5.1, §5.3); the re-lex checks them.
+            jsx_single = cfg["profile"] == "tsx-tokens" and txt in ("<", ">")
+            for q in ([] if jsx_single else tslex.PUNCTUATORS):
                 if len(q) > len(txt) and data.startswith(q.encode(), a):
                     digit = q == "?." and data[a + 2:a + 3].isdigit()
                     require(digit, f"{txt!r} at {a} is not the longest match ({q!r})")
@@ -416,6 +423,13 @@ def mutations():
         for i in reversed([j for j, t in enumerate(ts) if t["text"] == ">>"]):
             a = ts[i]["span"][0]
             ts[i:i + 1] = [tok("punct", ">", a), tok("punct", ">", a + 1)]
+
+    @add("tsx.json", "tsx-typeargs-nested-gt", "'>>>' closing JSX type arguments merged into one token")
+    def _(v):
+        ts = v["result"]["tokens"]
+        i = find(v, ">")
+        a = ts[i]["span"][0]
+        ts[i:i + 3] = [tok("punct", ">>>", a)]
 
     @add("ts.json", "ts-format-a", "'return' relabelled ident")
     def _(v):
@@ -629,9 +643,60 @@ class WBang(tslex.Lexer):
         return False
 
 
+class WJsxStringEscape(tslex.Lexer):
+    """'\\' escapes the quote in a jsx-string (draft-3)."""
+    def jsx_string_end(self, i, q):
+        s, j = self.s, i + 1
+        while j < self.n:
+            if s[j] == "\\":
+                j += 2
+                continue
+            if s[j] == q:
+                return j
+            j += 1
+        return -1
+
+
+class WTrimTSSpace(tslex.Lexer):
+    """JSX text also trimmed of U+0085 and U+200B, as TypeScript's white space (draft-3)."""
+    def jsx_trim(self, ch):
+        return ch in tslex.TRIVIA_CHARS or ch in "\u0085\u200b"
+
+
+class WReservedLookahead(tslex.Lexer):
+    """No reserved-word check on the first look-ahead name (draft-3)."""
+    def lookahead_reserved(self, word):
+        return False
+
+
+class WTypeArgsLtMerge(tslex.Lexer):
+    """'<<' or '<=' right after a tag name opens type arguments (draft-4)."""
+    def typeargs_open_ok(self, i):
+        return True
+
+
+class WTypeArgsLtSlash(tslex.Lexer):
+    """'</' opens type arguments after a tag name, and is '<' '/' in type-argument mode (review of draft-4)."""
+    def lt_slash(self, i):
+        return False
+
+
+class WTypeArgsAnyName(tslex.Lexer):
+    """Type arguments may open after any name in an opening tag, attribute names included (draft-4)."""
+    def typeargs_name_ok(self, t):
+        return t["name"] in ("ident", "done") and not t["closing"] and self.toks[-1][0] == "ident"
+
+
+class WTypeSlash(tslex.Lexer):
+    """'/' in type-argument mode is lexed as in normal mode (division or regex) (draft-4)."""
+    def type_slash(self, i):
+        return self.normal(i)
+
+
 # WExtendsComment is defined but not listed: it is observationally equivalent to the
 # profile (the unterminated comment fails at the same offset in either mode; profile §5.2).
-WRONG_LEXERS = [V1, V5, V25, V22, V11, V21, V13, V26, WNewline, WLFOnly, WArrow, WEscape, WNonOctalSep, WHeader, WBang]
+WRONG_LEXERS = [V1, V5, V25, V22, V11, V21, V13, V26, WNewline, WLFOnly, WArrow, WEscape, WNonOctalSep, WHeader, WBang,
+                WJsxStringEscape, WTrimTSSpace, WReservedLookahead, WTypeArgsLtMerge, WTypeArgsLtSlash, WTypeArgsAnyName, WTypeSlash]
 
 
 def wrong_lexer_test(docs):
@@ -682,9 +747,39 @@ def check_paired(docs):
                                                         "is not an error vector")
 
 
+def check_coverage(docs, path=None):
+    """tsx-rule-coverage.json (profile §5): every rule J1-J17 and every error code has at least one
+    accepted and one error tsx-tokens vector; every listed id exists with the stated status."""
+    cov = json.loads((path or HERE / COVERAGE).read_text(encoding="utf-8"))
+    vec = {v["id"]: v for name, (d, cfg) in docs.items() if cfg["profile"] == "tsx-tokens" for v in d["vectors"]}
+    require(sorted(cov["rules"]) == sorted(TSX_RULES), "coverage: rules are not exactly J1-J17")
+    codes = [c for c in tslex.ERROR_CODES] + ["unsupported-config"]
+    require(sorted(cov["errorCodes"]) == sorted(codes), "coverage: error codes are not the closed list")
+    n = 0
+    for key, entry in list(cov["rules"].items()) + list(cov["errorCodes"].items()):
+        require(entry["accepted"] and entry["error"], f"coverage: {key} lacks an accepted or an error vector")
+        for vid in entry["accepted"]:
+            if key == "unsupported-config" and vid == "config-tsx.json":
+                continue
+            require(vid in vec and vec[vid]["result"]["status"] != "error", f"coverage: {key}: {vid} not accepted")
+            n += 1
+        for vid in entry["error"]:
+            if key == "unsupported-config" and vid in NEGATIVES:
+                continue
+            require(vid in vec and vec[vid]["result"]["status"] == "error", f"coverage: {key}: {vid} not an error")
+            if key in codes:
+                require(vec[vid]["result"]["error"]["code"] == key, f"coverage: {vid} is not {key}")
+            n += 1
+    for v in vec.values():
+        if "not-crosschecked" in v["tags"]:
+            require(v["derivation"] == "hand", f"{v['id']}: not-crosschecked vectors are hand-derived")
+    return len(cov["rules"]), len(cov["errorCodes"]), n
+
+
 def main():
-    neg, total = check_negative_configs()
-    print(f"PASS config-negative-typescript.json: {neg}/{total} invalid configurations rejected")
+    for name in NEGATIVES:
+        neg, total = check_negative_configs(name)
+        print(f"PASS {name}: {neg}/{total} invalid configurations rejected")
     docs = {}
     for name, profile in FILES:
         doc, cfg = load(name)
@@ -697,6 +792,10 @@ def main():
               f"(code and offset re-derived) pairs={st['pairs']} classes={len(st['classes'])}")
     check_paired(docs)
     print("PASS every accepted vector has derivation=hand and a pairedRejection that is an error vector")
+    nr, nc, nref = check_coverage(docs)
+    nx = sum(1 for d, _ in docs.values() for v in d["vectors"] if "not-crosschecked" in v["tags"])
+    print(f"PASS tsx rule coverage: {nr} rules and {nc} error codes each have an accepted and an error vector "
+          f"({nref} references); {nx} vectors tagged not-crosschecked")
     rejected, failures = self_test(docs)
     total = rejected + len(failures)
     lexical = sum(1 for m in mutations() if m[2] not in ("winnowing tie broken leftmost", "hash corrupted",

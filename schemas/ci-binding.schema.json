@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/connorburgess/traceweave-spec/blob/main/schemas/ci-binding.schema.json",
+  "title": "Traceweave CI binding (traceweave-ci-binding-draft-1), proposed",
+  "description": "Proposed draft schema for the CI binding of research/drafts/ci-signing-design.md section 2.4: a closed, unsigned companion object beside an unchanged draft-5 bundle. Structure only. Strict JSON (duplicate keys refused), the digests against the bundle, the draft-5 signature, the JWS header rules, RS256, the audience, the token window and the identity policy are checked by test-vectors/ci-signing/check_ci_signing.py, not by this schema. Not normative and not adopted (gate CI.1 proposed).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bindingVersion", "bundleSha256", "statementSha256", "signatureIndex", "keySha256", "provider", "token"],
+  "properties": {
+    "bindingVersion": {"const": "traceweave-ci-binding-draft-1"},
+    "bundleSha256": {"$ref": "#/$defs/sha256", "description": "SHA-256 of the exact bundle file bytes."},
+    "statementSha256": {"$ref": "#/$defs/sha256", "description": "SHA-256 of the signed statement (the decoded DSSE payload)."},
+    "signatureIndex": {"type": "integer", "minimum": 0, "maximum": 63, "description": "Index of the bound signature in the envelope."},
+    "keySha256": {"$ref": "#/$defs/sha256", "description": "SHA-256 of the raw 32-byte Ed25519 public key of the bound signature."},
+    "provider": {"const": "github-actions"},
+    "token": {
+      "type": "string",
+      "description": "The issuer's compact JWS, exactly as issued: three unpadded base64url segments. The signature segment is empty only for alg none, which a verifier refuses (ci-token-alg).",
+      "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*$"
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

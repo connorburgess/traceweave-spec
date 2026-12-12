@@ -1,0 +1,21 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "change": "no manifest bytes; subject is the symlink-followed manifest",
+  "description": "Only a clone is supplied. The signed subject is a manifest that followed a symlink, so the rebuilt manifest does not hash to it.",
+  "design": "§2.4 step 6.5; review finding 3",
+  "expected": {
+    "ciIdentity": "subject-mismatch",
+    "reportVersion": "traceweave-ci-signing-report-draft-1"
+  },
+  "inputs": {
+    "artifacts": {},
+    "binding": "cases/negative/clone-only-rebuild-not-subject.binding.json",
+    "bundle": "records/invalid/clone-only-rebuild-not-subject.bundle.json",
+    "manifests": {},
+    "policy": "policies/commit.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

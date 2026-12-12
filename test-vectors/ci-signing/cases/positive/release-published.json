@@ -1,0 +1,47 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "description": "Release mode: a published release at refs/tags/v1.2.0 signs two artifacts, the release manifest and the tagged commit's tree manifest, from a cross-repository reusable workflow pinned by job_workflow_sha.",
+  "design": "§1.1 release mode, §1.3, §2.4; owner CI.0 answer: artifacts plus source; review S3, S4",
+  "expected": {
+    "audience": "traceweave-ci-v1:9a62b93e0038125baed7d4df2c231435658c79d26a59dd002d85c6906267b729",
+    "ciIdentity": "verified",
+    "claims": {
+      "eventName": "release",
+      "jobWorkflowRef": "example-org/traceweave-signing/.github/workflows/sign-v1.yml@refs/tags/v1",
+      "jobWorkflowSha": "55435d9188b5895d2cd3440b47d18f3fe63cd4b4",
+      "ref": "refs/tags/v1.2.0",
+      "repository": "example-org/example-repo",
+      "repositoryId": "200002",
+      "runAttempt": "1",
+      "runId": "7000000002",
+      "runnerEnvironment": "github-hosted",
+      "sha": "38057ae733c6ce3ea696a300a81d887bbf655a8d",
+      "workflowRef": "example-org/example-repo/.github/workflows/release-v1.yml@refs/tags/v1.2.0",
+      "workflowSha": "38057ae733c6ce3ea696a300a81d887bbf655a8d"
+    },
+    "issuerAssertedNotAfter": "2026-12-03T09:15:00Z",
+    "issuerKeySha256": "f1ef154c977a140f3ede79fe2d34b6b874b44199bf2b3cbeae891c686de9f4df",
+    "issuerKeyWindow": "inside",
+    "mode": "release",
+    "reportVersion": "traceweave-ci-signing-report-draft-1",
+    "signerTrust": "trusted-ci-identity",
+    "sourceManifest": "rebuilt"
+  },
+  "inputs": {
+    "artifacts": {
+      "traceweave-1.2.0-checksums.txt": "artifacts/Traceweave 1.2.0 Checksums.TXT",
+      "traceweave-1.2.0-linux-amd64.tar.gz": "artifacts/traceweave-1.2.0-linux-amd64.tar.gz"
+    },
+    "binding": "cases/positive/release-published.binding.json",
+    "bundle": "records/release-published.bundle.json",
+    "manifests": {
+      "git-tree-manifest": "records/release-commit.git-tree-manifest",
+      "release-manifest": "records/release-published.release-manifest"
+    },
+    "policy": "policies/release.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

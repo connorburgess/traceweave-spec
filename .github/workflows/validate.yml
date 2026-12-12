@@ -43,6 +43,7 @@ jobs:
           python -I test-vectors/matching/build_vectors.py
           python -I test-vectors/extraction-typescript/harness/build_vectors.py
           python -I test-vectors/extraction-text/harness/build_vectors.py
+          python -I test-vectors/ci-signing/build_fixtures.py --check
           git diff --exit-code
           test -z "$(git status --porcelain)"
       - name: Hygiene (home-directory paths, thread identifiers, AI-attribution trailers)

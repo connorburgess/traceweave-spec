@@ -19,7 +19,7 @@ The prompts require primary sources, implementation availability, known failures
 [Initial discovery synthesis and next experiments](discovery-checkpoint.md): all four initial lanes reviewed, plus universal-signal architecture.
 
 - [Embedding review](01-code-embedding-review.md) and [synthetic Go/Rust feasibility checks](02-carrier-feasibility.md).
-- [Attack report comparison](02-robustness-attacks-comparison.md).
+- [Attack report comparison](02-robustness-attacks-comparison.md) and the [initial review](02-robustness-attacks-initial-review.md) before it, which keeps source checks found nowhere else.
 - [Universal signal architecture comparison](05-universal-signal-architecture-comparison.md).
 
 Current direction: shared evidence interfaces and medium-specific embedding, with initial experimentation in Go and Rust and planned expansion to multiple media types. Fingerprints supplement embedded marks. No carrier, payload capacity or robustness guarantee is standardized. Initial discovery reports have been compared; detection calibration remains unvalidated; subsequent synthetic provenance interoperability is recorded below.

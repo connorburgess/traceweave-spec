@@ -1,0 +1,46 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "description": "A tag push of refs/tags/v1.2.1: the workflow is read at the tag, so workflow_ref ends in @refs/tags/v1.2.1 (review S2). Artifacts and release manifest only.",
+  "design": "§1.1 release mode (tag push), §2.4 policy rules; review S2",
+  "expected": {
+    "audience": "traceweave-ci-v1:b1c62926e5eb658ccf1839d826514708c94b1b7f0aaf532d30e2db8f6474ead4",
+    "ciIdentity": "verified",
+    "claims": {
+      "eventName": "push",
+      "jobWorkflowRef": "example-org/traceweave-signing/.github/workflows/sign-v1.yml@refs/tags/v1",
+      "jobWorkflowSha": "55435d9188b5895d2cd3440b47d18f3fe63cd4b4",
+      "ref": "refs/tags/v1.2.1",
+      "repository": "example-org/example-repo",
+      "repositoryId": "200002",
+      "runAttempt": "1",
+      "runId": "7000000003",
+      "runnerEnvironment": "github-hosted",
+      "sha": "38057ae733c6ce3ea696a300a81d887bbf655a8d",
+      "workflowRef": "example-org/example-repo/.github/workflows/release-v1.yml@refs/tags/v1.2.1",
+      "workflowSha": "38057ae733c6ce3ea696a300a81d887bbf655a8d"
+    },
+    "issuerAssertedNotAfter": "2026-12-03T09:15:00Z",
+    "issuerKeySha256": "f1ef154c977a140f3ede79fe2d34b6b874b44199bf2b3cbeae891c686de9f4df",
+    "issuerKeyWindow": "inside",
+    "mode": "release",
+    "reportVersion": "traceweave-ci-signing-report-draft-1",
+    "signerTrust": "trusted-ci-identity",
+    "sourceManifest": "absent"
+  },
+  "inputs": {
+    "artifacts": {
+      "traceweave-1.2.0-checksums.txt": "artifacts/Traceweave 1.2.0 Checksums.TXT",
+      "traceweave-1.2.0-linux-amd64.tar.gz": "artifacts/traceweave-1.2.0-linux-amd64.tar.gz"
+    },
+    "binding": "cases/positive/tag-push.binding.json",
+    "bundle": "records/tag-push.bundle.json",
+    "manifests": {
+      "release-manifest": "records/tag-push.release-manifest"
+    },
+    "policy": "policies/release.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

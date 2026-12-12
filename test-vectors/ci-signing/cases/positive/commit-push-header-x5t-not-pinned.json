@@ -1,0 +1,43 @@
+{
+  "caseVersion": "traceweave-ci-signing-case-draft-1",
+  "description": "The header carries x5t and the pinned key has none (as for one archived GitHub key): x5t is ignored.",
+  "design": "§2.4 step 2",
+  "expected": {
+    "audience": "traceweave-ci-v1:0e2b113c54cb2cfc02e169ebd80ca9fadb54be252919bc2f52980e85d75bc16d",
+    "ciIdentity": "verified",
+    "claims": {
+      "eventName": "push",
+      "jobWorkflowRef": "example-org/example-repo/.github/workflows/traceweave-sign-v1.yml@refs/heads/main",
+      "jobWorkflowSha": "6c34db79f11d3df0a1edc1231d7841db9869eec4",
+      "ref": "refs/heads/main",
+      "repository": "example-org/example-repo",
+      "repositoryId": "200002",
+      "runAttempt": "1",
+      "runId": "7000000001",
+      "runnerEnvironment": "github-hosted",
+      "sha": "6c34db79f11d3df0a1edc1231d7841db9869eec4",
+      "workflowRef": "example-org/example-repo/.github/workflows/traceweave-sign-v1.yml@refs/heads/main",
+      "workflowSha": "6c34db79f11d3df0a1edc1231d7841db9869eec4"
+    },
+    "issuerAssertedNotAfter": "2026-12-03T09:15:00Z",
+    "issuerKeySha256": "f1ef154c977a140f3ede79fe2d34b6b874b44199bf2b3cbeae891c686de9f4df",
+    "issuerKeyWindow": "inside",
+    "mode": "commit",
+    "reportVersion": "traceweave-ci-signing-report-draft-1",
+    "signerTrust": "trusted-ci-identity",
+    "sourceManifest": "rebuilt"
+  },
+  "inputs": {
+    "artifacts": {},
+    "binding": "cases/positive/commit-push-header-x5t-not-pinned.binding.json",
+    "bundle": "records/commit-push.bundle.json",
+    "manifests": {
+      "git-tree-manifest": "records/commit-push.git-tree-manifest"
+    },
+    "policy": "policies/commit.json",
+    "producerJwks": null,
+    "repository": "repository/git-objects.json",
+    "timeEvidence": null
+  },
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing."
+}

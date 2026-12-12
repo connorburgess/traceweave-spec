@@ -1,0 +1,131 @@
+{
+  "notice": "TEST ONLY. Synthetic fixture for the CI signing design draft (gate CI.1, proposed). No GitHub token, repository or service was used; the issuer key is a public test key. It registers nothing and proves nothing. A loose git object store (sha1), standing in for a clone.",
+  "objectFormat": "sha1",
+  "objects": [
+    {
+      "contentBase64": "MTAwNzU1IHJ1bi5zaAAWVEoGKFKA6Lx1gKjNGkFI1AqrAw==",
+      "id": "056f791c3fceb6bd1a92dd8067f0e704fbaf4740",
+      "type": "tree"
+    },
+    {
+      "contentBase64": "c3BhY2UgaW4gdGhlIHBhdGgK",
+      "id": "0650a85b01da7eb580b1176cb2ca3b24ca0cf60d",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "MTAwNjQ0IG1haW4uZ28AON0W2mGsyxqN5qyHCdLmXvSlGko=",
+      "id": "0b919d88a591bd39ee0b8e37efc92e5ab949dc31",
+      "type": "tree"
+    },
+    {
+      "contentBase64": "IyEvYmluL3NoCmVjaG8gc3ludGhldGljCg==",
+      "id": "16544a06285280e8bc7580a8cd1a4148d40aab03",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "aW5zaWRlIGEvCg==",
+      "id": "1c6db7219bdd0f847aa6621c97b159a44694258f",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "Li4vUkVBRE1FLm1k",
+      "id": "32d46ee883b58d6a383eed06eb98f33aa6530ded",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "dHJlZSA1ZTlkMGRiYjYzMjk5MmY1MzgzMzY4YTU0NWM3NTA1OTg1ZWM2MjU0CnBhcmVudCA2YzM0ZGI3OWYxMWQzZGYwYTFlZGMxMjMxZDc4NDFkYjk4NjllZWM0CmF1dGhvciBFeGFtcGxlIEF1dGhvciA8YXV0aG9yQGxvY2FsaG9zdD4gMTc5NjI4NTcwMCArMDAwMApjb21taXR0ZXIgRXhhbXBsZSBBdXRob3IgPGF1dGhvckBsb2NhbGhvc3Q+IDE3OTYyODU3MDAgKzAwMDAKClN5bnRoZXRpYyByZWxlYXNlIGNvbW1pdAo=",
+      "id": "38057ae733c6ce3ea696a300a81d887bbf655a8d",
+      "type": "commit"
+    },
+    {
+      "contentBase64": "cGFja2FnZSBtYWluCgpmdW5jIG1haW4oKSB7fQo=",
+      "id": "38dd16da61accb1a8de6ac8709d2e65ef4a51a4a",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "dmVyc2lvbiBodHRwczovL2dpdC1sZnMuZ2l0aHViLmNvbS9zcGVjL3YxCm9pZCBzaGEyNTY6Y2UxNmFiNjdmMTEzMmE4M2JkMzMzNzczY2ZmMmFlZjAzNmFlYTI3ZDk3MGY2NjEzOWFlODAwODk4ZTFmMDFjZQpzaXplIDIzCg==",
+      "id": "3acd4990bb84a39575c679ac2ccba33c82136af4",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "MTAwNjQ0IFJFQURNRS5tZAC3ONAa2SnXg3y6pRUXGGzfgp4HlTEwMDY0NCBhLWIudHh0ANQ2VQI2SCjwcqo3Q6SSah/nKBotMTAwNjQ0IGEudHh0AKI3PHIt7b8F9maeuh6gREhCE9A9NDAwMDAgYQCUeVrp5HrZsE22s0fOYZEZfbUltzQwMDAwIGFzc2V0cwD8yAmUbZwnAercuZxZtmVvlfXH3jQwMDAwIGJpbgAFb3kcP862vRqS3YBn8OcE+69HQDQwMDAwIGRvY3MA41d6RiDymRzae2M8kqNo+KKTKZgxMDA2NDQgZW1wdHkudHh0AOad4puy0dZDS4sprnda2MLkjFORMTAwNjQ0IGZpbGUgd2l0aCBzcGFjZS50eHQABlCoWwHafrWAsRdssso7JMoM9g0xMDA2NDQgbGF0aW4xLekudHh0APcu36UZ+ipvGiFokDCNbf3lu1BaMTAwNjQ0IG5ldwpsaW5lLnR4dADb07XcdeztKpxAWq9RHioFtIOdUDQwMDAwIHNyYwALkZ2IpZG9Oe4LjjfvyS5auUncMTQwMDAwIHZlbmRvcgBEPyfQf3OIzLqhpai66eP0X+hC+g==",
+      "id": "3f4a4ed0b9fad2db301cce004911cf7059b99d96",
+      "type": "tree"
+    },
+    {
+      "contentBase64": "MTYwMDAwIGxpYgBEPTs0+dR7MXgg2OBzX92KMAQ8Ug==",
+      "id": "443f27d07f7388ccbaa1a5a8bae9e3f45fe842fa",
+      "type": "tree"
+    },
+    {
+      "contentBase64": "cGFja2FnZSBtYWluCgpmdW5jIG1haW4oKSB7IHByaW50bG4oIjEuMiIpIH0K",
+      "id": "4a763bac8ac0d889c4789d2d0c75bfb51497135c",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "MTAwNjQ0IENIQU5HRUxPRy5tZADVD95fg9HpWXZ0db3aqABPq7jSMzEwMDY0NCBSRUFETUUubWQAtzjQGtkp14N8uqUVFxhs34KeB5UxMDA2NDQgYS1iLnR4dADUNlUCNkgo8HKqN0Okkmof5ygaLTEwMDY0NCBhLnR4dACiNzxyLe2/BfZmnroeoERIQhPQPTQwMDAwIGEAlHla6eR62bBNtrNHzmGRGX21Jbc0MDAwMCBhc3NldHMA/MgJlG2cJwHq3LmcWbZlb5X1x940MDAwMCBiaW4ABW95HD/Otr0akt2AZ/DnBPuvR0A0MDAwMCBkb2NzAONXekYg8pkc2ntjPJKjaPiikymYMTAwNjQ0IGVtcHR5LnR4dADmneKbstHWQ0uLKa53WtjC5IxTkTEwMDY0NCBmaWxlIHdpdGggc3BhY2UudHh0AAZQqFsB2n61gLEXbLLKOyTKDPYNMTAwNjQ0IGxhdGluMS3pLnR4dAD3Lt+lGfoqbxohaJAwjW395btQWjEwMDY0NCBuZXcKbGluZS50eHQA29O13HXs7SqcQFqvUR4qBbSDnVA0MDAwMCBzcmMAsihuwT1+hWnme9svAYruaf7ubIA0MDAwMCB2ZW5kb3IARD8n0H9ziMy6oaWouunj9F/oQvo=",
+      "id": "5e9d0dbb632992f5383368a545c7505985ec6254",
+      "type": "tree"
+    },
+    {
+      "contentBase64": "dHJlZSAzZjRhNGVkMGI5ZmFkMmRiMzAxY2NlMDA0OTExY2Y3MDU5Yjk5ZDk2CmF1dGhvciBFeGFtcGxlIEF1dGhvciA8YXV0aG9yQGxvY2FsaG9zdD4gMTc5NjIwMjkwMCArMDAwMApjb21taXR0ZXIgRXhhbXBsZSBBdXRob3IgPGF1dGhvckBsb2NhbGhvc3Q+IDE3OTYyMDI5MDAgKzAwMDAKClN5bnRoZXRpYyBjb21taXQgb25lCg==",
+      "id": "6c34db79f11d3df0a1edc1231d7841db9869eec4",
+      "type": "commit"
+    },
+    {
+      "contentBase64": "MTAwNjQ0IGIudHh0ABxttyGb3Q+EeqZiHJexWaRGlCWP",
+      "id": "94795ae9e47ad9b04db6b347ce6191197db525b7",
+      "type": "tree"
+    },
+    {
+      "contentBase64": "ZG90Cg==",
+      "id": "a2373c722dedbf05f6669eba1ea044484213d03d",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "MTAwNjQ0IG1haW4uZ28ASnY7rIrA2InEeJ0tDHW/tRSXE1w=",
+      "id": "b2286ec13d7e8569e67bdb2f018aee69feee6c80",
+      "type": "tree"
+    },
+    {
+      "contentBase64": "IyBleGFtcGxlLXJlcG8KClN5bnRoZXRpYyBjb250ZW50IGZvciB0aGUgQ0kuMSBmaXh0dXJlcy4K",
+      "id": "b738d01ad929d7837cbaa51517186cdf829e0795",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "ZGFzaCBzb3J0cyBiZWZvcmUgZG90IGFuZCBzbGFzaAo=",
+      "id": "d4365502364828f072aa3743a4926a1fe7281a2d",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "IyMgMS4yLjAKCi0gU3ludGhldGljIHJlbGVhc2UuCg==",
+      "id": "d50fde5f83d1e959767475bddaa8004fabb8d233",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "bmV3bGluZSBpbiB0aGUgcGF0aAo=",
+      "id": "dbd3b5dc75eced2a9c405aaf511e2a05b4839d50",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "MTIwMDAwIGxpbmstdG8tcmVhZG1lADLUbuiDtY1qOD7tBuuY8zqmUw3t",
+      "id": "e3577a4620f2991cda7b633c92a368f8a2932998",
+      "type": "tree"
+    },
+    {
+      "contentBase64": "",
+      "id": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "aW52YWxpZCBVVEYtOCBieXRlIGluIHRoZSBwYXRoCg==",
+      "id": "f72edfa519fa2a6f1a216890308d6dfde5bb505a",
+      "type": "blob"
+    },
+    {
+      "contentBase64": "MTAwNjQ0IG1vZGVsLmJpbgA6zUmQu4SjlXXGeawsy6M8ghNq9A==",
+      "id": "fcc809946d9c2701eadcb99c59b6656f95f5c7de",
+      "type": "tree"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+# Review: TypeScript and Python M3 protocol draft 4, pins and corpus root (TS.4, PY.4)
+
+Checked 2026-12-07: [evaluation-protocol-ts-py.md](../drafts/evaluation-protocol-ts-py.md) draft 4 (`m3-eval-tspy-draft-4`) at commit `4c11a62` on `tspy-pins`, against `roadmap-v2` at `a25b0c0`, with the manifest proposal and its adapter checker. I did not write the draft. Registry metadata was re-read on 2026-12-07 from the URLs the draft cites; no artifact (tarball, archive or wheel) was downloaded.
+
+**Verdict: no blocking findings.** Every pinned version and digest matches its registry metadata, the date rule is stated and applied correctly, the corpus root is a sibling of M3's and passes the runner's refusal rule, the version string is consistent, and §3–§4 are byte-identical. One should-fix item (F1, Black's dependencies named but not pinned) is fixed in a follow-up commit on this branch. Four notes follow.
+
+## Checks
+
+| Item | Evidence | Result |
+| --- | --- | --- |
+| Prettier `3.10.2` | `registry.npmjs.org/prettier/3.10.2`: `dist.integrity` `sha512-VQGIFOC0…yCDNDQ==`, `dist.shasum` `b5cecbaf…5834c9`, `engines.node` `>=14`, no `dependencies`. Packument: `dist-tags.latest` `3.10.2`, `dist-tags.next` `4.0.0-alpha.13`; `time["3.10.2"]` 2026-12-03T08:35:33Z | Matches |
+| Node.js `v26.14.0` darwin-arm64 | `nodejs.org/dist/v26.14.0/SHASUMS256.txt`, line `1c65aaa7d4f1a86e3448f09c536ea45f6e23e2ef472390eee080e9a8deb9a1fe  node-v26.14.0-darwin-arm64.tar.gz`. `index.json`: `v26.14.0`, 2026-11-30, `lts` "Lithium"; the only newer entries are `v27.0.0-alpha.*` prereleases | Matches |
+| Black `26.12.0` | `pypi.org/pypi/black/26.12.0/json`: `black-26.12.0-py3-none-any.whl` SHA-256 `d32b0d93…de7c6192`, uploaded 2026-12-06, not yanked; `requires_python` `>=3.11`; classifiers include Python 3.14; non-optional `requires_dist`: `click>=8.0.0`, `mypy-extensions>=0.4.3`, `packaging>=22.0`, `pathspec>=1.0.0`, `platformdirs>=2`, `pytokens~=0.4.0`. `pypi.org/pypi/black/json`: latest `26.12.0` | Matches |
+| `pytokens` | `pypi.org/pypi/pytokens/json`: releases `0.4.0` (2026-01-19) and `0.4.1` (2026-01-30), latest `0.4.1`, `requires_python` `>=3.8`, no non-optional dependencies | Specifier correct; no version or hash named (F1) |
+| Date rule | Stated in §6.4 ("latest stable release published on or before the step-0 date, 2026-12-07"). Prettier `latest` excludes the `next` alpha; Node.js newest non-prerelease; Black newest non-prerelease | Applied correctly |
+| Black fits the runtime | `>=3.11` admits CPython 3.14.6; pure-Python wheel exists, as §6.4 requires | Yes |
+| Corpus root (§2) | `<eval-volume>/traceweave-eval-tspy`, default `~/traceweave-eval-tspy`; M3's is `~/traceweave-eval` (M3 §14.3). Sibling: not equal, inside or containing | Distinct; no user path; refusal does not fire (see N1) |
+| Version string | Header `m3-eval-tspy-draft-4`; manifest `protocolVersion` `m3-eval-tspy-draft-4`, `protocol` `research/drafts/evaluation-protocol-ts-py.md`; `verify_manifest_ts_py.py` pins both as `const` and self-tests draft-10, draft-3 and the M3 file | Consistent |
+| Selection-rules digest | `python3 tools/tspy_selection_digest.py` and the `awk … \| shasum -a 256` form both give `424cd883d8d0bcb0b225d6305cba1002897670e23d007243b513299c80423735`; §3–§4 byte-identical to `roadmap-v2` (`cmp`) | Unchanged |
+| Protocol digest | 64 zeros | Not frozen |
+| Scope | Hunks touch the header, §2 (corpus root), §6.4 (pins), §14 (dated status note) and §17 (open-items line). §14 "What D6 fills in" leaves exactly the root and the pins to be named; the header says §2/§14 are outside a ruling version's §5–§13 scope and why | Within scope; §3–§4 not touched |
+| Validators | `tools/validate.py` and `--links-all`: PASS. `verify_manifest_ts_py.py`: VALID, split digest `d2d14810…8a9a` (as before). `--self-test`: 25 broken copies rejected, 0 failures | Pass |
+
+## Findings
+
+1. **F1 (should-fix; fixed).** §6.4 named Black's six dependencies only by specifier and said their hashes would be written into the harness's `--require-hashes` file "at the newest release of each that satisfies" Black's specifiers. That rule has no date bound, so it resolves differently as releases appear, and D6 approves downloads "only in the pinned form; nothing is fetched until those pins are written into this file". `pytokens~=0.4.0` in particular named no exact version or hash. Fix: §6.4 now pins each dependency by the draft's own date rule (newest non-prerelease published on or before 2026-12-07 within Black's specifier), as its pure-Python wheel, with SHA-256 from PyPI's per-version JSON: `click` 8.5.1, `mypy-extensions` 1.2.0, `packaging` 26.4, `pathspec` 1.1.1, `platformdirs` 4.14.9, `pytokens` 0.4.1 (`26cef147…f5ad2de`). Each declares `Requires-Python` at or below 3.11 and no non-optional dependency, so the seven wheels are the whole install. The header's change list says so. The selection-rules digest is unchanged.
+2. **N1 (note, for the harness).** `~/traceweave-eval` is a string prefix of `~/traceweave-eval-tspy`. The runner's "inside or containing" test must compare resolved path components, not strings, or it will refuse the named root. Worth a hand vector when the refusal is implemented.
+3. **N2 (note, owner).** D6's approved download wording still lists five Black dependencies. The draft records this as open item (1) in §14; with F1 the list to approve is the six wheels in §6.4's table.
+4. **N3 (note).** [ts-py-proposal.md](../drafts/evaluation-corpus/ts-py-proposal.md) ("What remains open" and the F1 disposition row) still says the manifest names `m3-eval-draft-10` and that the field is left unchanged. That was true when written; the manifest now names `m3-eval-tspy-draft-4`. A dated line there would avoid confusion; not needed for this version.
+5. **N4 (note).** The Node.js pin is the macOS arm64 archive only (matching the machine that runs M3). §6.4 says another platform pins its own line of the same `SHASUMS256.txt` and records it, which is adequate; the `SHASUMS256.txt.asc` signature check is redundant with the pinned SHA-256 and names no releaser keys, so it adds nothing the pin does not already enforce.

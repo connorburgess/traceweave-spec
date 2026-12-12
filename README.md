@@ -6,38 +6,46 @@
 
 # Traceweave
 
-Traceweave is an open, non-commercial specification for recognising your own work when it turns up somewhere else, and for producing evidence of the match that anyone can re-run and check. One shared evidence format sits underneath, with versioned extraction profiles for each medium (source code, writing, and planned image/audio profiles). The default comparison workflow keeps content on your machine and compares fingerprints locally.
+Traceweave is an open, non-commercial specification for recognising your own work when it turns up somewhere else, and for producing evidence of the match that anyone can re-run and check. Traceweave is experimental and its formats may still change. This repository holds the specification, its formats, and free test material and tools for checking an implementation.
 
-[Website (traceweave.org)](https://traceweave.org) · [Documentation (docs.traceweave.org)](https://docs.traceweave.org) · [Roadmap](ROADMAP.md) · [Use cases](docs/use-cases.md) · [License](LICENSE.md)
+[Website (traceweave.org)](https://traceweave.org) · [Documentation (docs.traceweave.org)](https://docs.traceweave.org) · [Use cases](docs/use-cases.md) · [Roadmap](ROADMAP.md) · [License](LICENSE.md)
 
-## Contents
+## What it does
 
-- [Status and scope](#status-and-scope)
-- [How it works](#how-it-works)
-- [Three questions and two tracks](#three-questions-and-two-tracks)
-- [Profiles and maturity](#profiles-and-maturity)
-- [Specification index](#specification-index)
-- [Verify this repository locally](#verify-this-repository-locally)
-- [License and contributing](#license-and-contributing)
+Traceweave keeps two questions apart, because mixing them up leads to false claims:
 
-## Status and scope
+- **Does another file contain material from my work?** You fingerprint your work into a private catalogue, compare candidate files against it on your own machine, and get a report pointing to the exact byte ranges that match.
+- **Which exact file does a record describe, and who signed it?** A registration record is a signed statement naming the exact bytes of your work, with optional independent time evidence. Anyone you give it to can check it offline, under their own choice of which keys to trust.
 
-**Experimental draft `0.1.0-draft.1`**, open and non-commercial. Progress is tracked against verifiable gates in [ROADMAP.md](ROADMAP.md):
+Each check is reported on its own: exact digest, signature, signer trust, time evidence, fingerprint comparison and any rights assessment are never folded into one verdict.
 
-- **Core M0–M5:** **34 of 47** gates met — including all M0–M2 extraction, catalogue, and report contracts, `M2E.0` (source-code embedding omitted from the next release), the M3.0 false-alarm budget, and all 6/6 M4 offline-first registration gates (`traceweave-registration-draft-5`, promoted vectors + independent Rust/Go parity, commitment/disclosure review, verifier-local trust policy, and in-toto adapter fixtures).
-- **Profiles & extensions:** **31 of 55** gates met, plus **2 recorded negative results** (`TXT.4` repeated-structure prose ambiguity in Stage 1; `TXT.8` Unicode text marks erased by standard folding).
-- **Frozen Stage-1 profiles:** `go-tokens`, `rust2024-tokens`, `ts-tokens`, `py-tokens`, and `text-plain` all have published hand-derived test vectors. Two independent reference implementations (Go and Rust, in a separate repository) plus a zero-import WebAssembly build reproduce the applicable frozen Stage-1 extraction and matching vectors byte-for-byte.
+## What works today
 
-**Epistemic boundaries (read first):**
+Each profile below has a frozen specification and published, hand-derived test vectors. Go and Rust implementations, developed independently of each other, reproduce those vectors byte-for-byte.
 
-- Nothing here is yet a production detector, signing client, resolver, or agent skill.
-- No detection rate has been measured; resilience to transformations is a goal to measure per profile, not a guarantee.
-- Cryptographic verification authenticates a record; it does **not** make a similarity claim true or establish ownership, copyright infringement, or model training.
-- Synthetic carrier and signing interoperability runs ([experiment-checkpoint.md](research/experiment-checkpoint.md)) remain research records. C2PA 2.5 mapping is a draft proposal with fixtures; no C2PA compatibility is claimed.
+| Medium | Profile |
+| :--- | :--- |
+| Go source code | [`go-tokens`](spec/extraction.md) |
+| Rust source code | [`rust2024-tokens`](spec/extraction.md) |
+| TypeScript (`.ts`, `.mts`, `.cts`) | [`ts-tokens`](profiles/typescript.md) |
+| Python | [`py-tokens`](profiles/python.md) |
+| Plain text | [`text-plain`](profiles/text.md) |
 
-## How it works
+JavaScript, JSX and TSX files (`.js`, `.mjs`, `.cjs`, `.jsx`, `.tsx`) use a separate profile, `tsx-tokens`, whose specification was frozen on 2026-12-11; its implementations are not yet released.
 
-The specification and algorithms are public, while owners keep their keys, reference catalogues, and investigation records private. The default workflow runs strictly offline on your own machine and does not require publishing an identity, fingerprint vector, or signing event.
+The signed registration record and the verifier's trust policy are specified as well, with fixtures that check them offline.
+
+Images, audio, video and other formats are [research topics](profiles/README.md).
+
+## What has been measured
+
+A held-out evaluation of Go and Rust code matching has run on 48 repositories, with a test set kept apart from all tuning; its results report is in review. Until that report is reviewed and merged, no detection or false-alarm rate is claimed here. Matching for TypeScript, JavaScript and Python has not been measured yet.
+
+Plain-text matching is not guaranteed to find paraphrases, fragments under 15 tokens, or text in scripts written without spaces, such as Thai, and is expected to miss translations. Its only test so far of matching edited prose ended in a negative result; see the [text profile limits](profiles/text.md#13-limits-what-the-profile-cannot-detect-or-claim).
+
+The [roadmap](ROADMAP.md) records what is finished, what is being measured, and what is planned.
+
+## How matching works
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/traceweave-pipeline-dark.svg">
@@ -45,96 +53,31 @@ The specification and algorithms are public, while owners keep their keys, refer
   <img alt="Diagram: four local steps run inside a local boundary on your machine — 01 Your Content, 02 Extract fingerprints with pinned configSha256, 03 Catalogue private hash index, and 04 Local Match with containment, similarity, and boilerplate suppression. An arrow leaves the boundary to 05 Reproducible Evidence Report containing a canonical bodySha256 and exact UTF-8 spans for offline re-verification." src="docs/assets/traceweave-pipeline-light.svg" width="960">
 </picture>
 
-1. **Extract locally:** A versioned profile tokenizes source bytes into deterministic k-gram fingerprints and original UTF-8 byte spans, pinned by `configSha256`.
-2. **Index privately:** Fingerprints are stored in a local catalogue outside your working tree, with optional salted commitments so you can commit to a catalogue without revealing its contents.
-3. **Compare deterministically:** Candidate files are matched against the catalogue with fragment containment and whole-file similarity reported as separate fields, explicit boilerplate suppression, and a distinct-hash minimum floor.
-4. **Emit verifiable evidence:** Comparison outputs a canonical report body (`bodySha256`) that any second verifier can reproduce byte-for-byte offline. Origin and dependency notes live in a separate review-packet record, never inside the comparison report.
+1. **Extract locally:** A versioned profile hashes short runs of tokens into fingerprints, each tied to the exact bytes it came from; a settings digest, `configSha256`, pins the result.
+2. **Index privately:** Fingerprints go into a local catalogue outside your working tree, optionally with salted commitments that commit to it without revealing it.
+3. **Compare deterministically:** Candidate files are matched against the catalogue. Containment and whole-file similarity are separate figures, declared boilerplate is suppressed, and a region needs a minimum number of distinct matching fingerprints.
+4. **Emit verifiable evidence:** The report has a canonical body (`bodySha256`) that a second verifier can reproduce byte-for-byte offline.
 
-## Three questions and two tracks
+## Your data stays with you
 
-Traceweave separates three distinct questions: **which exact artifact** a record describes, **whether another artifact contains similar material**, and **what evidence supports that relationship**. Conflating similarity with provenance causes false claims, so the specification keeps them on two separate tracks:
+The specification is public; your keys, catalogues and investigation records stay private. Fingerprinting and comparison need no network registration, and nothing requires you to publish an identity, a fingerprint or a signing event.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/traceweave-two-tracks-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/traceweave-two-tracks-light.svg">
-  <img alt="Diagram comparing two tracks. Track A (Candidate Similarity, non-authoritative): deterministic profile extraction, local catalogue and boilerplate suppression, localized byte spans and review packets, and proposed embedded-mark research. Track B (Cryptographic Registration, draft-5): offline-first DSSE/in-toto statements and tw1- references, salted private catalogue commitments, verifier-local trust policy, and optional RFC 3161 or OpenTimestamps evidence. A bottom bar states that neither track proves ownership, infringement, or model training." src="docs/assets/traceweave-two-tracks-light.svg" width="960">
-</picture>
+- A catalogue holds hashes and spans, not text, but can be probed with guessed content and reveals file structure; treat it like the work itself.
+- Implementations must refuse to write catalogues and reports inside a version-controlled working tree unless you name that directory.
+- A report holds no source text or fingerprint hashes, but its file digests and spans show which files were compared and where matches sit; sharing it is your call.
+- Publishing a registration, signature identity or timestamp is your choice; fetching external time evidence contacts outside services.
 
-### Proposed embedded-mark workflow (research track)
+## What a result does not show
 
-Alongside extracted fingerprint matching and signed registration records, a research track explores embedding a mark into content before distribution and checking later content for that mark. No marking method is standardized yet, and synthetic image-mark results show marks can serve at most as a **finding aid**—never as proof of origin.
+- A match is a lead for human review, not a verdict.
+- It does not show ownership, authorship, copying, infringement or model training, and no match does not mean no reuse.
+- A signature authenticates a record; it does not make a similarity claim true.
+- A registration shows that the named bytes existed and that a key signed a statement naming them; only time evidence your trust policy accepts bounds when, and a date the registrant wrote in is a claim, not proof.
+- Anyone who obtains a copy can register it, so first to register is not first to create.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/traceweave-embedded-mark-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/traceweave-embedded-mark-light.svg">
-  <img alt="Two-stage proposed embedded-mark workflow: Stage A prepares for distribution (Original content plus mark and embedding configuration feed Embed mark to produce Marked content with quality validation); Stage B examines possible reuse (Candidate content plus profile-required verification material feed Detect mark to produce Evidence for review, which may return insufficient evidence)." src="docs/assets/traceweave-embedded-mark-light.svg" width="960">
-</picture>
+## Check this repository yourself
 
-*Figure 3. Proposed embedded-mark workflow. Detection may return insufficient evidence. Extracted fingerprint matching and provenance verification are separate supporting processes; detecting a mark does not establish ownership.*
-
-For full scenarios and architecture trade-offs, read the [use cases](docs/use-cases.md), [delivery roadmap](ROADMAP.md), [implementation patterns and example matrix](docs/implementation-patterns.md), and [source register](docs/sources.md).
-
-## Profiles and maturity
-
-| Medium / Profile | Identifier | Stage | Notes |
-| :--- | :--- | :--- | :--- |
-| Go source code | `go-tokens` | Frozen Stage-1 | Published vectors; Go, Rust & WASM parity (`M1`–`M2` met) |
-| Rust source code | `rust2024-tokens` | Frozen Stage-1 | Published vectors; Go, Rust & WASM parity (`M1`–`M2` met) |
-| TypeScript / JS | `ts-tokens` | Frozen Stage-1 | Published vectors; Go & Rust parity (`TS.3` met); `tsx-tokens` deferred draft |
-| Python | `py-tokens` | Frozen Stage-1 | Promoted `draft-1`; Go & Rust parity (`PY.1`–`PY.3` met); `PY.4` awaits M3 |
-| Plain text | `text-plain` | Frozen Stage-1 | Published vectors; Go & Rust parity (`TXT.3` met); `text-markdown` draft; `TXT.4` & `TXT.8` negative results recorded |
-| Still images | `IMGF` / `IMG` | Research only | Synthetic PDQ/ISCC contract check (`IMGF.2`–`IMGF.4`); image marks are finding-aid only (`IMG.0`–`IMG.4`) |
-| C2PA 2.5 mapping | `org.traceweave.*` | Draft proposal | Mapping & fixtures checked (`C2PA.1` draft); no compatibility claimed (`C2PA.3`) |
-| Audio, video & binary | — | Scoping / research | [Audio/video scoping](research/lanes/15-audio-video-scoping.md); [other content profiles](profiles/README.md) |
-
-## Specification index
-
-### Core & registration
-
-| Document | Purpose |
-| :--- | :--- |
-| [Core](spec/core.md) | Record semantics, exact subjects, private commitments, and salted possession |
-| [Attestations](spec/attestations.md) | DSSE/in-toto integration, commitment/disclosure verification, and trust/time boundaries |
-| [Registration record](spec/registration-record.md) | Offline-first DSSE registration statements, key events, time evidence, `tw1-` references, and verification (`traceweave-registration-draft-5`) |
-| [Trust policy](spec/trust-policy.md) | Verifier-local policy, key-event trust propagation, independence groups, and revocation freshness |
-| [Timestamp adapter decision](docs/decisions/timestamp-adapter-decision.md) | Architectural decision record on optional RFC 3161 and OpenTimestamps verification |
-| [Threat model](spec/threat-model.md) | Adversaries, privacy, false claims, and failure cases |
-| [Conformance](spec/conformance.md) | What the checks establish and what remains unimplemented |
-
-### Extraction & profiles
-
-| Document | Purpose |
-| :--- | :--- |
-| [Extraction contract](spec/extraction.md) | Token-fingerprint extraction, including the Go and Rust token profiles (experimental draft, normative for this draft version) |
-| [Catalogue and report contract](spec/catalogue-report.md) | Catalogues, comparison, boilerplate suppression, and reports (experimental draft, normative for this draft version) |
-| [Code profile](profiles/code.md) | First fingerprinting experiment and reproducibility requirements |
-| [TypeScript / JavaScript profile](profiles/typescript.md) | Stage-1 `ts-tokens` (frozen) and `tsx-tokens` (deferred draft) |
-| [Python profile](profiles/python.md) | Stage-1 `py-tokens` (`draft-1`, frozen) |
-| [Text profile](profiles/text.md) | Stage-1 `text-plain` (frozen) and `text-markdown` (draft) |
-| [Other content profiles](profiles/README.md) | Image, audio, video, and binary research scope |
-
-### Schemas, vectors & examples
-
-| Document | Purpose |
-| :--- | :--- |
-| [Schemas](schemas/README.md) | Machine-readable JSON Schema (Draft 2020-12) formats |
-| [Test vectors](test-vectors/README.md) | Commitment, DSSE, in-toto adapter, registration, extraction, matching, TypeScript, Python, and text vectors with independent checkers |
-| [Examples](examples/README.md) | Synthetic, unsigned records with known artifact bytes |
-
-### Evaluation, use cases & governance
-
-| Document | Purpose |
-| :--- | :--- |
-| [Use cases](docs/use-cases.md) | Concrete workflows (`UC-1`–`UC-7`, proposed `UC-8`) and walkthroughs |
-| [Implementation patterns](docs/implementation-patterns.md) | Architecture patterns and example assertion matrix |
-| [Evaluation](docs/evaluation.md) | Attack matrix and false-positive calibration |
-| [Source register](docs/sources.md) | Primary technical sources and references |
-| [Roadmap](ROADMAP.md) | Gate definitions, progress counts, and owner decisions |
-| [Draft review](docs/reviews/initial-draft-review.md) | Corrections to the initial design |
-
-## Verify this repository locally
-
-Python 3.11 or newer is required. After fetching the pinned development dependencies below, the validation commands run strictly offline with zero network requests:
+Python 3.11 or newer is required. After installing the pinned development dependencies, the checks run fully offline:
 
 ```sh
 python3 -m venv .venv
@@ -144,14 +87,41 @@ python3 -m venv .venv
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-The validator checks JSON Schema structure, synthetic examples, exact fixture digests, commitment openings, DSSE framing vectors, promoted schemas, all promoted vector checkers (extraction, matching, TypeScript, Python, text, registration, in-toto adapter, image-mark finding aid, C2PA fixtures, and the requirement map), and local Markdown links. These fixture checks do **not** authenticate a production signer, establish trust in a production timestamp authority, measure clone detection, or establish a false-positive rate.
+The validator checks schemas, examples, fixture digests, every test-vector checker and local Markdown links. These checks do **not** authenticate a production signer or timestamp authority, measure clone detection, or establish a false-positive rate.
+
+## Where to go next
+
+### Specification
+
+| Document | Purpose |
+| :--- | :--- |
+| [Core](spec/core.md) | Record semantics, exact subjects and private commitments |
+| [Extraction contract](spec/extraction.md) | Token-fingerprint extraction, including the Go and Rust token profiles |
+| [Catalogue and report contract](spec/catalogue-report.md) | Catalogues, comparison, boilerplate suppression, and reports |
+| [Registration record](spec/registration-record.md) | Signed, offline-first registration statements, key events, time evidence and verification |
+| [Trust policy](spec/trust-policy.md) | The verifier's local trust policy, key-event trust and revocation freshness |
+| [Attestations](spec/attestations.md) | DSSE/in-toto integration and commitment/disclosure verification |
+| [Threat model](spec/threat-model.md) | Adversaries, privacy, false claims, and failure cases |
+| [Conformance](spec/conformance.md) | What the checks establish and what remains unimplemented |
+
+### Formats and background
+
+| Document | Purpose |
+| :--- | :--- |
+| [Schemas](schemas/README.md) | JSON Schema (Draft 2020-12) formats |
+| [Test vectors](test-vectors/README.md) | Commitment, DSSE, registration, extraction, matching and profile vectors with independent checkers |
+| [Examples](examples/README.md) | Synthetic, unsigned records with known artifact bytes |
+| [Code profile research plan](profiles/code.md) | Design notes behind the Go and Rust token profiles |
+| [Use cases](docs/use-cases.md) | Concrete workflows and walkthroughs |
+| [Evaluation](docs/evaluation.md) | Attack matrix and false-positive calibration |
+| [Roadmap](ROADMAP.md) | Progress, research tracks, and owner decisions |
 
 ## License and contributing
 
-Traceweave is open and non-commercial. Contributions and independent implementations are welcome—see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Discussion should distinguish proposed mechanisms, measured results, and normative requirements.
+Traceweave is open and non-commercial. Contributions and independent implementations are welcome—see [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Discussion should keep proposals, measured results and requirements distinct.
 
-- **Specification prose and Markdown documentation:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSES/CC-BY-4.0.txt)
-- **Schemas, examples, test vectors, source code, and configuration:** [Apache License, Version 2.0 (Apache-2.0)](LICENSES/Apache-2.0.txt)
+- **Specification and documentation:** [CC BY 4.0](LICENSES/CC-BY-4.0.txt)
+- **Schemas, examples, test vectors, code and configuration:** [Apache-2.0](LICENSES/Apache-2.0.txt)
 - **Unicode-derived vector data tables:** [Unicode License v3](LICENSES/Unicode-3.0.txt)
 
-See [LICENSE.md](LICENSE.md) for the full licensing notice. These licenses cover this repository only and do not change the rights in content processed by an implementation.
+See [LICENSE.md](LICENSE.md) for the full licensing notice. These licenses cover this repository only, not content processed by an implementation.

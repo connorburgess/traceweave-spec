@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build ts.json, tsx.json and limits-ts.json (draft-2) from the hand-written sources.
+"""Build ts.json, tsx.json, limits-ts.json and limits-tsx.json from the hand-written sources (profileVersion
+draft-2 for ts-tokens, draft-3 for tsx-tokens).
 
 This adds spans, k-grams, hashes and winnowing to hand-derived token streams.
 It does not lex: a token's span is the first occurrence of its hand-written
@@ -19,15 +20,15 @@ sys.path.insert(0, str(HERE))
 import vector_sources as src  # noqa: E402
 
 DOMAIN = b"traceweave/token-kgram/draft-1"
-VERSION = "draft-2"
+VERSION = {"ts-tokens": "draft-2", "tsx-tokens": "draft-3"}  # profile §10, TSOD-15
 LITERALS = {"ident", "privatename", "number", "bigint", "string", "template", "template-head", "template-middle",
             "template-tail", "regex", "jsx-text", "jsx-string"}
 
 
 def config_bytes(profile, limit):
-    return ('{"contract":"traceweave-token-winnow-draft-1","profile":"%s","profileVersion":"draft-2",'
+    return ('{"contract":"traceweave-token-winnow-draft-1","profile":"%s","profileVersion":"%s",'
             '"channels":["exact","normalized"],"k":5,"window":4,"hash":"sha256-first8-u64be",'
-            '"maxInputBytes":%d}\n' % (profile, limit)).encode()
+            '"maxInputBytes":%d}\n' % (profile, VERSION[profile], limit)).encode()
 
 
 def lp(b):
@@ -36,7 +37,7 @@ def lp(b):
 
 def kgram_hash(profile, channel, k, pairs):
     h = hashlib.sha256()
-    h.update(lp(DOMAIN) + lp(profile.encode()) + lp(VERSION.encode()) + lp(channel.encode()) + k.to_bytes(4, "big"))
+    h.update(lp(DOMAIN) + lp(profile.encode()) + lp(VERSION[profile].encode()) + lp(channel.encode()) + k.to_bytes(4, "big"))
     for cls, val in pairs:
         h.update(lp(cls.encode()) + lp(val.encode()))
     return h.digest()[:8].hex()
@@ -109,12 +110,15 @@ def build(vid, tags, desc, inp, exp, profile, limit):
 def write(name, profile, cfgfile, limit, items):
     cfg = config_bytes(profile, limit)
     (OUT / cfgfile).write_bytes(cfg)
-    doc = {"contract": "traceweave-token-winnow-draft-1", "profile": profile, "profileVersion": VERSION,
+    doc = {"contract": "traceweave-token-winnow-draft-1", "profile": profile, "profileVersion": VERSION[profile],
            "configFile": cfgfile, "configSha256": hashlib.sha256(cfg).hexdigest(), "k": 5, "window": 4,
            "normalizedExclusions": [{"class": "punct", "text": ";"}],
            "lexingCheck": "Token streams are hand-derived (harness/vector_sources.py); check_vectors.py re-lexes "
                           "every input with tslex.py and harness/crosscheck.js compares them with the TypeScript "
-                          "6.0.3 parser and scanner.",
+                          "6.0.3 parser and scanner." + (
+                              " Vectors tagged crosschecked-ts-6.0.3 (profile revisions draft-3 and draft-4) were derived by "
+                              "hand and then compared with TypeScript 6.0.3 by the non-author review. A vector "
+                              "tagged not-crosschecked has not been run against TypeScript." if profile == "tsx-tokens" else ""),
            "vectors": [build(*it, profile, limit) for it in items]}
     (OUT / name).write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {name}: {len(items)} vectors, config {cfgfile} sha256={doc['configSha256']}")
@@ -124,3 +128,4 @@ if __name__ == "__main__":
     write("ts.json", "ts-tokens", "config-ts.json", 1048576, src.TS)
     write("tsx.json", "tsx-tokens", "config-tsx.json", 1048576, src.TSX)
     write("limits-ts.json", "ts-tokens", "config-ts-limit16.json", 16, src.LIMITS)
+    write("limits-tsx.json", "tsx-tokens", "config-tsx-limit16.json", 16, src.LIMITS_TSX)
