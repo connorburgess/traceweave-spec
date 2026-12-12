@@ -1,5 +1,5 @@
 {
-  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. README-117 and README-118 were reworded on 2026-12-12 after the M3 results report merged (PR #11); a non-author re-reviewed and accepted that rewording at exact commit 85f655e6964641f6f79a113b7e4204e684bc751b on 2026-12-12. On 2026-12-12 two clone commands (git clone and cd) were added to the README code block, adding two code-block exclusions (36 to 38 excluded source lines, mapped claims unchanged); a non-author re-reviewed and accepted the clone-step change at exact commit c078125889d7c425b0be1b541f14de797d66907f on 2026-12-12. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07. On 2026-12-13 an optional step to verify that main is signed was added to the README's \"Check this repository yourself\" section: seven new claims (README-123 to README-129; 71 to 78 mapped units) and a second code block of seven lines (38 to 45 excluded source lines); this change awaits non-author re-review.",
+  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. README-117 and README-118 were reworded on 2026-12-12 after the M3 results report merged (PR #11); a non-author re-reviewed and accepted that rewording at exact commit 85f655e6964641f6f79a113b7e4204e684bc751b on 2026-12-12. On 2026-12-12 two clone commands (git clone and cd) were added to the README code block, adding two code-block exclusions (36 to 38 excluded source lines, mapped claims unchanged); a non-author re-reviewed and accepted the clone-step change at exact commit c078125889d7c425b0be1b541f14de797d66907f on 2026-12-12. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07. On 2026-12-13 an optional step to check that the latest signed commit on main verifies was added to the README's \"Check this repository yourself\" section: eight new claims (README-123 to README-130; 71 to 79 mapped units) and a second code block of seven lines (38 to 45 excluded source lines); this change awaits non-author re-review.",
   "exclusionRules": [
     "heading",
     "link-only",
@@ -177,7 +177,7 @@
     {
       "line": 99,
       "reason": "code-block",
-      "text": "mkdir ../traceweave-record"
+      "text": "mkdir -p ../traceweave-record"
     },
     {
       "line": 100,
@@ -1189,7 +1189,7 @@
     },
     {
       "id": "README-123",
-      "sentence": "Optionally, check that `main` is signed by this repository's own workflow.",
+      "sentence": "Optionally, check that the latest signed commit on `main` verifies.",
       "evidence": [
         {
           "kind": "decision",
@@ -1200,6 +1200,11 @@
           "kind": "fixture",
           "path": ".github/workflows/traceweave-sign.yml",
           "quote": "  push:\n    branches: [main]"
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "So far 2 of 2 pushes to `main` are signed and verified"
         }
       ],
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
@@ -1218,7 +1223,7 @@
     },
     {
       "id": "README-125",
-      "sentence": "From the same clone, fetch GitHub's `main` afresh, download the latest signing run's record into a new empty folder and verify it:",
+      "sentence": "From the same clone, fetch GitHub's `main` afresh, download the latest successful signing run's record into a new empty folder and verify it:",
       "evidence": [
         {
           "kind": "fixture",
@@ -1276,6 +1281,33 @@
         }
       ],
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-130",
+      "sentence": "The latest signed commit can lag `main`'s tip: a push is signed about six minutes after it lands, and a run that fails or is cancelled while queued leaves its commit unsigned, so compare the report's `claims.sha` with `git rev-parse origin/main` to see whether the tip itself is signed.",
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map.",
+      "evidence": [
+        {
+          "kind": "fixture",
+          "path": ".github/workflows/traceweave-sign.yml",
+          "quote": "- name: Wait until the token has expired"
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "The token's `exp − iat` was 300 s, with `nbf` 300 s before `iat`, and the artifact was created 61 s after `exp`."
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "a push run that the workflow's concurrency group cancels while it is still queued counts as not attempted, not as a failure, in the k/k tally"
+        },
+        {
+          "kind": "fixture",
+          "path": "test-vectors/ci-signing/check_ci_signing.py",
+          "quote": "\"ref\": claims.get(\"ref\"), \"sha\": claims.get(\"sha\")"
+        }
+      ]
     },
     {
       "id": "README-128",
