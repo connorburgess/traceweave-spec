@@ -1,5 +1,7 @@
 # WEB.6 implementation-readiness audit — static source inventory
 
+**Status note, 2026-12-12.** This inventory describes Shelf `b6116d9` and is kept as written. At Shelf `c66979c` the pasted-text Compare and Verify tabs run the engine in workers under the same job lease, with Cancel; only Register and sample-card generation still call the engine on the main thread. That overtakes the §2 worker/cancel and one-active-job rows, the §4 P5 row and §6 question 8. See [proposed resolutions](preparation-resolutions.md) §1 for the re-read, and that document for answers to §6.
+
 Prepared 2026-12-07 as WEB.6 preparation under the [owner timing/preparation decision](../../../docs/decisions/web6-prospective-timing-2026-11-27.md) and [protocol README](README.md) §1. It turns the README §2 sentence "Implementation readiness is unresolved" into a per-item inventory. It is descriptive only: nothing was built, installed, run, deployed or measured; no candidate target, ledger value or gate status changes; no item below is a runtime, feasibility, accessibility or performance claim. "Present" means the code path exists in source, not that it meets any candidate target.
 
 ## 1. Audited source
