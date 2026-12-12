@@ -36,7 +36,23 @@ No alarm, recall or match figure from fold E exists at this point, and none may 
 - [ ] **Selection-rules digest unchanged**: `python3 tools/tspy_selection_digest.py` prints `7f3ae31481f37c57a3815e48e475302f30618e760c0342d2c74c3b37ab8442ce`, equal to the digest in `eval/tspy/manifest.json` and `eval/tspy/acquisition.json` (R6).
 - [ ] **Order**: the freeze commit precedes the first tuning run, and is an ancestor of the spec commit current when tuning starts (M3 §8). `tsx-tokens` is frozen (§0, step 4a: done 2026-12-11).
 
-**Digests at step 6:** only the protocol digest is filled in. The selection-rules digest is checked, not changed. Everything else that M3 §8 and this protocol's §8 put in **`eval/tspy/freeze.json`** (the protocol digest repeated, the manifest and split digests, per-language configuration and suppression catalogue SHA-256s, the pilot record digest, the grid branch and reductions, the tuning-table digest, the frozen `tsx-tokens` version, the formatter versions and options, the labeller's name) is written at **step 7**, after tuning, in the implementation repository, not at step 6.
+**Digests at step 6:** only the protocol digest is filled in. The selection-rules digest is checked, not changed.
+
+**Not at step 6: the step-7 freeze commit** (implementation repository, after tuning). It writes **`eval/tspy/freeze.json`** with what M3 §8 and this protocol's §8 list; those sections govern, and this list repeats them for convenience:
+- the protocol digest and frozen protocol version, and the spec commit holding them, an ancestor of the spec commit current when tuning started;
+- the selection-rules digest and version (3);
+- the manifest digest and the split digest;
+- per language: the extraction configuration bytes and SHA-256, the comparison configuration bytes and SHA-256 (with `minRegionDistinctHashes`, `mergeGap`, both caps and `suppressionCatalogueSha256`), the suppression catalogue SHA-256 and *T*, or the D5 fallback taken;
+- the budget `1/20` and the spec commit that recorded it;
+- the implementation commit used for lexing, extraction and comparison, equal to the acquisition lexing commit, and the generator commit;
+- the Prettier, Node.js and Black versions and option lists, and the Prettier parser per extension (§6.4);
+- the frozen `tsx-tokens` version;
+- the pilot record digest, the grid-rule branch, the grid and reductions per language, and the run-time estimates;
+- the digest of `eval/tspy/tuning-table.json`, committed in the same commit;
+- the alarm-audit procedure (§12a), by section and digest, and the name of the assigned labeller;
+- the M3.5 tolerance (§13).
+
+The same commit holds both languages' fold-S lists, tuning tables and alarm-audit procedure (§8).
 
 ## 4. Who reviews
 
