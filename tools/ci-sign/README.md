@@ -48,4 +48,4 @@ python3 -I tools/verify_repo_signature.py --bundle registration.bundle.json --bi
 
 Tests: `python -m unittest tests.test_ci_sign` (offline, with the CI.1 test-only issuer key; no real token).
 
-**Next, not in this change:** a README section on checking that this repository was signed, after the first signed release exists, with claim-map entries and non-author approval.
+The README's "Check this repository yourself" section has an optional step that downloads the latest push run's record with `gh run download` and runs this command against a fresh fetch of GitHub's `main`. **Next, not in this change:** a README step for release records, after the first signed release exists, with claim-map entries and non-author approval.

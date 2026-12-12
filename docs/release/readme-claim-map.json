@@ -1,5 +1,5 @@
 {
-  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. README-117 and README-118 were reworded on 2026-12-12 after the M3 results report merged (PR #11); a non-author re-reviewed and accepted that rewording at exact commit 85f655e6964641f6f79a113b7e4204e684bc751b on 2026-12-12. On 2026-12-12 two clone commands (git clone and cd) were added to the README code block, adding two code-block exclusions (36 to 38 excluded source lines, mapped claims unchanged); a non-author re-reviewed and accepted the clone-step change at exact commit c078125889d7c425b0be1b541f14de797d66907f on 2026-12-12. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07.",
+  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. README-117 and README-118 were reworded on 2026-12-12 after the M3 results report merged (PR #11); a non-author re-reviewed and accepted that rewording at exact commit 85f655e6964641f6f79a113b7e4204e684bc751b on 2026-12-12. On 2026-12-12 two clone commands (git clone and cd) were added to the README code block, adding two code-block exclusions (36 to 38 excluded source lines, mapped claims unchanged); a non-author re-reviewed and accepted the clone-step change at exact commit c078125889d7c425b0be1b541f14de797d66907f on 2026-12-12. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07. On 2026-12-13 an optional step to verify that main is signed was added to the README's \"Check this repository yourself\" section: seven new claims (README-123 to README-129; 71 to 78 mapped units) and a second code block of seven lines (38 to 45 excluded source lines); this change awaits non-author re-review.",
   "exclusionRules": [
     "heading",
     "link-only",
@@ -160,42 +160,77 @@
       "text": "```"
     },
     {
-      "line": 94,
+      "line": 96,
+      "reason": "code-block",
+      "text": "```sh"
+    },
+    {
+      "line": 97,
+      "reason": "code-block",
+      "text": "git fetch origin main"
+    },
+    {
+      "line": 98,
+      "reason": "code-block",
+      "text": "run=$(gh run list --repo connorburgess/traceweave-spec --workflow traceweave-sign.yml --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+    },
+    {
+      "line": 99,
+      "reason": "code-block",
+      "text": "mkdir ../traceweave-record"
+    },
+    {
+      "line": 100,
+      "reason": "code-block",
+      "text": "gh run download \"$run\" --repo connorburgess/traceweave-spec -n traceweave-record -D ../traceweave-record"
+    },
+    {
+      "line": 101,
+      "reason": "code-block",
+      "text": ".venv/bin/python -I tools/verify_repo_signature.py --bundle ../traceweave-record/registration.bundle.json --binding ../traceweave-record/ci-binding.json --policy records/ci/spec-repo-policy.json --repo . --main-ref refs/remotes/origin/main --manifest ../traceweave-record/git-tree-manifest.txt --json"
+    },
+    {
+      "line": 102,
+      "reason": "code-block",
+      "text": "```"
+    },
+    {
+      "line": 106,
       "reason": "heading",
       "text": "## Where to go next"
     },
     {
-      "line": 96,
+      "line": 108,
       "reason": "heading",
       "text": "### Specification"
     },
     {
-      "line": 98,
+      "line": 110,
       "reason": "table-header",
       "text": "| Document | Purpose |"
-    },
-    {
-      "line": 99,
-      "reason": "table-header",
-      "text": "| :--- | :--- |"
-    },
-    {
-      "line": 109,
-      "reason": "heading",
-      "text": "### Formats and background"
     },
     {
       "line": 111,
-      "reason": "table-header",
-      "text": "| Document | Purpose |"
-    },
-    {
-      "line": 112,
       "reason": "table-header",
       "text": "| :--- | :--- |"
     },
     {
       "line": 121,
+      "reason": "heading",
+      "text": "### Formats and background"
+    },
+    {
+      "line": 123,
+      "reason": "table-header",
+      "text": "| Document | Purpose |"
+    },
+    {
+      "line": 124,
+      "reason": "table-header",
+      "text": "| :--- | :--- |"
+    },
+    {
+      "line": 133,
       "reason": "heading",
       "text": "## License and contributing"
     }
@@ -1151,6 +1186,125 @@
         }
       ],
       "rationale": "The exact cited review, decision or recorded benchmark supports this scope statement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-123",
+      "sentence": "Optionally, check that `main` is signed by this repository's own workflow.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "The workflow signs pushes to `main` and published releases through GitHub OIDC"
+        },
+        {
+          "kind": "fixture",
+          "path": ".github/workflows/traceweave-sign.yml",
+          "quote": "  push:\n    branches: [main]"
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-124",
+      "sentence": "Downloading a run artifact needs the GitHub CLI, logged in with `gh auth login`.",
+      "evidence": [
+        {
+          "kind": "fixture",
+          "path": ".github/workflows/traceweave-sign.yml",
+          "quote": "on this public repository, run artifacts\n      # can be downloaded by signed-in GitHub users."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-125",
+      "sentence": "From the same clone, fetch GitHub's `main` afresh, download the latest signing run's record into a new empty folder and verify it:",
+      "evidence": [
+        {
+          "kind": "fixture",
+          "path": ".github/workflows/traceweave-sign.yml",
+          "quote": "name: traceweave-record"
+        },
+        {
+          "kind": "fixture",
+          "path": "tools/verify_repo_signature.py",
+          "quote": "Use a fresh fetch of GitHub's `main` as the main ref: `HEAD` or a commit id would make\nthe check pass trivially."
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "push run [49003813295](https://github.com/connorburgess/traceweave-spec/actions/runs/49003813295) of 2026-12-12, for `main` at `962ba59`, produced the run artifact `traceweave-record`, and an independent check of it from a fresh clone on 2026-12-13 verified it offline (exit 0, `ciIdentity` `verified`, `commitOnMain` `true`, source manifest rebuilt)"
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-126",
+      "sentence": "A pass (exit 0, `ciIdentity` `verified`, `commitOnMain` `true`) shows that the signed commit has reached `main` and was signed by this repository's signing workflow on a GitHub-hosted runner.",
+      "evidence": [
+        {
+          "kind": "fixture",
+          "path": "tools/verify_repo_signature.py",
+          "quote": "Exit status: 0 when `ciIdentity` is `verified` and the commit is on `main`"
+        },
+        {
+          "kind": "fixture",
+          "path": "records/ci/spec-repo-policy.json",
+          "quote": "\"connorburgess/traceweave-spec/.github/workflows/traceweave-sign.yml\""
+        },
+        {
+          "kind": "fixture",
+          "path": "records/ci/spec-repo-policy.json",
+          "quote": "\"github-hosted\""
+        },
+        {
+          "kind": "fixture",
+          "path": "tools/ci-sign/README.md",
+          "quote": "Both pin this repository's numeric ids, the workflow file, GitHub-hosted runners and GitHub's issuer keys"
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-127",
+      "sentence": "It does not show that the commit was on `main` when it was signed.",
+      "evidence": [
+        {
+          "kind": "fixture",
+          "path": "tools/verify_repo_signature.py",
+          "quote": "A pass shows that the commit has reached `main`, not that it was on\n`main` when it was signed."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-128",
+      "sentence": "The policy and GitHub's issuer keys come from the clone being checked, so a careful verifier also confirms them with GitHub ([how](tools/ci-sign/README.md#verifying-a-record)).",
+      "evidence": [
+        {
+          "kind": "fixture",
+          "path": "tools/ci-sign/README.md",
+          "quote": "The policy and the archive ship inside the repository being checked, so a careful verifier confirms the ids with GitHub and the keys against their own snapshot (design §2.4)."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-129",
+      "sentence": "Run artifacts expire after 90 days, after which a run's record can no longer be downloaded.",
+      "evidence": [
+        {
+          "kind": "fixture",
+          "path": ".github/workflows/traceweave-sign.yml",
+          "quote": "retention-days: 90"
+        },
+        {
+          "kind": "fixture",
+          "path": ".github/workflows/traceweave-sign.yml",
+          "quote": "# Push records stay run artifacts (90 days)."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
     },
     {
       "id": "README-039",
