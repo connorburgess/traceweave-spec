@@ -5,7 +5,7 @@ A working note beside the [TS/PY evaluation protocol](evaluation-protocol-ts-py.
 ## 1. Before the timing pilot
 
 - [ ] Draft 9 reviewed by a non-author and accepted by the owner or the delegate the owner names (§2).
-- [x] Harness change 5: catalogue building and comparison for `ts-tokens` and `py-tokens` agree in both implementations at the acquisition lexing commit `6b5cb86` (§0). Checked on 2026-12-12 at implementation commit `ef41664`: 1,710 `ts-tokens` and 1,960 `py-tokens` differential cases, 0 divergences, and every Go vector passes. Done before the pilot, so the pilot does not run on unchecked binaries.
+- [x] Harness change 5: catalogue building and comparison for `ts-tokens` and `py-tokens` agree in both implementations at the acquisition lexing commit `6b5cb86` (§0). Checked on 2026-12-12 at implementation commit `ef41664`: 1,710 `ts-tokens` and 1,960 `py-tokens` differential cases, 0 divergences, and the Go vector runner passes all five `ts-tokens` and `py-tokens` vector files (record on an implementation branch not yet pushed). Done before the pilot, so the pilot does not run on unchecked binaries.
 - [ ] The Go and Rust `tsx-tokens` implementations at `draft-3` on the implementation repository's main branch ([ROADMAP](../../ROADMAP.md), TS.4 item of the heavy-job queue).
 - [ ] The machine rules of §2: TS.4 runs in its place in the heavy-job queue, and no step runs while an M3 step that records resources is running.
 
