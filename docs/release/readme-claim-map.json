@@ -1,5 +1,5 @@
 {
-  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. README-117 and README-118 were reworded on 2026-12-12 after the M3 results report merged (PR #11); a non-author re-reviewed and accepted that rewording at exact commit 85f655e6964641f6f79a113b7e4204e684bc751b on 2026-12-12. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07.",
+  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. README-117 and README-118 were reworded on 2026-12-12 after the M3 results report merged (PR #11); a non-author re-reviewed and accepted that rewording at exact commit 85f655e6964641f6f79a113b7e4204e684bc751b on 2026-12-12. On 2026-12-12 two clone commands (git clone and cd) were added to the README code block, adding two code-block exclusions (36 to 38 excluded source lines, mapped claims unchanged); that change awaits non-author re-review. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07.",
   "exclusionRules": [
     "heading",
     "link-only",
@@ -122,70 +122,80 @@
     {
       "line": 83,
       "reason": "code-block",
-      "text": "python3 -m venv .venv"
+      "text": "git clone https://github.com/connorburgess/traceweave-spec.git"
     },
     {
       "line": 84,
       "reason": "code-block",
-      "text": ".venv/bin/python -m pip install -r requirements-dev.txt"
+      "text": "cd traceweave-spec"
     },
     {
       "line": 85,
       "reason": "code-block",
-      "text": ".venv/bin/python tools/validate.py"
+      "text": "python3 -m venv .venv"
     },
     {
       "line": 86,
       "reason": "code-block",
-      "text": ".venv/bin/python tools/validate.py --links-all"
+      "text": ".venv/bin/python -m pip install -r requirements-dev.txt"
     },
     {
       "line": 87,
       "reason": "code-block",
-      "text": ".venv/bin/python -m unittest discover -s tests -v"
+      "text": ".venv/bin/python tools/validate.py"
     },
     {
       "line": 88,
       "reason": "code-block",
-      "text": "```"
+      "text": ".venv/bin/python tools/validate.py --links-all"
     },
     {
-      "line": 92,
-      "reason": "heading",
-      "text": "## Where to go next"
+      "line": 89,
+      "reason": "code-block",
+      "text": ".venv/bin/python -m unittest discover -s tests -v"
+    },
+    {
+      "line": 90,
+      "reason": "code-block",
+      "text": "```"
     },
     {
       "line": 94,
       "reason": "heading",
-      "text": "### Specification"
+      "text": "## Where to go next"
     },
     {
       "line": 96,
+      "reason": "heading",
+      "text": "### Specification"
+    },
+    {
+      "line": 98,
       "reason": "table-header",
       "text": "| Document | Purpose |"
     },
     {
-      "line": 97,
+      "line": 99,
       "reason": "table-header",
       "text": "| :--- | :--- |"
     },
     {
-      "line": 107,
+      "line": 109,
       "reason": "heading",
       "text": "### Formats and background"
     },
     {
-      "line": 109,
+      "line": 111,
       "reason": "table-header",
       "text": "| Document | Purpose |"
     },
     {
-      "line": 110,
+      "line": 112,
       "reason": "table-header",
       "text": "| :--- | :--- |"
     },
     {
-      "line": 119,
+      "line": 121,
       "reason": "heading",
       "text": "## License and contributing"
     }
