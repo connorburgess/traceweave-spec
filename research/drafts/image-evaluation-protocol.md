@@ -171,7 +171,7 @@ Let $G$ be the total number of surviving groups after §4.1. Sort all $G$ groups
 | **Held-out catalogue** | `[c2, c3)` (~35% of groups; target $M$ images) | Enrolled originals for IMGF.6 measurement and §6 positives |
 | **Held-out negatives** | `[c3, G)` (~35% of groups; target $N$ images) | Unrelated negative queries for the IMGF.6 verdict (§12) |
 
-Exact target counts $(M, N)$ are tied to the owner-chosen false-alarm budget in **D1 (§14.1)** (option A, decided 2026-12-12: **$M = 2{,}000$** held-out enrolled catalogue images and **$N = 2{,}000$** held-out unrelated negative queries, with tuning split scaled proportionally at $M_{\text{tune}} \approx 850$, $N_{\text{tune}} \approx 850$). `eval/imgf6/splits.tsv` records `(image_id, group_id, partition, stratum)` and its SHA-256 digest is committed at Step 3.
+Exact target counts $(M, N)$ are tied to the owner-chosen false-alarm budget in **D1 (§14.1)** (option A, decided 2026-12-12: **$M = 2{,}000$** held-out enrolled catalogue images and **$N = 2{,}000$** held-out unrelated negative queries, with tuning split scaled proportionally at $M_{\text{tune}} \approx 850$, $N_{\text{tune}} \approx 850$). The Step 1 candidate pool MUST be sized so that, after the 5% decode-exclusion allowance (§3.3), the §4.1 deduplication and the per-group cap, the held-out catalogue partition holds at least $M = 2{,}000$ images and the held-out negatives partition at least $N = 2{,}000$; the manifest records the pool size and the reasoning for it. `eval/imgf6/splits.tsv` records `(image_id, group_id, partition, stratum)` and its SHA-256 digest is committed at Step 3.
 
 ### 4.3 Stratified negative queries
 
@@ -381,7 +381,7 @@ On 2026-12-12 the owner accepted every recommendation of the IMGF.6 decision pac
 
 | Decision | Chosen | Where it applies |
 | --- | --- | --- |
-| D1 | Option **A**: budget $p / q$ = `1/100` per query; $M = 2{,}000$ held-out catalogue images and $N = 2{,}000$ held-out negative queries (`met` iff $A \le 20$ at $N = 2{,}000$) | §4.2, §5.2, §12 |
+| D1 | Option **A**: budget $p / q$ = `1/100` per query; $M = 2{,}000$ held-out catalogue images and $N = 2{,}000$ held-out negative queries. `met` iff $100 \cdot A \le N$, where $N$ is the realised count of eligible held-out negative queries and, for PDQ, excludes `low-quality` refusals (D5 (a)); at $N = 2{,}000$ that is $A \le 20$ | §4.2, §5.2, §12 |
 | D2 | Option **S1** (CC0 and public-domain only: Wikimedia Commons CC0, Smithsonian Open Access, Met Open Access), falling back to **S2** only if S1 lacks variety. Storage root `TRACEWEAVE_EVAL_DIR` = `~/traceweave-eval-imgf6`, outside every repository, never synced. The second sign-off, on the list of image records before any download, stands | §3.1, §3.2, §3.3 |
 | D3 | PDQ **(a)**: contraction-off C++ / Rust `tw-pdq` / Go `pdq`. ISCC **(a)**: `draft-3` explicit integer/binary64 normalization (`traceweave-iscc-normalization-draft-1`) | §0.3, §7 |
 | D4 | The §6.1 ladder bounds confirmed (JPEG down to `q=30`, downscale to 25%, crop to 50% area, brightness ±15%, contrast ±20%, rotations 5° and 15°, corner and banner overlays). WebP **(a)**: no new profile; native WebP tested only as a §6.2 rejection control, plus `webp-q80-to-png` | §3.3, §6.1, §6.2 |
@@ -389,7 +389,7 @@ On 2026-12-12 the owner accepted every recommendation of the IMGF.6 decision pac
 | D6 | **Single host** (this macOS arm64 machine), `crossHost: not-tested` recorded, Linux as a later follow-up. The independent reproducer (§13) and the alarm-audit labeller (§12a) are **not yet named**; the owner names both before the freeze | §8, §12a, §13 |
 | D7 | Confirmed: IMGF.6 never runs while another heavy job runs | §2, §9 |
 
-**Scheduling, as stated in the packet the owner accepted.** Step 1 (the list of image records) puts no load on the machine, and the download (about 2–8 GB, after the owner's second sign-off) is network and disk only; both may happen at any time. The packet does not say whether Step 2's decode-only eligibility check is a heavy job; until the owner or coordinator says otherwise, it waits for the queue like the timing pilot. The timing pilot, tuning and held-out run are heavy jobs: they wait their turn in the heavy-job queue of the [owner decisions of 2026-12-11](../../ROADMAP.md#owner-decisions-2026-12-11), after the jobs listed there (the running STRUCT.1/KEYED.1 tuning, then TS.4, RES.2, the scanner comparison and the rename-channel sweep), unless the owner moves them up.
+**Scheduling, as stated in the packet the owner accepted.** The list of image records (Step 1) and the download (about 2–8 GB, after the owner's second sign-off) may happen at any time. Step 2's decode-only eligibility check, the timing pilot and all tuning and held-out work wait for the heavy-job queue of the [owner decisions of 2026-12-11](../../ROADMAP.md#owner-decisions-2026-12-11), after all five jobs listed there, in the order the owner accepted in the packet: STRUCT.1/KEYED.1 (tuning, running, then its held-out run), TS.4, RES.2, the scanner comparison and the rename-channel sweep. That placement is an owner-accepted exception to the 2026-12-11 rule that gate work runs before descriptive studies (the scanner comparison and the rename-channel sweep are descriptive); the owner may reorder it.
 
 ### Step 0 status: selection-rules digest not filled in
 
@@ -407,7 +407,7 @@ Once items 1–3 are ruled on and item 4 is done, the digest is computed exactly
 The list of image records is Step 1's candidate manifest: per candidate, the §3.3 fields (source, pinned source ID, licence and its metadata hash, creator key, stratum, byte length, raw-file SHA-256 and format), built from public metadata only, with no image bytes. Step 1 has Step 0 as its prerequisite, and a licence and grouping verifier (`verify_image_manifest.py`) that is reviewed and passing; neither exists yet (no IMGF.6 tool is in the implementation repository). So the list has not been generated and **no metadata query has been made**. When Step 0 is done, Step 1 is:
 
 1. Write the per-source metadata queries for the three S1 archives, restricted to CC0 / public-domain records with an individual creator ID (item 1 above), fetching metadata records only, never image files, and pin each snapshot (query, date, response SHA-256) in a private acquisition manifest outside every repository.
-2. Size the candidate pool so that, after the 5% decode-exclusion allowance, the §4.1 deduplication and the per-group cap of 5, the §4.2 split reaches at least $M = 2{,}000$ and $N = 2{,}000$; record the pool size and its reasoning in the manifest.
+2. Size the candidate pool as §4.2 requires (at least $M = 2{,}000$ and $N = 2{,}000$ after exclusions, deduplication and the per-group cap) and record the pool size and its reasoning in the manifest.
 3. Run the verifier on the manifest (licence allowlist, group keys, stratum mapping, no image bytes), have it reviewed, and give the owner the list with counts per source, stratum and licence.
 4. The owner's second sign-off on that list approves the download into `~/traceweave-eval-imgf6` (Step 2). Nothing is downloaded before it.
 
@@ -470,7 +470,7 @@ Operating characteristics under exact binomial calculations (assuming independen
 
 - Confirm that IMGF.6 acquisition and evaluation runs will not run concurrently with M3 or TS.4/PY.4 resource-recording runs on the shared evaluation machine (matching [evaluation-protocol-ts-py.md](evaluation-protocol-ts-py.md) §2).
 
-**Status:** Decided 2026-12-12, in the owner's wider form: IMGF.6 never runs while another heavy job runs (not only M3, TS.4 or PY.4).
+**Status:** Decided 2026-12-12: IMGF.6 never runs while another heavy job runs. The list of image records and the download may happen at any time (the packet's exemption); the decode-only eligibility check and all tuning or held-out work wait for the heavy-job queue (see "Scheduling" under the decisions recorded above).
 
 ---
 
