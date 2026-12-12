@@ -3,8 +3,6 @@
 Working title: **Measuring a code-reuse detector honestly (before you see the numbers)**
 Status: Outline only. The held-out results are in the [M3 results report](m3-results-report.md); sections 5–6 are to be filled from it.
 
-<!-- Owner note (N8): this outline quotes pre-registered protocol figures (48/132, 6/132, ~9%, 1/100) and fold-S pilot figures (8 of 30, 15/15); confirm whether the final post should keep these figures inline or link to the report instead of restating numbers. -->
-
 ---
 
 ## 1. Why synthetic parity fixtures are not enough
@@ -21,7 +19,7 @@ Status: Outline only. The held-out results are in the [M3 results report](m3-res
 
 ## 4. Disclosures up front
 - Note the harness fixes committed before the freeze (pilot checkpoint/resume in `e22460d`, keeping suppression builds under macOS `ARG_MAX` in `794bb47`, and earlier chunk streaming in `9ec4f43`), confirming none altered protocol rules or held-out data, plus the RUNBOOK step-4 `group-split.json` recording-order quirk (`harness.clean: false`).
-- Disclose the planned automated post-verdict alarm-audit labellers to be named in `eval/freeze.json` at RUNBOOK step 10 (L1 Claude Fable 5.2, L2 Gemini 4 Neon High), plus the statistical limits of 132 dependent repository searches (one noisy repo can swing the verdict).
+- Disclose that both alarm-audit labellers were AI models, named in `eval/freeze.json` before the held-out run (L1 Claude Fable 5.2, L2 Antigravity Gemini 4 Neon High), plus the statistical limits of 132 dependent repository searches (one noisy repo can swing the verdict).
 
 ## 5. What happened on the held-out set (to be populated after M3.6 & §12a)
 - State the frozen configuration, the M3.6 outcome (`met` at ≤ 6/132, `negative-result` at ≥ 7/132, or `error` with exit 2 and no verdict) with its intervals and disjoint-search bound, and where lexical recall held up or broke across transformations and fragment sizes.

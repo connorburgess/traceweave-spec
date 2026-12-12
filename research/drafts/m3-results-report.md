@@ -23,7 +23,7 @@ The summary below is the short answer. The sections after it are the technical d
 - **Renaming variables** cut detection sharply: at 128–255 tokens, 16 of 65 Go and 31 of 58 Rust cases were found.
 - **Other edits cost less than renaming.** Counted over the same copied pieces, reformatting Rust code, splitting a piece in two, and reversing the order of a file's top-level items each lost fewer detections than renaming did.
 
-**Rerun from scratch.** A separate automated rerun on the same laptop started from a fresh copy of the records and a fresh download of every project, and reproduced the result files byte for byte. It was not run by a second person or on a second machine, and it used the same prebuilt programs. So it shows that the pipeline gives the same answer every time from the same inputs. It does not show that the result holds on another machine.
+**Rerun from scratch.** A separate automated rerun on the same laptop started from a fresh copy of the records and a fresh download of every project, and reproduced the result files byte for byte. It was not run by a second person or on a second machine, and it used the same prebuilt programs. So it shows that the pipeline gives the same answer every time from the same inputs. It does not show that the result holds on another machine. Its outcome is recorded in a local run log, not in a repository commit.
 
 **Cost.** Running the locked check on the unseen projects took a few hours on a single laptop. Choosing the settings beforehand took much longer. Section 4.7 gives the timings, the memory use and the machine.
 
@@ -593,7 +593,7 @@ How to read the table: `reproduce.py` prints an `M3.5 FAIL` line for every step 
 - **What the alarm labels mean.** Two AI models labelled the two alarms and agreed. No human labelled them, and AI-to-AI agreement on two items is weak evidence. One alarm was judged `real-shared-code`: the projects do share similar code. Under the protocol it is still a false alarm, because the negative set assumes held-out repositories in different groups are unrelated. The acquisition checks for dependency links, duplicate files and forks did not catch it, likely because edited copies across owners pass those checks (Section 2.1, "Residual leaks").
 - **Region listing cap.** For one alarm the report's 1,000-region listing cap hid the reportable regions from the audit item, and they had to be recovered from catalogues (Section 4.8). A user reading such a report would not see the evidence regions directly.
 - **Commit order, not secrecy.** Git ancestry shows the freeze came before the held-out results. It cannot prove that no held-out data was examined off-record before the freeze (Section 2.5).
-- **Reproduction scope.** The reproduction ran on the same machine with the same pre-built binaries and the same case generator, by an automated operator (Section 3.4). It shows the pipeline is deterministic from committed inputs. It is not a cross-platform reproduction, the binaries were not rebuilt, and no second person ran it.
+- **Reproduction scope.** The reproduction ran on the same machine with the same pre-built binaries and the same case generator, by an automated operator (Section 3.4). It shows the pipeline is deterministic from committed inputs. It is not a cross-platform reproduction, the binaries were not rebuilt, and no second person ran it. Its outcome is recorded in a local run log, not in a repository commit (Section 6.5).
 
 The stricter `1/100` target is deferred under M3.0 to a corpus of about 100 repositories per language, now that this evaluation met `1/20`. That is a decision for the roadmap, not for this report.
 
@@ -636,7 +636,7 @@ The report names each stage of the run by what it does. The run sequence in `eva
 
 | Stage as named in this report | `eval/RUNBOOK.md` step |
 | --- | --- |
-| Acquisition and fail-closed licence recheck ([Section 2.1](#21-corpus-selection-eligibility-and-split)) | 2 |
+| Acquisition and fail-closed licence recheck ([Section 2.1](#21-corpus-selection-eligibility-and-split)) | 1–2 |
 | Grouping and split, including mechanical replacements (Section 2.1; commit `7bd827e`) | 4 |
 | Fold-S pilot ([Section 2.5](#25-tuning-pilot-and-freeze-m33), [Section 3.5](#35-pilot-false-alarm-signal-before-suppression)) | 5 |
 | Tuning positive-case generation on fold E ([Section 2.2](#22-positive-cases)) | 7 |

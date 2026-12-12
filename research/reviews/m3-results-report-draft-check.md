@@ -36,7 +36,7 @@ None.
 
 **S3. Claims sourced only from records outside the repository (report §3.2, outline §4).**
 The claims below match the owner decision of 2026-12-06 ("Step 10 labellers set"). No committed file in either repository states them yet:
-- L1 = Claude Fable 5.2 and L2 = Gemini 4 Neon High;
+- L1 = Claude Fable 5.2 and L2 = Antigravity Gemini 4 Neon High;
 - "neither model wrote the evaluation harness".
 
 They become checkable once `eval/freeze.json: alarmAudit.labeller` and `alarmAudit.secondLabeller` are committed (written by `eval/freeze.py:171-172` from `--labeller` and `--second-labeller`). Until then, the report should cite the decision record, or state that `freeze.json` will carry the names.
@@ -109,7 +109,7 @@ Verdict key: **M** matches, **X** mismatch (correct value given), **U** unsource
 | 1 | `m3-eval-draft-10` | protocol | M: protocol line 3 |
 | 2 | digest `1dbc75fd…bfea64` | protocol | M: header line 5; recomputed self-excluding SHA-256 equal |
 | 3 | frozen at `43471fe`, merged at `265a7b7` | spec | M: `43471fe` "Freeze m3-eval-draft-10: fill in the protocol digest"; `265a7b7` merge |
-| 4 | budget `1/20`, spec commit `04849f9`, 2026-11-23 | spec | M: `04849f9` dated 2026-11-23 03:30 +0700, "Record the M3 owner decisions…"; protocol §14.1 |
+| 4 | budget `1/20`, spec commit `04849f9`, 2026-11-23 | spec | M: `04849f9` dated 2026-11-22 20:30Z, "Record the M3 owner decisions…"; protocol §14.1 |
 | 5 | binaries at `fc1fba631d554cb56d063368d6da27b324fbb619`, spec pin `4c410b8d219ce070bd7016badb6af0d586c2cd8d` | `acquisition.json: acquisitionLexingCommit`, `implementationCommits` | M: both fields; Rust and Go `stamped` |
 | 6 | split digest `7f1d1e97…d5ddd074` | `splits.tsv.sha256`, `group-split.json: splitDigest` | M: both; also `manifest.json: split.digest`; SHA-256 of `splits.tsv` recomputed equal |
 | 7 | gates M3.0–M3.6; ROADMAP anchor | ROADMAP | M: ROADMAP lines 52, 132 |
@@ -188,7 +188,7 @@ Verdict key: **M** matches, **X** mismatch (correct value given), **U** unsource
 | # | Draft value | Claimed source | Verdict and evidence |
 | --- | --- | --- | --- |
 | 57 | grid: `k` {5, 8, 12, 16}, `window` {4, 8, 16}, `minRegionDistinctHashes` {2, 3, 4, 6}; 192 configurations | §5.3 | M |
-| 58 | pilot before the protocol digest was frozen and before any fold-E outcome | (order) | M: `f55d758` 2026-12-06 03:47 +0700 precedes `43471fe` 08:15 +0700 and tuning cases `b7c90a0` 08:44 |
+| 58 | pilot before the protocol digest was frozen and before any fold-E outcome | (order) | M: `f55d758` 2026-12-05 20:47Z precedes `43471fe` 2026-12-06 01:15Z and tuning cases `b7c90a0` 01:44Z |
 | 59 | `15` searches per language, `30` in all; `48` combinations per language | `pilot.json` | M: `outcomeCount` 48 keys per language, `searches: 15` |
 | 60 | `1,000` sampled pairs per language | `pilot.json` | M: `pairsPerSetting: 1000` |
 | 61 | host `Apple M5 Pro`, `18` cores, `51,539,607,552` bytes, `Darwin` `arm64` | `pilot.json` | M: `host` |
@@ -273,7 +273,7 @@ Verdict key: **M** matches, **X** mismatch (correct value given), **U** unsource
 | **Deviation: harness fix `794bb47`** (chunked probe build; short relative names; IDs, order and catalogue bytes unchanged; pre-flight size check) | M: commit message and diff of `twe/impls.py` |
 | **Deviation: `9ec4f43`** (streaming of chunk bodies) | M: commit message. The diff of `tune.py` touches no selection code (`select`, eligibility, tie order) |
 | Impact assessment: none changed rules, eligibility, generation, scoring, alarm definitions, selection or the system under test; binaries pinned to `fc1fba6` throughout | M for the files touched (none of `twe/rules.py`, `twe/alarm_rule.py`, `twe/bodies.py`, `twe/cases.py`, `twe/configs.py`, `generate-cases.py`). Binaries: `acquisition.json`, `eligibility.json: lexingCommit`, `pilot.json`, `suppression.json: implementationCommit` all equal `fc1fba6` |
-| **Deviation: automated labellers** L1 Claude Fable 5.2, L2 Gemini 4 Neon High; neither wrote the harness | U in committed records; M against the owner decisions of 2026-12-06 (S3) |
+| **Deviation: automated labellers** L1 Claude Fable 5.2, L2 Antigravity Gemini 4 Neon High; neither wrote the harness | U in committed records; M against the owner decisions of 2026-12-06 (S3) |
 | **Pilot finding:** every fold-S setting alarmed on 8 or more of 30 searches before suppression | M: `pilot.json: outcomeCount`, minimum pooled 8 |
 | M3.6 is a research gate (`R`) | M: ROADMAP M3.6 row |
 
@@ -309,7 +309,13 @@ Every `{{file: field}}` token was traced to the script that writes the field.
 
 ## Open questions for the owner
 
+All four are resolved in the final report; the resolution follows each question.
+
 1. **Where M3.5 and M3.3 evidence is committed (S6).** Protocol §13 and RUNBOOK steps 14 and 17 define commands and exit codes but no committed record. Should the reproducer commit a log (for example `eval/results/reproduction/<host>.txt`, with the ancestry output) so the report can cite it?
+   **Resolved.** No log was committed. The report cites both results from local records and says so: [report Section 6.5](../drafts/m3-results-report.md#65-results-whose-source-is-not-a-repository-commit), with the limit repeated in Section 4.9, Section 5 and the summary.
 2. **Labeller disclosure source (S3).** Should the report cite the owner decision record directly, or wait for `freeze.json: alarmAudit` (RUNBOOK step 10) and cite that only?
+   **Resolved.** The labellers were named in `freeze.json: alarmAudit` before the held-out run, and the report cites that record ([report Section 3.3](../drafts/m3-results-report.md#33-the-alarm-labellers-are-ai-models) and Section 4.1).
 3. **Dirty-tree flag on the step-4 record (N5).** `group-split.json: harness.clean` is `false`. Should it be investigated and a disclosure line added to report §3?
+   **Resolved.** It is a recording-order quirk in `eval/group-split.py`, not a dirty run, and the report discloses it with the line numbers ([report Section 3.1](../drafts/m3-results-report.md#31-the-two-harness-fixes-made-during-the-run), "`harness.clean: false` recorded at the grouping-and-split stage").
 4. **Numbers in the Seatbelt post (N8).** The decision of 2026-12-06 says the post links rather than restates numbers. May the post quote pre-registered protocol figures and fold-S pilot figures, or only link to them?
+   **Resolved.** The owner decision of 2026-12-06 quoted in N8 stands: the post links to the report rather than restating numbers. The outline's figures are working notes for the writer, and its status line points to the report for the results.
