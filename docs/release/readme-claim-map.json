@@ -652,7 +652,7 @@
     },
     {
       "id": "README-118",
-      "sentence": "The roadmap's M3 gates stay open until their statuses are recorded, so no detection or false-alarm rate is claimed here.",
+      "sentence": "The roadmap's M3 result gates (M3.1–M3.6) stay open until their statuses are recorded, so no detection or false-alarm rate is claimed here.",
       "evidence": [
         {
           "kind": "review",
