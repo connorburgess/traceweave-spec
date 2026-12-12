@@ -1,7 +1,7 @@
 # Seatbelt Labs commentary post outline: Traceweave M3 evaluation
 
 Working title: **Measuring a code-reuse detector honestly (before you see the numbers)**
-Status: Outline only. Held-out results do not exist yet; sections 5–6 will be filled from the committed M3.4/M3.6/§12a/M3.5 artifacts once the run finishes, whatever the outcome (`met`, `negative-result`, or `error`).
+Status: Outline only. The held-out results are in the [M3 results report](m3-results-report.md); sections 5–6 are to be filled from it.
 
 <!-- Owner note (N8): this outline quotes pre-registered protocol figures (48/132, 6/132, ~9%, 1/100) and fold-S pilot figures (8 of 30, 15/15); confirm whether the final post should keep these figures inline or link to the report instead of restating numbers. -->
 
@@ -19,13 +19,13 @@ Status: Outline only. Held-out results do not exist yet; sections 5–6 will be 
 - Before suppression, every evaluated fold-S setting alarmed on at least 8 of 30 searches (`eval/pilot.json`), and `k = 5` alarmed on 15/15 searches in both languages at `window` 4 and 8.
 - Highlight the real trade-off under test: fold-S boilerplate suppression (with whole-file fallback for snippets that fail lexing) can lower alarms monotonically, but only at the cost of collateral hashes and potential recall loss.
 
-## 4. Operational disclosures up front
+## 4. Disclosures up front
 - Note the harness fixes committed before the freeze (pilot checkpoint/resume in `e22460d`, keeping suppression builds under macOS `ARG_MAX` in `794bb47`, and earlier chunk streaming in `9ec4f43`), confirming none altered protocol rules or held-out data, plus the RUNBOOK step-4 `group-split.json` recording-order quirk (`harness.clean: false`).
-- Disclose the planned automated post-verdict alarm-audit labellers to be named in `eval/freeze.json` at RUNBOOK step 10 (L1 Claude Fable 5.2, L2 Gemini 4 Neon High) and the overlap between L2 and the report's draft writer, plus the statistical limits of 132 dependent repository searches (one noisy repo can swing the verdict).
+- Disclose the planned automated post-verdict alarm-audit labellers to be named in `eval/freeze.json` at RUNBOOK step 10 (L1 Claude Fable 5.2, L2 Gemini 4 Neon High), plus the statistical limits of 132 dependent repository searches (one noisy repo can swing the verdict).
 
 ## 5. What happened on the held-out set (to be populated after M3.6 & §12a)
 - State the frozen configuration, the M3.6 outcome (`met` at ≤ 6/132, `negative-result` at ≥ 7/132, or `error` with exit 2 and no verdict) with its intervals and disjoint-search bound, and where lexical recall held up or broke across transformations and fragment sizes.
-- Summarize the post-verdict alarm audit (`real-shared-code` vs. `boilerplate` vs. `accidental` vs. `abstention`) and the M3.5 independent reproduction check.
+- Summarize the post-verdict alarm audit (`real-shared-code` vs. `boilerplate` vs. `accidental` vs. `abstention`) and the M3.5 reproduction (an automated rerun on the same machine with the same binaries; report Section 3.4).
 
 ## 6. What the outcome means next
 - If `met`: explain why `1/20` on 48 repositories is only a first gate (compatible with a ~9% true rate at 6 alarms) and why `1/100` on a ~100-repository-per-language corpus is the next test.

@@ -1,6 +1,6 @@
 # Traceweave M3 results: does the local code-reuse check work on real Go and Rust projects?
 
-*Draft for review. Not published.*
+*Results report for roadmap milestone M3. It changes no roadmap gate status; see [Section 6.1](#61-status).*
 
 Traceweave is an open specification for checking whether work was reused, with evidence anyone can re-check. This report gives the results of M3 ("Measure usefulness"), the roadmap milestone that tested Traceweave's code-reuse check on real open-source code. It asked two things: how often the check raises a false alarm on unrelated projects, and how much copied code it finds.
 
@@ -290,7 +290,7 @@ Protocol §5.5 aborts any run whose wall time passes 3× its pilot estimate. For
 
 The change is in commits `fccfec8` (no deadline in `tune.py`), `80e9e8b` (the deviation note), `77add63` (per-setting tuning checkpoint and resume) and `52e0eac` (runbook and comment alignment). The frozen generator commit is `52e0eac` (`eval/freeze.json: generatorCommit`).
 
-The tuning table was built from per-setting checkpoints: 7 settings saved earlier under the same harness commit and checkpoint identity, and 17 computed in the run that wrote the table (`eval/tuning-table.json: checkpoint`). By construction this gives the same configurations, selection, and seed-sharing and pair-completeness counters as a single uninterrupted run; only the fields that describe the run itself differ (`eval/tuning-no-wall-time-abort.md`). The table records `135,889` s of setting time over its 24 settings, against the pilot estimate of `49,407` s ([Section 4.1](#41-tuning-selection-and-frozen-configuration-m33)).
+The tuning table was built from per-setting checkpoints: 7 settings saved earlier under the same harness commit and checkpoint identity, and 17 computed in the run that wrote the table (`eval/tuning-table.json: checkpoint`). By construction this gives the same configurations, selection, and seed-sharing and pair-completeness counters as computing all 24 settings in one run; only the fields that describe the run itself differ (`eval/tuning-no-wall-time-abort.md`). The table records `135,889` s of setting time over its 24 settings, against the pilot estimate of `49,407` s ([Section 4.1](#41-tuning-selection-and-frozen-configuration-m33)).
 
 ### 3.3 The alarm labellers are AI models
 
@@ -605,7 +605,7 @@ This section gives the exact records behind the report: its status, the fixed in
 
 ### 6.1 Status
 
-- Status: **Complete results draft for review by the project owner. Not published.** Every step of the M3 run sequence (`eval/RUNBOOK.md`, steps 0–17) has run. No roadmap gate status is changed by this report.
+- Status: **Complete results report.** Every step of the M3 run sequence (`eval/RUNBOOK.md`, steps 0–17) has run. No roadmap gate status is changed by this report; gate statuses are recorded in [ROADMAP.md](../../ROADMAP.md).
 - Roadmap gates covered: M3.0–M3.6 ([ROADMAP.md](../../ROADMAP.md#m3--measure-usefulness)).
 
 ### 6.2 Fixed inputs
@@ -617,7 +617,7 @@ This section gives the exact records behind the report: its status, the fixed in
 
 ### 6.3 Where the numbers come from
 
-Every figure in this report is copied or derived from records committed on the `m3-eval-run` branch of the implementation repository (`connorburgess/traceweave`), at these commits:
+Every figure in this report is copied or derived from records committed on the `m3-eval-run` branch of the implementation repository (`connorburgess/traceweave`, a private repository), at these commits:
 
 | Record | Commit | Files |
 | --- | --- | --- |
@@ -628,7 +628,7 @@ Every figure in this report is copied or derived from records committed on the `
 
 Earlier records (steps 0–8) are cited by path in the methods ([Section 2](#2-methods)). Figures marked *derived* are computed here from the committed records (exact arithmetic or the exact binomial formulas of `evaluation-protocol.md` §11); everything else is copied as recorded.
 
-**Pre-publication note.** That branch is not yet on any remote. The records sit at those commits in the local run checkout and will be published with this report.
+**Access.** The implementation repository is private. The `m3-eval-run` branch is pushed to it (head `5308bb788198e612206bd7048df656a87e9809a8`), and this report cites its records by full commit id. A reader given a copy of the records can check it against these commit ids and the SHA-256 digests in [Section 6.6](#66-how-the-numbers-were-checked).
 
 ### 6.4 Run stages and their runbook step numbers
 

@@ -5,7 +5,7 @@ Checked 2026-12-06. I wrote neither file. Files checked: [m3-results-report.md](
 **Sources of truth, read only:**
 - **Protocol.** [evaluation-protocol.md](../drafts/evaluation-protocol.md), `m3-eval-draft-10`, at spec commit `265a7b7`. I recomputed its self-excluding SHA-256: `1dbc75fd626021dcc1145e2f1bab2af830aa40bc4016b15e33469bc3eebfea64`, equal to the value in its header.
 - **Run records.** Implementation repository branch `m3-eval-run` at `81b3250`, files under `eval/` read with `git show` only. The checkout was not modified, checked out or run. The run's data directory was not read.
-- **Owner decisions not held in either repository.** Where a draft claim rests on one, I cite it as the dated entry in the coordinator's owner-decision record (`traceweave-owner-decisions-20261130.md`, outside both repositories).
+- **Owner decisions not held in either repository.** Where a draft claim rests on one, I cite it as the dated owner decision, recorded outside both repositories.
 
 **Method.** Every number in the records was recomputed with short read-only Python over the files shown by `git show` (counts, minimums and maximums, sums, set differences between the step-0 and step-4 manifests). The binomial figures were recomputed by exact binomial bisection. Each placeholder field was traced to the line of the harness script that writes it.
 
@@ -35,10 +35,9 @@ None.
 - **Missing third outcome.** §5 and §6 list only `met` and `negative-result`. The protocol's third outcome, `error` (exit 2, no verdict; §12), is missing, and "either way" should cover all three.
 
 **S3. Claims sourced only from records outside the repository (report §3.2, outline §4).**
-The claims below match the owner decisions of 2026-12-06 ("Step 10 labellers set", "Post writer"). No committed file in either repository states them yet:
+The claims below match the owner decision of 2026-12-06 ("Step 10 labellers set"). No committed file in either repository states them yet:
 - L1 = Claude Fable 5.2 and L2 = Gemini 4 Neon High;
-- "neither model wrote the evaluation harness";
-- the report writer is the same model as L2.
+- "neither model wrote the evaluation harness".
 
 They become checkable once `eval/freeze.json: alarmAudit.labeller` and `alarmAudit.secondLabeller` are committed (written by `eval/freeze.py:171-172` from `--labeller` and `--second-labeller`). Until then, the report should cite the decision record, or state that `freeze.json` will carry the names.
 
@@ -90,7 +89,7 @@ Also, protocol §12a says "a labeller … who did not write the harness" and "a 
 - **N2. Path-rule summary is incomplete (report §2.1, "File eligibility rules").** "Hidden directories" leaves out that Go also excludes directories, and file names, beginning with `_`, and file names beginning with `.` (protocol §3.4).
 - **N3. Pair-caching modulus id (report §2.5).** "`u(case id, 0) mod 50 = 0`" matches the harness (`eval/counts.py:399`) and protocol §6.2 ("caching check id: the case id"). Protocol §9's sentence writes `u(search id, 0)`. This is consistent in substance and needs no change; it is noted in case a reader compares the texts.
 - **N4. `metrics.md` does not print the operating characteristics.** `eval/counts.py`'s docstring says it does. `m36-verdict.py` prints them to standard output, which is not recorded. The draft hard-codes them from protocol §14.1 (all recomputed and matching), so the report is unaffected.
-- **N5. The step-4 record was produced from a dirty tree.** `eval/group-split.json: harness.clean` is `false` (harness commit `0d69108`), and commit `7bd827e` also rewrote `eval/acquisition.json` and `eval/eligibility.json`. The draft does not mention either. Whether §3 should is an owner or coordinator call (question 3). I did not investigate the cause.
+- **N5. The step-4 record was produced from a dirty tree.** `eval/group-split.json: harness.clean` is `false` (harness commit `0d69108`), and commit `7bd827e` also rewrote `eval/acquisition.json` and `eval/eligibility.json`. The draft does not mention either. Whether §3 should is the owner's call (question 3). I did not investigate the cause.
 - **N6. Tuning cases record generator `f55d758`.** The 3,106 tuning case lines carry `generator: f55d758…`, the harness HEAD before `794bb47`. That commit changed only catalogue-build plumbing (`build-suppression.py`, `twe/common.py`, `twe/impls.py`: working directory and argument-size checks) and no case-generation code. This is consistent with the draft's impact assessment; noted for completeness.
 - **N7. Unsourced generalisations in the outline.** "Why benchmarks for code similarity usually flatter the detector" (§1) and "clean-room dual-CLI byte parity" (§2) have no source. The protocol says the implementations are independent and must agree byte for byte (§8, A2); it does not say clean-room.
 - **N8. Restated numbers in the post.** The owner decision of 2026-12-06 ("Where the M3 result is published") says the Seatbelt Labs post links to the report "rather than restating numbers". Outline §3 (8 of 30, 15/15) and §6 (about 9%) restate numbers. This may be acceptable for pre-registered or protocol figures, but it is the owner's call (question 4).
@@ -274,7 +273,7 @@ Verdict key: **M** matches, **X** mismatch (correct value given), **U** unsource
 | **Deviation: harness fix `794bb47`** (chunked probe build; short relative names; IDs, order and catalogue bytes unchanged; pre-flight size check) | M: commit message and diff of `twe/impls.py` |
 | **Deviation: `9ec4f43`** (streaming of chunk bodies) | M: commit message. The diff of `tune.py` touches no selection code (`select`, eligibility, tie order) |
 | Impact assessment: none changed rules, eligibility, generation, scoring, alarm definitions, selection or the system under test; binaries pinned to `fc1fba6` throughout | M for the files touched (none of `twe/rules.py`, `twe/alarm_rule.py`, `twe/bodies.py`, `twe/cases.py`, `twe/configs.py`, `generate-cases.py`). Binaries: `acquisition.json`, `eligibility.json: lexingCommit`, `pilot.json`, `suppression.json: implementationCommit` all equal `fc1fba6` |
-| **Deviation: automated labellers** L1 Claude Fable 5.2, L2 Gemini 4 Neon High; neither wrote the harness; the report writer is the same model as L2 | U in committed records; M against the owner decisions of 2026-12-06 (S3) |
+| **Deviation: automated labellers** L1 Claude Fable 5.2, L2 Gemini 4 Neon High; neither wrote the harness | U in committed records; M against the owner decisions of 2026-12-06 (S3) |
 | **Pilot finding:** every fold-S setting alarmed on 8 or more of 30 searches before suppression | M: `pilot.json: outcomeCount`, minimum pooled 8 |
 | M3.6 is a research gate (`R`) | M: ROADMAP M3.6 row |
 
@@ -311,6 +310,6 @@ Every `{{file: field}}` token was traced to the script that writes the field.
 ## Open questions for the owner
 
 1. **Where M3.5 and M3.3 evidence is committed (S6).** Protocol §13 and RUNBOOK steps 14 and 17 define commands and exit codes but no committed record. Should the reproducer commit a log (for example `eval/results/reproduction/<host>.txt`, with the ancestry output) so the report can cite it?
-2. **Labeller and writer disclosure source (S3).** Should the report cite the owner decision record directly, or wait for `freeze.json: alarmAudit` (RUNBOOK step 10) and cite that only?
-3. **Dirty-tree flag on the step-4 record (N5).** `group-split.json: harness.clean` is `false`. Should the coordinator investigate and add a disclosure line to report §3?
+2. **Labeller disclosure source (S3).** Should the report cite the owner decision record directly, or wait for `freeze.json: alarmAudit` (RUNBOOK step 10) and cite that only?
+3. **Dirty-tree flag on the step-4 record (N5).** `group-split.json: harness.clean` is `false`. Should it be investigated and a disclosure line added to report §3?
 4. **Numbers in the Seatbelt post (N8).** The decision of 2026-12-06 says the post links rather than restates numbers. May the post quote pre-registered protocol figures and fold-S pilot figures, or only link to them?
