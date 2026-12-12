@@ -20,7 +20,15 @@ no key is looked up anywhere but the policy. Python 3.11 or later and git; stand
 It checks the bound signature and the CI identity only, not the rest of draft-5 section 10
 (time evidence, possession digests and claims are left to a draft-5 verifier).
 
-Exit status: 0 when `ciIdentity` is `verified`, 1 when the record is refused, 2 on a usage error.
+One check beyond the design, for release records: the tagged commit (the token's `sha`) must
+be reachable from `main` in the clone (`git merge-base --is-ancestor`; `--main-ref`, default
+`origin/main`, else `main`). A release run executes the workflow at the tagged commit, and
+anyone with write access can create a `v*` tag at any commit, so a release record of a commit
+that never reached `main` is refused here even when its CI identity verifies. The report gains
+`releaseCommitOnMain` (true or false) for release records.
+
+Exit status: 0 when `ciIdentity` is `verified` (and, for a release record, its commit is on
+`main`), 1 when the record is refused, 2 on a usage error.
 """
 from __future__ import annotations
 
@@ -107,6 +115,24 @@ class GitObjects:
         return store
 
 
+def main_ref(repo: str, given: str | None) -> str:
+    candidates = [given] if given else ["refs/remotes/origin/main", "refs/heads/main"]
+    for ref in candidates:
+        r = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", "--end-of-options",
+                            f"{ref}^{{commit}}"], capture_output=True)
+        if r.returncode == 0:
+            return ref
+    raise ValueError(f"the clone has no {' or '.join(candidates)}; fetch main or pass --main-ref")
+
+
+def on_main(repo: str, commit: str, ref: str) -> bool:
+    r = subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", "--end-of-options", commit, ref],
+                       capture_output=True)
+    if r.returncode not in (0, 1):
+        raise ValueError(f"git merge-base failed: {r.stderr.decode(errors='replace').strip()}")
+    return r.returncode == 0
+
+
 def render(report: dict) -> list[str]:
     """The registration section 11 CI lines (design section 2.6), filled from the verified report."""
     c = report["claims"]
@@ -131,6 +157,8 @@ def main(argv=None) -> int:
     ap.add_argument("--release-manifest", help="the release manifest (release records)")
     ap.add_argument("--artifact", action="append", default=[],
                     help="optional release artifact; its subject name is the label of its file name")
+    ap.add_argument("--main-ref", help="release records: the ref their commit must be reachable from "
+                                       "(default: refs/remotes/origin/main, else refs/heads/main)")
     ap.add_argument("--json", action="store_true", help="print only the report, as JSON")
     a = ap.parse_args(argv)
 
@@ -160,6 +188,20 @@ def main(argv=None) -> int:
         report = {"reportVersion": checker.REPORT_VERSION, "ciIdentity": e.code}
         detail = str(e)
 
+    release_problem = None
+    if report["ciIdentity"] == "verified" and report["mode"] == "release":
+        sha = report["claims"]["sha"]
+        try:
+            ref = main_ref(a.repo, a.main_ref)
+            report["releaseCommitOnMain"] = on_main(a.repo, sha, ref)
+            if not report["releaseCommitOnMain"]:
+                release_problem = (f"the release commit {sha} is not reachable from {ref} in this clone; "
+                                   "a v* tag can be created at any commit, so this record is refused")
+        except ValueError as e:
+            report["releaseCommitOnMain"] = False
+            release_problem = f"cannot check that the release commit is on main: {e}"
+    ok = report["ciIdentity"] == "verified" and release_problem is None
+
     if a.json:
         print(json.dumps(report, indent=2, sort_keys=True))
     else:
@@ -172,9 +214,13 @@ def main(argv=None) -> int:
             print({"rebuilt": "manifest: rebuilt from clone",
                    "not-rebuilt": "manifest: not rebuilt",
                    "absent": "manifest: absent (the record has no tree manifest)"}[report["sourceManifest"]])
+            if report["mode"] == "release":
+                print("release commit on main: " + ("yes" if release_problem is None else "no"))
         else:
             print(f"reason: {detail}")
-    return 0 if report["ciIdentity"] == "verified" else 1
+    if release_problem:
+        print(f"verify_repo_signature: refused: {release_problem}", file=sys.stderr)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

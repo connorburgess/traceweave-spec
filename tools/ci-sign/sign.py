@@ -17,8 +17,10 @@ on this repository. Changes from that copy, all recorded in tools/ci-sign/README
 - before the token request, the signature is checked with the CI.1 checker's own Ed25519
   verifier; after it, the binding and token are checked with the checker's step 1 and step 2
   parsers (offline; no JWKS is fetched);
-- the token's `ref` and `event_name` must also match the run, and `token-exp` is an output, so a
-  later job can wait for the token to expire before publishing it (design section 2.5).
+- the token's `ref`, `event_name`, `repository_owner_id`, `workflow_ref` and
+  `runner_environment` must also match the run (the runner must be GitHub-hosted), and
+  `token-exp` is an output, so the workflow can wait for the token to expire before uploading
+  or publishing it (design section 2.5).
 
 Order (CI signing design draft section 2.2):
 1. Refuse an event outside the allow-list (forbidden events cannot be allowed), a refs/pull/*
@@ -31,8 +33,8 @@ Order (CI signing design draft section 2.2):
    is never on a command line, in the environment or on disk. No createdAt is set unless the
    workflow author passes one.
 4. d = SHA-256(raw signature bytes); request the OIDC token with
-   aud = "traceweave-ci-v1:" + hex(d). Check its aud, sha, ref, event_name and repository_id
-   against the run.
+   aud = "traceweave-ci-v1:" + hex(d). Check its aud, sha, ref, event_name, repository and
+   owner ids, workflow_ref and runner_environment against the run.
 5. Only then write registration.bundle.json, ci-binding.json, git-tree-manifest.txt (and
    release-manifest.txt and the archive) and the step outputs. Any failure leaves no record.
 
@@ -127,9 +129,15 @@ def check_token_against_run(token, audience):
         raise Refused("token-claims: ref differs from GITHUB_REF")
     if claims.get("event_name") != env("GITHUB_EVENT_NAME"):
         raise Refused("token-claims: event_name differs from GITHUB_EVENT_NAME")
-    run_repo_id = os.environ.get("GITHUB_REPOSITORY_ID")
-    if run_repo_id and claims.get("repository_id") != run_repo_id:
-        raise Refused("token-claims: repository_id differs from GITHUB_REPOSITORY_ID")
+    for claim, name in (("repository_id", "GITHUB_REPOSITORY_ID"),
+                        ("repository_owner_id", "GITHUB_REPOSITORY_OWNER_ID"),
+                        ("workflow_ref", "GITHUB_WORKFLOW_REF"),
+                        ("runner_environment", "RUNNER_ENVIRONMENT")):
+        value = os.environ.get(name)
+        if value and claims.get(claim) != value:
+            raise Refused(f"token-claims: {claim} differs from {name}")
+    if claims.get("runner_environment") != "github-hosted":
+        raise Refused("token-claims: runner_environment is not github-hosted")
     for k in ("iat", "exp"):
         if not isinstance(claims.get(k), int) or isinstance(claims.get(k), bool):
             raise Refused(f"token-claims: no integer {k}")

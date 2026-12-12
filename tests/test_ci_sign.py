@@ -142,7 +142,9 @@ class SignerTestCase(unittest.TestCase):
 
     def run_sign(self, args, *, event="push", ref="refs/heads/main", token=None, extra_env=None):
         env = {"GITHUB_EVENT_NAME": event, "GITHUB_REF": ref, "GITHUB_SHA": self.sha,
-               "GITHUB_REPOSITORY_ID": REPO_ID, "ACTIONS_ID_TOKEN_REQUEST_URL": "https://example.invalid/token",
+               "GITHUB_REPOSITORY_ID": REPO_ID, "GITHUB_REPOSITORY_OWNER_ID": OWNER_ID,
+               "GITHUB_WORKFLOW_REF": f"{WORKFLOW_PATH}@{ref}", "RUNNER_ENVIRONMENT": "github-hosted",
+               "ACTIONS_ID_TOKEN_REQUEST_URL": "https://example.invalid/token",
                "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "not-a-real-request-token",
                "GITHUB_OUTPUT": str(self.tmp / "github-output")}
         env.update(extra_env or {})
@@ -262,8 +264,8 @@ class ReleaseModeTests(SignerTestCase):
         code, text = self.run_verify("--json", "--release-manifest", str(release), "--artifact", str(archive))
         report = json.loads(text)
         self.assertEqual(code, 0, text)
-        self.assertEqual((report["mode"], report["sourceManifest"], report["claims"]["eventName"]),
-                         ("release", "rebuilt", "release"))
+        self.assertEqual((report["mode"], report["sourceManifest"], report["claims"]["eventName"],
+                          report["releaseCommitOnMain"]), ("release", "rebuilt", "release", True))
         # Without the archive bytes the record still verifies: the release manifest names its digest.
         self.assertEqual(self.run_verify("--release-manifest", str(release))[0], 0)
         # Without the release manifest it cannot: release mode needs it.
@@ -274,6 +276,35 @@ class ReleaseModeTests(SignerTestCase):
         changed.write_bytes(archive.read_bytes() + b"\0")
         code, text = self.run_verify("--release-manifest", str(release), "--artifact", str(changed))
         self.assertEqual((code, text.splitlines()[0]), (1, "ciIdentity: subject-mismatch"))
+
+    def test_release_commit_must_be_on_main(self):
+        git(self.repo, "checkout", "-q", "-b", "side")
+        (self.repo / "README.md").write_bytes(b"edited off main\n")
+        git(self.repo, "commit", "-q", "-am", "off main")
+        self.sha = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "checkout", "-q", "main")
+        code, err = self.run_sign(["--mode", "release", "--source-archive", "traceweave-spec-v0.0.1-test.1.tar"],
+                                  event="release", ref=self.REF)
+        self.assertEqual(code, 0, err)
+        release = str(self.out / "release-manifest.txt")
+        code, text = self.run_verify("--json", "--release-manifest", release)
+        report = json.loads(text)
+        self.assertEqual((code, report["ciIdentity"], report["releaseCommitOnMain"]), (1, "verified", False))
+        code, text = self.run_verify("--release-manifest", release)
+        self.assertIn("release commit on main: no", text)
+        # Once the commit reaches main, the same record passes.
+        git(self.repo, "merge", "-q", "--ff-only", "side")
+        code, text = self.run_verify("--json", "--release-manifest", release)
+        self.assertEqual((code, json.loads(text)["releaseCommitOnMain"]), (0, True))
+        # A clone without the named main ref cannot pass.
+        code, text = self.run_verify("--json", "--release-manifest", release, "--main-ref", "refs/heads/absent")
+        self.assertEqual((code, json.loads(text)["releaseCommitOnMain"]), (1, False))
+
+    def test_commit_records_need_no_main_check(self):
+        self.assertEqual(self.run_sign(["--mode", "commit"])[0], 0)
+        code, text = self.run_verify("--json", "--main-ref", "refs/heads/absent")
+        self.assertEqual(code, 0)
+        self.assertNotIn("releaseCommitOnMain", json.loads(text))
 
     def test_release_mode_needs_a_tag_ref(self):
         code, err = self.run_sign(["--mode", "release", "--source-archive", "x.tar"], event="release")
@@ -320,11 +351,25 @@ class RefusalTests(SignerTestCase):
             "repository_id": lambda aud: mint(aud, sha=self.sha, ref="refs/heads/main", event="push",
                                               repository_id="1"),
             "exp": lambda aud: mint(aud, sha=self.sha, ref="refs/heads/main", event="push", exp="soon"),
+            "repository_owner_id": lambda aud: mint(aud, sha=self.sha, ref="refs/heads/main", event="push",
+                                                    repository_owner_id="2"),
+            "workflow_ref": lambda aud: mint(aud, sha=self.sha, ref="refs/heads/main", event="push",
+                                             workflow_ref=WORKFLOW_PATH.replace("traceweave-sign", "other")
+                                             + "@refs/heads/main"),
+            "runner_environment": lambda aud: mint(aud, sha=self.sha, ref="refs/heads/main", event="push",
+                                                   runner_environment="self-hosted"),
         }
         for claim, source in cases.items():
             code, err = self.run_sign(["--mode", "commit"], token=source)
             self.assert_refused(code, err, "token-claims")
             self.assertIn(claim, err)
+
+    def test_self_hosted_runner_is_refused_without_the_runner_variable(self):
+        code, err = self.run_sign(
+            ["--mode", "commit"], extra_env={"RUNNER_ENVIRONMENT": None},
+            token=lambda aud: mint(aud, sha=self.sha, ref="refs/heads/main", event="push",
+                                   runner_environment="self-hosted"))
+        self.assert_refused(code, err, "runner_environment is not github-hosted")
 
     def test_token_with_a_forbidden_header_is_refused_by_the_self_check(self):
         def source(aud):
@@ -443,7 +488,17 @@ class WorkflowTests(unittest.TestCase):
 
     def test_sign_job_steps(self):
         steps = re.findall(r"^      - (?:uses|name): (.+)$", self.block("  sign:"), re.M)
-        self.assertEqual([s.split("@")[0] for s in steps], ["actions/checkout", "Sign", "actions/upload-artifact"])
+        self.assertEqual([s.split("@")[0] for s in steps],
+                         ["actions/checkout", "Sign", "Wait until the token has expired", "actions/upload-artifact"])
+        sign_job = self.block("  sign:")
+        wait = sign_job.index("- name: Wait until the token has expired")
+        self.assertLess(sign_job.index("- name: Sign"), wait)
+        self.assertLess(wait, sign_job.index("actions/upload-artifact@"))
+        self.assertIn("TOKEN_EXP: ${{ steps.sign.outputs.token-exp }}", sign_job[wait:])
+        self.assertIn('sleep "$wait"', sign_job[wait:sign_job.index("actions/upload-artifact@")])
+        self.assertIn("timeout-minutes: 75", sign_job)
+        publish = self.block("  publish:")
+        self.assertLess(publish.index("Wait until the token has expired"), publish.index("gh release upload"))
 
     def test_untrusted_values_do_not_reach_scripts_inline(self):
         for line in self.text.splitlines():
@@ -485,6 +540,9 @@ class Ci1FixtureTests(unittest.TestCase):
                                   "--stdin"], input=content, check=True, capture_output=True,
                                  env={**os.environ, **GIT_ENV}).stdout.decode().strip()
             assert oid == item["id"], (oid, item["id"])
+        release = (FIXTURES / "records" / "release-published.release-manifest").read_bytes()
+        commit = release.split(b"\n")[2].removeprefix(b"commit ").decode()
+        git(cls.repo, "update-ref", "refs/heads/main", commit)
 
     @classmethod
     def tearDownClass(cls):
@@ -527,6 +585,8 @@ class Ci1FixtureTests(unittest.TestCase):
         for kind, name, inputs, expected in self.cases():
             with self.subTest(case=f"{kind}/{name}"):
                 code, report = self.wrapper(inputs)
+                if report.get("mode") == "release":
+                    self.assertIs(report.pop("releaseCommitOnMain"), True)
                 self.assertEqual(checker.canonical(report), checker.canonical(expected))
                 self.assertEqual(code, 0 if kind == "positive" else 1)
                 counts[kind] += 1
