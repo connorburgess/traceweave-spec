@@ -1,14 +1,14 @@
 # Prose and text evaluation protocol: `text-plain` token-fingerprint baseline (TXT.0, TXT.5, TXT.6)
 
-Protocol version: `txt0-eval-draft-1`. Status: **draft for non-author review; unfrozen; not run** (2026-12-10). No text corpus has been acquired, nothing has been downloaded, and PAN-PC-10 has not been fetched. Roadmap gates TXT.0, TXT.5 and TXT.6 remain open ([roadmap](../../ROADMAP.md#later-profiles-and-sequence), [work queue](../work-queue.md)). Use case: proposed [UC-8](../../docs/use-cases.md#proposed-uc-8-find-reused-passages-in-prose).
+Protocol version: `txt0-eval-draft-1`. Status: **draft for non-author review; unfrozen; not run** (2026-12-10). Owner decisions `OD-TXT-1`–`OD-TXT-8` recorded in §14 on 2026-12-12. No text corpus has been acquired, nothing has been downloaded, and PAN-PC-10 has not been fetched. Roadmap gate TXT.0 is met by owner decision (2026-12-12); TXT.5 and TXT.6 remain open, and TXT.6 is reworded to this protocol's verdict ([roadmap](../../ROADMAP.md#owner-decisions-2026-12-12), [work queue](../work-queue.md)). Use case: [UC-8](../../docs/use-cases.md#uc-8-find-reused-passages-in-prose), accepted 2026-12-12.
 
 The freeze has two stages (§2):
 - **Selection-rules digest** (SHA-256): `0000000000000000000000000000000000000000000000000000000000000000` (all zeros: **not frozen**). Computed as the SHA-256 of the bytes of this file from the first byte of the first line whose entire content (before its LF) is exactly `## 3. Corpus`, up to, not including, the first byte of the first line whose entire content is exactly `## 5. Tuning`. Filled in at step 0, before any corpus acquisition; the committed manifest and `eval/txt0/acquisition.json` repeat it.
 - **Protocol digest** (SHA-256, self-excluding): `0000000000000000000000000000000000000000000000000000000000000000` (all zeros: **not frozen**). Computed as the SHA-256 of this file's bytes with **the protocol digest's** 64 hex digits (on this line) replaced by 64 zeros; the selection-rules digest above is included as filled in. Filled in at step 6, before the first tuning run; the tuning runner and `eval/txt0/freeze.json` (§8) repeat it and refuse to run if this file's digest differs.
 
-This is a research protocol draft. It changes nothing in `spec/`, `schemas/`, `profiles/`, `test-vectors/` or `ROADMAP.md`, changes no gate status, and closes no gate. It adapts the pre-registration rigor of the frozen code-evaluation protocol [`m3-eval-draft-10`](evaluation-protocol.md) (cited below as "M3 §n") and the two-stage freeze of [`m3-eval-tspy-draft-5`](evaluation-protocol-ts-py.md) to natural-language prose under `text-plain`. Every open choice that requires owner approval is collected in [§14](#14-owner-decisions).
+This is a research protocol draft. It changes nothing in `spec/`, `schemas/`, `profiles/`, `test-vectors/` or `ROADMAP.md`, changes no gate status, and closes no gate; the gate changes of 2026-12-12 are owner decisions recorded in `ROADMAP.md`, not effects of this draft. It adapts the pre-registration rigor of the frozen code-evaluation protocol [`m3-eval-draft-10`](evaluation-protocol.md) (cited below as "M3 §n") and the two-stage freeze of [`m3-eval-tspy-draft-5`](evaluation-protocol-ts-py.md) to natural-language prose under `text-plain`. Every open choice that requires owner approval is collected in [§14](#14-owner-decisions).
 
-**Relation to TXT.4 and TXT.8.** Stage 1 (`TXT.4`, `e-txt-1` on 11 repository prose files) closed as a research `negative-result` because `35/143` transformed positives returned `outcome = "ambiguous"` under `minRegionDistinctHashes = 1, mergeGap = 8` on repeated-structure prose ([recheck](../reviews/text-stage1-protocol-review.md#results-recheck-e-txt-1)). `TXT.8` closed as a research `negative-result` for Unicode embedded-text carriers ([review](../reviews/txt8-unicode-mark-review.md)). Neither closed gate is reopened or rewritten here. Because the roadmap's `TXT.6` criterion currently states "only after TXT.4 met and TXT.5 recorded", resolving how Stage 2 proceeds after `TXT.4`'s `negative-result` is an explicit owner decision (`OD-TXT-1`, §14.1).
+**Relation to TXT.4 and TXT.8.** Stage 1 (`TXT.4`, `e-txt-1` on 11 repository prose files) closed as a research `negative-result` because `35/143` transformed positives returned `outcome = "ambiguous"` under `minRegionDistinctHashes = 1, mergeGap = 8` on repeated-structure prose ([recheck](../reviews/text-stage1-protocol-review.md#results-recheck-e-txt-1)). `TXT.8` closed as a research `negative-result` for Unicode embedded-text carriers ([review](../reviews/txt8-unicode-mark-review.md)). Neither closed gate is reopened or rewritten here. The roadmap's `TXT.6` criterion used to state "only after TXT.4 met and TXT.5 recorded"; the owner resolved how Stage 2 proceeds after `TXT.4`'s `negative-result` on 2026-12-12 (`OD-TXT-1` (a), §14.1): `TXT.6` is reworded to this protocol's verdict with `minRegionDistinctHashes ≥ 2`, and `TXT.4` is unchanged.
 
 **Scheduling boundary.** No step from corpus acquisition onward (§2 step 3) may run on the shared evaluation machine while M3's held-out run (or M3.5 rerun) or any higher-priority owner-scheduled evaluation job (such as TS.4 under the 2026-12-07 priority decision) is active.
 
@@ -54,7 +54,7 @@ Normative `text-plain` rules bound by this evaluation ([profiles/text.md](../../
 
 **Document search (the primary negative-evaluation unit).** One **unordered** pair `{R, C}` of held-out eligible prose documents from **different** author/work/source groups (§4.1), evaluated by **one** comparison body: the document earlier in split-hash order (§4.2) is the reference, the other is the candidate, under the frozen comparison configuration and suppression catalogue. Why unordered: as in M3 §1, comparison outcomes are symmetric with roles swapped; the runner verifies this on a deterministic sample (§9), and any asymmetry is an error (exit `2`).
 
-**Alarm.** Under catalogue contract §2b A3, `text-plain` comparisons always run all three declared modes (`exact`, `folded`, `skeleton`). Let the **primary alarm modes** be `exact` and `folded` (proposed default, subject to owner decision `OD-TXT-3` in §14.3; `skeleton` is always computed and reported separately because UTS #39 confusable folding intentionally induces cross-script collisions, [profiles/text.md §13](../../profiles/text.md#13-limits-what-the-profile-cannot-detect-or-claim)). A negative search raises a **primary alarm** when **any** of the following appears in its body:
+**Alarm.** Under catalogue contract §2b A3, `text-plain` comparisons always run all three declared modes (`exact`, `folded`, `skeleton`). Let the **primary alarm modes** be `exact` and `folded` (decided by the owner on 2026-12-12, `OD-TXT-3` (a), §14.3; `skeleton` is always computed and reported separately because UTS #39 confusable folding intentionally induces cross-script collisions, [profiles/text.md §13](../../profiles/text.md#13-limits-what-the-profile-cannot-detect-or-claim)). A negative search raises a **primary alarm** when **any** of the following appears in its body:
 - a pair with mode outcome `match` in any primary alarm mode;
 - a pair with mode outcome class `abstain` (`ambiguous` or `seed-limit-exceeded`) in any primary alarm mode;
 - a pair with status `not-compared` for any reason (`reference-extraction-error`, `candidate-extraction-error`, `insufficient-tokens`);
@@ -405,7 +405,7 @@ Reproduction succeeds when steps 1–6 exit `0` and step 7 exits `0` or reports 
 
 ## 14. Owner decisions
 
-None of the items below is decided by this draft. No corpus download, manifest acquisition, or evaluation run starts until the owner records decisions on `OD-TXT-1`–`OD-TXT-8`.
+None of the items below is decided by this draft. **Owner decisions, 2026-12-12:** the owner accepted the recommended option on every item, `OD-TXT-1`–`OD-TXT-8`, as recorded in the **Decided** line under each item and in the [roadmap](../../ROADMAP.md#owner-decisions-2026-12-12). No corpus download or manifest acquisition starts until the owner approves the open-prose record list (`OD-TXT-4`), and no evaluation run starts before the freezes of §2.
 
 ### 14.1 `OD-TXT-1`: UC-8 wording (`TXT.0`) and `TXT.4` → `TXT.6` gate dependency
 
@@ -413,6 +413,8 @@ None of the items below is decided by this draft. No corpus download, manifest a
 - **Options:**
   - **(a) Recommended:** Accept (or amend) UC-8 wording to close `TXT.0`, and record an explicit roadmap ruling that Stage 2 proceeds under this protocol with `minRegionDistinctHashes ≥ 2` without reopening or rewriting `TXT.4`'s historical `negative-result` (keeping `TXT.5` separate for PAN-PC-10).
   - **(b):** Keep Stage 2 blocked until a revised Stage-1 experiment re-runs `TXT.4`.
+
+- **Decided (owner, 2026-12-12): (a).** UC-8 is accepted as worded, with no amendment, so `TXT.0` is met. Stage 2 proceeds under this protocol with `minRegionDistinctHashes ≥ 2` (at least 2 distinct shared hashes per match). `TXT.4` stays a closed `negative-result` and is not rerun or rewritten. `TXT.6` is reworded in the roadmap to this protocol's §12 verdict and §13 reproduction, with no dependency on `TXT.4` met or on `TXT.5`. `TXT.5` stays separate for PAN-PC-10.
 
 ### 14.2 `OD-TXT-2`: Operational false-alarm budget `p/q` and corpus scale
 
@@ -429,11 +431,15 @@ Exact binomial operating characteristics on `N = 276` unordered cross-group pair
   - **(b):** `1/100` on `48` groups (stricter, but vulnerable to a single noisy author group flipping the verdict).
   - **(c):** Larger initial corpus (e.g., `100` groups, `N = 1,225` held-out searches) paired with `1/100`.
 
+- **Decided (owner, 2026-12-12): (a).** `p/q = 1/20` (`p = 1, q = 20`) on `48` groups (`24` tuning / `24` held-out, `1` document per group, `N = 276`). `1/100` is deferred to a larger follow-up corpus, only if `1/20` passes.
+
 ### 14.3 `OD-TXT-3`: Primary alarm channel scope
 
 - **Options:**
   - **(a) Recommended:** Primary alarm modes = `exact` and `folded` (with `skeleton` always computed, reported separately, and audited; `confusable-homoglyph` evaluated on `skeleton` and excluded from §5.3 `r`). Prevents intentional UTS #39 cross-script collisions from dominating Latin/multi-script false alarms while keeping `skeleton` fully visible.
   - **(b):** Primary alarm modes = all three declared modes (`exact`, `folded`, `skeleton`), widening primary `detected` to `exact ∪ folded ∪ skeleton` and including `confusable-homoglyph` in §5.3 `r`.
+
+- **Decided (owner, 2026-12-12): (a).** Primary alarm modes are `exact` and `folded`; `skeleton` is always computed, reported separately and audited; `confusable-homoglyph` is evaluated on `skeleton` and excluded from §5.3 `r`.
 
 ### 14.4 `OD-TXT-4`: Corpus track approval (`open-prose` vs PAN-PC-10 `TXT.5`)
 
@@ -442,11 +448,15 @@ Exact binomial operating characteristics on `N = 276` unordered cross-group pair
   - **(b):** Also approve `TXT.5` (PAN-PC-10 download, CC BY 4.0 acceptance, and storage location) as a separate non-pooled arm.
   - **(c):** Hold all text corpus work until after M3 and TS.4/PY.4 finish.
 
+- **Decided (owner, 2026-12-12): (a).** Prepare a pinned, zero-download `open-prose` record list (public-domain / CC0 / permissive-licence prose) for review; nothing is downloaded until the owner approves the list. PAN-PC-10 (`TXT.5`) stays deferred and owner-gated.
+
 ### 14.5 `OD-TXT-5`: Corpus storage location
 
 - **Options:**
   - **(a) Recommended:** Local disk outside every working tree at `TRACEWEAVE_EVAL_DIR` (e.g. `~/traceweave-eval-txt0`), distinct from M3 and TS/PY roots, never synced publicly, with `20 GB` default free-space margin (`10 GB` minimum).
   - **(b):** External or encrypted local volume.
+
+- **Decided (owner, 2026-12-12): (a).** `TRACEWEAVE_EVAL_DIR` = `~/traceweave-eval-txt0` on local disk, outside every working tree, distinct from the M3 and TS/PY roots, never synced, with the `20 GB` default free-space margin.
 
 ### 14.6 `OD-TXT-6`: `same-author-different-work` control placement
 
@@ -454,15 +464,21 @@ Exact binomial operating characteristics on `N = 276` unordered cross-group pair
   - **(a) Recommended:** Report `same-author-different-work` separately as a diagnostic control, excluded from the primary cross-group verdict `A / N`.
   - **(b):** Include `same-author-different-work` inside the primary negative set.
 
+- **Decided (owner, 2026-12-12): (a).** `same-author-different-work` is reported separately as a diagnostic control and excluded from the primary verdict `A / N`.
+
 ### 14.7 `OD-TXT-7`: `lexical-sub` synonym table and `ocr-typo-noise` rate
 
 - **Options:**
   - **(a) Recommended:** Commit a small, auditable, public-domain English synonym table (e.g., 200–500 unambiguous single-word pairs) pinned by SHA-256 in `freeze.json`, with `lexical-sub` at `1-in-12` eligible words and `ocr-typo-noise` at `1-in-20` words.
   - **(b):** Omit `lexical-sub` from the mechanical ladder and test only character/layout/structural transformations (`verbatim`, `whitespace-rewrap`, `punct-unicode-nfkc`, `confusable-homoglyph`, `boilerplate-affix`, `excerpt-extract`, `paragraph-reorder`, `ocr-typo-noise`, `compound`).
 
+- **Decided (owner, 2026-12-12): (a).** A committed public-domain English synonym table of 200–500 single-word pairs, pinned by SHA-256 in `freeze.json`; `lexical-sub` at `1-in-12` eligible words and `ocr-typo-noise` at `1-in-20` words.
+
 ### 14.8 `OD-TXT-8`: Machine scheduling and alarm-audit labellers
 
 - Confirm that any future text evaluation run is scheduled **after** M3 and TS.4/PY.4 on the shared evaluation machine, and name the primary and secondary non-author alarm-audit labellers before step 7 (`freeze.json`).
+
+- **Decided (owner, 2026-12-12): confirmed.** Any text evaluation run (pilot, tuning, held-out) is scheduled after the heavier evaluations on the shared machine, one heavy job at a time: after the STRUCT.1/KEYED.1 jobs and the queued TS.4, RES.2, scanner comparison and rename-channel sweep. The primary and secondary non-author alarm-audit labellers are still to be named, before step 7 (`freeze.json`).
 
 ## 15. Risks and limits
 
@@ -475,8 +491,8 @@ Exact binomial operating characteristics on `N = 276` unordered cross-group pair
 
 ## 16. Gate mapping
 
-| Gate | Role of this protocol | Status unchanged by this draft |
+| Gate | Role of this protocol | Status (this draft changes none) |
 | --- | --- | --- |
-| `TXT.0` | Frames UC-8 evaluation scope and collects `OD-TXT-1` for owner decision | Remains **open** |
-| `TXT.5` | Explicitly isolates PAN-PC-10 (Zenodo `3250123`) as a separate owner-gated track; zero downloads | Remains **open** |
-| `TXT.6` | Defines the pre-registered evaluation procedure, exact integer verdict, bounds and independent reproduction once `OD-TXT-1`–`OD-TXT-8` are decided | Remains **open** |
+| `TXT.0` | Frames UC-8 evaluation scope and collects `OD-TXT-1` for owner decision | **Met** by owner decision (2026-12-12, `OD-TXT-1` (a)), not by this draft |
+| `TXT.5` | Explicitly isolates PAN-PC-10 (Zenodo `3250123`) as a separate owner-gated track; zero downloads | Remains **open** (deferred, `OD-TXT-4` (a)) |
+| `TXT.6` | Defines the pre-registered evaluation procedure, exact integer verdict, bounds and independent reproduction; since 2026-12-12 the roadmap's `TXT.6` criterion is this protocol's §12 verdict and §13 reproduction | Remains **open** (reworded) |
