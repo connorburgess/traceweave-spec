@@ -1,7 +1,8 @@
 # Architecture Decision Record: Binary and Bytecode Fingerprinting Scope (BIN.2)
 
-- **Status:** Draft (proposed for review and owner confirmation)
-- **Date:** 2026-12-10
+- **Gate:** `BIN.2` ([ROADMAP.md](../../ROADMAP.md))
+- **Status:** Accepted (owner confirmed Option A on 2026-12-12; see [§6](#6-owner-decision))
+- **Date:** drafted 2026-12-10; decided 2026-12-12
 - **Scope:** Binary, compiled, and bytecode artifact handling in Traceweave v1
 - **Evidence basis:** [Lane 16 primary-evidence review](../../research/lanes/16-binary-evidence-review.md) (`aca36b4`), [non-author audit and re-check](../../research/lanes/16-report-audit.md) (`5f8105d`, `9846128`), [code-embedding decision](code-embedding-decision.md), [profiles/README.md](../../profiles/README.md), [spec/catalogue-report.md](../../spec/catalogue-report.md), and [spec/registration-record.md](../../spec/registration-record.md)
 
@@ -126,10 +127,10 @@ This deferral is reversible. Any of the following would justify reopening binary
 
 ## 6. Owner Decision
 
-Please confirm the following to record this decision:
+**Decided 2026-12-12.** The owner chose "Confirm Option A (Recommended)". This closes BIN.2 as an owner decision. Taking the three questions this section put to the owner in turn:
 
-1. **Deferral of binary and bytecode fingerprinting (Option A):** Confirm that binary and bytecode similarity/fingerprinting profiles remain out of scope for Traceweave v1, and that compiled artifacts are covered by exact-byte registration only.
-2. **Non-similarity bridges (BIN.1 `O2` / `O3`):** Confirm that reproducible-build linkage (`O2`) and claimed build-metadata extraction (`O3`) remain deferred as separate post-v1 proposals rather than bundled into this scope.
-3. **Future bytecode scope (Option B):** Confirm whether a bounded static-bytecode profile (such as WebAssembly) should remain unscheduled until core source-code evaluations complete.
+1. **Option A is adopted.** Binary and bytecode similarity or fingerprinting profiles are out of scope for Traceweave v1. Compiled artifacts are covered by exact-byte registration only ([spec/registration-record.md](../../spec/registration-record.md)), matching BIN.1 `O1`. No binary or bytecode profile, gate, experiment, corpus or tool download is adopted or authorized by this decision.
+2. **The non-similarity bridges stay separate.** Reproducible-build linkage (BIN.1 `O2`) and claimed build-metadata extraction (BIN.1 `O3`) are not part of this scope; each would come back as its own post-v1 proposal.
+3. **Bounded static bytecode stays unscheduled.** A bounded static-bytecode profile (Option B, for example WebAssembly) is not scheduled until Traceweave's core source-code evaluations (`M3`, `TS.4`, `PY.4`) are complete.
 
-Once confirmed, this record will be marked decided and [ROADMAP.md](../../ROADMAP.md) and [profiles/README.md](../../profiles/README.md) will be updated in a follow-up change to reflect the adopted scope.
+The deferral can be reopened under the conditions in [§5](#5-conditions-that-would-reopen-this-decision); reopening needs a new owner decision.
