@@ -1,5 +1,5 @@
 {
-  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07.",
+  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. README-117 and README-118 were reworded on 2026-12-12 after the M3 results report merged (PR #11); that rewording awaits non-author re-review. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07.",
   "exclusionRules": [
     "heading",
     "link-only",
@@ -610,7 +610,7 @@
     },
     {
       "id": "README-117",
-      "sentence": "A held-out evaluation of Go and Rust code matching has run on 48 repositories, with a test set kept apart from all tuning; its results report is in review.",
+      "sentence": "A held-out evaluation of Go and Rust code matching has run on 48 repositories, with a test set kept apart from all tuning; its [results report](research/drafts/m3-results-report.md) is published.",
       "evidence": [
         {
           "kind": "review",
@@ -630,7 +630,7 @@
         {
           "kind": "review",
           "path": "research/work-queue.md",
-          "quote": "The results report is draft PR #11, under owner review; no run record or result is on `roadmap-v2`."
+          "quote": "The [results report](drafts/m3-results-report.md) is merged (PR #11, 2026-12-12)"
         },
         {
           "kind": "decision",
@@ -641,18 +641,33 @@
           "kind": "decision",
           "path": "ROADMAP.md",
           "quote": "The held-out run has finished; this supersedes the 2026-12-06 statement that no held-out result exists."
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "The [M3 results report](research/drafts/m3-results-report.md) is merged (PR #11)."
         }
       ],
-      "rationale": "The M3 held-out run has finished (ROADMAP update of 2026-12-11; the frozen scanner-comparison protocol records that held-out aggregates exist) over the approved 48 Go and Rust repositories. 'A test set kept apart from all tuning' describes the frozen protocol's design: it assigns every repository group to exactly one split (held-out or tuning); M3.2/M3.3 are not yet checked on this branch. The report is draft PR #11, not merged, so the sentence cites no figure."
+      "rationale": "The M3 held-out run has finished (ROADMAP update of 2026-12-11; the frozen scanner-comparison protocol records that held-out aggregates exist) over the approved 48 Go and Rust repositories. 'A test set kept apart from all tuning' describes the frozen protocol's design: it assigns every repository group to exactly one split (held-out or tuning); M3.2/M3.3 are not yet recorded as met on this branch. The results report is merged with PR #11 (ROADMAP and work queue, 2026-12-12), so 'is published' is supported; the sentence cites no figure."
     },
     {
       "id": "README-118",
-      "sentence": "Until that report is reviewed and merged, no detection or false-alarm rate is claimed here.",
+      "sentence": "The roadmap's M3 gates stay open until their statuses are recorded, so no detection or false-alarm rate is claimed here.",
       "evidence": [
         {
           "kind": "review",
           "path": "research/work-queue.md",
-          "quote": "no M3 figure is claimed until the report and its evidence merge"
+          "quote": "**M3.1–M3.6 remain open here until their statuses are recorded**, so no M3 figure is claimed as a gate result."
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "M3.1–M3.6 stay open here until their statuses are recorded."
+        },
+        {
+          "kind": "review",
+          "path": "research/drafts/m3-results-report.md",
+          "quote": "It changes no roadmap gate status"
         },
         {
           "kind": "decision",
@@ -660,7 +675,7 @@
           "quote": "No dates and no detection guarantees are promised."
         }
       ],
-      "rationale": "No M3 figure is claimed until the report and its evidence merge; M3.1-M3.6 remain open on roadmap-v2."
+      "rationale": "The results report is merged but changes no gate status; M3.1-M3.6 remain open on roadmap-v2 until their statuses are recorded, so the README claims no M3 rate."
     },
     {
       "id": "README-119",
