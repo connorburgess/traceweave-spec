@@ -1,11 +1,11 @@
 # TS/PY protocol: step-6 freeze checklist
 
-A working note beside the [TS/PY evaluation protocol](evaluation-protocol-ts-py.md), written at `m3-eval-tspy-draft-9` (2026-12-12). It is **not part of the protocol**: it adds no rule, ruling or threshold, and where it and the protocol differ, the protocol (with M3's frozen text it cites) governs. It lists what the step-6 freeze (§2 step 6: protocol digest filled in, this file frozen, then tuning) needs once the timing pilot has run. Items marked *recommended* are this note's suggestions, not requirements of the protocol.
+A working note beside the [TS/PY evaluation protocol](evaluation-protocol-ts-py.md), written at `m3-eval-tspy-draft-9` (2026-12-12; harness change 5 marked done on 2026-12-13). It is **not part of the protocol**: it adds no rule, ruling or threshold, and where it and the protocol differ, the protocol (with M3's frozen text it cites) governs. It lists what the step-6 freeze (§2 step 6: protocol digest filled in, this file frozen, then tuning) needs once the timing pilot has run. Items marked *recommended* are this note's suggestions, not requirements of the protocol.
 
 ## 1. Before the timing pilot
 
 - [ ] Draft 9 reviewed by a non-author and accepted by the owner or the delegate the owner names (§2).
-- [ ] Harness change 5: catalogue building and comparison for `ts-tokens` and `py-tokens` agree in both implementations at the acquisition lexing commit `6b5cb86` (§0). Not yet checked. The protocol needs it before the full freeze; doing it before the pilot means the pilot does not run on unchecked binaries (*recommended*).
+- [x] Harness change 5: catalogue building and comparison for `ts-tokens` and `py-tokens` agree in both implementations at the acquisition lexing commit `6b5cb86` (§0). Checked on 2026-12-12 at implementation commit `ef41664`: 1,710 `ts-tokens` and 1,960 `py-tokens` differential cases, 0 divergences, and every Go vector passes. Done before the pilot, so the pilot does not run on unchecked binaries.
 - [ ] The Go and Rust `tsx-tokens` implementations at `draft-3` on the implementation repository's main branch ([ROADMAP](../../ROADMAP.md), TS.4 item of the heavy-job queue).
 - [ ] The machine rules of §2: TS.4 runs in its place in the heavy-job queue, and no step runs while an M3 step that records resources is running.
 
