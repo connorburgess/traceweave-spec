@@ -90,11 +90,11 @@ def mint(audience: str, *, sha: str, ref: str, event: str, iat: int = 1796289300
 def test_policy(**over) -> bytes:
     """This repository's policy with GitHub's keys replaced by the TEST-ONLY key."""
     policy = json.loads(POLICY.read_text())
-    entry = policy["ciIdentities"][0]
-    entry["jwks"] = [{"kid": KEY["kid"], "kty": "RSA", "n": KEY["n"], "e": KEY["e"],
-                      "keySha256": checker.spki_digest(N, E),
-                      "observedFrom": "2026-12-01T00:00:00Z", "observedTo": "2026-12-31T00:00:00Z"}]
-    entry.update(over)
+    for entry in policy["ciIdentities"]:
+        entry["jwks"] = [{"kid": KEY["kid"], "kty": "RSA", "n": KEY["n"], "e": KEY["e"],
+                          "keySha256": checker.spki_digest(N, E),
+                          "observedFrom": "2026-12-01T00:00:00Z", "observedTo": "2026-12-31T00:00:00Z"}]
+        entry.update(over)
     return json.dumps(policy).encode()
 
 
@@ -268,7 +268,7 @@ class ReleaseModeTests(SignerTestCase):
         report = json.loads(text)
         self.assertEqual(code, 0, text)
         self.assertEqual((report["mode"], report["sourceManifest"], report["claims"]["eventName"],
-                          report["releaseCommitOnMain"]), ("release", "rebuilt", "release", True))
+                          report["commitOnMain"]), ("release", "rebuilt", "release", True))
         # Without the archive bytes the record still verifies: the release manifest names its digest.
         self.assertEqual(self.run_verify("--release-manifest", str(release))[0], 0)
         # Without the release manifest it cannot: release mode needs it.
@@ -292,22 +292,52 @@ class ReleaseModeTests(SignerTestCase):
         release = str(self.out / "release-manifest.txt")
         code, text = self.run_verify("--json", "--release-manifest", release)
         report = json.loads(text)
-        self.assertEqual((code, report["ciIdentity"], report["releaseCommitOnMain"]), (1, "verified", False))
+        self.assertEqual((code, report["ciIdentity"], report["commitOnMain"]), (1, "verified", False))
         code, text = self.run_verify("--release-manifest", release)
-        self.assertIn("release commit on main: no", text)
+        self.assertIn("signed commit on main: no", text)
         # Once the commit reaches main, the same record passes.
         git(self.repo, "merge", "-q", "--ff-only", "side")
         code, text = self.run_verify("--json", "--release-manifest", release)
-        self.assertEqual((code, json.loads(text)["releaseCommitOnMain"]), (0, True))
+        self.assertEqual((code, json.loads(text)["commitOnMain"]), (0, True))
         # A clone without the named main ref cannot pass.
         code, text = self.run_verify("--json", "--release-manifest", release, "--main-ref", "refs/heads/absent")
-        self.assertEqual((code, json.loads(text)["releaseCommitOnMain"]), (1, False))
+        self.assertEqual((code, json.loads(text)["commitOnMain"]), (1, False))
 
-    def test_commit_records_need_no_main_check(self):
+    def off_main_commit(self):
+        git(self.repo, "checkout", "-q", "-b", "side")
+        (self.repo / "README.md").write_bytes(b"edited off main\n")
+        git(self.repo, "commit", "-q", "-am", "off main")
+        self.sha = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "checkout", "-q", "main")
+
+    def test_commit_records_are_checked_against_main_too(self):
         self.assertEqual(self.run_sign(["--mode", "commit"])[0], 0)
+        code, text = self.run_verify("--json")
+        self.assertEqual((code, json.loads(text)["commitOnMain"]), (0, True))
         code, text = self.run_verify("--json", "--main-ref", "refs/heads/absent")
-        self.assertEqual(code, 0)
-        self.assertNotIn("releaseCommitOnMain", json.loads(text))
+        self.assertEqual((code, json.loads(text)["ciIdentity"], json.loads(text)["commitOnMain"]),
+                         (1, "verified", False))
+
+    def test_push_event_on_a_tag_ref_is_refused(self):
+        # Reproduction 1: a commit-mode record from a push of a v* tag at a commit off main.
+        self.off_main_commit()
+        code, err = self.run_sign(["--mode", "commit"], event="push", ref="refs/tags/v9")
+        self.assertEqual(code, 0, err)
+        code, text = self.run_verify("--json")
+        self.assertEqual((code, json.loads(text)["ciIdentity"]), (1, "ci-ref"))
+
+    def test_commit_mode_record_from_a_release_off_main_is_refused(self):
+        # Reproduction 2: a commit-mode record from a release on a v* tag at a commit off main. The
+        # release policy entry accepts its identity; only the on-main check refuses it.
+        self.off_main_commit()
+        code, err = self.run_sign(["--mode", "commit"], event="release", ref="refs/tags/v9")
+        self.assertEqual(code, 0, err)
+        code, text = self.run_verify("--json")
+        report = json.loads(text)
+        self.assertEqual((code, report["ciIdentity"], report["mode"], report["commitOnMain"]),
+                         (1, "verified", "commit", False))
+        code, text = self.run_verify()
+        self.assertIn("signed commit on main: no", text)
 
     def test_release_mode_needs_a_tag_ref(self):
         code, err = self.run_sign(["--mode", "release", "--source-archive", "x.tar"], event="release")
@@ -513,15 +543,18 @@ class PolicyTests(unittest.TestCase):
     def test_policy_is_valid_and_its_keys_come_from_the_archive(self):
         policy = json.loads(POLICY.read_text())
         checker.read_policy(policy, set())
-        (entry,) = policy["ciIdentities"]
-        self.assertEqual((entry["repositoryId"], entry["repositoryOwnerId"]), (REPO_ID, OWNER_ID))
-        self.assertEqual(entry["workflowRefs"], [WORKFLOW_PATH])
-        self.assertEqual(entry["events"], ["push", "release"])
-        self.assertEqual(entry["refs"], ["refs/heads/main", "refs/tags/v*"])
+        push, release = policy["ciIdentities"]
+        self.assertEqual((push["events"], push["refs"]), (["push"], ["refs/heads/main"]))
+        self.assertEqual((release["events"], release["refs"]), (["release"], ["refs/tags/v*"]))
         archive = {k["kid"]: k for k in json.loads(ARCHIVE_INDEX.read_text())["keys"]}
-        for key in entry["jwks"]:
-            for member in ("kty", "n", "e", "keySha256", "observedFrom", "observedTo"):
-                self.assertEqual(key[member], archive[key["kid"]][member], (key["kid"], member))
+        for entry in (push, release):
+            self.assertEqual((entry["repositoryId"], entry["repositoryOwnerId"]), (REPO_ID, OWNER_ID))
+            self.assertEqual(entry["workflowRefs"], [WORKFLOW_PATH])
+            self.assertEqual(entry["runnerEnvironments"], ["github-hosted"])
+            self.assertEqual(entry["jwks"], push["jwks"])
+            for key in entry["jwks"]:
+                for member in ("kty", "n", "e", "keySha256", "observedFrom", "observedTo"):
+                    self.assertEqual(key[member], archive[key["kid"]][member], (key["kid"], member))
 
 
 FIXTURES = ROOT / "test-vectors" / "ci-signing"
@@ -543,9 +576,12 @@ class Ci1FixtureTests(unittest.TestCase):
                                   "--stdin"], input=content, check=True, capture_output=True,
                                  env={**os.environ, **GIT_ENV}).stdout.decode().strip()
             assert oid == item["id"], (oid, item["id"])
-        release = (FIXTURES / "records" / "release-published.release-manifest").read_bytes()
-        commit = release.split(b"\n")[2].removeprefix(b"commit ").decode()
-        git(cls.repo, "update-ref", "refs/heads/main", commit)
+        # main: one commit whose parents are every fixture commit, so each is reachable from it.
+        commits = [i["id"] for i in store["objects"] if i["type"] == "commit"]
+        empty_tree = git(cls.repo, "hash-object", "-w", "-t", "tree", "/dev/null")
+        parents = [arg for c in commits for arg in ("-p", c)]
+        top = git(cls.repo, "commit-tree", empty_tree, *parents, "-m", "all fixture commits")
+        git(cls.repo, "update-ref", "refs/heads/main", top)
 
     @classmethod
     def tearDownClass(cls):
@@ -588,8 +624,8 @@ class Ci1FixtureTests(unittest.TestCase):
         for kind, name, inputs, expected in self.cases():
             with self.subTest(case=f"{kind}/{name}"):
                 code, report = self.wrapper(inputs)
-                if report.get("mode") == "release":
-                    self.assertIs(report.pop("releaseCommitOnMain"), True)
+                if report["ciIdentity"] == "verified":
+                    self.assertIs(report.pop("commitOnMain"), True)
                 self.assertEqual(checker.canonical(report), checker.canonical(expected))
                 self.assertEqual(code, 0 if kind == "positive" else 1)
                 counts[kind] += 1
