@@ -1,6 +1,6 @@
 # IMGF.6 evaluation protocol: real-image false-match and transformation measurement
 
-Protocol version: `imgf6-eval-draft-2`. Status: **draft 2; owner decisions D1–D7 recorded (2026-12-12, [§14](#14-owner-decisions)); not frozen; not run; no real images acquired.** Draft 1 (`imgf6-eval-draft-1`, 2026-12-10) was merged as `bd1bfbe` (PR #41). Roadmap gate IMGF.6 ([roadmap](../../ROADMAP.md), later-profile table; [work queue](../work-queue.md)). Profiles under test: [extraction-profile-image.md](extraction-profile-image.md) (`draft-2`) and [extraction-profile-image-draft3.md](extraction-profile-image-draft3.md) (`draft-3`, explicit ISCC normalization), together with the IMGF.5 exact PDQ arithmetic findings ([assessment](../reviews/imgf5-assessment-20261206.md), [recheck](../reviews/imgf5-recheck-20261206.md)). Prior synthetic contract check: [image-experiment-protocol.md](image-experiment-protocol.md) (`e-img-f-2`). Evidence: [lane 08](../lanes/08-evidence-review.md), [lane 10](../lanes/10-evidence-review.md) and its [report audit](../lanes/10-report-audit.md). Follows the pre-registration structure of [evaluation-protocol.md](evaluation-protocol.md) (`m3-eval-draft-10`).
+Protocol version: `imgf6-eval-draft-3`. Status: **draft 3; owner decisions D1–D7 recorded (2026-12-12, [§14](#14-owner-decisions)); rulings on the open selection-rule choices made by the coordinator as the owner's delegate (2026-12-12, [§14](#coordinator-rulings-on-the-step-0-choices-2026-12-12)), pending non-author review; not frozen; not run; no real images acquired.** Draft 1 (`imgf6-eval-draft-1`, 2026-12-10) was merged as `bd1bfbe` (PR #41); draft 2 (`imgf6-eval-draft-2`, owner decisions D1–D7) was merged as `89d6379` (PR #70). Roadmap gate IMGF.6 ([roadmap](../../ROADMAP.md), later-profile table; [work queue](../work-queue.md)). Profiles under test: [extraction-profile-image.md](extraction-profile-image.md) (`draft-2`) and [extraction-profile-image-draft3.md](extraction-profile-image-draft3.md) (`draft-3`, explicit ISCC normalization), together with the IMGF.5 exact PDQ arithmetic findings ([assessment](../reviews/imgf5-assessment-20261206.md), [recheck](../reviews/imgf5-recheck-20261206.md)). Prior synthetic contract check: [image-experiment-protocol.md](image-experiment-protocol.md) (`e-img-f-2`). Evidence: [lane 08](../lanes/08-evidence-review.md), [lane 10](../lanes/10-evidence-review.md) and its [report audit](../lanes/10-report-audit.md). Follows the pre-registration structure of [evaluation-protocol.md](evaluation-protocol.md) (`m3-eval-draft-10`).
 
 The freeze has two stages (§2):
 - **Selection-rules digest** (SHA-256): `0000000000000000000000000000000000000000000000000000000000000000` (all zeros: **not frozen**). Computed as the SHA-256 of the bytes of this file from the first byte of the line whose entire content before LF is `## 3. Real-image corpus and licence criteria` up to, not including, the first byte of the line whose entire content before LF is `## 5. Tuning and threshold selection`. Filled in at Step 0, before any corpus acquisition.
@@ -60,7 +60,7 @@ Even if IMGF.6 closes `met`, this measurement does **not** establish:
 | Term | Exact definition |
 | --- | --- |
 | **Image artifact** | One eligible real image file (§3.3) in the acquired corpus. Identified in catalogues and records by an opaque ID (`img` + zero-padded decimal index) and its raw file `sha256` and `byteLength`. Local file paths and URLs are kept outside committed reports. |
-| **Creator / source group** | One grouping key `group_id` representing a photographer, creator, uploader, or source collection (§4.1). Every image belongs to exactly one group; no group spans two splits or both the catalogue and negative-query sets. |
+| **Creator / source group** | One grouping key `group_id` representing one individual creator (photographer, artist or maker) in one source archive (§4.1). Every image belongs to exactly one group; no group spans two splits or both the catalogue and negative-query sets. |
 | **Enrolled catalogue** | One canonical catalogue (`traceweave-image-catalogue-draft-1`) containing $M$ held-out (or tuning) original images from the catalogue groups, storing each entry's `orig` hash (for PDQ and ISCC) and abstention status. Entries that abstain for an extractor are recorded in the catalogue but not enrolled for that extractor. |
 | **Negative query (the IMGF.6 unit)** | One eligible held-out real image from a **negative-query group** (disjoint from all catalogue groups and all tuning groups), searched against all enrolled entries of the held-out catalogue of size $M$ using all 8 dihedral query variants (up to $8 \times M$ hash comparisons per query). |
 | **False alarm (per extractor)** | A negative query whose outcome is `match` or `ambiguous` — equivalently, `withinThresholdCount >= 1` (at least one enrolled catalogue entry has min-over-dihedral Hamming distance $\le T_{\text{ext}}$). Every such query counts toward $A_{\text{ext}}$, regardless of post-hoc audit label (§12a). |
@@ -77,10 +77,10 @@ Each step is a commit (spec repository `[S]` or implementation repository `[I]`)
 
 | Step | Content | Repo | Prerequisite / gate |
 | --- | --- | --- | --- |
-| 0 | Non-author review of this protocol draft; owner records decisions D1–D7 (§14); **selection-rules digest** (§3–§4) filled in and committed. | S | Owner (D1–D7) |
+| 0 | Non-author review of this protocol draft; owner records decisions D1–D7 and rulings settle the open selection-rule choices (§14); **selection-rules digest** (§3–§4) filled in and committed. | S | Owner (D1–D7) |
 | 1 | Candidate corpus manifest constructed from public metadata snapshots (no image bytes downloaded yet); licence & grouping verifier (`verify_image_manifest.py`) reviewed and passing; owner approves manifest & acquisition. | I / S | Step 0, Owner |
 | 2 | **Acquisition (online, once):** download pinned image bytes into `TRACEWEAVE_EVAL_DIR/corpus/` (outside all git trees); verify per-file `sha256`, `byteLength`, and fail-closed licence metadata; run decode-only eligibility check (no perceptual hashes computed on held-out images). | I | Step 1; owner sign-off of the Step 1 list (§14.2); scheduling per D7 (§14.7) |
-| 3 | **Grouping & split:** apply global (within-group and cross-group) exact-byte and exact-pixel deduplication before the per-group cap (§4.1); compute deterministic `splits.tsv` and commit its SHA-256 digest (`eval/imgf6/splits.tsv`). | I | Step 2 |
+| 3 | **Grouping & split:** apply global (within-group and cross-group) exact-byte and exact-pixel deduplication before the per-group cap (§4.1); compute deterministic `splits.tsv` and commit its SHA-256 digest (`eval/imgf6/splits.tsv`). Stops, committing nothing, if either held-out partition has fewer than 2,000 images (§4.2). | I | Step 2 |
 | 4 | **Timing & memory pilot (tuning split only):** run extraction, transformation generation, and search on the tuning split to verify runtime, peak RSS, and disk margins (§9). No held-out image is hashed or transformed. | I | Step 3 |
 | 5 | **Harness rulings (if any):** resolve any implementation ambiguities found before tuning in a new draft that leaves the selection-rules digest unchanged; non-author review. | S | Step 4 |
 | 6 | **Protocol freeze:** fill in the self-excluding **protocol digest** in this file and commit in `[S]`. That commit is pinned in `freeze.json` and checked for ancestry inside `[S]`, while `[I]` checks `splits.tsv` and `freeze.json` ancestry and immutability inside `[I]` (§8). | S | Steps 0–5 |
@@ -111,15 +111,26 @@ Every image in the corpus MUST carry a machine-verifiable, permissive licence th
 
 **Fail-closed rule:** At acquisition (Step 2), the harness re-verifies each entry's licence identifier from the pinned source metadata snapshot. Any missing, altered, or non-allowlisted licence identifier aborts acquisition (exit 2); no image is silently admitted or skipped without a recorded walk verdict.
 
-### 3.2 Candidate public-domain / CC0 / permissive sources
+### 3.2 Sources (Option S1) and per-archive record rules
 
-The corpus MUST draw from structured archives that expose stable, content-addressed or revision-pinned identifiers, explicit SPDX licence tags, creator/uploader IDs, and subject/category metadata (for grouping and stratification):
+Option S1 draws from exactly three archives, and from nothing else (coordinator ruling as owner's delegate 2026-12-12, pending non-author review; [§14](#coordinator-rulings-on-the-step-0-choices-2026-12-12)). Each row below is taken from the archive's public documentation of its metadata: the [Met Collection API](https://metmuseum.github.io/), the Smithsonian [EDAN object record schema 1.09](https://sirismm.si.edu/siris/EDAN_IMM_OBJECT_RECORDS_1.09.pdf) and [Open Access README](https://github.com/Smithsonian/OpenAccess), and the Commons structured-data modelling pages for [authors](https://commons.wikimedia.org/wiki/Commons:Structured_data/Modeling/Author), [copyright](https://commons.wikimedia.org/wiki/Commons:Structured_data/Modeling/Copyright) and [depiction](https://commons.wikimedia.org/wiki/Commons:Structured_data/Modeling/Depiction) with the MediaWiki [imageinfo API](https://www.mediawiki.org/wiki/API:Imageinfo). No archive metadata was queried in writing them.
 
-1. **Option S1 (CC0-only multi-archive):** Stratified draw from CC0-1.0 photographic collections with stable IDs and creator/department metadata — e.g., Wikimedia Commons `CC0` structured media (pinned by `pageid`, `revid`, and archive `sha1`), Smithsonian Open Access (`CC0-1.0`), and Metropolitan Museum of Art Open Access (`CC0-1.0`, photographs/artworks).
-2. **Option S2 (Wikimedia Commons CC0 + CC-BY-4.0 photographic pool):** Single-schema API snapshot of Wikimedia Commons JPEG/PNG files with structured `CC0-1.0` or `CC-BY-4.0` licence templates, non-empty uploader/author field, and category tags, ordered deterministically by `SHA-256("traceweave-imgf6-select-v1\n" || source_id)`.
-3. **Option S3 (Open Images / YFCC100M CC0+CC-BY subset, metadata-pinned):** Fixed public metadata CSV snapshot filtered strictly to `CC0-1.0` / `CC-BY-2.0` rows with non-empty `AuthorProfileURL` / `UserNSID` for photographer grouping and original URL/hash pinning.
+| `source` | Archive | One record, and its pinned ID | The record's images | Licence → §3.1 identifier (anything else is rejected) | Creator field (§4.1) |
+| --- | --- | --- | --- | --- | --- |
+| `commons` | Wikimedia Commons | One file page: `pageid`, `revid` and the archive's `sha1` (imageinfo) | The file | Structured data: `copyright license` (P275) = `Q6938433` (Creative Commons CC0 License) → `CC0-1.0`; otherwise `copyright status` (P6216) = `Q19652` (public domain) with qualifier `applies to jurisdiction` (P1001) = `Q30` (United States of America) → `PDM-1.0` (verified US-PD) | The file's `creator` (P170) statement: an item value `Qn` gives the key `wd:Qn`; an unknown value ("somevalue") with qualifier `Wikimedia username` (P4174) gives `user:` followed by that username. Nothing else is a creator key: not the free-text author (`author name string`, P2093), not a URL (P2699), not the uploader |
+| `met` | The Metropolitan Museum of Art Open Access | One object: `objectID` | `primaryImage` and every URL in `additionalImages` | `isPublicDomain` = `true` → `CC0-1.0` (the Met releases its Open Access data and public-domain images under CC0) | `constituents[].constituentID` |
+| `smithsonian` | Smithsonian Open Access | One object record: `record_ID` (the schema says it is permanent) | Each `online_media` `media` element of type `Images` | Record `metadata_usage.access` = `CC0` and the media element's `usage.access` = `CC0` → `CC0-1.0` | The text of each `freetext` entry of category `name` whose label is `Artist`, `Author`, `Creator`, `Maker` or `Photographer`. The public schema has no creator identifier, so this is a name string (§4.1) |
 
-**D2 (§14.2)** chose Option S1 on 2026-12-12, falling back to Option S2 only if S1 lacks variety. The exact pool query is frozen in the Step 1 manifest before any image bytes are fetched.
+Under these rules no S1 record is admitted under `CC-BY-*`, and `PDM-1.0` arises only from a Commons file recorded as public domain in the United States.
+
+**When S1 falls back to S2 (fixed before any list exists).** The verifier (§3.4) computes two tests from metadata only, on the *projected corpus*: the Step 1 list's images after the §4.1 per-group cap is applied in the §4.1 global order, split by §4.2. Decode exclusions and exact deduplication need image bytes and are not projected.
+
+1. **Size:** the projected held-out catalogue partition $H_c$ and held-out negatives partition $H_n$ each satisfy $19 \cdot H \ge 20 \cdot 2{,}000$, that is, at least 2,106 images, which leaves room for the 5% decode allowance (§3.3).
+2. **Variety:** each of the five strata other than `other` holds at least 5% of the projected corpus: $20 \cdot P_s \ge P$, where $P$ is the number of images in the projected corpus and $P_s$ the number in stratum $s$. `other` has no floor.
+
+If the list fails the size test only because the Step 1 query was narrower than all S1 records that satisfy these rules, the list is enlarged within S1 (pool size is manifest content, not a rule). If the full S1 list passes both tests, S1 is used and the fallback is not open. If it fails either, the owner judges at the sign-off of the list (D2, §14.2) whether to fall back to S2. Choosing S2, or changing the §3.4 mapping tables, is a new selection-rules version: §3 is rewritten, the selection-rules digest is recomputed, and a non-author reviews the change before any download.
+
+For reference, the options considered in draft 1 were S1 (CC0-only multi-archive, as above); S2 (Wikimedia Commons JPEG/PNG files with structured `CC0-1.0` or `CC-BY-4.0` licence templates, a non-empty uploader or author field and category tags, ordered by `SHA-256("traceweave-imgf6-select-v1\n" || source_id)`); and S3 (a fixed Open Images / YFCC100M metadata snapshot filtered to `CC0-1.0` / `CC-BY-2.0` rows with photographer IDs). **D2 (§14.2)** chose Option S1 on 2026-12-12. The exact pool query is frozen in the Step 1 manifest before any image bytes are fetched.
 
 ### 3.3 Per-entry manifest fields and eligibility rules
 
@@ -127,8 +138,8 @@ Each manifest entry MUST record:
 - `id` (opaque sequential label, `img000001`…);
 - `source` (archive identifier), `sourceId` (pinned object/page/revision ID), `sourceUrl` (kept in private acquisition manifest; omitted from public result summaries);
 - `licence` (exact allowlisted identifier) and `licenceMetaSha256`;
-- `creatorKey` (normalized uploader/photographer/collection ID used for grouping, §4.1);
-- `stratum` (coarse visual/subject category tag from source metadata, mapped to a closed set: `natural-scene`, `architecture-urban`, `people-portrait`, `object-product`, `artwork-document`, `other`);
+- `creatorKey` (the creator key from the §3.2 creator field, normalized as in §4.1 and used for grouping);
+- `stratum` (coarse visual/subject category from a closed set: `natural-scene`, `architecture-urban`, `people-portrait`, `object-product`, `artwork-document`, `other`) and `stratumRule` (the §3.4 rule that set it, or `none`);
 - `byteLength`, `sha256` (raw file bytes, verified at acquisition), and `format` (`JPEG` or `PNG`).
 
 **Decode-stage eligibility rules** (matching [extraction-profile-image.md](extraction-profile-image.md) §3):
@@ -144,6 +155,44 @@ An acquired image is **eligible** if and only if:
 
 **Exclusion bound:** Every excluded candidate is counted by reason code in `eligibility.json`. In the exclusion bound (`excluded * 20 > acquired_candidates`, §12), `excluded` counts **only decode rejections and Step 2 `decode-timeout` failures** (not §4.1 exact-duplicate removals, which are counted and reported separately in `eligibility.json`). If more than **5%** of acquired candidates (after format/size pre-filtering in the manifest) fail decode eligibility, `imgf6-verdict` exits 2 (error), preventing silent filtering of hard inputs.
 
+### 3.4 Stratum mapping tables
+
+Each record's `stratum` comes from these tables (coordinator ruling as owner's delegate 2026-12-12, pending non-author review). Within a source, the rows are tried in order and the first row that matches sets `stratum` and `stratumRule`. A record that no row matches is `other`, with `stratumRule` `none`; `other` is counted and reported like every stratum. All images of one record share its stratum. Met and Smithsonian values match by exact, case-sensitive string equality on the archive's value.
+
+**Wikimedia Commons** (`commons`). Field: the file page's categories that are not hidden (MediaWiki `prop=categories` with `clshow=!hidden`). Each category title, without its `Category:` prefix, is NFKC-normalized, lowercased and split into words, a word being a maximal run of Unicode letters and digits. A row matches if any word of any such category is in its list.
+
+| Rule | Words | Stratum |
+| --- | --- | --- |
+| `commons-1` | `paintings`, `drawings`, `prints`, `engravings`, `lithographs`, `illustrations`, `manuscripts`, `documents`, `maps`, `posters` | `artwork-document` |
+| `commons-2` | `portraits`, `people`, `men`, `women`, `children`, `girls`, `boys`, `selfies` | `people-portrait` |
+| `commons-3` | `architecture`, `buildings`, `churches`, `cathedrals`, `bridges`, `streets`, `skyscrapers`, `houses`, `castles`, `towers`, `cityscapes`, `skylines` | `architecture-urban` |
+| `commons-4` | `landscapes`, `mountains`, `lakes`, `rivers`, `forests`, `beaches`, `waterfalls`, `sunsets`, `sunrises`, `clouds`, `coasts`, `valleys`, `deserts`, `glaciers` | `natural-scene` |
+| `commons-5` | `products`, `tools`, `vehicles`, `cars`, `food`, `furniture`, `coins`, `bottles`, `toys`, `machines`, `clothing` | `object-product` |
+
+**The Met** (`met`). Fields: `department`, `classification` and `tags[].term`.
+
+| Rule | Condition | Stratum |
+| --- | --- | --- |
+| `met-1` | `department` is `Photographs` and some `tags[].term` is one of `Portraits`, `Men`, `Women`, `Children`, `Girls`, `Boys` | `people-portrait` |
+| `met-2` | `department` is `Photographs` and some `tags[].term` is one of `Architecture`, `Buildings`, `Cityscapes`, `Streets`, `Bridges`, `Churches` | `architecture-urban` |
+| `met-3` | `department` is `Photographs` and some `tags[].term` is one of `Landscapes`, `Mountains`, `Trees`, `Rivers`, `Lakes`, `Waterfalls`, `Seascapes` | `natural-scene` |
+| `met-4` | `classification` is one of `Paintings`, `Drawings`, `Prints`, or `department` is one of `European Paintings`, `Drawings and Prints`, `The Libraries` | `artwork-document` |
+| `met-5` | `department` is one of `American Decorative Arts`, `Ancient Near Eastern Art`, `Arms and Armor`, `Arts of Africa, Oceania, and the Americas`, `Egyptian Art`, `European Sculpture and Decorative Arts`, `Greek and Roman Art`, `Medieval Art`, `Musical Instruments`, `The Cloisters`, `The Costume Institute` | `object-product` |
+
+Not mapped, so `other` unless `met-1` to `met-4` matches: `Asian Art`, `Islamic Art`, `Modern Art`, `The Robert Lehman Collection`, and photographs without a listed tag.
+
+**Smithsonian** (`smithsonian`). Field: the record's `unitCode` (the codes are listed in the Open Access README).
+
+| Rule | `unitCode` is one of | Stratum |
+| --- | --- | --- |
+| `smithsonian-1` | `NPG` | `people-portrait` |
+| `smithsonian-2` | `SAAM`, `FSG`, `HMSG`, `NMAfA`, `AAA`, `SIL`, `FBR` | `artwork-document` |
+| `smithsonian-3` | `CHNDM`, `NASM`, `NMAH`, `NPM`, `NMAI`, `NMAAHC`, `ACM`, `NMNHANTHRO`, `NMNHBIRDS`, `NMNHBOTANY`, `NMNHENTO`, `NMNHFISHES`, `NMNHHERPS`, `NMNHINV`, `NMNHMAMMALS`, `NMNHMINSCI`, `NMNHPALEO` | `object-product` |
+
+Not mapped, so `other`: `NMNH`, `NMNHEDUCATION`, `HAC`, `NZP`, `SIA`, `NAA`, `EEPA`, `HSFA`, `CFCHFOLKLIFE`, and any code not listed. Smithsonian records therefore never fall in `architecture-urban` or `natural-scene`; those come from Commons and Met photographs.
+
+**Committed copy and check.** The implementation repository commits these tables as `eval/imgf6/stratum-map.tsv`, one line per row (source, rule, field, values, stratum). The Step 1 manifest records the file's SHA-256, so the manifest's own SHA-256 covers it. `verify_image_manifest.py` fails unless the file equals these tables row for row and every record's `licence`, `creatorKey`, `stratum` and `stratumRule` recompute from its pinned metadata under §3.2, §3.4 and §4.1. It reports counts per source and stratum, per rule (with `none` for `other`), and the two §3.2 fallback tests.
+
 ---
 
 ## 4. Deterministic grouping, split, and stratified negatives
@@ -153,7 +202,12 @@ An acquired image is **eligible** if and only if:
 Real-image archives contain burst shots, bracketed exposures, crops of the same photograph, and visually near-identical studio shots from the same photographer or upload batch. Assigning individual images randomly would leak near-duplicates across tuning/held-out splits or between the enrolled catalogue and negative queries, artificially inflating false matches or overfitting thresholds.
 
 Therefore:
-1. **Group key:** `group_id = lowercase(source) + ":" + normalized_creator_key`, where `normalized_creator_key` is computed by Unicode NFKC normalization, lowercasing, stripping leading and trailing ASCII whitespace, and collapsing internal ASCII whitespace runs to a single space (`0x20`) (an empty result is treated as missing). Where a source record lacks a creator/photographer ID, it falls back to `source + ":collection:" + normalized_collection_id`; records with neither creator nor collection metadata are rejected at manifest walk time (`missing-group-key`). *(Note for Option S1 in §14.2: museum archives where many works lack individual creator IDs must not collapse an entire department into one `collection:` group capped at 5 images; Step 1 manifest construction must restrict S1 to records with individual artist/photographer IDs or use accession/batch sub-grouping.)*
+1. **Group key:** `group_id = source + ":" + normalized_creator_key`, where `source` is `commons`, `met` or `smithsonian` (§3.2) and `normalized_creator_key` is the record's creator key from its §3.2 creator field (Commons `wd:Qn` or `user:` with the username; Met the decimal `constituentID`; Smithsonian the entry's text), computed by Unicode NFKC normalization, lowercasing, stripping leading and trailing ASCII whitespace, and collapsing internal ASCII whitespace runs to a single space (`0x20`). Grouping is by individual creator only (coordinator ruling as owner's delegate 2026-12-12, pending non-author review):
+   - **No creator key: rejected.** A record without a creator key is rejected at manifest walk time as `missing-group-key`. That covers: no creator field, or an empty key after normalization; a Commons `creator` item `Q4233718` (anonymous) or `Q24238356` (unknown), or an unknown value without a Wikimedia username; and a Met constituent `name` or Smithsonian entry text that, normalized, begins with `unknown`, `unidentified` or `anonymous`. There is no collection, department, accession or batch fallback.
+   - **More than one creator: rejected.** A record with more than one distinct creator key (two Commons `creator` statements, two Met constituents, or two Smithsonian creator-label entries that give different keys) is rejected as `multiple-creator-keys`.
+   - **One object, one group.** All images of one record (Met `primaryImage` and `additionalImages`; the Smithsonian record's media) share the record's group. A Commons file that is a `digital representation of` (P6243) a work is rejected as `reproduction-of-work`, so that copies of one artwork uploaded by different accounts do not form separate groups.
+   - **Counted.** The manifest counts each rejection reason per source, and the counts go to the owner with the Step 1 list. These rejections happen at manifest walk, before acquisition, and are not part of the §3.3 decode exclusion bound.
+   - **Known limits.** The Smithsonian key is a name string, because the public record schema has no creator identifier: two spellings of one creator form two groups, and two creators sharing a name form one. Keys are not linked across sources, so one creator in two archives forms two groups. Step 2 below removes verbatim copies across groups; other near-copies across groups count as false alarms and are labelled after the verdict (§12a).
 2. **Global exact deduplication (at Step 3, before hashing and before the per-group cap):**
    - Sort all decode-eligible acquired images globally by `SHA-256("traceweave-imgf6-global-order-v1\n" || group_id || "\n" || sourceId)` as lowercase hex, ascending (ties broken by `(group_id, sourceId)` UTF-8 byte order).
    - Visit images in that global order. If an image has the same raw-file `sha256` OR the same decoded-oriented RGB `pixelSha256` (`SHA-256("{W}x{H}x3:" || rgb_bytes)`) as any earlier surviving image — whether in the **same group** or a **different group** — drop it and record `within-group-duplicate` or `cross-group-duplicate` in `eligibility.json`. Removing within-group exact duplicates prevents identical catalogue entries from turning derived positive queries into `ambiguous` misses and prevents double-counting in held-out negatives.
@@ -172,6 +226,8 @@ Let $G$ be the total number of surviving groups after §4.1. Sort all $G$ groups
 | **Held-out negatives** | `[c3, G)` (~35% of groups; target $N$ images) | Unrelated negative queries for the IMGF.6 verdict (§12) |
 
 Exact target counts $(M, N)$ are tied to the owner-chosen false-alarm budget in **D1 (§14.1)** (option A, decided 2026-12-12: **$M = 2{,}000$** held-out enrolled catalogue images and **$N = 2{,}000$** held-out unrelated negative queries, with tuning split scaled proportionally at $M_{\text{tune}} \approx 850$, $N_{\text{tune}} \approx 850$). The Step 1 candidate pool MUST be sized so that, after the 5% decode-exclusion allowance (§3.3), the §4.1 deduplication and the per-group cap, the held-out catalogue partition holds at least $M = 2{,}000$ images and the held-out negatives partition at least $N = 2{,}000$; the manifest records the pool size and the reasoning for it. `eval/imgf6/splits.tsv` records `(image_id, group_id, partition, stratum)` and its SHA-256 digest is committed at Step 3.
+
+**Partition shortfall (coordinator ruling as owner's delegate 2026-12-12, pending non-author review).** If, after Step 3, the held-out catalogue partition holds fewer than 2,000 images or the held-out negatives partition fewer than 2,000, Step 3 stops: `splits.tsv` is not committed, no image is hashed, and the work returns to Step 1 for a larger list, which needs the owner's sign-off again. A larger list changes the manifest, not these rules, so the selection-rules digest stands. `imgf6-verdict` checks the two counts again (§12). This is the choice consistent with §12, which turns every failed precondition into `error` with no verdict rather than a weaker verdict. The realised-$N$ rule of D1 absorbs PDQ `low-quality` refusals within their 5% cap; it is not meant for an undersized partition, and the operating characteristics the owner accepted with D1 (§14.1) are computed at $N = 2{,}000$. Stopping costs nothing in held-out isolation, because at Step 3 no held-out image has been hashed.
 
 ### 4.3 Stratified negative queries
 
@@ -329,6 +385,7 @@ Inputs: `searches.jsonl`, `counts.json`, `eligibility.json`, and `identity.json`
 1. **Re-derive, do not trust summary:** recompute $A_{\text{ext}}$, $N_{\text{ext}}$, $M_{\text{enrolled,ext}}$, held-out catalogue PDQ `low-quality` abstentions $L_{\text{cat,pdq}}$, and held-out negative PDQ `low-quality` abstentions $L_{\text{neg,pdq}}$ directly from `searches.jsonl` and catalogue summary records, and recompute the decode exclusion rate from `eligibility.json`. Any mismatch against `counts.json` exits 2.
 2. **Error conditions (exit 2, no verdict):**
    - $N_{\text{ext}} = 0$ or $M_{\text{enrolled,ext}} = 0$;
+   - held-out catalogue partition `M_total_cat < 2000` or held-out negatives partition `N_total_neg < 2000` (§4.2 partition shortfall; Step 3 already stops on it, so this is a recheck);
    - failed repo-scoped ancestry, immutability, freeze-digest, or code-identity check (§8);
    - Step 2 decode exclusion rate $> 5\%$ (`excluded * 20 > acquired_candidates`, where `excluded` covers decode rejections and Step 2 `decode-timeout` only, excluding §4.1 deduplication removals);
    - any Step 8 per-image timeout (§9);
@@ -373,7 +430,7 @@ A second person, on their own machine:
 
 ## 14. Owner decisions
 
-The owner decided D1–D7 on 2026-12-12 (below). Nothing in this protocol is frozen yet, and **no real images may be downloaded** until the owner also signs off the Step 1 list of image records (§2, §14.2).
+The owner decided D1–D7 on 2026-12-12 (below). The coordinator, as the owner's delegate and within those decisions, ruled on the open selection-rule choices the same day; the rulings await a non-author review. Nothing in this protocol is frozen yet, and **no real images may be downloaded** until the owner also signs off the Step 1 list of image records (§2, §14.2).
 
 ### Decisions recorded, 2026-12-12
 
@@ -391,25 +448,36 @@ On 2026-12-12 the owner accepted every recommendation of the IMGF.6 decision pac
 
 **Scheduling, as stated in the packet the owner accepted.** The list of image records (Step 1) and the download (about 2–8 GB, after the owner's second sign-off) may happen at any time. The packet is silent on Step 2's decode-only eligibility check, so it is treated as a heavy job: it waits for the heavy-job queue of the [owner decisions of 2026-12-11](../../ROADMAP.md#owner-decisions-2026-12-11) together with the timing pilot and all tuning and held-out work, after all six jobs listed there: STRUCT.1/KEYED.1 (tuning, running, then its held-out run), TS.4, RES.2, the scanner comparison, the rename-channel sweep and the c2pa-rs build for C2PA.2 (job 6, added 2026-12-12). Placing IMGF.6 after the two descriptive studies is an exception to the 2026-12-11 rule that gate work runs before descriptive studies, accepted by the owner with the packet; the owner may reorder it.
 
+### Coordinator rulings on the Step 0 choices, 2026-12-12
+
+Draft 2 left four choices open inside, or next to, the text the selection-rules digest covers: three in its Step 0 status and one raised in the draft-2 review (what happens when a held-out partition comes out short). On 2026-12-12 the coordinator, acting as the owner's delegate while the owner is away and within the direction the owner accepted in D1 and D2, ruled on all four. Each is marked in the text as "coordinator ruling as owner's delegate 2026-12-12, pending non-author review". They take effect for the digest only once that review accepts them (Step 0 status, below). The per-archive fields come from the archives' public documentation only; no metadata was queried and nothing was downloaded.
+
+| Ruling | What was ruled | Where |
+| --- | --- | --- |
+| R1: grouping | Group by individual creator ID only. Per archive, the creator field is: Commons, the file's `creator` (P170) statement (a Wikidata item, or an unknown value with a Wikimedia username, P4174); Met, `constituents[].constituentID`; Smithsonian, the text of the `freetext` name entry labelled `Artist`, `Author`, `Creator`, `Maker` or `Photographer` (no identifier exists in its public schema). All images of one object form one group. Records without a creator ID (including anonymous and unknown placeholders) are rejected as `missing-group-key`, records with two or more as `multiple-creator-keys`, Commons reproductions of a work as `reproduction-of-work`; all are counted and reported. The collection fallback of draft 2 is removed | §3.2, §4.1 |
+| R2: S1→S2 fallback | Judged by the owner at the sign-off of the list, and open only if the list fails a test fixed now: size (each projected held-out partition at least 2,106 images, $19 \cdot H \ge 20 \cdot 2{,}000$) or variety (each of the five strata other than `other` at least 5% of the projected corpus, $20 \cdot P_s \ge P$). Choosing S2 is a new selection-rules version, re-digested and re-reviewed before any download | §3.2 |
+| R3: archives and stratum mapping | Exactly three archives: Wikimedia Commons (CC0, or public domain in the United States), Smithsonian Open Access (CC0) and The Met Open Access (CC0). An explicit mapping table per archive from its metadata to the six strata, committed in the implementation repository as `eval/imgf6/stratum-map.tsv`, covered by the manifest's SHA-256 and checked by `verify_image_manifest.py`. Unmatched records go to `other`, which is counted and reported | §3.2, §3.3, §3.4 |
+| R4: partition shortfall | If either held-out partition has fewer than 2,000 images after Step 3, Step 3 stops before any hashing and the work returns to Step 1 for a larger list; `imgf6-verdict` rechecks it as an error. Chosen over a verdict on the smaller $N$ because §12 makes every failed precondition an error and D1's operating characteristics assume $N = 2{,}000$ | §2, §4.2, §12 |
+
 ### Step 0 status: selection-rules digest not filled in
 
-Step 0 (§2) needs the owner's decisions D1–D7 (now recorded) and the selection-rules digest over §3–§4. The protocol does not need the reproducer or labeller to be named for that digest: §14.6 places the names in `freeze.json`, before Step 7. The digest is still left at all zeros in this draft, because the digested text (§3–§4) still leaves choices open that the Step 1 list would otherwise settle by hand:
+Step 0 (§2) needs the owner's decisions D1–D7 (recorded), rulings on the choices left open in the digested text §3–§4 (made above, R1–R4), a non-author review, and then the selection-rules digest over §3–§4. The protocol does not need the reproducer or labeller to be named for that digest: §14.6 places the names in `freeze.json`, before Step 7. The digest stays at all zeros in this draft:
 
-1. **Museum grouping under S1.** §4.1's note says Step 1 must "restrict S1 to records with individual artist/photographer IDs **or** use accession/batch sub-grouping". This is an open choice inside the digested rules. Proposed: restrict to records with an individual creator or photographer ID, and reject the rest as `missing-group-key`; this keeps the §4.1 group key as written and needs no new key form.
-2. **The S2 fallback.** §3.1 now admits `CC0-1.0` and `PDM-1.0` only. Falling back to S2 adds `CC-BY-4.0` and a different source list, so it is a change to §3 and needs a new selection-rules version and digest, as the TS/PY protocol's versions 2 and 3 did. "Lacks variety" has no mechanical test in this protocol. Proposed reading: the owner judges it at the Step 1 sign-off, from the per-stratum and per-source counts in the list; if the owner chooses S2 then, §3 is rewritten and re-digested before acquisition.
-3. **Exact sources and stratum mapping for S1.** §3.2 names the S1 archives with "e.g." and §3.3 gives a closed stratum set without saying how each archive's metadata maps onto it. Proposed: name exactly the three archives the owner accepted (Wikimedia Commons CC0, Smithsonian Open Access, Met Open Access) and leave the per-source query and stratum mapping to the Step 1 manifest, which §3.2 already freezes, reviewed with it.
-4. **Non-author review.** Step 0 also lists a non-author review of the protocol. The draft-1 review findings were addressed before PR #41 merged; this draft's changes to §3 (the decided allowlist, WebP rule and acquisition note) still need one.
+1. **Museum grouping under S1:** ruled (R1).
+2. **The S2 fallback:** ruled (R2).
+3. **Exact sources and stratum mapping for S1:** ruled (R3); R4 settles the partition shortfall.
+4. **Non-author review:** still needed. It covers draft 2's changes to §3 (the decided allowlist, the WebP rule and the acquisition note) and rulings R1–R4. If the review changes a ruling, the text changes before the digest is computed.
 
-Once items 1–3 are ruled on and item 4 is done, the digest is computed exactly as the header says and committed; that commit completes Step 0.
+Once the review accepts the rulings, the digest is computed exactly as the header says and committed; that commit completes Step 0.
 
 ### Step 1: the list of image records (not started)
 
 The list of image records is Step 1's candidate manifest: per candidate, the §3.3 fields (source, pinned source ID, licence and its metadata hash, creator key, stratum, byte length, raw-file SHA-256 and format), built from public metadata only, with no image bytes. Step 1 has Step 0 as its prerequisite, and a licence and grouping verifier (`verify_image_manifest.py`) that is reviewed and passing; neither exists yet (no IMGF.6 tool is in the implementation repository). So the list has not been generated and **no metadata query has been made**. When Step 0 is done, Step 1 is:
 
-1. Write the per-source metadata queries for the three S1 archives, restricted to CC0 / public-domain records with an individual creator ID (item 1 above), fetching metadata records only, never image files, and pin each snapshot (query, date, response SHA-256) in a private acquisition manifest outside every repository.
-2. Size the candidate pool as §4.2 requires (at least $M = 2{,}000$ and $N = 2{,}000$ after exclusions, deduplication and the per-group cap) and record the pool size and its reasoning in the manifest.
-3. Run the verifier on the manifest (licence allowlist, group keys, stratum mapping, no image bytes), have it reviewed, and give the owner the list with counts per source, stratum and licence.
-4. The owner's second sign-off on that list approves the download into `~/traceweave-eval-imgf6` (Step 2). Nothing is downloaded before it.
+1. Write the per-source metadata queries for the three S1 archives under the §3.2 record rules (licence mapping, creator field) and §4.1 rejections, fetching metadata records only, never image files, and pin each snapshot (query, date, response SHA-256) in a private acquisition manifest outside every repository.
+2. Size the candidate pool as §4.2 requires (at least $M = 2{,}000$ and $N = 2{,}000$ after exclusions, deduplication and the per-group cap) and record the pool size and its reasoning in the manifest; commit `eval/imgf6/stratum-map.tsv` (§3.4).
+3. Run the verifier on the manifest (licence allowlist, group keys, stratum mapping, no image bytes), have it reviewed, and give the owner the list with counts per source, stratum, rule and licence, the rejection counts by reason, and the two §3.2 fallback tests.
+4. The owner's second sign-off on that list approves the download into `~/traceweave-eval-imgf6` (Step 2). Nothing is downloaded before it. Only if a §3.2 fallback test failed may the owner instead choose S2, as a new selection-rules version.
 
 ### 14.1 D1: False-alarm budget ($p / q$), catalogue size ($M$), and held-out negative count ($N$)
 
@@ -432,7 +500,7 @@ Operating characteristics under exact binomial calculations (assuming independen
 - **Storage root:** `TRACEWEAVE_EVAL_DIR` = `~/traceweave-eval-imgf6` (absolute path outside all git working trees, never synced to public storage).
 - **Acquisition approval:** Explicit owner sign-off is required both here (source/allowlist) and again at Step 1 once the metadata-only manifest is generated and reviewed, before any image bytes are downloaded.
 
-**Status:** Decided 2026-12-12: Option S1, falling back to S2 only if S1 lacks variety (see Step 0 status, item 2); storage root as above. Second sign-off on the Step 1 list still required; **zero real images acquired**.
+**Status:** Decided 2026-12-12: Option S1, falling back to S2 only if S1 lacks variety; the test for that, and the exact S1 archives, were ruled by the coordinator as the owner's delegate on 2026-12-12, pending non-author review (R2 and R3 in the [rulings](#coordinator-rulings-on-the-step-0-choices-2026-12-12); §3.2). Storage root as above. Second sign-off on the Step 1 list still required; **zero real images acquired**.
 
 ### 14.3 D3: Normative arithmetic pin (IMGF.5 follow-up)
 
@@ -476,7 +544,8 @@ Operating characteristics under exact binomial calculations (assuming independen
 
 ## 15. Risks and limits
 
-- **Creator-metadata noise:** Public archives sometimes have re-uploads of the same photograph under different usernames; exact-byte and exact-pixel deduplication catches verbatim duplicates, while edited re-uploads remain and count as false alarms (labelled post-verdict in §12a).
+- **Creator-metadata noise:** Public archives sometimes have re-uploads of the same photograph under different usernames; exact-byte and exact-pixel deduplication catches verbatim duplicates, while edited re-uploads remain and count as false alarms (labelled post-verdict in §12a). Smithsonian creator keys are name strings, and keys are not linked across archives (§4.1).
+- **Coarse strata:** The §3.4 tables use department, unit, tag and category words, not image content, so a stratum is a coarse label and `other` may be large. Restricting to records with one named creator also drops most anonymous antiquities and specimens. The §3.2 variety test makes the result visible at the sign-off of the list; it does not correct it.
 - **Catalogue-size scaling:** Per-query false-match probability grows with catalogue size $M$ (roughly linear at low rates, across $8 \times M$ dihedral comparisons). Results at $M = 2{,}000$ do not linearly guarantee rates at $M = 100{,}000$ or $M = 10^7$ without re-measurement.
 - **ISCC 64-bit collision floor:** ISCC Image-Code v0 has only 64 bits (vs 256 bits for PDQ) and no quality abstention floor; at $M \ge 2{,}000$ with 8 dihedral variants, ISCC may exhibit a higher false-match rate or require a very tight threshold ($T_{\text{iscc}} \le 3$) that lowers transformation recall. A `negative-result` for ISCC is an expected, informative research outcome.
 - **Decoder dependence:** Natural-image JPEG files vary in chroma subsampling, progressive scans, and EXIF/ICC metadata; results bind to the pinned Pillow / libjpeg-turbo decode settings (§3.3) and do not claim cross-decoder equality.
