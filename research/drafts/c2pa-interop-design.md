@@ -293,7 +293,7 @@ Every proposed failure code below MUST have at least one negative fixture that f
 
 ## 5. Owner decisions
 
-The following decisions are required from the project owner before any tool download, implementation, or identifier publication proceeds. Cross-references (`D1`, `D3`, `D7`, `D10`) align with [c2pa-mapping.md §6](c2pa-mapping.md#6-open-decisions).
+**Decided 2026-12-12:** the owner accepted every recommendation below; the decisions are recorded in the [roadmap](../../ROADMAP.md#owner-decisions-2026-12-12-c2pa) and summarised after the table. The table keeps the options as they were put to the owner. Before that date, the following decisions were required from the project owner before any tool download, implementation, or identifier publication proceeded. Cross-references (`D1`, `D3`, `D7`, `D10`) align with [c2pa-mapping.md §6](c2pa-mapping.md#6-open-decisions).
 
 | ID | Decision | Options | Recommendation |
 | --- | --- | --- | --- |
@@ -303,3 +303,12 @@ The following decisions are required from the project owner before any tool down
 | **C2PA-OD-4 (D10)** | Round-trip acceptance wording | Keep literal lossless round-trip wording; or adopt bounded wording: every mapped field survives round-trip in both directions, and every lossy, opaque, unmapped, or conflicting field is explicitly declared | Adopt the bounded wording (lossless round-trip is impossible for soft bindings and stripped metadata) |
 | **C2PA-OD-5 (D3)** | `org.traceweave.*` identifier naming and publication | Keep `org.traceweave.registration-link` and `org.traceweave.comparison-report` as proposed local identifiers only; or fix names and publish documentation under `traceweave.org` | Keep as proposed local identifiers until round-trip fixtures pass and are reviewed |
 | **C2PA-OD-6** | §11 dual-receipt rendering templates | Approve the proposed C2PA summary lines and fixed coexistence notice (§3.3) for inclusion in a future §11 review; or require revised wording | Approve for independent wording review alongside Option C fixtures |
+
+**Owner decisions, 2026-12-12** (exact choices):
+
+- **C2PA-OD-1 (D1):** pin **C2PA 2.5**. Support for 2.5 in the pinned tool is not yet confirmed: c2pa-rs at `c2pa-v0.92.2` declares validator version 2.4.0 (`sdk/src/spec_versions.rs`), so C2PA.1 stays open until 2.5 support is confirmed.
+- **C2PA-OD-2:** option **(a)**: Option A and Option C first; Option B later, as an opt-in sidecar export, only once A and C pass.
+- **C2PA-OD-3 (D7):** **c2pa-rs at tag `c2pa-v0.92.2`** (commit `d8d5e0ffb0adba8b163b8efdbd06993dbd8e0b6b`), built once and run offline. Licence rechecked at the tag on 2026-12-12: MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`, and the `license` field of every workspace crate). Source downloaded; source tarball SHA-256 `01ca6b03c3b1ac51d40c80e82935ffd07ff5fd985b21186fd453b8cab10377b3`. The tag has no `Cargo.lock`. Not built yet: the build is a heavy job and waits its turn in the heavy-job queue. §4.1's build hashes are recorded at the build.
+- **C2PA-OD-4 (D10):** the **bounded wording**: every mapped field survives a round trip through the pinned tool and the adapter in both directions, and every lossy, opaque, unmapped or conflicting field is declared.
+- **C2PA-OD-5 (D3):** `org.traceweave.registration-link` and `org.traceweave.comparison-report` stay **proposed local identifiers**; nothing is published until the round-trip fixtures pass and are reviewed.
+- **C2PA-OD-6:** the §3.3 summary lines and coexistence notice are **approved for independent wording review** alongside the Option C fixtures; they do not ship until that review passes.
