@@ -1,6 +1,6 @@
 # Prose and text evaluation protocol: `text-plain` token-fingerprint baseline (TXT.0, TXT.5, TXT.6)
 
-Protocol version: `txt0-eval-draft-1`. Status: **draft for non-author review; unfrozen; not run** (2026-12-10). Owner decisions `OD-TXT-1`–`OD-TXT-8` recorded in §14 on 2026-12-12. No text corpus has been acquired, nothing has been downloaded, and PAN-PC-10 has not been fetched. Roadmap gate TXT.0 is met by owner decision (2026-12-12); TXT.5 and TXT.6 remain open, and TXT.6 is reworded to this protocol's verdict ([roadmap](../../ROADMAP.md#owner-decisions-2026-12-12), [work queue](../work-queue.md)). Use case: [UC-8](../../docs/use-cases.md#uc-8-find-reused-passages-in-prose), accepted 2026-12-12.
+Protocol version: `txt0-eval-draft-1`. Status: **draft for non-author review; unfrozen; not run** (2026-12-10). Owner decisions `OD-TXT-1`–`OD-TXT-8` recorded in §14 on 2026-12-12. No text corpus has been acquired, nothing has been downloaded, and PAN-PC-10 has not been fetched. Roadmap gate TXT.0 is met by owner decision (2026-12-12); TXT.5 and TXT.6 remain open, and TXT.6 is reworded to this protocol's verdict ([roadmap](../../ROADMAP.md#owner-decisions-2026-12-12-text), [work queue](../work-queue.md)). Use case: [UC-8](../../docs/use-cases.md#uc-8-find-reused-passages-in-prose), accepted 2026-12-12.
 
 The freeze has two stages (§2):
 - **Selection-rules digest** (SHA-256): `0000000000000000000000000000000000000000000000000000000000000000` (all zeros: **not frozen**). Computed as the SHA-256 of the bytes of this file from the first byte of the first line whose entire content (before its LF) is exactly `## 3. Corpus`, up to, not including, the first byte of the first line whose entire content is exactly `## 5. Tuning`. Filled in at step 0, before any corpus acquisition; the committed manifest and `eval/txt0/acquisition.json` repeat it.
@@ -405,7 +405,7 @@ Reproduction succeeds when steps 1–6 exit `0` and step 7 exits `0` or reports 
 
 ## 14. Owner decisions
 
-None of the items below is decided by this draft. **Owner decisions, 2026-12-12:** the owner accepted the recommended option on every item, `OD-TXT-1`–`OD-TXT-8`, as recorded in the **Decided** line under each item and in the [roadmap](../../ROADMAP.md#owner-decisions-2026-12-12). No corpus download or manifest acquisition starts until the owner approves the open-prose record list (`OD-TXT-4`), and no evaluation run starts before the freezes of §2.
+None of the items below is decided by this draft. **Owner decisions, 2026-12-12:** the owner accepted the recommended option on every item, `OD-TXT-1`–`OD-TXT-8`, as recorded in the **Decided** line under each item and in the [roadmap](../../ROADMAP.md#owner-decisions-2026-12-12-text). No corpus download or manifest acquisition starts until the owner approves the open-prose record list (`OD-TXT-4`), and no evaluation run starts before the freezes of §2.
 
 ### 14.1 `OD-TXT-1`: UC-8 wording (`TXT.0`) and `TXT.4` → `TXT.6` gate dependency
 
