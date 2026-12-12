@@ -246,7 +246,7 @@ Implementing any option above for `C2PA.2` requires real serialized CBOR/JUMBF/C
 
 ### 4.1 Pinned tool and offline harness
 
-1. **Tool pin (D7):** Record exact upstream repository, tag, commit SHA-256, licence recheck (e.g. `c2pa-rs` MIT/Apache-2.0), and local build hashes.
+1. **Tool pin (D7):** Record exact upstream repository, tag, Git commit id, licence recheck (e.g. `c2pa-rs` MIT/Apache-2.0), and local build hashes.
 2. **Offline proof:** Run all fixture generation and verification under network denial (`scripts/offline` or `sandbox-exec` deny-network) with a failing network probe recorded first.
 3. **Test-only credentials:** Sign C2PA test fixtures exclusively with a clearly labelled, test-only self-signed X.509 CA carrying `c2pa-kp-claimSigning`, stored in a test-only C2PA trust config and never mixed with production trust lists or Traceweave `trust-policy.md`.
 
@@ -308,7 +308,7 @@ Every proposed failure code below MUST have at least one negative fixture that f
 
 - **C2PA-OD-1 (D1):** pin **C2PA 2.5**. Support for 2.5 in the pinned tool is not yet confirmed: c2pa-rs at `c2pa-v0.92.2` declares validator version 2.4.0 (`sdk/src/spec_versions.rs`), so C2PA.1 stays open until 2.5 support is confirmed.
 - **C2PA-OD-2:** option **(a)**: Option A and Option C first; Option B later, as an opt-in sidecar export, only once A and C pass.
-- **C2PA-OD-3 (D7):** **c2pa-rs at tag `c2pa-v0.92.2`** (commit `d8d5e0ffb0adba8b163b8efdbd06993dbd8e0b6b`), built once and run offline. Licence rechecked at the tag on 2026-12-12: MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`, and the `license` field of every workspace crate). Source downloaded; source tarball SHA-256 `01ca6b03c3b1ac51d40c80e82935ffd07ff5fd985b21186fd453b8cab10377b3`. The tag has no `Cargo.lock`. Not built yet: the build is a heavy job and waits its turn in the heavy-job queue. §4.1's build hashes are recorded at the build.
+- **C2PA-OD-3 (D7):** **c2pa-rs at tag `c2pa-v0.92.2`** (commit `d8d5e0ffb0adba8b163b8efdbd06993dbd8e0b6b`), built once and run offline. Licence rechecked at the tag on 2026-12-12: MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`, and the `license` field of every workspace crate). Source downloaded; source tarball SHA-256 `01ca6b03c3b1ac51d40c80e82935ffd07ff5fd985b21186fd453b8cab10377b3` (GitHub generates source archives on demand, so commit `d8d5e0ff` is the stable pin and this hash covers only this one download). The tag has no `Cargo.lock`. Not built yet: the build is a heavy job and job 6 of the heavy-job queue. §4.1's build hashes are recorded at the build.
 - **C2PA-OD-4 (D10):** the **bounded wording**: every mapped field survives a round trip through the pinned tool and the adapter in both directions, and every lossy, opaque, unmapped or conflicting field is declared.
 - **C2PA-OD-5 (D3):** `org.traceweave.registration-link` and `org.traceweave.comparison-report` stay **proposed local identifiers**; nothing is published until the round-trip fixtures pass and are reviewed.
 - **C2PA-OD-6:** the §3.3 summary lines and coexistence notice are **approved for independent wording review** alongside the Option C fixtures; they do not ship until that review passes.
