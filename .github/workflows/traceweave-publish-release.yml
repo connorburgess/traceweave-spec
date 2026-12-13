@@ -1,0 +1,65 @@
+name: Traceweave publish release record (reusable)
+
+# Attaches a release record made by traceweave-sign-reusable.yml (run artifact `traceweave-record`, or
+# the record-name given to both)
+# to the published release as assets. Call it from a job that `needs` the signing job, on a
+# `release` event, with `permissions: contents: write`. It cannot request an OIDC token. The
+# signing job already waited for the token to expire; this wait is a second guard.
+on:
+  workflow_call:
+    inputs:
+      token-exp:
+        description: "The signing job's token-exp output"
+        type: string
+        required: true
+      source-archive-prefix:
+        description: "The signing job's source-archive-prefix; its archive <prefix>-<tag>.tar is attached too. Empty for none"
+        type: string
+        required: false
+        default: ""
+      record-name:
+        description: "The signing job's record-name"
+        type: string
+        required: false
+        default: traceweave-record
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.record-name }}
+          path: record
+      - name: Wait until the token has expired
+        env:
+          TOKEN_EXP: ${{ inputs.token-exp }}
+        run: |
+          set -euo pipefail
+          case "$TOKEN_EXP" in ''|*[!0-9]*) echo "no token exp" >&2; exit 2 ;; esac
+          wait=$(( TOKEN_EXP + 60 - $(date +%s) ))
+          if [ "$wait" -gt 3600 ]; then echo "token exp is more than an hour away" >&2; exit 2; fi
+          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+      - name: Attach the record to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+          ARCHIVE_PREFIX: ${{ inputs.source-archive-prefix }}
+        run: |
+          set -euo pipefail
+          if [ -n "$ARCHIVE_PREFIX" ] && ! [[ $ARCHIVE_PREFIX =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,40}$ ]]; then
+            echo "traceweave-publish: refused: source-archive-prefix" >&2; exit 2
+          fi
+          if [ "$GITHUB_EVENT_NAME" != release ]; then echo "not a release event" >&2; exit 2; fi
+          if [ "refs/tags/$TAG" != "$GITHUB_REF" ]; then echo "tag and ref differ" >&2; exit 2; fi
+          cp record/registration.bundle.json "$TAG.traceweave-bundle.json"
+          cp record/ci-binding.json "$TAG.traceweave-ci-binding.json"
+          cp record/release-manifest.txt "$TAG.traceweave-release-manifest.txt"
+          assets=("$TAG.traceweave-bundle.json" "$TAG.traceweave-ci-binding.json" "$TAG.traceweave-release-manifest.txt")
+          if [ -n "$ARCHIVE_PREFIX" ]; then assets+=("record/$ARCHIVE_PREFIX-$TAG.tar"); fi
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" "${assets[@]}"

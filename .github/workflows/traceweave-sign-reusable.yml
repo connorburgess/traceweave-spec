@@ -1,0 +1,189 @@
+name: Traceweave sign (reusable)
+
+# Keyless Traceweave CI signing as a reusable workflow (design research/drafts/ci-signing-design.md,
+# signer tools/ci-sign/). This repository's own signing workflow (traceweave-sign.yml) calls it, and
+# another repository can call it at a pinned commit of this repository:
+#
+#   jobs:
+#     sign:
+#       permissions:
+#         contents: read
+#         id-token: write
+#       uses: connorburgess/traceweave-spec/.github/workflows/traceweave-sign-reusable.yml@<40-hex commit>
+#       with:
+#         mode: commit
+#         audience-prefix: "traceweave-ci-v1:"
+#
+# The job checks out the caller's repository at the commit being signed, and the signer from this
+# repository at the commit the caller pinned (job.workflow_sha), so editing the caller's workflow
+# cannot change the steps that sign. Each run makes one fresh Ed25519 key, signs a draft-5
+# registration of the commit's git tree manifest (and, in release mode, the release artifacts), and
+# binds that one signature to this job's GitHub OIDC token. No secret is stored or used; the one
+# network call the signer makes is the OIDC token request.
+#
+# Permissions: the calling job grants `contents: read` and `id-token: write`, nothing more; this
+# workflow never writes to the repository. Attaching a release record to a release is a separate
+# job with `contents: write` and no `id-token` (traceweave-publish-release.yml).
+#
+# Events: the signer accepts push and release only, refuses pull_request*, workflow_run and comment
+# events and refs/pull/* refs, and release mode needs a refs/tags/* ref.
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: "commit (the git tree manifest of the commit) or release (artifacts, release manifest and tree manifest)"
+        type: string
+        required: true
+      audience-prefix:
+        description: "The audience scheme the caller expects; must be traceweave-ci-v1: (the token's aud is this followed by the SHA-256 of the signature)"
+        type: string
+        required: true
+      paths:
+        description: "Optional tree-manifest path filters, one per line (an exact path, or a directory ending in /); empty signs every file"
+        type: string
+        required: false
+        default: ""
+      source-archive-prefix:
+        description: "Release mode: also sign `git archive --format=tar` of the tagged commit as <prefix>-<tag>.tar; empty for none"
+        type: string
+        required: false
+        default: ""
+      release-artifact:
+        description: "Release mode: the name of a run artifact, uploaded earlier in the calling run, whose top-level regular files are signed; empty for none"
+        type: string
+        required: false
+        default: ""
+      record-name:
+        description: "The run artifact name for the record; set a distinct one for each call when one run signs more than once"
+        type: string
+        required: false
+        default: traceweave-record
+    outputs:
+      token-exp:
+        description: "The OIDC token's exp; the record was uploaded only after it"
+        value: ${{ jobs.sign.outputs.token-exp }}
+
+permissions: {}
+
+jobs:
+  sign:
+    # Any step in this job can request a token with any audience, so the job holds only the pinned
+    # checkouts, the signer from the pinned commit of this repository, an optional pinned artifact
+    # download, a wait and the pinned artifact upload.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      token-exp: ${{ steps.sign.outputs.token-exp }}
+    steps:
+      - name: Check inputs and the signer's commit
+        env:
+          MODE: ${{ inputs.mode }}
+          AUDIENCE_PREFIX: ${{ inputs.audience-prefix }}
+          ARCHIVE_PREFIX: ${{ inputs.source-archive-prefix }}
+          RELEASE_ARTIFACT: ${{ inputs.release-artifact }}
+          RECORD_NAME: ${{ inputs.record-name }}
+          SIGNER_REPOSITORY: ${{ job.workflow_repository }}
+          SIGNER_SHA: ${{ job.workflow_sha }}
+          SIGNER_WORKFLOW_REF: ${{ job.workflow_ref }}
+        run: |
+          set -euo pipefail
+          case "$MODE" in commit|release) ;; *) echo "traceweave-sign: refused: mode $MODE" >&2; exit 2 ;; esac
+          if [ "$AUDIENCE_PREFIX" != "traceweave-ci-v1:" ]; then
+            echo "traceweave-sign: refused: audience-prefix must be traceweave-ci-v1:" >&2; exit 2
+          fi
+          if [ "$MODE" = commit ] && { [ -n "$ARCHIVE_PREFIX" ] || [ -n "$RELEASE_ARTIFACT" ]; }; then
+            echo "traceweave-sign: refused: source-archive-prefix and release-artifact are release-mode inputs" >&2; exit 2
+          fi
+          # [[ =~ ]] matches the whole value; grep -x would pass a value with one good line among several.
+          if [ -n "$ARCHIVE_PREFIX" ] && ! [[ $ARCHIVE_PREFIX =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,40}$ ]]; then
+            echo "traceweave-sign: refused: source-archive-prefix" >&2; exit 2
+          fi
+          if ! [[ $RECORD_NAME =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,62}$ ]]; then
+            echo "traceweave-sign: refused: record-name" >&2; exit 2
+          fi
+          # An empty ref would check out the default branch, so the signer's commit must be a commit id.
+          if ! [[ $SIGNER_SHA =~ ^[0-9a-f]{40}$ ]] || ! [[ $SIGNER_REPOSITORY =~ ^[0-9A-Za-z_.-]+/[0-9A-Za-z_.-]+$ ]]; then
+            echo "traceweave-sign: refused: job.workflow_repository or job.workflow_sha is missing" >&2; exit 2
+          fi
+          # The signer checks the token's job_workflow_ref against this value, so it must name this file.
+          case "$SIGNER_WORKFLOW_REF" in
+            "$SIGNER_REPOSITORY/.github/workflows/traceweave-sign-reusable.yml@"?*) ;;
+            *) echo "traceweave-sign: refused: job.workflow_ref does not name $SIGNER_REPOSITORY/.github/workflows/traceweave-sign-reusable.yml" >&2; exit 2 ;;
+          esac
+          case "$SIGNER_WORKFLOW_REF" in *$'\n'*|*$'\r'*) echo "traceweave-sign: refused: job.workflow_ref spans lines" >&2; exit 2 ;; esac
+      # The default shallow checkout holds the commit's objects, which is all the manifest reads;
+      # the working tree is never hashed.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: source
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: signer
+          persist-credentials: false
+      # Only when release-artifact is set: a pinned GitHub action in the job that can request a token.
+      - if: inputs.release-artifact != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.release-artifact }}
+          path: ${{ runner.temp }}/traceweave-artifacts
+      - name: Sign
+        id: sign
+        env:
+          MODE: ${{ inputs.mode }}
+          AUDIENCE_PREFIX: ${{ inputs.audience-prefix }}
+          PATHS: ${{ inputs.paths }}
+          ARCHIVE_PREFIX: ${{ inputs.source-archive-prefix }}
+          RELEASE_ARTIFACT: ${{ inputs.release-artifact }}
+          TRACEWEAVE_JOB_WORKFLOW_REF: ${{ job.workflow_ref }}
+          TRACEWEAVE_JOB_WORKFLOW_SHA: ${{ job.workflow_sha }}
+        run: |
+          set -euo pipefail
+          # sign.py refuses too, when either is empty (--expected-audience-prefix marks this path).
+          if [ -z "$TRACEWEAVE_JOB_WORKFLOW_REF" ] || [ -z "$TRACEWEAVE_JOB_WORKFLOW_SHA" ]; then
+            echo "traceweave-sign: refused: job.workflow_ref or job.workflow_sha is empty" >&2; exit 2
+          fi
+          out="$RUNNER_TEMP/traceweave-ci"
+          args=(--out-dir "$out" --repo-dir source --mode "$MODE" --expected-audience-prefix "$AUDIENCE_PREFIX")
+          while IFS= read -r line; do
+            if [ -n "$line" ]; then args+=(--path "$line"); fi
+          done <<< "$PATHS"
+          if [ "$MODE" = release ]; then
+            if [ -n "$ARCHIVE_PREFIX" ]; then
+              tag="${GITHUB_REF#refs/tags/}"
+              args+=(--source-archive "$ARCHIVE_PREFIX-$tag.tar")
+            fi
+            if [ -n "$RELEASE_ARTIFACT" ]; then
+              dir="$RUNNER_TEMP/traceweave-artifacts"
+              if [ -n "$(find "$dir" -mindepth 1 -maxdepth 1 ! -type f)" ]; then
+                echo "traceweave-sign: refused: the release artifact holds something other than regular files" >&2; exit 2
+              fi
+              while IFS= read -r -d '' f; do args+=(--artifact "$f"); done \
+                < <(find "$dir" -mindepth 1 -maxdepth 1 -type f -print0 | sort -z)
+            fi
+          fi
+          python3 -I -B signer/tools/ci-sign/sign.py "${args[@]}"
+      # The run artifact can be downloaded as soon as it is uploaded, so it is uploaded only
+      # after the token has expired, plus a margin (design section 2.5).
+      - name: Wait until the token has expired
+        env:
+          TOKEN_EXP: ${{ steps.sign.outputs.token-exp }}
+        run: |
+          set -euo pipefail
+          case "$TOKEN_EXP" in ''|*[!0-9]*) echo "no token exp" >&2; exit 2 ;; esac
+          wait=$(( TOKEN_EXP + 60 - $(date +%s) ))
+          if [ "$wait" -gt 3600 ]; then echo "token exp is more than an hour away" >&2; exit 2; fi
+          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+      # The binding holds the raw, now expired token, which names the account that triggered the
+      # run; on a public repository, run artifacts can be downloaded by signed-in GitHub users.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.record-name }}
+          path: ${{ runner.temp }}/traceweave-ci/
+          retention-days: 90
+          if-no-files-found: error
