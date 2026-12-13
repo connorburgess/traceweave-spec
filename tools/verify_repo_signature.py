@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Check a Traceweave CI signing record for a commit of a local git clone, offline.
 
-    python3 -I tools/verify_repo_signature.py --bundle B --binding C --policy P [--repo DIR]
+    python3 -I tools/verify_repo_signature.py --bundle B --binding C --policy P
+        --repository OWNER/REPO --job-workflow-ref OWNER/REPO/PATH@REF --mode commit|release [--repo DIR]
         [--manifest git-tree-manifest.txt] [--release-manifest release-manifest.txt] [--artifact FILE]...
-        [--json]
+        [--main-ref REF] [--json]
 
 A thin wrapper around the CI.1 independent checker (test-vectors/ci-signing/check_ci_signing.py,
 function verify_material), which runs the design section 2.4 checks in their fixed order. The
@@ -28,10 +29,24 @@ a record of a commit that never reached `main` is refused here even when its CI 
 verifies. Use a fresh fetch of GitHub's `main` as the main ref: `HEAD` or a commit id would make
 the check pass trivially. A pass shows that the commit has reached `main`, not that it was on
 `main` when it was signed. The report gains `commitOnMain` (true or false) when the CI identity
-verifies.
+verifies and the expectations below are met.
 
-Exit status: 0 when `ciIdentity` is `verified` and the commit is on `main`, 1 when the record is
-refused, 2 on a usage error.
+The verifier also states, on the command line, what it expects the record to be, and the record
+is refused unless the verified token says exactly that (`--repository`, `--job-workflow-ref`,
+`--mode`). These are checked after the policy, in addition to it, so a consumer's expectations are
+explicit even when their policy file is broad:
+- `--repository OWNER/REPO`: the token's `repository` (the repository whose commit was signed).
+- `--job-workflow-ref OWNER/REPO/PATH@REF`: the token's `job_workflow_ref`, byte for byte: the
+  workflow file that defined the signing job, at the ref its caller named. For a repository that
+  calls this repository's reusable workflow at a pinned commit, that is
+  `connorburgess/traceweave-spec/.github/workflows/traceweave-sign-reusable.yml@<40-hex commit>`;
+  when REF is a 40-hex commit id, the token's `job_workflow_sha` must equal it too.
+- `--mode commit|release`: the record's mode (its subjects), as the checker reports it.
+The report gains `expected` (the three values) and `expectedMet` (true or false) when the CI
+identity verifies.
+
+Exit status: 0 when `ciIdentity` is `verified`, the expectations are met and the commit is on
+`main`, 1 when the record is refused, 2 on a usage error.
 """
 from __future__ import annotations
 
@@ -39,6 +54,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -136,6 +152,26 @@ def on_main(repo: str, commit: str, ref: str) -> bool:
     return r.returncode == 0
 
 
+JOB_WORKFLOW_REF = re.compile(r"\A[^/@\s]+/[^/@\s]+/[^@\s]+@[^@\s]+\Z")
+HEX40 = re.compile(r"\A[0-9a-f]{40}\Z")
+
+
+def expectation_problems(report: dict, repository: str, job_workflow_ref: str, mode: str) -> list[str]:
+    """The command line's expectations against a verified report. Returns what differs."""
+    c = report["claims"]
+    problems = []
+    if c.get("repository") != repository:
+        problems.append(f"the token's repository is {c.get('repository')!r}, not {repository!r}")
+    if c.get("jobWorkflowRef") != job_workflow_ref:
+        problems.append(f"the token's job_workflow_ref is {c.get('jobWorkflowRef')!r}, not {job_workflow_ref!r}")
+    pinned = job_workflow_ref.rpartition("@")[2]
+    if HEX40.match(pinned) and c.get("jobWorkflowSha") != pinned:
+        problems.append(f"the token's job_workflow_sha is {c.get('jobWorkflowSha')!r}, not {pinned!r}")
+    if report.get("mode") != mode:
+        problems.append(f"the record is a {report.get('mode')} record, not a {mode} record")
+    return problems
+
+
 def render(report: dict) -> list[str]:
     """The registration section 11 CI lines (design section 2.6), filled from the verified report."""
     c = report["claims"]
@@ -154,6 +190,12 @@ def main(argv=None) -> int:
     ap.add_argument("--bundle", required=True, help="the record's draft-5 bundle")
     ap.add_argument("--binding", required=True, help="the record's traceweave-ci-binding-draft-1 file")
     ap.add_argument("--policy", required=True, help="the verifier's ciIdentities policy")
+    ap.add_argument("--repository", required=True, metavar="OWNER/REPO",
+                    help="the repository the record must be for (the token's repository)")
+    ap.add_argument("--job-workflow-ref", required=True, metavar="OWNER/REPO/PATH@REF",
+                    help="the token's job_workflow_ref, exactly: the signing workflow file at the ref its caller "
+                         "named; for a reusable workflow pinned by commit, REF is the 40-hex commit id")
+    ap.add_argument("--mode", required=True, choices=["commit", "release"], help="the record's mode")
     ap.add_argument("--repo", default=".", help="a local clone holding the signed commit (default: .)")
     ap.add_argument("--manifest", help="optional git tree manifest bytes shipped with the record; "
                                        "compared byte for byte with the one rebuilt from the clone")
@@ -165,6 +207,10 @@ def main(argv=None) -> int:
     ap.add_argument("--json", action="store_true", help="print only the report, as JSON")
     a = ap.parse_args(argv)
 
+    if not JOB_WORKFLOW_REF.match(a.job_workflow_ref):
+        ap.error("--job-workflow-ref is OWNER/REPO/PATH@REF")
+    if a.repository.count("/") != 1 or not all(a.repository.split("/")):
+        ap.error("--repository is OWNER/REPO")
     checker = load_checker()
     try:
         manifests = {}
@@ -191,19 +237,25 @@ def main(argv=None) -> int:
         report = {"reportVersion": checker.REPORT_VERSION, "ciIdentity": e.code}
         detail = str(e)
 
-    main_problem = None
+    problem = None
     if report["ciIdentity"] == "verified":
+        report["expected"] = {"repository": a.repository, "jobWorkflowRef": a.job_workflow_ref, "mode": a.mode}
+        problems = expectation_problems(report, a.repository, a.job_workflow_ref, a.mode)
+        report["expectedMet"] = not problems
+        if problems:
+            problem = "the record is not what the command line expects: " + "; ".join(problems)
+    if report["ciIdentity"] == "verified" and problem is None:
         sha = report["claims"]["sha"]
         try:
             ref = main_ref(a.repo, a.main_ref)
             report["commitOnMain"] = on_main(a.repo, sha, ref)
             if not report["commitOnMain"]:
-                main_problem = (f"the signed commit {sha} is not reachable from {ref} in this clone; "
+                problem = (f"the signed commit {sha} is not reachable from {ref} in this clone; "
                                 "a workflow run can sign a commit that never reached main, so this record is refused")
         except ValueError as e:
             report["commitOnMain"] = False
-            main_problem = f"cannot check that the signed commit is on main: {e}"
-    ok = report["ciIdentity"] == "verified" and main_problem is None
+            problem = f"cannot check that the signed commit is on main: {e}"
+    ok = report["ciIdentity"] == "verified" and problem is None
 
     if a.json:
         print(json.dumps(report, indent=2, sort_keys=True))
@@ -217,11 +269,15 @@ def main(argv=None) -> int:
             print({"rebuilt": "manifest: rebuilt from clone",
                    "not-rebuilt": "manifest: not rebuilt",
                    "absent": "manifest: absent (the record has no tree manifest)"}[report["sourceManifest"]])
-            print("signed commit on main: " + ("yes" if main_problem is None else "no"))
+            if report["expectedMet"]:
+                print(f"expected: repository {a.repository}, job workflow {a.job_workflow_ref}, mode {a.mode}: met")
+                print("signed commit on main: " + ("yes" if problem is None else "no"))
+            else:
+                print("expected: not met")
         else:
             print(f"reason: {detail}")
-    if main_problem:
-        print(f"verify_repo_signature: refused: {main_problem}", file=sys.stderr)
+    if problem:
+        print(f"verify_repo_signature: refused: {problem}", file=sys.stderr)
     return 0 if ok else 1
 
 

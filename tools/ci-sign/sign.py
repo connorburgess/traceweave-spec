@@ -3,7 +3,7 @@
 
     sign.py --out-dir DIR --mode commit [--repo-dir DIR] [--path FILTER]...
     sign.py --out-dir DIR --mode release --source-archive NAME [--artifact PATH]... [--repo-dir DIR]
-            [--allowed-events push,release] [--created-at TS]
+            [--allowed-events push,release] [--created-at TS] [--expected-audience-prefix traceweave-ci-v1:]
 
 Copied from the implementation repository's prototype (connorburgess/traceweave, commit
 807809171d39543188400134aeae53ecde6b01cc, tools/ci-signing-action/sign.py) for the CI.4 trial
@@ -20,7 +20,12 @@ on this repository. Changes from that copy, all recorded in tools/ci-sign/README
 - the token's `ref`, `event_name`, `repository_owner_id`, `workflow_ref` and
   `runner_environment` must also match the run (the runner must be GitHub-hosted), and
   `token-exp` is an output, so the workflow can wait for the token to expire before uploading
-  or publishing it (design section 2.5).
+  or publishing it (design section 2.5);
+- for the reusable workflow (.github/workflows/traceweave-sign-reusable.yml), which checks the
+  signer out of this repository at the commit the caller pinned: `--expected-audience-prefix`
+  must name the audience scheme this signer uses, and when TRACEWEAVE_JOB_WORKFLOW_REF and
+  TRACEWEAVE_JOB_WORKFLOW_SHA are set, the token's `job_workflow_ref` and `job_workflow_sha`
+  must equal them, so the token names the workflow file and commit the signer came from.
 
 Order (CI signing design draft section 2.2):
 1. Refuse an event outside the allow-list (forbidden events cannot be allowed), a refs/pull/*
@@ -132,6 +137,8 @@ def check_token_against_run(token, audience):
     for claim, name in (("repository_id", "GITHUB_REPOSITORY_ID"),
                         ("repository_owner_id", "GITHUB_REPOSITORY_OWNER_ID"),
                         ("workflow_ref", "GITHUB_WORKFLOW_REF"),
+                        ("job_workflow_ref", "TRACEWEAVE_JOB_WORKFLOW_REF"),
+                        ("job_workflow_sha", "TRACEWEAVE_JOB_WORKFLOW_SHA"),
                         ("runner_environment", "RUNNER_ENVIRONMENT")):
         value = os.environ.get(name)
         if value and claims.get(claim) != value:
@@ -213,6 +220,8 @@ def main(argv=None, *, token_source=None):
                          "in '/'), repeatable")
     ap.add_argument("--allowed-events", default=",".join(cb.DEFAULT_EVENTS))
     ap.add_argument("--created-at", help="only a creation time the workflow author states")
+    ap.add_argument("--expected-audience-prefix",
+                    help="refuse unless this is the audience scheme the signer uses (" + cb.AUDIENCE_PREFIX + ")")
     a = ap.parse_args(argv)
     out = Path(a.out_dir)
     written = ["git-tree-manifest.txt", "release-manifest.txt", "registration.bundle.json", "ci-binding.json"]
@@ -227,6 +236,9 @@ def main(argv=None, *, token_source=None):
                 pass
 
     try:
+        if a.expected_audience_prefix is not None and a.expected_audience_prefix != cb.AUDIENCE_PREFIX:
+            raise Refused(f"usage: the expected audience prefix {a.expected_audience_prefix!r} is not "
+                          f"{cb.AUDIENCE_PREFIX!r}, the only one this signer requests")
         check_context(a.allowed_events)
         checker = _load("check_ci_signing", CHECKER)
         sha = env("GITHUB_SHA")
