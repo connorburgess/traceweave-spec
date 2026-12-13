@@ -721,7 +721,9 @@ class WorkflowTests(unittest.TestCase):
         call = self.block("  workflow_call:", self.reusable)
         inputs = re.findall(r"^      ([a-z-]+):$", call, re.M)
         self.assertEqual(inputs, ["mode", "audience-prefix", "paths", "source-archive-prefix", "release-artifact",
-                                  "token-exp"])  # the last is the output
+                                  "record-name", "token-exp"])  # the last is the output
+        self.assertIn("default: traceweave-record", self.block("      record-name:", call))
+        self.assertIn("default: traceweave-record", self.block("      record-name:", self.block("  workflow_call:", self.publish)))
         for name in ("mode", "audience-prefix"):
             self.assertIn("required: true", self.block(f"      {name}:", call))
         self.assertIn("value: ${{ jobs.sign.outputs.token-exp }}", call)
@@ -799,7 +801,7 @@ class WorkflowTests(unittest.TestCase):
         allowed = (r"\A(if: |[A-Z_]+: \$\{\{|token-exp: |path: \$\{\{ runner\.temp|group: |"
                    r"value: \$\{\{ jobs\.sign\.outputs\.token-exp \}\}\Z|"
                    r"repository: \$\{\{ job\.workflow_repository \}\}\Z|ref: \$\{\{ job\.workflow_sha \}\}\Z|"
-                   r"name: \$\{\{ inputs\.release-artifact \}\}\Z|mode: |source-archive-prefix: )")
+                   r"name: \$\{\{ inputs\.(release-artifact|record-name) \}\}\Z|mode: |source-archive-prefix: )")
         for text in (self.text, self.reusable, self.publish):
             for line in code_lines(text):
                 if "${{" in line:
@@ -1001,6 +1003,7 @@ class ReusableCheckStep(unittest.TestCase):
     """The reusable workflow's first step, run with bash: it refuses before any checkout."""
     STEP = "Check inputs and the signer's commit"
     GOOD = {"MODE": "commit", "AUDIENCE_PREFIX": "traceweave-ci-v1:", "ARCHIVE_PREFIX": "", "RELEASE_ARTIFACT": "",
+            "RECORD_NAME": "traceweave-record",
             "SIGNER_REPOSITORY": "connorburgess/traceweave-spec", "SIGNER_SHA": "a" * 40,
             "SIGNER_WORKFLOW_REF": f"{REUSABLE_PATH}@{'a' * 40}"}
 
@@ -1028,7 +1031,8 @@ class ReusableCheckStep(unittest.TestCase):
                      {"MODE": "release", "ARCHIVE_PREFIX": "../x\nok"},
                      {"MODE": "release", "ARCHIVE_PREFIX": "a/b"},
                      {"SIGNER_SHA": "a" * 40 + "\n" + "b" * 40},
-                     {"SIGNER_REPOSITORY": "connorburgess/traceweave-spec\nx/y"}):
+                     {"SIGNER_REPOSITORY": "connorburgess/traceweave-spec\nx/y"},
+                     {"RECORD_NAME": ""}, {"RECORD_NAME": "a/b"}, {"RECORD_NAME": "ok\nx"}):
             with self.subTest(over=over):
                 proc = self.run_check(**over)
                 self.assertEqual(proc.returncode, 2, proc.stderr)

@@ -1228,7 +1228,7 @@
         {
           "kind": "fixture",
           "path": ".github/workflows/traceweave-sign-reusable.yml",
-          "quote": "name: traceweave-record"
+          "quote": "default: traceweave-record"
         },
         {
           "kind": "fixture",

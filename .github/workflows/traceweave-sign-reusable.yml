@@ -53,6 +53,11 @@ on:
         type: string
         required: false
         default: ""
+      record-name:
+        description: "The run artifact name for the record; set a distinct one for each call when one run signs more than once"
+        type: string
+        required: false
+        default: traceweave-record
     outputs:
       token-exp:
         description: "The OIDC token's exp; the record was uploaded only after it"
@@ -79,6 +84,7 @@ jobs:
           AUDIENCE_PREFIX: ${{ inputs.audience-prefix }}
           ARCHIVE_PREFIX: ${{ inputs.source-archive-prefix }}
           RELEASE_ARTIFACT: ${{ inputs.release-artifact }}
+          RECORD_NAME: ${{ inputs.record-name }}
           SIGNER_REPOSITORY: ${{ job.workflow_repository }}
           SIGNER_SHA: ${{ job.workflow_sha }}
           SIGNER_WORKFLOW_REF: ${{ job.workflow_ref }}
@@ -94,6 +100,9 @@ jobs:
           # [[ =~ ]] matches the whole value; grep -x would pass a value with one good line among several.
           if [ -n "$ARCHIVE_PREFIX" ] && ! [[ $ARCHIVE_PREFIX =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,40}$ ]]; then
             echo "traceweave-sign: refused: source-archive-prefix" >&2; exit 2
+          fi
+          if ! [[ $RECORD_NAME =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,62}$ ]]; then
+            echo "traceweave-sign: refused: record-name" >&2; exit 2
           fi
           # An empty ref would check out the default branch, so the signer's commit must be a commit id.
           if ! [[ $SIGNER_SHA =~ ^[0-9a-f]{40}$ ]] || ! [[ $SIGNER_REPOSITORY =~ ^[0-9A-Za-z_.-]+/[0-9A-Za-z_.-]+$ ]]; then
@@ -117,6 +126,7 @@ jobs:
           ref: ${{ job.workflow_sha }}
           path: signer
           persist-credentials: false
+      # Only when release-artifact is set: a pinned GitHub action in the job that can request a token.
       - if: inputs.release-artifact != ''
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -173,7 +183,7 @@ jobs:
       # run; on a public repository, run artifacts can be downloaded by signed-in GitHub users.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: traceweave-record
+          name: ${{ inputs.record-name }}
           path: ${{ runner.temp }}/traceweave-ci/
           retention-days: 90
           if-no-files-found: error
