@@ -477,7 +477,7 @@ These stay with the owner. No agent or supervision loop decides them or does the
 - For the image mark study (approved 2026-11-23 for synthetic images and permissively licensed weights; protocol basis in the [lane 06–08 checkpoint](research/research-06-08-checkpoint.md)): any real image set (including IMGF.6), any weight with a non-commercial or unclear licence, and any GPU spend. The IMGF package install was approved on 2026-11-22.
 - Text: approving the public-domain/CC0 prose record list before any download, and naming the two alarm-audit labellers (TXT.6, [owner decisions of 2026-12-12](#owner-decisions-2026-12-12-text)); the PAN-PC-10 download (TXT.5); and any text-mark experiment (TXT.8). The 2026-11-22 override covers fingerprint-only TS, image and text work only.
 - CI signing: reopening a Sigstore mode (CI.8), reversing any CI.0 default, and anything going live. The CI.4 test repository and hosted CI (Q10) were decided on 2026-12-12 ([record](#owner-decisions-2026-12-12)); creating the trial's releases stays with the owner.
-- Also: licence split, hosted CI, the EXT reviewers, whether implementers must be independent people, and any contract option not yet decided (OD-C5 and the decided-in-draft items were confirmed 2026-11-23).
+- Also: licence split, hosted CI beyond what is already in place (CI configured on the implementation repository, per the 2026-11-25 implementation-track note, and the CI.4 trial's GitHub-hosted runners on this repository), the EXT reviewers, whether implementers must be independent people, and any contract option not yet decided (OD-C5 and the decided-in-draft items were confirmed 2026-11-23).
 
 ## How work is accepted
 
