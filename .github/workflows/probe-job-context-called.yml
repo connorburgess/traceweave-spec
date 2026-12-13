@@ -1,0 +1,37 @@
+name: Probe job context, called (temporary)
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  show:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Show the job and github workflow context
+        env:
+          JOB_WORKFLOW_REPOSITORY: ${{ job.workflow_repository }}
+          JOB_WORKFLOW_SHA: ${{ job.workflow_sha }}
+          JOB_WORKFLOW_REF: ${{ job.workflow_ref }}
+          JOB_WORKFLOW_FILE_PATH: ${{ job.workflow_file_path }}
+          CTX_WORKFLOW_REF: ${{ github.workflow_ref }}
+          CTX_SHA: ${{ github.sha }}
+        run: |
+          echo "job.workflow_repository=$JOB_WORKFLOW_REPOSITORY"
+          echo "job.workflow_sha=$JOB_WORKFLOW_SHA"
+          echo "job.workflow_ref=$JOB_WORKFLOW_REF"
+          echo "job.workflow_file_path=$JOB_WORKFLOW_FILE_PATH"
+          echo "github.workflow_ref=$CTX_WORKFLOW_REF"
+          echo "GITHUB_WORKFLOW_REF=$GITHUB_WORKFLOW_REF"
+          echo "github.sha=$CTX_SHA"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: signer
+          persist-credentials: false
+      - run: git -C signer rev-parse HEAD && test -f signer/tools/ci-sign/sign.py

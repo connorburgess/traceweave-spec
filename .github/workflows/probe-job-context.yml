@@ -1,0 +1,14 @@
+name: Probe job context (temporary)
+
+# Temporary: shows, on a real run, the job.workflow_* context inside a called workflow. Removed
+# before review.
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  probe:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/probe-job-context-called.yml
