@@ -157,7 +157,7 @@ Output: `token-exp`. The record is uploaded as the run artifact `record-name` (k
 
 It does not show authorship, creation time, that every step of the calling run was benign, or an independently proved time (design §2.6). `<workflow_ref>` is the calling workflow; the pinned signer appears in the token as `job_workflow_ref` and `job_workflow_sha`, which the verifier checks below. The token names the account that triggered the run, and on a public repository run artifacts and release assets can be downloaded by others.
 
-**Verifying.** A third party needs a clone holding the signed commit, the record's files and their own policy, then runs [`verify_repo_signature.py`](../verify_repo_signature.py) offline (Python 3.11 or later, standard library and git). The policy is one `ciIdentities` entry per event, in the shape of [`spec-repo-policy.json`](../../records/ci/spec-repo-policy.json):
+**Verifying.** A third party needs a clone holding the signed commit, the record's files and their own policy, then runs [`verify_repo_signature.py`](../verify_repo_signature.py) offline (Python 3.11 or later, standard library and git), in a full clone: in a partial clone `git` fetches missing objects ([Verifying a record](#verifying-a-record)). The policy is one `ciIdentities` entry per event, in the shape of [`spec-repo-policy.json`](../../records/ci/spec-repo-policy.json):
 
 - `repositoryId` and `repositoryOwnerId`: the calling repository's numeric ids, confirmed with GitHub;
 - `workflowRefs`: the calling workflow, as `<owner>/<repo>/.github/workflows/<file>` without `@`;
