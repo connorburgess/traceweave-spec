@@ -74,7 +74,7 @@ The README's "Check this repository yourself" section has an optional step that 
 
 ## Calling the signer from another repository
 
-**Status: draft.** Formats, inputs and reason codes are the design's proposals and are not frozen. The CI.4 trial on this repository is still open, and no release of this repository covers the reusable workflow.
+**Status: draft. Pin a commit. Not yet established by CI.4.** Other repositories may call the reusable workflow now, but its formats, inputs and reason codes are the design's proposals and are not frozen, the CI.4 trial on this repository is still open, and no release of this repository covers it.
 
 A repository signs its own commits or releases by calling [`traceweave-sign-reusable.yml`](../../.github/workflows/traceweave-sign-reusable.yml) at a pinned commit of this repository. The signing job checks out the calling repository at the commit being signed (`GITHUB_SHA`), and the signer from this repository at the pinned commit (`job.workflow_sha`), so the caller's own workflow file chooses only the inputs, never the steps that sign. Pin by full commit id: a branch or tag can move.
 
