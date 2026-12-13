@@ -809,6 +809,24 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn("${{", step_script(self.publish, "Attach the record to the release"))
 
 
+# The `Sign` step of .github/workflows/traceweave-sign.yml as it was before the signing job moved into
+# the reusable workflow (roadmap-v2 at 271ba984960660bd8c037576e840f7d246bec1d1), verbatim.
+FORMER_SIGN_STEP = """set -euo pipefail
+out="$RUNNER_TEMP/traceweave-ci"
+case "$GITHUB_EVENT_NAME" in
+  push)
+    python3 -I -B tools/ci-sign/sign.py --out-dir "$out" --mode commit ;;
+  release)
+    tag="${GITHUB_REF#refs/tags/}"
+    python3 -I -B tools/ci-sign/sign.py --out-dir "$out" --mode release \\
+      --source-archive "traceweave-spec-$tag.tar" ;;
+  *)
+    echo "traceweave-sign: refused: event $GITHUB_EVENT_NAME" >&2
+    exit 2 ;;
+esac
+"""
+
+
 class ReusableSignStepDryRun(SignerTestCase):
     """Runs the reusable workflow's own `Sign` step script with bash, as the runner would, against a
     local stand-in for the OIDC endpoint that mints a TEST-ONLY token for whatever audience is asked.
@@ -840,7 +858,7 @@ class ReusableSignStepDryRun(SignerTestCase):
         return f"http://127.0.0.1:{server.server_port}/token?api-version=2.0"
 
     def run_step(self, *, mode, ref="refs/heads/main", event="push", paths="", archive_prefix="",
-                 release_artifact="", job_workflow_ref=None, job_workflow_sha=None, claims=None):
+                 release_artifact="", job_workflow_ref=None, job_workflow_sha=None, claims=None, former=False):
         self.ref, self.event, self.requests = ref, event, []
         claims = claims or {}
         work = self.tmp / "work"
@@ -868,6 +886,15 @@ class ReusableSignStepDryRun(SignerTestCase):
                "TRACEWEAVE_JOB_WORKFLOW_SHA": self.sha if job_workflow_sha is None else job_workflow_sha}
         env.update({k: v for k, v in GIT_ENV.items() if k.startswith("GIT_CONFIG")})
         script = step_script(REUSABLE.read_text(), "Sign")
+        if former:
+            # The former job ran from a checkout of the signed commit itself, with no inputs.
+            script, work = FORMER_SIGN_STEP, self.repo
+            for name in ("tools", "test-vectors"):
+                if not (self.repo / name).exists():
+                    (self.repo / name).symlink_to(ROOT / name)  # untracked: the manifest reads git objects
+            for k in ("MODE", "AUDIENCE_PREFIX", "PATHS", "ARCHIVE_PREFIX", "RELEASE_ARTIFACT",
+                      "TRACEWEAVE_JOB_WORKFLOW_REF", "TRACEWEAVE_JOB_WORKFLOW_SHA"):
+                env.pop(k)
         proc = subprocess.run(["bash", "-c", script], cwd=work, env=env, capture_output=True, text=True,
                               timeout=120)
         return proc, runner_temp / "traceweave-ci"
@@ -898,6 +925,29 @@ class ReusableSignStepDryRun(SignerTestCase):
         for name in ("git-tree-manifest.txt", "release-manifest.txt", archive):
             self.assertEqual((out / name).read_bytes(), (self.out / name).read_bytes(), name)
         self.assertEqual(statement_shape(out), statement_shape(self.out))
+
+    def test_former_single_job_step_and_the_reusable_step_agree(self):
+        """The Sign step of traceweave-sign.yml before the split (FORMER_SIGN_STEP) and the reusable
+        workflow's Sign step with this repository's inputs, both with the current signer, give the
+        same files, the same manifests and archive bytes, and the same statement shape."""
+        for event, ref, mode, prefix in (("push", "refs/heads/main", "commit", ""),
+                                         ("release", "refs/tags/v0.0.1-test.1", "release", "traceweave-spec")):
+            with self.subTest(event=event):
+                proc, out = self.run_step(mode=mode, ref=ref, event=event, former=True)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                former = self.tmp / f"former-{event}"
+                shutil.rmtree(former, ignore_errors=True)
+                shutil.copytree(out, former)
+                proc, out = self.run_step(mode=mode, ref=ref, event=event, archive_prefix=prefix)
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                names = sorted(p.name for p in former.iterdir())
+                self.assertEqual(names, sorted(p.name for p in out.iterdir()))
+                for name in names:
+                    if name.endswith((".txt", ".tar")):
+                        self.assertEqual((former / name).read_bytes(), (out / name).read_bytes(), name)
+                self.assertEqual(statement_shape(former), statement_shape(out))
+                self.assertEqual(sorted(json.loads((former / "ci-binding.json").read_bytes())),
+                                 sorted(json.loads((out / "ci-binding.json").read_bytes())))
 
     def test_path_filters_and_release_artifacts_reach_the_signer(self):
         proc, out = self.run_step(mode="commit", paths="docs/\n\nREADME.md\n")
