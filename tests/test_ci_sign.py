@@ -557,6 +557,15 @@ class RefusalTests(SignerTestCase):
         code, err = self.run_sign(["--mode", "commit"], ref="refs/pull/1/merge")
         self.assert_refused(code, err, "pull-request ref")
 
+    def test_empty_run_context_is_refused_before_signing(self):
+        def no_token(aud):
+            raise AssertionError("a token was requested")
+        for name in ("GITHUB_REPOSITORY_ID", "GITHUB_REPOSITORY_OWNER_ID", "GITHUB_WORKFLOW_REF"):
+            for value in (None, ""):
+                with self.subTest(name=name, value=value):
+                    code, err = self.run_sign(["--mode", "commit"], extra_env={name: value}, token=no_token)
+                    self.assert_refused(code, err, f"run-context: {name} is empty")
+
     def test_missing_id_token_permission_is_refused(self):
         code, err = self.run_sign(["--mode", "commit"], extra_env={"ACTIONS_ID_TOKEN_REQUEST_URL": ""})
         self.assert_refused(code, err, "no-id-token")

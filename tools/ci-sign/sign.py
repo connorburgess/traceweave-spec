@@ -30,7 +30,9 @@ on this repository. Changes from that copy, all recorded in tools/ci-sign/README
 
 Order (CI signing design draft section 2.2):
 1. Refuse an event outside the allow-list (forbidden events cannot be allowed), a refs/pull/*
-   ref, or a job without `id-token: write`, before anything is signed.
+   ref, an empty GITHUB_REPOSITORY_ID, GITHUB_REPOSITORY_OWNER_ID or GITHUB_WORKFLOW_REF (the
+   token's claims are checked against them, so an empty one refuses rather than skipping the
+   check), or a job without `id-token: write`, before anything is signed.
 2. Subjects: in commit mode the git tree manifest of GITHUB_SHA, built from git objects
    (subject `git-tree-manifest`). In release mode, on a refs/tags/<tag> ref: each artifact
    under its section 1.3 label, the `release-manifest` (tag, commit, and each asset's name and
@@ -95,6 +97,9 @@ def check_context(allowed_events):
     ref = env("GITHUB_REF", required=False)
     if cb.is_pull_ref(ref):
         raise Refused(f"event-not-allowed: {ref} is a pull-request ref")
+    for name in ("GITHUB_REPOSITORY_ID", "GITHUB_REPOSITORY_OWNER_ID", "GITHUB_WORKFLOW_REF"):
+        if not os.environ.get(name):
+            raise Refused(f"run-context: {name} is empty; the token's claim could not be checked against it")
     if not os.environ.get("ACTIONS_ID_TOKEN_REQUEST_URL") or \
             not os.environ.get("ACTIONS_ID_TOKEN_REQUEST_TOKEN"):
         raise Refused("no-id-token: the job needs `permissions: id-token: write`")
@@ -137,8 +142,10 @@ def check_token_against_run(token, audience):
         raise Refused("token-claims: event_name differs from GITHUB_EVENT_NAME")
     for claim, name in (("repository_id", "GITHUB_REPOSITORY_ID"),
                         ("repository_owner_id", "GITHUB_REPOSITORY_OWNER_ID"),
-                        ("workflow_ref", "GITHUB_WORKFLOW_REF"),
-                        ("job_workflow_ref", "TRACEWEAVE_JOB_WORKFLOW_REF"),
+                        ("workflow_ref", "GITHUB_WORKFLOW_REF")):
+        if claims.get(claim) != env(name):  # env() refuses an empty value: never skipped
+            raise Refused(f"token-claims: {claim} differs from {name}")
+    for claim, name in (("job_workflow_ref", "TRACEWEAVE_JOB_WORKFLOW_REF"),
                         ("job_workflow_sha", "TRACEWEAVE_JOB_WORKFLOW_SHA"),
                         ("runner_environment", "RUNNER_ENVIRONMENT")):
         value = os.environ.get(name)
