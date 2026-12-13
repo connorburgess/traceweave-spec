@@ -76,6 +76,15 @@ The README's "Check this repository yourself" section has an optional step that 
 
 A repository signs its own commits or releases by calling [`traceweave-sign-reusable.yml`](../../.github/workflows/traceweave-sign-reusable.yml) at a pinned commit of this repository. The signing job checks out the calling repository at the commit being signed (`GITHUB_SHA`), and the signer from this repository at the pinned commit (`job.workflow_sha`), so the caller's own workflow file chooses only the inputs, never the steps that sign. Pin by full commit id: a branch or tag can move.
 
+**Check that the pinned commit is this repository's.** GitHub resolves `connorburgess/traceweave-spec/...@<commit>` to a commit that exists only in a fork of this repository, because forks share objects with it, and the token's `job_workflow_ref` still names `connorburgess/traceweave-spec`. A commit id copied from someone's workflow therefore proves nothing on its own. Before pinning it, and before putting it in a policy's `jobWorkflowShas`, confirm in a fresh clone of this repository that it is reachable from `main` or from a tag you have reviewed:
+
+```sh
+git clone https://github.com/connorburgess/traceweave-spec && cd traceweave-spec
+git merge-base --is-ancestor <40-hex commit> origin/main && echo "on main"   # or: refs/tags/<reviewed tag>
+```
+
+A commit that is in neither is code this repository never accepted: do not pin or trust it.
+
 ```yaml
 jobs:
   sign:
@@ -147,7 +156,7 @@ It does not show authorship, creation time, that every step of the calling run w
 
 - `repositoryId` and `repositoryOwnerId`: the calling repository's numeric ids, confirmed with GitHub;
 - `workflowRefs`: the calling workflow, as `<owner>/<repo>/.github/workflows/<file>` without `@`;
-- `jobWorkflowRefs`: `["connorburgess/traceweave-spec/.github/workflows/traceweave-sign-reusable.yml"]`, and `jobWorkflowShas`: the pinned commit. The checker refuses a policy that names another repository's workflow without a commit (`ci-policy`);
+- `jobWorkflowRefs`: `["connorburgess/traceweave-spec/.github/workflows/traceweave-sign-reusable.yml"]`, and `jobWorkflowShas`: the pinned commit, after the reachability check above in your own fresh clone of this repository (not a commit id taken from the record or the caller's workflow alone). The checker refuses a policy that names another repository's workflow without a commit (`ci-policy`);
 - `refs`, `events`: for example `refs/heads/main` with `push`, or `refs/tags/v*` with `release`; `runnerEnvironments`: `["github-hosted"]`; `jwks`: GitHub's issuer keys from a snapshot the verifier trusts, such as the [JWKS archive](../../records/ci/github-actions-jwks/README.md) checked against their own fetch.
 
 ```sh
