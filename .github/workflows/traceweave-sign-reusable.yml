@@ -18,8 +18,9 @@ name: Traceweave sign (reusable)
 # repository at the commit the caller pinned (job.workflow_sha), so editing the caller's workflow
 # cannot change the steps that sign. Each run makes one fresh Ed25519 key, signs a draft-5
 # registration of the commit's git tree manifest (and, in release mode, the release artifacts), and
-# binds that one signature to this job's GitHub OIDC token. No secret is stored or used; the one
-# network call the signer makes is the OIDC token request.
+# binds that one signature to this job's GitHub OIDC token. No signing key or repository secret is
+# stored or used; the job uses only the credentials GitHub issues to the run. The one network call
+# the signer makes is the OIDC token request.
 #
 # Permissions: the calling job grants `contents: read` and `id-token: write`, nothing more; this
 # workflow never writes to the repository. Attaching a release record to a release is a separate
