@@ -942,11 +942,28 @@ class ReusableCheckStep(unittest.TestCase):
                      {"SIGNER_WORKFLOW_REF": "example-org/fork/.github/workflows/traceweave-sign-reusable.yml@x"},
                      {"SIGNER_WORKFLOW_REF": f"{REUSABLE_PATH}@x\nmore"},
                      {"MODE": "verify"}, {"AUDIENCE_PREFIX": "traceweave-ci-v2:"},
-                     {"ARCHIVE_PREFIX": "example-tool"}, {"RELEASE_ARTIFACT": "files"}):
+                     {"ARCHIVE_PREFIX": "example-tool"}, {"RELEASE_ARTIFACT": "files"},
+                     {"MODE": "release", "ARCHIVE_PREFIX": "ok\n../x"},
+                     {"MODE": "release", "ARCHIVE_PREFIX": "../x\nok"},
+                     {"MODE": "release", "ARCHIVE_PREFIX": "a/b"},
+                     {"SIGNER_SHA": "a" * 40 + "\n" + "b" * 40},
+                     {"SIGNER_REPOSITORY": "connorburgess/traceweave-spec\nx/y"}):
             with self.subTest(over=over):
                 proc = self.run_check(**over)
                 self.assertEqual(proc.returncode, 2, proc.stderr)
                 self.assertIn("traceweave-sign: refused", proc.stderr)
+
+
+class PublishStep(unittest.TestCase):
+    def test_archive_prefix_is_one_plain_line(self):
+        script = step_script(PUBLISH.read_text(), "Attach the record to the release")
+        for prefix in ("ok\n../x", "../x", "a b"):
+            with self.subTest(prefix=prefix):
+                proc = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=30,
+                                      env={"PATH": os.environ.get("PATH", ""), "ARCHIVE_PREFIX": prefix,
+                                           "GITHUB_EVENT_NAME": "release", "TAG": "v1", "GITHUB_REF": "refs/tags/v1"})
+                self.assertEqual(proc.returncode, 2)
+                self.assertIn("traceweave-publish: refused: source-archive-prefix", proc.stderr)
 
 
 def statement_shape(out: Path) -> dict:

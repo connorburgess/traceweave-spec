@@ -91,12 +91,12 @@ jobs:
           if [ "$MODE" = commit ] && { [ -n "$ARCHIVE_PREFIX" ] || [ -n "$RELEASE_ARTIFACT" ]; }; then
             echo "traceweave-sign: refused: source-archive-prefix and release-artifact are release-mode inputs" >&2; exit 2
           fi
-          if [ -n "$ARCHIVE_PREFIX" ] && ! printf '%s' "$ARCHIVE_PREFIX" | grep -Eqx '[0-9A-Za-z][0-9A-Za-z._-]{0,40}'; then
+          # [[ =~ ]] matches the whole value; grep -x would pass a value with one good line among several.
+          if [ -n "$ARCHIVE_PREFIX" ] && ! [[ $ARCHIVE_PREFIX =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,40}$ ]]; then
             echo "traceweave-sign: refused: source-archive-prefix" >&2; exit 2
           fi
           # An empty ref would check out the default branch, so the signer's commit must be a commit id.
-          if ! printf '%s' "$SIGNER_SHA" | grep -Eqx '[0-9a-f]{40}' || \
-             ! printf '%s' "$SIGNER_REPOSITORY" | grep -Eqx '[0-9A-Za-z_.-]+/[0-9A-Za-z_.-]+'; then
+          if ! [[ $SIGNER_SHA =~ ^[0-9a-f]{40}$ ]] || ! [[ $SIGNER_REPOSITORY =~ ^[0-9A-Za-z_.-]+/[0-9A-Za-z_.-]+$ ]]; then
             echo "traceweave-sign: refused: job.workflow_repository or job.workflow_sha is missing" >&2; exit 2
           fi
           # The signer checks the token's job_workflow_ref against this value, so it must name this file.

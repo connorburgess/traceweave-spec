@@ -46,6 +46,9 @@ jobs:
           ARCHIVE_PREFIX: ${{ inputs.source-archive-prefix }}
         run: |
           set -euo pipefail
+          if [ -n "$ARCHIVE_PREFIX" ] && ! [[ $ARCHIVE_PREFIX =~ ^[0-9A-Za-z][0-9A-Za-z._-]{0,40}$ ]]; then
+            echo "traceweave-publish: refused: source-archive-prefix" >&2; exit 2
+          fi
           if [ "$GITHUB_EVENT_NAME" != release ]; then echo "not a release event" >&2; exit 2; fi
           if [ "refs/tags/$TAG" != "$GITHUB_REF" ]; then echo "tag and ref differ" >&2; exit 2; fi
           cp record/registration.bundle.json "$TAG.traceweave-bundle.json"
