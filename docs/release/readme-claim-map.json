@@ -215,22 +215,22 @@
       "text": "| :--- | :--- |"
     },
     {
-      "line": 121,
+      "line": 122,
       "reason": "heading",
       "text": "### Formats and background"
     },
     {
-      "line": 123,
+      "line": 124,
       "reason": "table-header",
       "text": "| Document | Purpose |"
     },
     {
-      "line": 124,
+      "line": 125,
       "reason": "table-header",
       "text": "| :--- | :--- |"
     },
     {
-      "line": 133,
+      "line": 134,
       "reason": "heading",
       "text": "## License and contributing"
     }
@@ -1405,6 +1405,23 @@
         }
       ],
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-131",
+      "sentence": "| [Registration consumer guide](spec/registration-consumer.md) | Producing and checking a draft-5 registration from one pinned commit, with a vector index |",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "spec/registration-consumer.md",
+          "quote": "This page is a guide for a consuming tool: software outside this repository that writes or checks `traceweave-registration-draft-5` registrations by pinning one commit of this repository, with no Traceweave release."
+        },
+        {
+          "kind": "fixture",
+          "path": "tools/registration_manifest.py",
+          "quote": "The registration vector manifest: every file under the registration and in-toto adapter\nvector directories, with its SHA-256."
+        }
+      ],
+      "rationale": "Navigation row: the linked non-normative guide and the manifest checker it describes exist in this repository; no implementation or conformance claim is inferred."
     },
     {
       "id": "README-042",

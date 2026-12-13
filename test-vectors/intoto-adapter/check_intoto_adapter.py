@@ -564,7 +564,7 @@ def validate_statement(st, artifacts: list[dict], cat_opening: dict | None, code
             ignored,
         ):
             return None
-        if pred["specVersion"] != CORE_SPEC_VERSION or pred["contentKind"] not in CORE_CONTENT_KINDS:
+        if pred["specVersion"] != CORE_SPEC_VERSION or not isinstance(pred["contentKind"], str) or pred["contentKind"] not in CORE_CONTENT_KINDS:
             codes.add("statement-shape")
         if "recordedAt" in pred and not is_iso_datetime(pred["recordedAt"]):
             codes.add("statement-shape")
@@ -642,7 +642,7 @@ def validate_statement(st, artifacts: list[dict], cat_opening: dict | None, code
             if "aiUse" in claims:
                 ai = claims["aiUse"]
                 if _check_keys(ai, {"declared"}, {"tool"}, codes, ignored):
-                    if ai["declared"] not in AI_USE_DECLARED:
+                    if not isinstance(ai["declared"], str) or ai["declared"] not in AI_USE_DECLARED:
                         codes.add("statement-shape")
                     if "tool" in ai:
                         tool = ai["tool"]
