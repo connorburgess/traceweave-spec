@@ -126,6 +126,7 @@ VECTOR_CHECKERS = (
     ("c2pa mapping fixtures (C2PA.1/C2PA.3)", ("research/drafts/c2pa-fixtures/check_fixtures.py",)),
     ("in-toto adapter fixtures (M4.5)", ("test-vectors/intoto-adapter/check_intoto_adapter.py",)),
     ("registration (M4.3/M4.6)", ("test-vectors/registration/check_registration.py",)),
+    ("registration vector manifest and consumer vector index", ("tools/registration_manifest.py", "check")),
     ("release requirement negative oracles", ("tests/test_release_requirements.py",)),
     ("release time-policy negative boundaries", ("tools/check_release_boundaries.py",)),
     ("GitHub Actions JWKS archive (CI.7)", ("tools/jwks_archive.py", "check")),
