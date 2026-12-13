@@ -81,6 +81,7 @@ jobs:
           RELEASE_ARTIFACT: ${{ inputs.release-artifact }}
           SIGNER_REPOSITORY: ${{ job.workflow_repository }}
           SIGNER_SHA: ${{ job.workflow_sha }}
+          SIGNER_WORKFLOW_REF: ${{ job.workflow_ref }}
         run: |
           set -euo pipefail
           case "$MODE" in commit|release) ;; *) echo "traceweave-sign: refused: mode $MODE" >&2; exit 2 ;; esac
@@ -98,6 +99,12 @@ jobs:
              ! printf '%s' "$SIGNER_REPOSITORY" | grep -Eqx '[0-9A-Za-z_.-]+/[0-9A-Za-z_.-]+'; then
             echo "traceweave-sign: refused: job.workflow_repository or job.workflow_sha is missing" >&2; exit 2
           fi
+          # The signer checks the token's job_workflow_ref against this value, so it must name this file.
+          case "$SIGNER_WORKFLOW_REF" in
+            "$SIGNER_REPOSITORY/.github/workflows/traceweave-sign-reusable.yml@"?*) ;;
+            *) echo "traceweave-sign: refused: job.workflow_ref does not name $SIGNER_REPOSITORY/.github/workflows/traceweave-sign-reusable.yml" >&2; exit 2 ;;
+          esac
+          case "$SIGNER_WORKFLOW_REF" in *$'\n'*|*$'\r'*) echo "traceweave-sign: refused: job.workflow_ref spans lines" >&2; exit 2 ;; esac
       # The default shallow checkout holds the commit's objects, which is all the manifest reads;
       # the working tree is never hashed.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -127,6 +134,10 @@ jobs:
           TRACEWEAVE_JOB_WORKFLOW_SHA: ${{ job.workflow_sha }}
         run: |
           set -euo pipefail
+          # sign.py refuses too, when either is empty (--expected-audience-prefix marks this path).
+          if [ -z "$TRACEWEAVE_JOB_WORKFLOW_REF" ] || [ -z "$TRACEWEAVE_JOB_WORKFLOW_SHA" ]; then
+            echo "traceweave-sign: refused: job.workflow_ref or job.workflow_sha is empty" >&2; exit 2
+          fi
           out="$RUNNER_TEMP/traceweave-ci"
           args=(--out-dir "$out" --repo-dir source --mode "$MODE" --expected-audience-prefix "$AUDIENCE_PREFIX")
           while IFS= read -r line; do

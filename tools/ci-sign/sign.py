@@ -23,9 +23,10 @@ on this repository. Changes from that copy, all recorded in tools/ci-sign/README
   or publishing it (design section 2.5);
 - for the reusable workflow (.github/workflows/traceweave-sign-reusable.yml), which checks the
   signer out of this repository at the commit the caller pinned: `--expected-audience-prefix`
-  must name the audience scheme this signer uses, and when TRACEWEAVE_JOB_WORKFLOW_REF and
-  TRACEWEAVE_JOB_WORKFLOW_SHA are set, the token's `job_workflow_ref` and `job_workflow_sha`
-  must equal them, so the token names the workflow file and commit the signer came from.
+  must name the audience scheme this signer uses. With that argument (the reusable path),
+  TRACEWEAVE_JOB_WORKFLOW_REF and TRACEWEAVE_JOB_WORKFLOW_SHA must both be set and non-empty,
+  and the token's `job_workflow_ref` and `job_workflow_sha` must equal them, so the token names
+  the workflow file and commit the signer came from; an empty value refuses, never skips.
 
 Order (CI signing design draft section 2.2):
 1. Refuse an event outside the allow-list (forbidden events cannot be allowed), a refs/pull/*
@@ -239,6 +240,10 @@ def main(argv=None, *, token_source=None):
         if a.expected_audience_prefix is not None and a.expected_audience_prefix != cb.AUDIENCE_PREFIX:
             raise Refused(f"usage: the expected audience prefix {a.expected_audience_prefix!r} is not "
                           f"{cb.AUDIENCE_PREFIX!r}, the only one this signer requests")
+        if a.expected_audience_prefix is not None:
+            for name in ("TRACEWEAVE_JOB_WORKFLOW_REF", "TRACEWEAVE_JOB_WORKFLOW_SHA"):
+                if not os.environ.get(name):
+                    raise Refused(f"job-workflow: {name} is empty; the reusable workflow sets it from the job context")
         check_context(a.allowed_events)
         checker = _load("check_ci_signing", CHECKER)
         sha = env("GITHUB_SHA")

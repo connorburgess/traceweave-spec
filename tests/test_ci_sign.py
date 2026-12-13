@@ -479,6 +479,24 @@ class ConsumerTests(SignerTestCase):
         self.assertIn("the expected audience prefix 'traceweave-ci-v2:' is not 'traceweave-ci-v1:'", err)
         self.assertFalse(self.out.exists() and any(self.out.iterdir()))
 
+    def test_reusable_path_refuses_an_empty_job_workflow(self):
+        def no_token(aud):
+            raise AssertionError("a token was requested")
+        for name in ("TRACEWEAVE_JOB_WORKFLOW_REF", "TRACEWEAVE_JOB_WORKFLOW_SHA"):
+            env = {"TRACEWEAVE_JOB_WORKFLOW_REF": f"{REUSABLE_PATH}@{self.PIN}",
+                   "TRACEWEAVE_JOB_WORKFLOW_SHA": self.PIN, name: None}
+            with self.subTest(unset=name):
+                code, err = self.run_sign(["--mode", "commit", "--expected-audience-prefix", "traceweave-ci-v1:"],
+                                          extra_env=env, token=no_token)
+                self.assertEqual(code, 2)
+                self.assertIn(f"job-workflow: {name} is empty", err)
+            env[name] = ""
+            with self.subTest(empty=name):
+                code, err = self.run_sign(["--mode", "commit", "--expected-audience-prefix", "traceweave-ci-v1:"],
+                                          extra_env=env, token=no_token)
+                self.assertEqual(code, 2)
+                self.assertIn(f"job-workflow: {name} is empty", err)
+
     def test_token_must_name_the_pinned_signer(self):
         claims_ok = {"job_workflow_ref": f"{REUSABLE_PATH}@{self.PIN}", "job_workflow_sha": "e" * 40}
         code, err = self.run_sign(["--mode", "commit"], extra_env={
@@ -815,8 +833,8 @@ class ReusableSignStepDryRun(SignerTestCase):
                "ACTIONS_ID_TOKEN_REQUEST_TOKEN": "not-a-real-request-token",
                "MODE": mode, "AUDIENCE_PREFIX": "traceweave-ci-v1:", "PATHS": paths,
                "ARCHIVE_PREFIX": archive_prefix, "RELEASE_ARTIFACT": release_artifact,
-               "TRACEWEAVE_JOB_WORKFLOW_REF": job_workflow_ref or f"{WORKFLOW_PATH}@{ref}",
-               "TRACEWEAVE_JOB_WORKFLOW_SHA": job_workflow_sha or self.sha}
+               "TRACEWEAVE_JOB_WORKFLOW_REF": f"{WORKFLOW_PATH}@{ref}" if job_workflow_ref is None else job_workflow_ref,
+               "TRACEWEAVE_JOB_WORKFLOW_SHA": self.sha if job_workflow_sha is None else job_workflow_sha}
         env.update({k: v for k, v in GIT_ENV.items() if k.startswith("GIT_CONFIG")})
         script = step_script(REUSABLE.read_text(), "Sign")
         proc = subprocess.run(["bash", "-c", script], cwd=work, env=env, capture_output=True, text=True,
@@ -879,6 +897,15 @@ class ReusableSignStepDryRun(SignerTestCase):
         with mock.patch(f"{__name__}.step_script", lambda text, name: prelude + original):
             return self.run_step(mode="release", ref=ref, event="release", release_artifact="tool-build")
 
+    def test_an_empty_job_workflow_ref_or_sha_refuses(self):
+        for over in ({"job_workflow_ref": ""}, {"job_workflow_sha": ""}):
+            with self.subTest(over=over):
+                proc, out = self.run_step(mode="commit", **over)
+                self.assertEqual(proc.returncode, 2)
+                self.assertIn("job.workflow_ref or job.workflow_sha is empty", proc.stderr)
+                self.assertEqual(self.requests, [])
+                self.assertFalse(out.exists() and any(out.iterdir()))
+
     def test_the_token_must_name_the_signer_commit(self):
         proc, out = self.run_step(mode="commit", job_workflow_sha="0" * 40)
         self.assertEqual(proc.returncode, 2)
@@ -887,6 +914,39 @@ class ReusableSignStepDryRun(SignerTestCase):
         proc, out = self.run_step(mode="commit", job_workflow_ref=f"{REUSABLE_PATH}@{self.sha}")
         self.assertEqual(proc.returncode, 2)
         self.assertIn("job_workflow_ref differs", proc.stderr)
+
+
+class ReusableCheckStep(unittest.TestCase):
+    """The reusable workflow's first step, run with bash: it refuses before any checkout."""
+    STEP = "Check inputs and the signer's commit"
+    GOOD = {"MODE": "commit", "AUDIENCE_PREFIX": "traceweave-ci-v1:", "ARCHIVE_PREFIX": "", "RELEASE_ARTIFACT": "",
+            "SIGNER_REPOSITORY": "connorburgess/traceweave-spec", "SIGNER_SHA": "a" * 40,
+            "SIGNER_WORKFLOW_REF": f"{REUSABLE_PATH}@{'a' * 40}"}
+
+    def run_check(self, **over):
+        env = {"PATH": os.environ.get("PATH", ""), **self.GOOD, **over}
+        return subprocess.run(["bash", "-c", step_script(REUSABLE.read_text(), self.STEP)], env=env,
+                              capture_output=True, text=True, timeout=30)
+
+    def test_good_inputs_pass(self):
+        self.assertEqual(self.run_check().returncode, 0)
+        self.assertEqual(self.run_check(SIGNER_WORKFLOW_REF=f"{REUSABLE_PATH}@refs/heads/main").returncode, 0)
+        self.assertEqual(self.run_check(MODE="release", ARCHIVE_PREFIX="example-tool",
+                                        RELEASE_ARTIFACT="files").returncode, 0)
+
+    def test_refusals(self):
+        for over in ({"SIGNER_SHA": ""}, {"SIGNER_SHA": "A" * 40}, {"SIGNER_REPOSITORY": ""},
+                     {"SIGNER_WORKFLOW_REF": ""},
+                     {"SIGNER_WORKFLOW_REF": f"{REUSABLE_PATH}@"},
+                     {"SIGNER_WORKFLOW_REF": f"{WORKFLOW_PATH}@refs/heads/main"},
+                     {"SIGNER_WORKFLOW_REF": "example-org/fork/.github/workflows/traceweave-sign-reusable.yml@x"},
+                     {"SIGNER_WORKFLOW_REF": f"{REUSABLE_PATH}@x\nmore"},
+                     {"MODE": "verify"}, {"AUDIENCE_PREFIX": "traceweave-ci-v2:"},
+                     {"ARCHIVE_PREFIX": "example-tool"}, {"RELEASE_ARTIFACT": "files"}):
+            with self.subTest(over=over):
+                proc = self.run_check(**over)
+                self.assertEqual(proc.returncode, 2, proc.stderr)
+                self.assertIn("traceweave-sign: refused", proc.stderr)
 
 
 def statement_shape(out: Path) -> dict:
