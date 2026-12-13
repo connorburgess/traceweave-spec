@@ -1,6 +1,6 @@
 # Traceweave implementation repository plan
 
-Status: **adopted 2026-11-22 with the decisions recorded below.** Revised after the [independent review](../research/reviews/roadmap-v2-review.md). The implementation repository exists locally only, at `<implementation repo>`, with no remote. (That was the state on 2026-11-22. Since 2026-11-23 the implementation repository has a private GitHub remote, whose `main` commits the [roadmap](../ROADMAP.md) cites; this plan's text is otherwise unchanged.) Companion: the [roadmap](../ROADMAP.md), whose gate IDs (M1.4, M2.1, …) are referenced below.
+Status: **adopted 2026-11-22 with the decisions recorded below.** Revised after the [independent review](../research/reviews/roadmap-v2-review.md). The implementation repository exists locally only, at `<implementation repo>`, with no remote. (That was the state on 2026-11-22. Since 2026-11-23 the implementation repository has a private GitHub remote, whose `main` commits the [roadmap](../ROADMAP.md) cites; this plan's text is otherwise unchanged.) Update 2026-12-13: this specification repository now also carries standard-library tools of its own outside the implementation repository's scope: a [consumer guide](../spec/registration-consumer.md) with a single-bundle checker and a vector manifest for draft-5 registrations, and the CI.4 trial's signer ([`tools/ci-sign/`](../tools/ci-sign/README.md)), whose reusable workflow other repositories may call, as a draft, at a pinned commit. No release of either repository is signed. Companion: the [roadmap](../ROADMAP.md), whose gate IDs (M1.4, M2.1, …) are referenced below.
 
 ## Decisions recorded
 
@@ -157,7 +157,7 @@ Nothing is moved. The checkpoints cite exact paths and result files, and moving 
 
 1. **Repository creation.** Create the GitHub repository and choose its visibility. Choose the Go module path. Push a spec commit that can be pinned; the pin in `spec.lock` stays provisional until then. Decide whether `traceweave-spec` becomes public.
 2. **Licence.** Apache-2.0 only, or the Apache-2.0/CC BY 4.0 split.
-3. **Hosted CI.** Whether it may be enabled. Until then, checks run locally.
+3. **Hosted CI.** Whether it may be enabled. Until then, checks run locally. (Since decided: the implementation repository has had CI configured on GitHub since 2026-11-23, per the [roadmap](../ROADMAP.md), and on 2026-12-12 the owner chose GitHub-hosted runners on this repository for the CI.4 trial.)
 4. **Independent implementers.** Whether a stable profile (RC.2) needs a second implementer who is a different person. Two languages by one author check that the spec is precise, not that it is read independently.
 5. **Thresholds.** The M3.0 false-alarm budget and the M2E.1(c) payload minimum.
 
