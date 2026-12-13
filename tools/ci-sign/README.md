@@ -42,7 +42,18 @@ The prototype's `action.yml` is not copied. Its main step verified the CLI binar
 
 **Every record's commit must be on `main`.** A run executes the workflow file at the commit it runs for, and the rulesets do not stop anyone with write access from creating a `v*` tag at a commit that never reached `main`. The wrapper therefore also requires the signed commit (the token's `sha`) to be reachable from `main` in the clone (`git merge-base --is-ancestor`, against `--main-ref`, by default `refs/remotes/origin/main`, else `refs/heads/main`), for commit and release records alike. If it is not, or the clone has no such ref, the record is refused (exit 1) with that reason, even though `ciIdentity` is `verified`, and the JSON report shows `commitOnMain: false`. Use your own fresh fetch of GitHub's `main` as the main ref (`git fetch origin main`, then the default); `HEAD` or a commit id would make the check pass trivially. A pass shows that the commit has reached `main`, not that it was on `main` when it was signed. This check is the wrapper's, not one of the design's §2.4 checks.
 
-The verifier also takes what the record must be on its command line, checked after the policy and in addition to it: `--repository` (the token's `repository`), `--job-workflow-ref` (the token's `job_workflow_ref`, exactly) and `--mode`. Records made after this repository's signing moved into the reusable workflow name `traceweave-sign-reusable.yml` as their job workflow; earlier records name `traceweave-sign.yml`.
+The verifier also takes what the record must be on its command line, checked after the policy and in addition to it: `--repository` (the token's `repository`), `--job-workflow-ref` (the token's `job_workflow_ref`, exactly; repeatable, any one listed value) and `--mode`.
+
+**Old and new records.** The token's `job_workflow_ref` names the workflow file that defined the signing job. Records of commits signed before this repository's signing moved into the reusable workflow (every push record up to `271ba98`, and any later one signed before this change reached `main`) name `traceweave-sign.yml`; records signed after it name `traceweave-sign-reusable.yml`. The policy (`jobWorkflowRefs: []`) accepts both, and so does the verifier when given the matching value. For a record signed before the move:
+
+```sh
+python3 -I tools/verify_repo_signature.py --bundle registration.bundle.json --binding ci-binding.json \
+  --policy records/ci/spec-repo-policy.json --repository connorburgess/traceweave-spec \
+  --job-workflow-ref connorburgess/traceweave-spec/.github/workflows/traceweave-sign.yml@refs/heads/main \
+  --mode commit --repo .   # after `git fetch origin main`
+```
+
+For a record signed after it:
 
 ```sh
 python3 -I tools/verify_repo_signature.py --bundle registration.bundle.json --binding ci-binding.json \
@@ -52,6 +63,8 @@ python3 -I tools/verify_repo_signature.py --bundle registration.bundle.json --bi
 # release record: --mode release, the job workflow at @refs/tags/<tag>, and
 #   --release-manifest <tag>.traceweave-release-manifest.txt [--artifact traceweave-spec-<tag>.tar]
 ```
+
+The top-level README's command passes both `--job-workflow-ref` values, so it verifies the latest signed push whichever form it has; the report's `claims.jobWorkflowRef` says which.
 
 Tests: `python -m unittest tests.test_ci_sign` (offline, with the CI.1 test-only issuer key; no real token).
 

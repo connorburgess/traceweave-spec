@@ -2,7 +2,7 @@
 """Check a Traceweave CI signing record for a commit of a local git clone, offline.
 
     python3 -I tools/verify_repo_signature.py --bundle B --binding C --policy P
-        --repository OWNER/REPO --job-workflow-ref OWNER/REPO/PATH@REF --mode commit|release [--repo DIR]
+        --repository OWNER/REPO --job-workflow-ref OWNER/REPO/PATH@REF... --mode commit|release [--repo DIR]
         [--manifest git-tree-manifest.txt] [--release-manifest release-manifest.txt] [--artifact FILE]...
         [--main-ref REF] [--json]
 
@@ -40,10 +40,13 @@ explicit even when their policy file is broad:
   workflow file that defined the signing job, at the ref its caller named. For a repository that
   calls this repository's reusable workflow at a pinned commit, that is
   `connorburgess/traceweave-spec/.github/workflows/traceweave-sign-reusable.yml@<40-hex commit>`;
-  when REF is a 40-hex commit id, the token's `job_workflow_sha` must equal it too.
+  when REF is a 40-hex commit id, the token's `job_workflow_sha` must equal it too. Repeat it to
+  accept any one of several exact values, e.g. this repository's records from before and after
+  its signing moved into the reusable workflow (`traceweave-sign.yml@refs/heads/main` and
+  `traceweave-sign-reusable.yml@refs/heads/main`); the report names the one that matched.
 - `--mode commit|release`: the record's mode (its subjects), as the checker reports it.
-The report gains `expected` (the three values) and `expectedMet` (true or false) when the CI
-identity verifies.
+The report gains `expected` (the values given; `jobWorkflowRefs` is a list) and `expectedMet` (true
+or false) when the CI identity verifies.
 
 Exit status: 0 when `ciIdentity` is `verified`, the expectations are met and the commit is on
 `main`, 1 when the record is refused, 2 on a usage error.
@@ -156,17 +159,20 @@ JOB_WORKFLOW_REF = re.compile(r"\A[^/@\s]+/[^/@\s]+/[^@\s]+@[^@\s]+\Z")
 HEX40 = re.compile(r"\A[0-9a-f]{40}\Z")
 
 
-def expectation_problems(report: dict, repository: str, job_workflow_ref: str, mode: str) -> list[str]:
-    """The command line's expectations against a verified report. Returns what differs."""
+def expectation_problems(report: dict, repository: str, job_workflow_refs: list[str], mode: str) -> list[str]:
+    """The command line's expectations against a verified report. Returns what differs. The token's
+    job_workflow_ref must equal one of `job_workflow_refs` exactly; when that one's ref is a 40-hex
+    commit id, its job_workflow_sha must equal it too."""
     c = report["claims"]
     problems = []
     if c.get("repository") != repository:
         problems.append(f"the token's repository is {c.get('repository')!r}, not {repository!r}")
-    if c.get("jobWorkflowRef") != job_workflow_ref:
-        problems.append(f"the token's job_workflow_ref is {c.get('jobWorkflowRef')!r}, not {job_workflow_ref!r}")
-    pinned = job_workflow_ref.rpartition("@")[2]
-    if HEX40.match(pinned) and c.get("jobWorkflowSha") != pinned:
-        problems.append(f"the token's job_workflow_sha is {c.get('jobWorkflowSha')!r}, not {pinned!r}")
+    if c.get("jobWorkflowRef") not in job_workflow_refs:
+        problems.append(f"the token's job_workflow_ref is {c.get('jobWorkflowRef')!r}, not one of {job_workflow_refs!r}")
+    else:
+        pinned = c["jobWorkflowRef"].rpartition("@")[2]
+        if HEX40.match(pinned) and c.get("jobWorkflowSha") != pinned:
+            problems.append(f"the token's job_workflow_sha is {c.get('jobWorkflowSha')!r}, not {pinned!r}")
     if report.get("mode") != mode:
         problems.append(f"the record is a {report.get('mode')} record, not a {mode} record")
     return problems
@@ -192,8 +198,8 @@ def main(argv=None) -> int:
     ap.add_argument("--policy", required=True, help="the verifier's ciIdentities policy")
     ap.add_argument("--repository", required=True, metavar="OWNER/REPO",
                     help="the repository the record must be for (the token's repository)")
-    ap.add_argument("--job-workflow-ref", required=True, metavar="OWNER/REPO/PATH@REF",
-                    help="the token's job_workflow_ref, exactly: the signing workflow file at the ref its caller "
+    ap.add_argument("--job-workflow-ref", required=True, action="append", metavar="OWNER/REPO/PATH@REF",
+                    help="repeatable; the token's job_workflow_ref must equal one exactly: the signing workflow file at the ref its caller "
                          "named; for a reusable workflow pinned by commit, REF is the 40-hex commit id")
     ap.add_argument("--mode", required=True, choices=["commit", "release"], help="the record's mode")
     ap.add_argument("--repo", default=".", help="a local clone holding the signed commit (default: .)")
@@ -207,7 +213,7 @@ def main(argv=None) -> int:
     ap.add_argument("--json", action="store_true", help="print only the report, as JSON")
     a = ap.parse_args(argv)
 
-    if not JOB_WORKFLOW_REF.match(a.job_workflow_ref):
+    if not all(JOB_WORKFLOW_REF.match(r) for r in a.job_workflow_ref):
         ap.error("--job-workflow-ref is OWNER/REPO/PATH@REF")
     if a.repository.count("/") != 1 or not all(a.repository.split("/")):
         ap.error("--repository is OWNER/REPO")
@@ -239,7 +245,7 @@ def main(argv=None) -> int:
 
     problem = None
     if report["ciIdentity"] == "verified":
-        report["expected"] = {"repository": a.repository, "jobWorkflowRef": a.job_workflow_ref, "mode": a.mode}
+        report["expected"] = {"repository": a.repository, "jobWorkflowRefs": a.job_workflow_ref, "mode": a.mode}
         problems = expectation_problems(report, a.repository, a.job_workflow_ref, a.mode)
         report["expectedMet"] = not problems
         if problems:
@@ -270,7 +276,8 @@ def main(argv=None) -> int:
                    "not-rebuilt": "manifest: not rebuilt",
                    "absent": "manifest: absent (the record has no tree manifest)"}[report["sourceManifest"]])
             if report["expectedMet"]:
-                print(f"expected: repository {a.repository}, job workflow {a.job_workflow_ref}, mode {a.mode}: met")
+                print(f"expected: repository {a.repository}, job workflow {report['claims']['jobWorkflowRef']}, "
+                      f"mode {a.mode}: met")
                 print("signed commit on main: " + ("yes" if problem is None else "no"))
             else:
                 print("expected: not met")

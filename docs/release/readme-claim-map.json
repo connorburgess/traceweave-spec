@@ -1,5 +1,5 @@
 {
-  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. README-117 and README-118 were reworded on 2026-12-12 after the M3 results report merged (PR #11); a non-author re-reviewed and accepted that rewording at exact commit 85f655e6964641f6f79a113b7e4204e684bc751b on 2026-12-12. On 2026-12-12 two clone commands (git clone and cd) were added to the README code block, adding two code-block exclusions (36 to 38 excluded source lines, mapped claims unchanged); a non-author re-reviewed and accepted the clone-step change at exact commit c078125889d7c425b0be1b541f14de797d66907f on 2026-12-12. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07. On 2026-12-13 an optional step to check that the latest signed commit on main verifies was added to the README's \"Check this repository yourself\" section: eight new claims (README-123 to README-130; 71 to 79 mapped units) and a second code block of seven lines (38 to 45 excluded source lines); this change awaits non-author re-review. Later on 2026-12-13 the verify command gained the verifier's required --repository, --job-workflow-ref and --mode arguments and the evidence quotes that moved with the signing job were repointed to traceweave-sign-reusable.yml (claims and counts unchanged); this also awaits non-author re-review.",
+  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. README-117 and README-118 were reworded on 2026-12-12 after the M3 results report merged (PR #11); a non-author re-reviewed and accepted that rewording at exact commit 85f655e6964641f6f79a113b7e4204e684bc751b on 2026-12-12. On 2026-12-12 two clone commands (git clone and cd) were added to the README code block, adding two code-block exclusions (36 to 38 excluded source lines, mapped claims unchanged); a non-author re-reviewed and accepted the clone-step change at exact commit c078125889d7c425b0be1b541f14de797d66907f on 2026-12-12. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07. On 2026-12-13 an optional step to check that the latest signed commit on main verifies was added to the README's \"Check this repository yourself\" section: eight new claims (README-123 to README-130; 71 to 79 mapped units) and a second code block of seven lines (38 to 45 excluded source lines); this change awaits non-author re-review. Later on 2026-12-13 the verify command gained the verifier's required --repository, --job-workflow-ref and --mode arguments and the evidence quotes that moved with the signing job were repointed to traceweave-sign-reusable.yml ; the command then gained both job-workflow values (records signed before and after the move) and README-131, which says so, was added after README-127 (79 to 80 mapped units, 45 excluded source lines unchanged); this also awaits non-author re-review.",
   "exclusionRules": [
     "heading",
     "link-only",
@@ -187,7 +187,7 @@
     {
       "line": 101,
       "reason": "code-block",
-      "text": ".venv/bin/python -I tools/verify_repo_signature.py --bundle ../traceweave-record/registration.bundle.json --binding ../traceweave-record/ci-binding.json --policy records/ci/spec-repo-policy.json --repository connorburgess/traceweave-spec --job-workflow-ref connorburgess/traceweave-spec/.github/workflows/traceweave-sign-reusable.yml@refs/heads/main --mode commit --repo . --main-ref refs/remotes/origin/main --manifest ../traceweave-record/git-tree-manifest.txt --json"
+      "text": ".venv/bin/python -I tools/verify_repo_signature.py --bundle ../traceweave-record/registration.bundle.json --binding ../traceweave-record/ci-binding.json --policy records/ci/spec-repo-policy.json --repository connorburgess/traceweave-spec --job-workflow-ref connorburgess/traceweave-spec/.github/workflows/traceweave-sign.yml@refs/heads/main --job-workflow-ref connorburgess/traceweave-spec/.github/workflows/traceweave-sign-reusable.yml@refs/heads/main --mode commit --repo . --main-ref refs/remotes/origin/main --manifest ../traceweave-record/git-tree-manifest.txt --json"
     },
     {
       "line": 102,
@@ -1278,6 +1278,28 @@
           "kind": "fixture",
           "path": "tools/verify_repo_signature.py",
           "quote": "A pass shows that the commit has reached `main`, not that it was on\n`main` when it was signed."
+        }
+      ],
+      "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."
+    },
+    {
+      "id": "README-131",
+      "sentence": "Records signed before this repository's signing moved into a reusable workflow name `traceweave-sign.yml` as their job workflow, and later records name `traceweave-sign-reusable.yml`; the command accepts either, and [tools/ci-sign/README.md](tools/ci-sign/README.md#verifying-a-record) gives one command for each.",
+      "evidence": [
+        {
+          "kind": "fixture",
+          "path": "tools/ci-sign/README.md",
+          "quote": "name `traceweave-sign.yml`; records signed after it name `traceweave-sign-reusable.yml`."
+        },
+        {
+          "kind": "fixture",
+          "path": "tools/ci-sign/README.md",
+          "quote": "The top-level README's command passes both `--job-workflow-ref` values, so it verifies the latest signed push whichever form it has"
+        },
+        {
+          "kind": "fixture",
+          "path": "tools/verify_repo_signature.py",
+          "quote": "Repeat it to\n  accept any one of several exact values"
         }
       ],
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map."

@@ -407,7 +407,7 @@ class ConsumerTests(SignerTestCase):
         self.assertEqual(code, 0, text)
         self.assertEqual((report["expectedMet"], report["commitOnMain"]), (True, True))
         self.assertEqual(report["expected"], {"repository": self.CONSUMER, "mode": "commit",
-                                              "jobWorkflowRef": f"{REUSABLE_PATH}@{self.PIN}"})
+                                              "jobWorkflowRefs": [f"{REUSABLE_PATH}@{self.PIN}"]})
         self.assertEqual((report["claims"]["workflowRef"], report["claims"]["jobWorkflowSha"]),
                          (f"{self.CALLER}@refs/heads/main", self.PIN))
         code, text = self.run_verify(policy=self.consumer_policy(), expect=self.expect())
@@ -439,6 +439,37 @@ class ConsumerTests(SignerTestCase):
                 self.assertEqual((code, report["ciIdentity"], report["expectedMet"]), (1, "verified", False))
                 self.assertNotIn("commitOnMain", report)
                 self.assertIn(why, err.getvalue())
+
+    def test_job_workflow_ref_can_list_several_exact_values(self):
+        self.assertEqual(self.sign_as_consumer()[0], 0)
+        policy = self.consumer_policy()
+        both = ["--repository", self.CONSUMER, "--job-workflow-ref", f"{REUSABLE_PATH}@{'f' * 40}",
+                "--job-workflow-ref", f"{REUSABLE_PATH}@{self.PIN}", "--mode", "commit"]
+        code, text = self.run_verify("--json", policy=policy, expect=both)
+        self.assertEqual((code, json.loads(text)["expectedMet"]), (0, True))
+        neither = ["--repository", self.CONSUMER, "--job-workflow-ref", f"{REUSABLE_PATH}@{'f' * 40}",
+                   "--job-workflow-ref", f"{REUSABLE_PATH}@refs/heads/main", "--mode", "commit"]
+        code, text = self.run_verify("--json", policy=policy, expect=neither)
+        self.assertEqual((code, json.loads(text)["expectedMet"]), (1, False))
+
+    def test_this_repositorys_old_and_new_records_pass_the_readme_command(self):
+        """Records signed before the move name traceweave-sign.yml as job workflow, later ones the reusable
+        file; the README lists both, and each record passes with that command."""
+        readme = (ROOT / "README.md").read_text()
+        line = next(l for l in readme.splitlines() if l.startswith(".venv/bin/python -I tools/verify_repo_signature.py"))
+        refs = re.findall(r"--job-workflow-ref (\S+)", line)
+        self.assertEqual(refs, [f"{WORKFLOW_PATH}@refs/heads/main", f"{REUSABLE_PATH}@refs/heads/main"])
+        self.assertIn("--repository connorburgess/traceweave-spec", line)
+        self.assertIn("--mode commit", line)
+        expect = ["--repository", REPO_NAME, "--job-workflow-ref", refs[0], "--job-workflow-ref", refs[1],
+                  "--mode", "commit"]
+        for job_ref in refs:
+            with self.subTest(job_workflow_ref=job_ref):
+                code, err = self.run_sign(["--mode", "commit"], token=lambda aud: mint(
+                    aud, sha=self.sha, ref="refs/heads/main", event="push", job_workflow_ref=job_ref))
+                self.assertEqual(code, 0, err)
+                code, text = self.run_verify("--json", expect=expect)
+                self.assertEqual((code, json.loads(text)["claims"]["jobWorkflowRef"]), (0, job_ref))
 
     def test_a_policy_naming_another_repositorys_workflow_needs_its_commit(self):
         self.assertEqual(self.sign_as_consumer()[0], 0)
