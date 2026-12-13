@@ -14,13 +14,21 @@ also fits the restricted in-toto adapter profile of spec/attestations.md.
 
 It does not evaluate signer trust, time bounds, key events or real time
 evidence against a verifier policy: those need the policy and its files, and
-the full fixture checker covers them for the shipped vectors. A clean result
-means the bundle is well formed and its signatures verify; it says nothing
-about who holds the key or when anything happened.
+the full fixture checker covers them for the shipped vectors. It cannot see
+nonce reuse, which shows only across several registrations (§4.2), and it
+checks no subject whose bytes are not supplied. A signature whose key is not
+in the bundle (`unknown-key`, §10 step 2) is an outcome, not a fault, for the
+reference checker, but it is not verified, so this tool fails it.
 
-Exit status: 0 when the registration checks find nothing (and, with
---require-adapter, the adapter profile accepts the statement too); 1 when a
-check fails; 2 for a usage error.
+A pass means the bundle is well formed, every signature verifies under a key
+the bundle lists, and every supplied file matches its subject; it says nothing
+about who holds the key or when anything happened. The report's `notChecked`
+list names what this run did not check.
+
+Exit status: 0 when the registration checks find nothing and every signature
+is `valid` (and, with --require-adapter, the adapter profile accepts the
+statement too); 1 otherwise; 2 for a usage error, including an --artifact
+index with no such subject.
 """
 
 from __future__ import annotations
@@ -52,6 +60,33 @@ def _artifact_argument(text):
     return int(index), Path(path)
 
 
+BASE_NOT_CHECKED = [
+    "signer trust",
+    "time bounds",
+    "key events",
+    "real time evidence against a policy",
+    "nonce reuse across registrations (needs several registrations, §4.2)",
+]
+
+
+class ArtifactIndexError(ValueError):
+    """An --artifact index names no subject of the statement."""
+
+
+def _well_formed_subject(subject):
+    return (isinstance(subject, dict) and isinstance(subject.get("digest"), dict)
+            and isinstance(subject["digest"].get("sha256"), str))
+
+
+def failed(report, require_adapter=False):
+    """Whether a report fails: any registration code, any signature that is not `valid`, or (if required) any
+    adapter-profile code."""
+    return (bool(report["registrationCodes"])
+            or not report["signatures"]
+            or any(s["outcome"] != "valid" for s in report["signatures"])
+            or (require_adapter and report["adapterProfileCodes"] != []))
+
+
 def check(bundle_path, artifact_paths=None):
     """Return a report dict for one bundle file. `artifact_paths` maps a subject index to a file path."""
     report = {
@@ -62,7 +97,7 @@ def check(bundle_path, artifact_paths=None):
         "signatures": [],
         "subjects": [],
         "timeEvidence": {"count": 0, "placeholder": 0},
-        "notChecked": ["signer trust", "time bounds", "key events", "real time evidence against a policy"],
+        "notChecked": list(BASE_NOT_CHECKED),
     }
     out = set()
     try:
@@ -107,15 +142,24 @@ def check(bundle_path, artifact_paths=None):
         report["statementVersion"] = predicate.get("registrationVersion")
     for i, (kid, digest, outcome) in enumerate(zip(ctx["keyids"], ctx["keyDigests"], ctx["sigOutcomes"])):
         report["signatures"].append({"index": i, "keyid": kid, "keySha256": digest, "outcome": outcome})
+        if outcome == "unknown-key":
+            report["notChecked"].append(f"signature {i}: its key is not in the bundle (keyid hint {kid!r}), so it was not verified")
     subjects = statement.get("subject") if isinstance(statement, dict) else None
-    if isinstance(subjects, list) and "statement-shape" not in out:
+    if isinstance(subjects, list):
+        wrong = sorted(i for i in artifacts if not 0 <= i < len(subjects))
+        if wrong and artifact_paths:
+            raise ArtifactIndexError(f"no subject {wrong[0]}: the statement has {len(subjects)} subject(s)")
+    if isinstance(subjects, list) and subjects and all(_well_formed_subject(s) for s in subjects):
         possession = predicate.get("possession") if isinstance(predicate, dict) else None
         nonce = predicate.get("nonce") if isinstance(predicate, dict) else None
         for i, subject in enumerate(subjects):
             entry = {"index": i, "name": subject.get("name"), "digest": "not-supplied", "possession": "not-supplied"}
-            if i in artifacts:
+            if i not in artifacts:
+                report["notChecked"].append(f"subject {i}: its bytes were not supplied, so its digests were not checked")
+            else:
                 entry["digest"] = "match" if REG.sha(artifacts[i]) == subject["digest"]["sha256"] else "mismatch"
-                if "nonce-invalid" not in out and isinstance(possession, list) and i < len(possession):
+                if isinstance(nonce, str) and REG.HEX64.fullmatch(nonce) and nonce != "0" * 64 \
+                        and isinstance(possession, list) and i < len(possession):
                     want = possession[i].get("sha256") if isinstance(possession[i], dict) else None
                     entry["possession"] = "match" if REG.possession_digest(nonce, artifacts[i]) == want else "mismatch"
             report["subjects"].append(entry)
@@ -155,14 +199,19 @@ def main(argv=None):
             parser.error(f"no such file: {path}")
         artifact_paths[index] = path
 
-    report = check(args.bundle, artifact_paths or None)
-    failed = bool(report["registrationCodes"]) or (
-        args.require_adapter and report["adapterProfileCodes"] != [])
+    try:
+        report = check(args.bundle, artifact_paths or None)
+    except ArtifactIndexError as exc:
+        parser.error(f"--artifact: {exc}")
+    is_failed = failed(report, args.require_adapter)
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
     else:
         codes = report["registrationCodes"]
         print(f"registration checks: {'ok' if not codes else 'FAIL ' + ', '.join(codes)}")
+        unverified = [s["index"] for s in report["signatures"] if s["outcome"] != "valid"]
+        if unverified and not codes:
+            print("FAIL: signature(s) not verified: " + ", ".join(map(str, unverified)))
         if report["statementVersion"] is not None:
             print(f"statement version: {report['statementVersion']}")
         for s in report["signatures"]:
@@ -175,7 +224,8 @@ def main(argv=None):
         if adapter is not None:
             print(f"in-toto adapter profile: {'ok' if not adapter else 'outside it: ' + ', '.join(adapter)}")
         print("Not checked: " + "; ".join(report["notChecked"]) + ".")
-    return 1 if failed else 0
+        print(f"result: {'FAIL' if is_failed else 'pass'}")
+    return 1 if is_failed else 0
 
 
 if __name__ == "__main__":

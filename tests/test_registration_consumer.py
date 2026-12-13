@@ -59,7 +59,7 @@ def statement(claims=None, nonce=NONCE, content_kind="other"):
     }
 
 
-def bundle(st, tamper=False):
+def bundle(st, tamper=False, keys="listed"):
     payload = json.dumps(st, sort_keys=True, separators=(",", ":")).encode("utf-8")
     payload_type = b"application/vnd.in-toto+json"
     pae = b"DSSEv1 %d %s %d %s" % (len(payload_type), payload_type, len(payload), payload)
@@ -68,11 +68,14 @@ def bundle(st, tamper=False):
     if tamper:
         payload = payload.replace(b'"other"', b'"text" ')
     kid = hashlib.sha256(pub).hexdigest()[:16]
+    listed = {"listed": [{"keyid": kid, "alg": "ed25519", "publicKeyHex": pub.hex()}],
+              "none": [],
+              "other-hint": [{"keyid": "0" * 16, "alg": "ed25519", "publicKeyHex": pub.hex()}]}[keys]
     return {
         "bundleVersion": "traceweave-registration-bundle-draft-5",
         "envelope": {"payloadType": payload_type.decode(), "payload": base64.b64encode(payload).decode(),
                      "signatures": [{"keyid": kid, "sig": base64.b64encode(sig).decode()}]},
-        "verificationMaterial": {"publicKeys": [{"keyid": kid, "alg": "ed25519", "publicKeyHex": pub.hex()}]},
+        "verificationMaterial": {"publicKeys": listed},
         "timeEvidence": [],
     }
 
@@ -98,6 +101,9 @@ class ConsumerBundleTests(unittest.TestCase):
     def test_tool_record_with_second_subject_and_no_claimed_time(self):
         report = BUNDLE_CHECK.check(self.write(bundle(statement())), self.artifacts())
         self.assertEqual(report["registrationCodes"], [])
+        self.assertFalse(BUNDLE_CHECK.failed(report))
+        self.assertEqual(report["notChecked"], BUNDLE_CHECK.BASE_NOT_CHECKED)
+        self.assertIn("nonce reuse across registrations (needs several registrations, §4.2)", report["notChecked"])
         self.assertEqual(report["statementVersion"], "traceweave-registration-draft-5")
         self.assertEqual([s["outcome"] for s in report["signatures"]], ["valid"])
         self.assertEqual([(s["digest"], s["possession"]) for s in report["subjects"]], [("match", "match")] * 2)
@@ -114,6 +120,64 @@ class ConsumerBundleTests(unittest.TestCase):
         report = BUNDLE_CHECK.check(self.write(bundle(st)))
         self.assertEqual(report["registrationCodes"], [])
         self.assertEqual(report["adapterProfileCodes"], ["statement-shape"])
+
+    def test_unverified_signature_fails(self):
+        # unknown-key is an outcome, not a fault, for the reference checker (§10 step 2), so it adds no code;
+        # the bundle checker still fails, because nothing was verified.
+        for keys in ("none", "other-hint"):
+            with self.subTest(keys=keys):
+                st = statement({"createdAt": "2026-12-13T00:00:00Z"})
+                b = bundle(st, keys=keys)
+                b["envelope"]["signatures"][0]["sig"] = base64.b64encode(bytes(range(64))).decode()  # random bytes
+                report = BUNDLE_CHECK.check(self.write(b))
+                self.assertEqual(report["registrationCodes"], [])
+                self.assertEqual([s["outcome"] for s in report["signatures"]], ["unknown-key"])
+                self.assertTrue(BUNDLE_CHECK.failed(report))
+                self.assertTrue(BUNDLE_CHECK.failed(report, require_adapter=True))
+                self.assertTrue(any(n.startswith("signature 0: its key is not in the bundle") for n in report["notChecked"]))
+
+    def test_shipped_bundle_without_public_keys_fails(self):
+        path = ROOT / "test-vectors" / "registration" / "aux" / "bundle-no-public-keys.json"
+        report = BUNDLE_CHECK.check(path)
+        self.assertEqual(report["registrationCodes"], [])
+        self.assertTrue(BUNDLE_CHECK.failed(report))
+        run = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tools" / "check_registration_bundle.py"), str(path)],
+                             capture_output=True, text=True)
+        self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+        self.assertIn("result: FAIL", run.stdout)
+
+    def test_unsupplied_subjects_are_listed_as_not_checked(self):
+        report = BUNDLE_CHECK.check(self.write(bundle(statement())), {0: self.dir / "record.json"})
+        self.assertFalse(BUNDLE_CHECK.failed(report))
+        self.assertIn("subject 1: its bytes were not supplied, so its digests were not checked", report["notChecked"])
+        self.assertNotIn("subject 0: its bytes were not supplied, so its digests were not checked", report["notChecked"])
+
+    def test_malformed_statements_give_a_report_not_a_traceback(self):
+        wrong_type = statement()
+        wrong_type["predicateType"] = "https://example.invalid/other"
+        wrong_type["subject"] = ["x"]
+        bad_digest = statement()
+        bad_digest["predicateType"] = "https://example.invalid/other"
+        bad_digest["subject"][0]["digest"] = "zz"
+        bad_nonce = statement()
+        bad_nonce["predicateType"] = "https://example.invalid/other"
+        bad_nonce["predicate"]["nonce"] = "not hex"
+        cases = [(wrong_type, "predicate-type"), (bad_digest, "predicate-type"), (bad_nonce, "predicate-type")]
+        for st, code in cases:
+            with self.subTest(code=code, subject=st["subject"][0]):
+                report = BUNDLE_CHECK.check(self.write(bundle(st)), {0: self.dir / "record.json"})
+                self.assertIn(code, report["registrationCodes"])
+                self.assertTrue(BUNDLE_CHECK.failed(report))
+                json.dumps(report)
+
+    def test_artifact_index_without_a_subject_is_a_usage_error(self):
+        path = self.write(bundle(statement()))
+        with self.assertRaises(BUNDLE_CHECK.ArtifactIndexError):
+            BUNDLE_CHECK.check(path, {2: self.dir / "record.json"})
+        run = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "tools" / "check_registration_bundle.py"), str(path),
+                              "--artifact", f"2={self.dir / 'record.json'}"], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertIn("no subject 2", run.stderr)
 
     def test_wrong_artifact_bytes(self):
         report = BUNDLE_CHECK.check(self.write(bundle(statement())), {0: self.dir / "tree.txt"})
@@ -163,7 +227,9 @@ class ShippedVectorTests(unittest.TestCase):
     def test_shipped_bundles_pass(self):
         for path in sorted((ROOT / "test-vectors" / "registration" / "fixtures").glob("bundle-*.json")):
             with self.subTest(path=path.name):
-                self.assertEqual(BUNDLE_CHECK.check(path)["registrationCodes"], [])
+                report = BUNDLE_CHECK.check(path)
+                self.assertEqual(report["registrationCodes"], [])
+                self.assertFalse(BUNDLE_CHECK.failed(report))
 
     def test_bundle_negatives_give_their_expected_codes(self):
         checked = 0
