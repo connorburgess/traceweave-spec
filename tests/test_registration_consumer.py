@@ -269,16 +269,29 @@ class ManifestTests(unittest.TestCase):
                 MANIFEST.MANIFEST.write_text(MANIFEST.render(), encoding="utf-8")
                 rel = f"{MANIFEST.DIRECTORIES[0]}/a.json"
                 row = f"| `{rel}` | `{hashlib.sha256(b'{}').hexdigest()}` | example |\n"
-                MANIFEST.CONSUMER_PAGE.write_text(row, encoding="utf-8")
+                head = MANIFEST.INDEX_HEADING + "\n\n" + "\n".join(MANIFEST.INDEX_HEADER_ROWS) + "\n"
+                MANIFEST.CONSUMER_PAGE.write_text(head + row, encoding="utf-8")
                 self.assertEqual(MANIFEST.check(), [])
 
                 vector.write_text("{ }", encoding="utf-8")
                 self.assertEqual(MANIFEST.check(), [f"digest differs from the manifest: {rel}"])
                 MANIFEST.MANIFEST.write_text(MANIFEST.render(), encoding="utf-8")
                 self.assertEqual(MANIFEST.check(), [f"vector index row does not match the manifest: {rel}"])
-                MANIFEST.CONSUMER_PAGE.write_text(row.replace(hashlib.sha256(b"{}").hexdigest(),
-                                                              hashlib.sha256(b"{ }").hexdigest()), encoding="utf-8")
+                row = row.replace(hashlib.sha256(b"{}").hexdigest(), hashlib.sha256(b"{ }").hexdigest())
+                MANIFEST.CONSUMER_PAGE.write_text(head + row, encoding="utf-8")
                 self.assertEqual(MANIFEST.check(), [])
+
+                # A row the parser cannot read fails; it is never skipped (an extra space, upper-case hex).
+                for bad in (row.replace("| `", "|  `", 1), row.replace(row.split("`")[3], row.split("`")[3].upper())):
+                    MANIFEST.CONSUMER_PAGE.write_text(head + row + bad + "## 6. Next\n| not | checked |\n",
+                                                      encoding="utf-8")
+                    failures = MANIFEST.check()
+                    self.assertEqual(len(failures), 1, failures)
+                    self.assertTrue(failures[0].startswith("vector index row does not parse"), failures)
+                MANIFEST.CONSUMER_PAGE.write_text(row, encoding="utf-8")
+                self.assertEqual(MANIFEST.check(), ["no '## 5. Vector index' section",
+                                                    "page.md has no vector index rows"])
+                MANIFEST.CONSUMER_PAGE.write_text(head + row, encoding="utf-8")
 
                 extra = root / MANIFEST.DIRECTORIES[0] / "new.json"
                 extra.write_text("1", encoding="utf-8")

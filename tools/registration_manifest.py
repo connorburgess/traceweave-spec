@@ -12,7 +12,8 @@ relative to the repository root, sorted), so from a checkout of a pinned commit
 `shasum -a 256 -c test-vectors/registration-vectors.sha256` also checks it.
 
 `check` also requires every row of the vector index in spec/registration-consumer.md
-(`| \\`<path>\\` | \\`<sha256>\\` |`) to name a listed file with its listed digest.
+(`| \\`<path>\\` | \\`<sha256>\\` |`) to name a listed file with its listed digest, and fails on any
+table row in that section that does not parse.
 """
 
 from __future__ import annotations
@@ -63,8 +64,29 @@ def read_manifest():
     return entries
 
 
+INDEX_HEADING = "## 5. Vector index"
+INDEX_HEADER_ROWS = ("| Path | SHA-256 | What it shows |", "| --- | --- | --- |")
+
+
 def index_rows(text):
-    return [(m.group(1), m.group(2)) for m in map(INDEX_ROW.match, text.splitlines()) if m]
+    """The vector index of the consumer page: every table row in its section (from INDEX_HEADING to the next `## `
+    heading). Returns (rows, errors); a table row that is not a header row and does not parse is an error, so no row
+    is skipped silently."""
+    lines = text.splitlines()
+    if INDEX_HEADING not in lines:
+        return [], [f"no '{INDEX_HEADING}' section"]
+    rows, errors = [], []
+    for line in lines[lines.index(INDEX_HEADING) + 1:]:
+        if line.startswith("## "):
+            break
+        if not line.lstrip().startswith("|") or line in INDEX_HEADER_ROWS:
+            continue
+        m = INDEX_ROW.match(line)
+        if m:
+            rows.append((m.group(1), m.group(2)))
+        else:
+            errors.append(f"vector index row does not parse: {line[:100]!r}")
+    return rows, errors
 
 
 def check():
@@ -85,7 +107,8 @@ def check():
         failures.append(f"listed but missing: {rel}")
     if MANIFEST.read_text(encoding="utf-8") != "".join(f"{listed[r]}  {r}\n" for r in sorted(listed)):
         failures.append("the manifest is not sorted by path")
-    rows = index_rows(CONSUMER_PAGE.read_text(encoding="utf-8"))
+    rows, errors = index_rows(CONSUMER_PAGE.read_text(encoding="utf-8"))
+    failures.extend(errors)
     if not rows:
         failures.append(f"{CONSUMER_PAGE.relative_to(ROOT)} has no vector index rows")
     for rel, sha in rows:
