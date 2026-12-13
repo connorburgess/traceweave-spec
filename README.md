@@ -113,6 +113,7 @@ A pass (exit 0, `ciIdentity` `verified`, `commitOnMain` `true`) shows that the s
 | [Extraction contract](spec/extraction.md) | Token-fingerprint extraction, including the Go and Rust token profiles |
 | [Catalogue and report contract](spec/catalogue-report.md) | Catalogues, comparison, boilerplate suppression, and reports |
 | [Registration record](spec/registration-record.md) | Signed, offline-first registration statements, key events, time evidence and verification |
+| [Registration consumer guide](spec/registration-consumer.md) | Producing and checking a draft-5 registration from one pinned commit, with a vector index |
 | [Trust policy](spec/trust-policy.md) | The verifier's local trust policy, key-event trust and revocation freshness |
 | [Attestations](spec/attestations.md) | DSSE/in-toto integration and commitment/disclosure verification |
 | [Threat model](spec/threat-model.md) | Adversaries, privacy, false claims, and failure cases |
