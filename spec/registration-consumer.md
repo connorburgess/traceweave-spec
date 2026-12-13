@@ -52,7 +52,14 @@ All commands run from the root of a checkout of the pinned commit, with Python 3
 python3 -I -B tools/check_registration_bundle.py path/to/bundle.json --artifact 0=path/to/first-file --artifact 1=path/to/second-file
 ```
 
-[`tools/check_registration_bundle.py`](../tools/check_registration_bundle.py) runs the reference registration checker's bundle checks on that one file: strict parsing and input limits, the envelope and every Ed25519 signature, the statement, each time evidence's shape and target, and, for each subject given with `--artifact INDEX=PATH`, the subject and possession digests. It exits 0 when they find nothing and 1 otherwise, and `--json` prints the report. It also reports whether the statement fits the narrower in-toto adapter profile (§6.1 below); add `--require-adapter` to fail when it does not. It does **not** evaluate signer trust, time bounds, key events or real time evidence against a verifier policy, and it never verifies placeholder evidence.
+[`tools/check_registration_bundle.py`](../tools/check_registration_bundle.py) runs the reference registration checker's bundle checks on that one file: strict parsing and input limits, the envelope, each Ed25519 signature whose key the bundle lists, the statement, each time evidence's shape and target, and, for each subject given with `--artifact INDEX=PATH`, the subject and possession digests. It exits 0 only when those checks find nothing **and every signature is `valid`**, 1 otherwise, and 2 for a usage error, such as an `--artifact` index with no such subject. `--json` prints the report. It also reports whether the statement fits the narrower in-toto adapter profile (§6.1 below); add `--require-adapter` to fail when it does not.
+
+What it does **not** check, also listed in the report's `notChecked` for each run:
+
+- signer trust, time bounds, key events, and real time evidence against a verifier policy; it never verifies placeholder evidence;
+- a signature whose key is not in the bundle. Such a signature is `unknown-key`, an outcome rather than a fault ([§10](registration-record.md#10-verification-procedure) step 2), so the reference checker reports no code for it; this tool fails the bundle instead, because nothing was verified;
+- a subject whose bytes were not given with `--artifact`;
+- nonce reuse, which shows only across several registrations by the same producer ([§4.2](registration-record.md#42-nonce)).
 
 **The shipped vectors:**
 
@@ -116,9 +123,9 @@ and its checker accepts, for example, `"documentation"` ([`aux/bundle-content-ki
 
 > `contentKind` in `["text", "source-code", "image", "other"]`
 
-Its checker enforces that list, a restriction added to keep authorship wording out of the field ([review B1](../research/reviews/m4-5-intoto-review.md); `reject-unknown-content-kind`). Neither text is a mistake against the other: the registration specification defines what a draft-5 registration verifier accepts, and the adapter profile is a narrower subset. The adapter also requires `claims.createdAt`, while [§4.6](registration-record.md#46-claims-and-the-closed-key-lists) lets `claims` be empty and forbids a tool to fill in a time the registrant did not state, so a registration without a stated time is valid draft-5 but outside the adapter profile ([`aux/bundle-claims-empty.json`](../test-vectors/registration/aux/bundle-claims-empty.json)).
+Its checker enforces that list, a restriction added to keep authorship wording out of the field ([review B1](../research/reviews/m4-5-intoto-review.md); `reject-unknown-content-kind`). Neither text is a mistake against the other: the registration specification defines what a draft-5 registration verifier accepts, and the adapter profile is a narrower subset. The adapter also requires `claims.createdAt`, while [§4.6](registration-record.md#46-claims-and-the-closed-key-lists) lets `claims` be empty and forbids a tool to fill in a time the registrant did not state, so a registration without a stated time is valid draft-5 but outside the adapter profile ([`aux/bundle-claims-empty.json`](../test-vectors/registration/aux/bundle-claims-empty.json)). The adapter also refuses authorship wording that draft-5 accepts: it scans every predicate string and subject name for authorship phrases (`authorship-claim`; for example `reject-authorship-smuggling-impl-name` and `-content-kind`), while the registration checker applies its authorship rule to the keys and tool token of `claims.aiUse` (§4.7) and to renderings (§11), and does not scan other statement strings for it. A statement whose `contentKind` is `"authored by Bob"`, or whose implementation name is `"proves authorship"`, is valid draft-5 but outside the adapter profile.
 
-**In practice.** A consuming tool that writes `contentKind: "other"` is inside both. Whether it is also inside the adapter profile depends on `claims.createdAt`; `tools/check_registration_bundle.py` reports both results.
+**In practice.** A consuming tool that writes `contentKind: "other"` is inside both. Whether it is also inside the adapter profile depends on `claims.createdAt` and on keeping authorship wording out of every string; `tools/check_registration_bundle.py` reports both results.
 
 ### 6.2 Key events are not tied to Traceweave's tools
 

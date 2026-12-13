@@ -179,6 +179,20 @@ class ConsumerBundleTests(unittest.TestCase):
         self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
         self.assertIn("no subject 2", run.stderr)
 
+    def test_authorship_wording_is_draft5_but_outside_the_adapter_profile(self):
+        for field, value in (("contentKind", "authored by Bob"), ("implementation", "proves authorship")):
+            st = statement({"createdAt": "2026-12-13T00:00:00Z"})
+            if field == "contentKind":
+                st["predicate"]["contentKind"] = value
+            else:
+                st["predicate"]["implementation"]["name"] = value
+            with self.subTest(field=field):
+                report = BUNDLE_CHECK.check(self.write(bundle(st)))
+                self.assertEqual(report["registrationCodes"], [])
+                self.assertIn("authorship-claim", report["adapterProfileCodes"])
+                self.assertFalse(BUNDLE_CHECK.failed(report))
+                self.assertTrue(BUNDLE_CHECK.failed(report, require_adapter=True))
+
     def test_wrong_artifact_bytes(self):
         report = BUNDLE_CHECK.check(self.write(bundle(statement())), {0: self.dir / "tree.txt"})
         self.assertEqual(report["registrationCodes"], ["possession-mismatch", "subject-mismatch"])
