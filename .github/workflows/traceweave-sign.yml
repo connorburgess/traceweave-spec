@@ -4,7 +4,8 @@ name: Traceweave sign
 # research/drafts/ci-signing-design.md, signer tools/ci-sign/). Each run makes one fresh
 # Ed25519 key, signs a draft-5 registration of the commit's git tree manifest (and, for a
 # release, a tar archive of the tagged commit), and binds that one signature to this job's
-# GitHub OIDC token. No secret is stored or used. The steps live in the reusable workflows
+# GitHub OIDC token. No signing key or repository secret is stored or used; the job uses only
+# the credentials GitHub issues to the run. The steps live in the reusable workflows
 # traceweave-sign-reusable.yml and traceweave-publish-release.yml, called here from the same
 # commit; other repositories call them at a pinned commit (tools/ci-sign/README.md).
 #

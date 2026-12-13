@@ -1,5 +1,5 @@
 {
-  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. README-117 and README-118 were reworded on 2026-12-12 after the M3 results report merged (PR #11); a non-author re-reviewed and accepted that rewording at exact commit 85f655e6964641f6f79a113b7e4204e684bc751b on 2026-12-12. On 2026-12-12 two clone commands (git clone and cd) were added to the README code block, adding two code-block exclusions (36 to 38 excluded source lines, mapped claims unchanged); a non-author re-reviewed and accepted the clone-step change at exact commit c078125889d7c425b0be1b541f14de797d66907f on 2026-12-12. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07. On 2026-12-13 an optional step to check that the latest signed commit on main verifies was added to the README's \"Check this repository yourself\" section: eight new claims (README-123 to README-130; 71 to 79 mapped units) and a second code block of seven lines (38 to 45 excluded source lines); this change awaits non-author re-review. Later on 2026-12-13 the verify command gained the verifier's required --repository, --job-workflow-ref and --mode arguments and the evidence quotes that moved with the signing job were repointed to traceweave-sign-reusable.yml ; the command then gained both job-workflow values (records signed before and after the move) and README-132, which says so, was added after README-127 (one more mapped unit, 45 excluded source lines unchanged); this also awaits non-author re-review.",
+  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. The README refresh of 2026-12-11 changed the inventory and exclusions (new claims README-113 to README-122; reworded claims keep their IDs and evidence); a non-author approved it at d475bfc on 2026-12-11. README-117 and README-118 were reworded on 2026-12-12 after the M3 results report merged (PR #11); a non-author re-reviewed and accepted that rewording at exact commit 85f655e6964641f6f79a113b7e4204e684bc751b on 2026-12-12. On 2026-12-12 two clone commands (git clone and cd) were added to the README code block, adding two code-block exclusions (36 to 38 excluded source lines, mapped claims unchanged); a non-author re-reviewed and accepted the clone-step change at exact commit c078125889d7c425b0be1b541f14de797d66907f on 2026-12-12. The 74-unit inventory and 50 exclusions at 13fcd94 were re-reviewed by a non-author on 2026-12-07. On 2026-12-13 an optional step to check that the latest signed commit on main verifies was added to the README's \"Check this repository yourself\" section: eight new claims (README-123 to README-130; 71 to 79 mapped units) and a second code block of seven lines (38 to 45 excluded source lines); this change awaits non-author re-review. Later on 2026-12-13 the verify command gained the verifier's required --repository, --job-workflow-ref and --mode arguments and the evidence quotes that moved with the signing job were repointed to traceweave-sign-reusable.yml ; the command then gained both job-workflow values (records signed before and after the move) and README-132, which says so, was added after README-127 (one more mapped unit, 45 excluded source lines unchanged); this also awaits non-author re-review. Later on 2026-12-13 the verify command's two job-workflow values are built from two shell variables set on a new code-block line before it (same values; the README no longer carries a literal workflow-file@ref string), so the code-block line text changes and one code-block exclusion is added (45 to 46 excluded source lines, mapped claims unchanged); this also awaits non-author re-review.",
   "exclusionRules": [
     "heading",
     "link-only",
@@ -187,50 +187,55 @@
     {
       "line": 101,
       "reason": "code-block",
-      "text": ".venv/bin/python -I tools/verify_repo_signature.py --bundle ../traceweave-record/registration.bundle.json --binding ../traceweave-record/ci-binding.json --policy records/ci/spec-repo-policy.json --repository connorburgess/traceweave-spec --job-workflow-ref connorburgess/traceweave-spec/.github/workflows/traceweave-sign.yml@refs/heads/main --job-workflow-ref connorburgess/traceweave-spec/.github/workflows/traceweave-sign-reusable.yml@refs/heads/main --mode commit --repo . --main-ref refs/remotes/origin/main --manifest ../traceweave-record/git-tree-manifest.txt --json"
+      "text": "wf=connorburgess/traceweave-spec/.github/workflows ref=refs/heads/main"
     },
     {
       "line": 102,
       "reason": "code-block",
+      "text": ".venv/bin/python -I tools/verify_repo_signature.py --bundle ../traceweave-record/registration.bundle.json --binding ../traceweave-record/ci-binding.json --policy records/ci/spec-repo-policy.json --repository connorburgess/traceweave-spec --job-workflow-ref \"$wf/traceweave-sign.yml@$ref\" --job-workflow-ref \"$wf/traceweave-sign-reusable.yml@$ref\" --mode commit --repo . --main-ref refs/remotes/origin/main --manifest ../traceweave-record/git-tree-manifest.txt --json"
+    },
+    {
+      "line": 103,
+      "reason": "code-block",
       "text": "```"
     },
     {
-      "line": 106,
+      "line": 107,
       "reason": "heading",
       "text": "## Where to go next"
     },
     {
-      "line": 108,
+      "line": 109,
       "reason": "heading",
       "text": "### Specification"
     },
     {
-      "line": 110,
+      "line": 111,
       "reason": "table-header",
       "text": "| Document | Purpose |"
     },
     {
-      "line": 111,
+      "line": 112,
       "reason": "table-header",
       "text": "| :--- | :--- |"
     },
     {
-      "line": 122,
+      "line": 123,
       "reason": "heading",
       "text": "### Formats and background"
     },
     {
-      "line": 124,
+      "line": 125,
       "reason": "table-header",
       "text": "| Document | Purpose |"
     },
     {
-      "line": 125,
+      "line": 126,
       "reason": "table-header",
       "text": "| :--- | :--- |"
     },
     {
-      "line": 134,
+      "line": 135,
       "reason": "heading",
       "text": "## License and contributing"
     }

@@ -16,7 +16,9 @@ itself and compares them with the signed subject. The working tree is never read
 Inputs are the record's files (bundle, binding; for a release record also the release manifest
 and, optionally, the artifacts) and the verifier's own `ciIdentities` policy, whose issuer keys
 the verifier copied from a JWKS snapshot it trusts. Nothing is fetched: no socket is opened and
-no key is looked up anywhere but the policy. Python 3.11 or later and git; standard library only.
+no key is looked up anywhere but the policy. git itself may fetch missing objects in a partial
+clone (`git clone --filter=...`), so use a full clone to keep the check offline
+(tools/ci-sign/README.md, "Verifying a record"). Python 3.11 or later and git; standard library only.
 
 It checks the bound signature and the CI identity only, not the rest of draft-5 section 10
 (time evidence, possession digests and claims are left to a draft-5 verifier).
@@ -42,8 +44,8 @@ explicit even when their policy file is broad:
   `connorburgess/traceweave-spec/.github/workflows/traceweave-sign-reusable.yml@<40-hex commit>`;
   when REF is a 40-hex commit id, the token's `job_workflow_sha` must equal it too. Repeat it to
   accept any one of several exact values, e.g. this repository's records from before and after
-  its signing moved into the reusable workflow (`traceweave-sign.yml@refs/heads/main` and
-  `traceweave-sign-reusable.yml@refs/heads/main`); the report names the one that matched.
+  its signing moved into the reusable workflow (`traceweave-sign.yml` and
+  `traceweave-sign-reusable.yml`, each at `refs/heads/main`); the report names the one that matched.
 - `--mode commit|release`: the record's mode (its subjects), as the checker reports it.
 The report gains `expected` (the values given; `jobWorkflowRefs` is a list) and `expectedMet` (true
 or false) when the CI identity verifies.

@@ -40,7 +40,7 @@ The prototype's `action.yml` is not copied. Its main step verified the CLI binar
 
 ## Verifying a record
 
-[`tools/verify_repo_signature.py`](../verify_repo_signature.py) rebuilds the manifest from a local clone and runs the CI.1 checker ([`check_ci_signing.py`](../../test-vectors/ci-signing/check_ci_signing.py)) offline. The policy [`records/ci/spec-repo-policy.json`](../../records/ci/spec-repo-policy.json) has two entries, one for `push` on `refs/heads/main` and one for `release` on `refs/tags/v*`. Both pin this repository's numeric ids, the workflow file, GitHub-hosted runners and GitHub's issuer keys as recorded in the [JWKS archive](../../records/ci/github-actions-jwks/README.md). The policy and the archive ship inside the repository being checked, so a careful verifier confirms the ids with GitHub and the keys against their own snapshot (design §2.4). When GitHub starts signing with a key the policy does not list, a record is `ci-unknown-issuer-key` until the key, checked against the archive, is added to the policy.
+[`tools/verify_repo_signature.py`](../verify_repo_signature.py) rebuilds the manifest from a local clone and runs the CI.1 checker ([`check_ci_signing.py`](../../test-vectors/ci-signing/check_ci_signing.py)) offline. The policy [`records/ci/spec-repo-policy.json`](../../records/ci/spec-repo-policy.json) has two entries, one for `push` on `refs/heads/main` and one for `release` on `refs/tags/v*`. Both pin this repository's numeric ids, the workflow file, GitHub-hosted runners and GitHub's issuer keys as recorded in the [JWKS archive](../../records/ci/github-actions-jwks/README.md). The policy and the archive ship inside the repository being checked, so a careful verifier confirms the ids with GitHub and the keys against their own snapshot (design §2.4). When GitHub starts signing with a key the policy does not list, a record is `ci-unknown-issuer-key` until the key, checked against the archive, is added to the policy. The verifier opens no socket, but it reads the commit's objects through `git`, and in a partial clone (`git clone --filter=...`) `git` fetches missing objects from the clone's remote as they are read; use a full clone to keep the check offline.
 
 **Every record's commit must be on `main`.** A run executes the workflow file at the commit it runs for, and the rulesets do not stop anyone with write access from creating a `v*` tag at a commit that never reached `main`. The wrapper therefore also requires the signed commit (the token's `sha`) to be reachable from `main` in the clone (`git merge-base --is-ancestor`, against `--main-ref`, by default `refs/remotes/origin/main`, else `refs/heads/main`), for commit and release records alike. If it is not, or the clone has no such ref, the record is refused (exit 1) with that reason, even though `ciIdentity` is `verified`, and the JSON report shows `commitOnMain: false`. Use your own fresh fetch of GitHub's `main` as the main ref (`git fetch origin main`, then the default); `HEAD` or a commit id would make the check pass trivially. A pass shows that the commit has reached `main`, not that it was on `main` when it was signed. This check is the wrapper's, not one of the design's §2.4 checks.
 
@@ -49,18 +49,20 @@ The verifier also takes what the record must be on its command line, checked aft
 **Old and new records.** The token's `job_workflow_ref` names the workflow file that defined the signing job. Records of commits signed before this repository's signing moved into the reusable workflow (every push record up to `271ba98`, and any later one signed before this change reached `main`) name `traceweave-sign.yml`; records signed after it name `traceweave-sign-reusable.yml`. The policy (`jobWorkflowRefs: []`) accepts both, and so does the verifier when given the matching value. For a record signed before the move:
 
 ```sh
+wf=connorburgess/traceweave-spec/.github/workflows ref=refs/heads/main
 python3 -I tools/verify_repo_signature.py --bundle registration.bundle.json --binding ci-binding.json \
   --policy records/ci/spec-repo-policy.json --repository connorburgess/traceweave-spec \
-  --job-workflow-ref connorburgess/traceweave-spec/.github/workflows/traceweave-sign.yml@refs/heads/main \
+  --job-workflow-ref "$wf/traceweave-sign.yml@$ref" \
   --mode commit --repo .   # after `git fetch origin main`
 ```
 
 For a record signed after it:
 
 ```sh
+wf=connorburgess/traceweave-spec/.github/workflows ref=refs/heads/main
 python3 -I tools/verify_repo_signature.py --bundle registration.bundle.json --binding ci-binding.json \
   --policy records/ci/spec-repo-policy.json --repository connorburgess/traceweave-spec \
-  --job-workflow-ref connorburgess/traceweave-spec/.github/workflows/traceweave-sign-reusable.yml@refs/heads/main \
+  --job-workflow-ref "$wf/traceweave-sign-reusable.yml@$ref" \
   --mode commit --repo .   # after `git fetch origin main`
 # release record: --mode release, the job workflow at @refs/tags/<tag>, and
 #   --release-manifest <tag>.traceweave-release-manifest.txt [--artifact traceweave-spec-<tag>.tar]
@@ -70,7 +72,7 @@ The top-level README's command passes both `--job-workflow-ref` values, so it ve
 
 Tests: `python -m unittest tests.test_ci_sign` (offline, with the CI.1 test-only issuer key; no real token).
 
-The README's "Check this repository yourself" section has an optional step that downloads the latest push run's record with `gh run download` and runs this command against a fresh fetch of GitHub's `main`. **Next, not in this change:** a README step for release records, after the first signed release exists, with claim-map entries and non-author approval.
+The README's "Check this repository yourself" section has an optional step that downloads the latest push run's record with `gh run download` and runs this command against a fresh fetch of GitHub's `main`. **Not yet written:** a README step for release records, after the first signed release exists, with claim-map entries and non-author approval.
 
 ## Calling the signer from another repository
 
@@ -145,7 +147,7 @@ jobs:
 
 Output: `token-exp`. The record is uploaded as the run artifact `record-name` (kept 90 days) only after the token has expired, plus 60 seconds. The publish workflow attaches `<tag>.traceweave-bundle.json`, `<tag>.traceweave-ci-binding.json`, `<tag>.traceweave-release-manifest.txt` and, with a prefix, the archive. Release files from `release-artifact` are not re-uploaded: they are the caller's own release assets.
 
-**No key, one network call.** Each run makes a fresh Ed25519 key in memory, signs once and drops it; no key or secret is stored, passed in or written. The only network call the signer makes is the OIDC token request to the job's own endpoint. Before it, the signature is checked; after it, the token's `aud`, `sha`, `ref`, `event_name`, repository ids, `workflow_ref`, `job_workflow_ref`, `job_workflow_sha` and `runner_environment` are checked against the run, and any mismatch leaves no record.
+**No key, one network call.** Each run makes a fresh Ed25519 key in memory, signs once and drops it; no signing key or repository secret is stored, passed in or written. The job uses only credentials GitHub issues to the run itself: the OIDC request token, which only the signer uses; the run's read-only `GITHUB_TOKEN`, which the two checkouts use without keeping it (`persist-credentials: false`); and the runner's own token, which the artifact steps use. The only network call the signer makes is the OIDC token request to the job's own endpoint. Before it, the signature is checked; after it, the token's `aud`, `sha`, `ref`, `event_name`, repository ids, `workflow_ref`, `job_workflow_ref`, `job_workflow_sha` and `runner_environment` are checked against the run, and any mismatch leaves no record.
 
 **What the record says.** A verified record is rendered with the design §2.6 lines and nothing stronger:
 
@@ -155,7 +157,7 @@ Output: `token-exp`. The record is uploaded as the run artifact `record-name` (k
 
 It does not show authorship, creation time, that every step of the calling run was benign, or an independently proved time (design §2.6). `<workflow_ref>` is the calling workflow; the pinned signer appears in the token as `job_workflow_ref` and `job_workflow_sha`, which the verifier checks below. The token names the account that triggered the run, and on a public repository run artifacts and release assets can be downloaded by others.
 
-**Verifying.** A third party needs a clone holding the signed commit, the record's files and their own policy, then runs [`verify_repo_signature.py`](../verify_repo_signature.py) offline (Python 3.11 or later, standard library and git). The policy is one `ciIdentities` entry per event, in the shape of [`spec-repo-policy.json`](../../records/ci/spec-repo-policy.json):
+**Verifying.** A third party needs a clone holding the signed commit, the record's files and their own policy, then runs [`verify_repo_signature.py`](../verify_repo_signature.py) offline (Python 3.11 or later, standard library and git), in a full clone: in a partial clone `git` fetches missing objects ([Verifying a record](#verifying-a-record)). The policy is one `ciIdentities` entry per event, in the shape of [`spec-repo-policy.json`](../../records/ci/spec-repo-policy.json):
 
 - `repositoryId` and `repositoryOwnerId`: the calling repository's numeric ids, confirmed with GitHub;
 - `workflowRefs`: the calling workflow, as `<owner>/<repo>/.github/workflows/<file>` without `@`;
