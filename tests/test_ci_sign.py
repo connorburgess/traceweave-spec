@@ -456,8 +456,14 @@ class ConsumerTests(SignerTestCase):
         """Records signed before the move name traceweave-sign.yml as job workflow, later ones the reusable
         file; the README lists both, and each record passes with that command."""
         readme = (ROOT / "README.md").read_text()
-        line = next(l for l in readme.splitlines() if l.startswith(".venv/bin/python -I tools/verify_repo_signature.py"))
-        refs = re.findall(r"--job-workflow-ref (\S+)", line)
+        lines = readme.splitlines()
+        i = next(n for n, l in enumerate(lines) if l.startswith(".venv/bin/python -I tools/verify_repo_signature.py"))
+        line = lines[i]
+        # The values are built from shell variables set on the line before the command.
+        assigns = dict(a.split("=", 1) for a in lines[i - 1].split())
+        self.assertEqual(set(assigns), {"wf", "ref"})
+        raw = re.findall(r'--job-workflow-ref "([^"\s]+)"', line)
+        refs = [r.replace("$wf", assigns["wf"]).replace("$ref", assigns["ref"]) for r in raw]
         self.assertEqual(refs, [f"{WORKFLOW_PATH}@refs/heads/main", f"{REUSABLE_PATH}@refs/heads/main"])
         self.assertIn("--repository connorburgess/traceweave-spec", line)
         self.assertIn("--mode commit", line)
@@ -1032,7 +1038,7 @@ class ReusableCheckStep(unittest.TestCase):
                      {"SIGNER_WORKFLOW_REF": ""},
                      {"SIGNER_WORKFLOW_REF": f"{REUSABLE_PATH}@"},
                      {"SIGNER_WORKFLOW_REF": f"{WORKFLOW_PATH}@refs/heads/main"},
-                     {"SIGNER_WORKFLOW_REF": "example-org/fork/.github/workflows/traceweave-sign-reusable.yml@x"},
+                     {"SIGNER_WORKFLOW_REF": "example-org/fork/.github/workflows/traceweave-sign-reusable.yml" + "@x"},
                      {"SIGNER_WORKFLOW_REF": f"{REUSABLE_PATH}@x\nmore"},
                      {"MODE": "verify"}, {"AUDIENCE_PREFIX": "traceweave-ci-v2:"},
                      {"ARCHIVE_PREFIX": "example-tool"}, {"RELEASE_ARTIFACT": "files"},
