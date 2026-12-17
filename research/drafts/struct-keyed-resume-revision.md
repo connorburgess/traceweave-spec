@@ -1,6 +1,6 @@
 # KEYED.1: proposed protocol revision for resuming the aborted held-out run
 
-Revision id: `struct-keyed-draft-3-resume-1`. Status: **PROPOSED, 2026-12-15. Not adopted, not reviewed, not certified.** It authorizes no run. It takes effect only when every item of [§9](#9-adoption) is done.
+Revision id: `struct-keyed-draft-3-resume-1`. Status: **Adopted text, 2026-12-18.** Execution remains conditional. It takes effect only when every item of [§9](#9-adoption) is done.
 
 It concerns one clause. The frozen [STRUCT.1 and KEYED.1 protocol](struct-keyed-protocol.md) (`struct-keyed-draft-3`, cited as "SK §n") takes its abort rules from the [M3 protocol](evaluation-protocol.md) ("M3 §n") through SK §7 H7, and M3 §5.5 says: "An aborted held-out run is reported as aborted; resuming requires a protocol revision." This is that revision, for KEYED.1 step 11 only. It edits neither frozen protocol nor the [rulings](struct-keyed-rulings.md).
 
@@ -19,7 +19,7 @@ Step 11 runs five arms in a fixed order (K1 keys 1, 2, 3, then K2 rates 2, 4) an
 
 **Cause.** Free space on the corpus volume fell below the configured 20 GB margin. M3 §5.5 makes that an abort with no verdict. The check reads free space only, never a result (`eval/twe/common.py:449-451`, `:479-484`).
 
-Nothing from step 11 is committed, so there is no first KEYED result commit (H2) and no verdict. The committed STRUCT.1 results (`272f54d`) come from step 10 and are not involved.
+At the abort, nothing from step 11 had been committed, so there is no first KEYED result commit (H2) and no verdict. The committed STRUCT.1 results (`272f54d`) come from step 10 and are not involved.
 
 ## 2. Disclosure: figures seen before this revision
 
@@ -30,7 +30,7 @@ The driver prints one outcome figure when an arm completes (`eval/skh/heldout.py
 | `k1-k1` | **5** of 132 |
 | `k1-k2` | **3** of 132 |
 
-**Who saw them.** The study coordinator, in the driver's output; and the author of this draft, in the coordinator's brief. Anyone else, the owner included, is to be added at adoption. The author opened no held-out result of either study, no report body and no step-11 log. Whether anyone has read another step-11 outcome is a statement the coordinator must make at adoption.
+**Coordinator exposure statement, 2026-12-18.** The two figures were available to the original coordinator, the owner, the revision author, the successor coordinator, the independent reviewers of this revision and STRUCT, and anyone processing their handoff records. The owner received both counts before choosing. The coordination records show no other step-11 outcome read before adoption. Custody checks used digests and byte comparisons. This statement covers known access and does not claim an independent access audit. Any further undisclosed exposure invokes §8. Readers of this revision see both figures.
 
 **What they imply.** M3's published baseline count is `A_K0` = 2 of 132 ([M3 report](m3-results-report.md)). SK §5.5 condition 1 requires `A_K1 ≤ A_K0 + 1`, here at most 3, for **each** of the three keys:
 
@@ -88,7 +88,7 @@ So (a) and (b) should give identical `cases-<Lang>.jsonl`, `searches.jsonl` and 
 Each prints counts and pass or fail only, never an outcome. A failure ends KEYED.1 without a verdict (§3 item 3).
 
 - **C1. The kept arms are the files the driver wrote.** Before adoption, the SHA-256 of every file of `k1-k1` and `k1-k2`, and of the aborted `k1-k3` `run.json`, is recorded without displaying contents (§9). Each kept file must have that digest when the step-11 commit is made. In addition, each kept `counts.json` must be byte-identical to the copy in the arm's scratch records, which the driver wrote separately (`eval/skh/heldout.py:258`, `:281-282`).
-- **C2. The rerun reproduces the aborted attempt where they overlap.** The aborted attempt's `run.json` lists every negative search it finished, with the SHA-256 of the report body (`eval/skh/heldout.py:213-220`, `eval/heldout-run.py:133-138`). For each listed `searchId`, the rerun's `bodySha256` and `pairCompleteness` must be equal, and the batch limits must be equal. The number compared is reported. If the attempt finished no search, the number is 0, C2 shows nothing, and the report says so. Because a difference here would contradict §4, it is a finding about the pipeline, not a reason to choose between the two runs.
+- **C2. The rerun reproduces the aborted attempt where they overlap.** Use the scratch `records/results/heldout/run.json` for both attempts, checking the aborted file against C1 first. Reject duplicate search identifiers. The aborted attempt's `run.json` lists every negative search it finished, with the SHA-256 of the report body (`eval/skh/heldout.py:213-220`, `eval/heldout-run.py:133-138`). For each listed `searchId`, the rerun's `bodySha256` and `pairCompleteness` must be equal, and the batch limits must be equal. The number compared is reported. If the attempt finished no search, the number is 0, C2 shows nothing, and the report says so. Because a difference here would contradict §4, it is a finding about the pipeline, not a reason to choose between the two runs.
 - **C3. Same code, binaries and configuration throughout.** `git diff --quiet` over the M3 runners, `eval/twe/`, `eval/skh/`, `eval/keyed1/freeze.json` and `eval/keyed1/suppression.json` between the `head` recorded by the kept arms and that of the new arms. The decision script already requires the frozen research build, the frozen configuration bytes and the M3 runner digests for every K arm (`eval/skh/verdict.py:173-211`, `:328-351`).
 
 All existing checks of H7 stay in force.
@@ -144,12 +144,12 @@ K2 and E decide nothing (SK §5.5) and are reported under the same label.
 
 In this order. Until all are done, the abort stands.
 
-1. **Owner decision** on resuming, and on (a) or (b), quoted and dated here.
-2. **Non-author review**, certifying or rejecting: the two readings of §8, the unit-of-abort reading of §3.1, and that §2's "what does not change" is true.
-3. **Exposure statement** by the coordinator: everyone who has seen the two figures, and that no other step-11 outcome has been read.
-4. **Abort record** committed in the implementation repository as `eval/keyed1/step11-abort.md`, outside `eval/results/` so that it cannot become the first KEYED result commit. It holds the facts of §1 and §2, the aborted attempt's wall time, the `head` the kept arms recorded, the C1 digests, and this file's adopting commit and SHA-256.
-5. This file's status line changed to adopted, and merged. It is not edited after that.
-6. Harness changes of §10 reviewed and installed. Only then are the halt markers cleared, by the coordinator.
+1. On 2026-12-18 (Bangkok) the owner accepted the recommendation “resume, clear it, STRUCT now”, option (a). The original approval is in the private decision log. The independent STRUCT calculation followed step 10 before step 11 finished, a change to the order in SK §3. It consumes no KEYED result and changes no decision rule.
+2. Independent review certified both §8 readings, §3.1 and the unchanged scope of §2. It required the ordering corrections here. The abort concerns one run, the frozen method has not changed, and aborted input remains inadmissible. Verification of the actual inputs remains mandatory.
+3. See §2 for the coordinator's exposure statement and §5 for custody checks. All eleven C1 digests were recorded before adoption.
+4. Finalize this text in a reviewed spec commit. Commit the abort record in the implementation repository as `eval/keyed1/step11-abort.md`, outside `eval/results/`. Include §§1–2, timing, the head recorded by the kept arms, C1 digests, the exact spec commit and this file's SHA-256.
+5. Merge that spec commit preserving its identity. Do not edit this file after adoption.
+6. Independently review the launcher, stage it separately and verify its manifest. Under the exclusive launcher lock, activate the verified copy and archive the two step-11 markers. Leave the halt in force if activation fails. Only the coordinator may do this.
 
 ## 10. What the harness and launcher need
 
@@ -159,8 +159,8 @@ A list only; no code is written. The drivers in `eval/skh/` need **no change** a
 | --- | --- | --- | --- |
 | 1 | step-11 wrapper `:17`, `:19` | runs five arms; scratch list names all | a separate resume wrapper with `k1-k3 k2-p2 k2-p4`, then E; the original stays as it is |
 | 2 | step-11 wrapper `:26`; `common.sh:249-256` | refuses if any arm has a scratch held-out `run.json`; `k1-k1`, `k1-k2` and `k1-k3` should all have one | require it present and complete for the two kept arms, present and aborted for `k1-k3` before item 3, and absent for the K2 arms |
-| 3 | `eval/skh/stage.py:46-53`; `eval/twe/state.py:99-106` | an arm reuses its scratch area, including proven catalogues | before the rerun, move `k1-k3`'s scratch `records/`, `derived/catalogues/` and `derived/heldout/` aside (never delete), and **keep** `derived/suppression/`, the step-7 output that `heldout.py:186-188` requires |
-| 4 | `common.sh:157-165`; `install.sh:25-30` | any `HALTED-*` or `STARTED-*` marker blocks every wrapper and reinstallation | no code change; the coordinator archives both step-11 markers after §9 items 1–5, then installs the new launcher commit |
+| 3 | `eval/skh/stage.py:46-53`; `eval/twe/state.py:99-106` | an arm reuses its scratch area, including proven catalogues | before the rerun, move `k1-k3`'s scratch `records/`, `root/derived/catalogues/` and `root/derived/heldout/` aside (never delete), and **keep** `root/derived/suppression/`, the step-7 output that `heldout.py:186-188` requires |
+| 4 | `common.sh:157-165`; `install.sh:25-30` | any `HALTED-*` or `STARTED-*` marker blocks every wrapper and reinstallation | stage using a separate installation destination, then follow §9 item 6 |
 | 5 | `common.sh:203-207`, `:281`; `eval/skh/gates.py:321-324`, `:347` | the wrapper needs a clean tree; the driver would accept files under `eval/results/keyed1/` | keep the clean-tree check. Copy the kept arms back only after the last new run ends, so a second failure cannot move them |
 | 6 | `common.sh:359-377` | on failure, moves uncommitted result files to a timestamped quarantine | keep. Treat the first quarantine as read-only: copy from it, never move |
 | 7 | step-11 wrapper `:33-37` | no check between arms | after `k1-k3`, run C2 and stop on a difference; log free space before each arm and E |
