@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "traceweave-txt0-ocr-typos-draft-1",
+  "status": "unapproved-candidate-prep-for-owner-sign-off",
+  "protocolRef": "../text-evaluation-protocol.md#63-prose-transformation-ladder",
+  "protocolVersion": "txt0-eval-draft-1",
+  "ownerDecisionRef": "OD-TXT-7 (a) (2026-12-12)",
+  "licenceId": "CC0-1.0",
+  "notes": [
+    "UNAPPROVED CANDIDATE PREP TABLE FOR OWNER SIGN-OFF.",
+    "Encodes the exact deterministic ocr-typo-noise rule from text-evaluation-protocol.md section 6.3 and OD-TXT-7 (a).",
+    "Directional substitutions m<->rn, l<->1, and O<->0 collide under UTS #39 confusables skeleton, giving a direct folded vs skeleton contrast."
+  ],
+  "applicationRule": {
+    "transformationId": "ocr-typo-noise",
+    "appliesTo": "excerpt (B1-B6)",
+    "minTokenScalarLength": 4,
+    "rate": {
+      "numerator": 1,
+      "denominator": 20
+    },
+    "prngDefinition": "u(id, j) = uint64be(SHA-256('tw-txt0-gen-v1|' || namespace || '|' || id || '|' || decimal(j))[0:8])",
+    "selectionPredicate": "For each 0-based token index t with Unicode scalar length L >= 4, select token t iff u(caseId || '|ocr', t) mod 20 == 0.",
+    "matchOrder": "On each selected token, apply the first matching directional substitution in substitutions[] at its leftmost occurrence in the token.",
+    "fallbackRule": {
+      "id": "transpose-middle-adjacent-scalars",
+      "description": "If none of the directional substitutions match in the selected token, transpose the Unicode scalar values at 0-based indices floor(L/2) - 1 and floor(L/2)."
+    }
+  },
+  "substitutions": [
+    {
+      "order": 1,
+      "from": "m",
+      "to": "rn",
+      "uts39SkeletonCollides": true
+    },
+    {
+      "order": 2,
+      "from": "rn",
+      "to": "m",
+      "uts39SkeletonCollides": true
+    },
+    {
+      "order": 3,
+      "from": "l",
+      "to": "1",
+      "uts39SkeletonCollides": true
+    },
+    {
+      "order": 4,
+      "from": "1",
+      "to": "l",
+      "uts39SkeletonCollides": true
+    },
+    {
+      "order": 5,
+      "from": "O",
+      "to": "0",
+      "uts39SkeletonCollides": true
+    },
+    {
+      "order": 6,
+      "from": "0",
+      "to": "O",
+      "uts39SkeletonCollides": true
+    },
+    {
+      "order": 7,
+      "from": "cl",
+      "to": "d",
+      "uts39SkeletonCollides": false
+    },
+    {
+      "order": 8,
+      "from": "ri",
+      "to": "n",
+      "uts39SkeletonCollides": false
+    }
+  ]
+}
