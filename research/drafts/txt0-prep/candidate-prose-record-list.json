@@ -1,0 +1,1516 @@
+{
+  "schemaVersion": "traceweave-txt0-candidate-record-list-draft-1",
+  "status": "unapproved-candidate-prep-for-owner-sign-off",
+  "protocolRef": "../text-evaluation-protocol.md",
+  "protocolVersion": "txt0-eval-draft-1",
+  "ownerDecisionRef": "OD-TXT-1 through OD-TXT-8 (2026-12-12)",
+  "downloadsPerformed": false,
+  "panPc10Included": false,
+  "selectionRulesDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "notes": [
+    "UNAPPROVED CANDIDATE PREP TABLE FOR OWNER SIGN-OFF. Zero prose texts have been downloaded.",
+    "No URLs, Project Gutenberg IDs, or revision hashes have been guessed or fabricated; every entry is marked needs-verified-metadata-lookup until verified read-only metadata pinning before step-0 freeze.",
+    "PAN-PC-10 (TXT.5, Zenodo 3250123) remains strictly separate and deferred per OD-TXT-4 (a).",
+    "All 48 groups are distinct original-English public-domain works (published pre-1925, authors deceased by 1952 or US federal works under 17 U.S.C. section 105), selected to stay comfortably below the 1,048,576-byte maxInputBytes limit."
+  ],
+  "targetScale": {
+    "totalGroups": 48,
+    "tuningGroups": 24,
+    "foldSGroups": 12,
+    "foldEGroups": 12,
+    "heldOutGroups": 24,
+    "primaryDocsPerGroup": 1,
+    "heldOutCrossGroupNegativeSearches": 276,
+    "heldOutDisjointGroupPairs": 12,
+    "falseAlarmBudget": {
+      "numerator": 1,
+      "denominator": 20
+    },
+    "maxReplacementGroups": 8
+  },
+  "rulesSummary": {
+    "allowedLicences": [
+      "Public-Domain",
+      "CC0-1.0"
+    ],
+    "protocolAllowedLicencesOpenProse": [
+      "Public-Domain",
+      "CC0-1.0",
+      "Unlicense",
+      "0BSD",
+      "CC-BY-4.0",
+      "MIT",
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause"
+    ],
+    "walkOrderHash": "SHA-256('traceweave-txt0-select-v1\\n' || groupId) ascending",
+    "splitHash": "SHA-256('traceweave-txt0-split-v1\\n' || groupId) ascending (first floor(G/2) held-out, rest tuning)",
+    "foldHash": "SHA-256('traceweave-txt0-fold-v1\\n' || groupId) ascending (first floor(G_tuning/2) fold-S, rest fold-E)",
+    "deduplicationGuards": [
+      "cross-group exact-byte SHA-256 (duplicate-bytes)",
+      "cross-group text-plain folded-token-stream SHA-256 (duplicate-token-stream)"
+    ],
+    "exclusions": [
+      "All files from connorburgess/traceweave-spec and connorburgess/traceweave (including e-txt-1 and test-vectors/extraction-text/)",
+      "Private or non-public text",
+      "PAN-PC-10 (deferred under TXT.5)",
+      "Modern copyrighted translations or editorial introductions"
+    ],
+    "exclusionBounds": {
+      "overallMaxFraction": "1/20 (5%): (lex_error + under_16) * 20 <= passed",
+      "perSourceFamilyMaxFraction": "1/4 (25%): (lex_error_f + under_16_f) * 4 <= passed_f"
+    },
+    "storageLocation": "~/traceweave-eval-txt0 (outside every repo, never synced, >= 20 GB free margin)"
+  },
+  "genreCounts": {
+    "fiction-novel": 8,
+    "fiction-short": 8,
+    "nonfiction-essay": 8,
+    "nonfiction-science": 8,
+    "nonfiction-philosophy": 8,
+    "history-biography-public": 8
+  },
+  "candidates": [
+    {
+      "groupId": "author:austen-jane",
+      "authorId": "austen-jane",
+      "authorName": "Jane Austen (1775-1817)",
+      "workId": "pride-and-prejudice",
+      "workTitle": "Pride and Prejudice",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-novel",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1813 (pre-1928 US public domain); author died in 1817 (life+70 expired worldwide).",
+        "firstPublicationYear": 1813,
+        "authorDeathYear": 1817,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:shelley-mary",
+      "authorId": "shelley-mary",
+      "authorName": "Mary Shelley (1797-1851)",
+      "workId": "frankenstein",
+      "workTitle": "Frankenstein; or, The Modern Prometheus",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-novel",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1818 (pre-1928 US public domain); author died in 1851 (life+70 expired worldwide).",
+        "firstPublicationYear": 1818,
+        "authorDeathYear": 1851,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:bronte-charlotte",
+      "authorId": "bronte-charlotte",
+      "authorName": "Charlotte Bronte (1816-1855)",
+      "workId": "the-professor",
+      "workTitle": "The Professor",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-novel",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1857 (pre-1928 US public domain); author died in 1855 (life+70 expired worldwide).",
+        "firstPublicationYear": 1857,
+        "authorDeathYear": 1855,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:bronte-emily",
+      "authorId": "bronte-emily",
+      "authorName": "Emily Bronte (1818-1848)",
+      "workId": "wuthering-heights",
+      "workTitle": "Wuthering Heights",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-novel",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1847 (pre-1928 US public domain); author died in 1848 (life+70 expired worldwide).",
+        "firstPublicationYear": 1847,
+        "authorDeathYear": 1848,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:stevenson-robert-louis",
+      "authorId": "stevenson-robert-louis",
+      "authorName": "Robert Louis Stevenson (1850-1894)",
+      "workId": "treasure-island",
+      "workTitle": "Treasure Island",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-novel",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1883 (pre-1928 US public domain); author died in 1894 (life+70 expired worldwide).",
+        "firstPublicationYear": 1883,
+        "authorDeathYear": 1894,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:wells-h-g",
+      "authorId": "wells-h-g",
+      "authorName": "H. G. Wells (1866-1946)",
+      "workId": "the-time-machine",
+      "workTitle": "The Time Machine",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-novel",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1895 (pre-1928 US public domain); author died in 1946 (life+70 expired worldwide).",
+        "firstPublicationYear": 1895,
+        "authorDeathYear": 1946,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:conrad-joseph",
+      "authorId": "conrad-joseph",
+      "authorName": "Joseph Conrad (1857-1924)",
+      "workId": "heart-of-darkness",
+      "workTitle": "Heart of Darkness",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-novel",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1899 (pre-1928 US public domain); author died in 1924 (life+70 expired worldwide).",
+        "firstPublicationYear": 1899,
+        "authorDeathYear": 1924,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:wharton-edith",
+      "authorId": "wharton-edith",
+      "authorName": "Edith Wharton (1862-1937)",
+      "workId": "ethan-frome",
+      "workTitle": "Ethan Frome",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-novel",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1911 (pre-1928 US public domain); author died in 1937 (life+70 expired worldwide).",
+        "firstPublicationYear": 1911,
+        "authorDeathYear": 1937,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:poe-edgar-allan",
+      "authorId": "poe-edgar-allan",
+      "authorName": "Edgar Allan Poe (1809-1849)",
+      "workId": "fall-of-the-house-of-usher",
+      "workTitle": "The Fall of the House of Usher",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-short",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1839 (pre-1928 US public domain); author died in 1849 (life+70 expired worldwide).",
+        "firstPublicationYear": 1839,
+        "authorDeathYear": 1849,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:hawthorne-nathaniel",
+      "authorId": "hawthorne-nathaniel",
+      "authorName": "Nathaniel Hawthorne (1804-1864)",
+      "workId": "young-goodman-brown",
+      "workTitle": "Young Goodman Brown",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-short",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1835 (pre-1928 US public domain); author died in 1864 (life+70 expired worldwide).",
+        "firstPublicationYear": 1835,
+        "authorDeathYear": 1864,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:doyle-arthur-conan",
+      "authorId": "doyle-arthur-conan",
+      "authorName": "Arthur Conan Doyle (1859-1930)",
+      "workId": "adventures-of-sherlock-holmes",
+      "workTitle": "The Adventures of Sherlock Holmes",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-short",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1892 (pre-1928 US public domain); author died in 1930 (life+70 expired worldwide).",
+        "firstPublicationYear": 1892,
+        "authorDeathYear": 1930,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:twain-mark",
+      "authorId": "twain-mark",
+      "authorName": "Mark Twain (1835-1910)",
+      "workId": "celebrated-jumping-frog-and-other-sketches",
+      "workTitle": "The Celebrated Jumping Frog of Calaveras County, and Other Sketches",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-short",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1867 (pre-1928 US public domain); author died in 1910 (life+70 expired worldwide).",
+        "firstPublicationYear": 1867,
+        "authorDeathYear": 1910,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:london-jack",
+      "authorId": "london-jack",
+      "authorName": "Jack London (1876-1916)",
+      "workId": "the-call-of-the-wild",
+      "workTitle": "The Call of the Wild",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-short",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1903 (pre-1928 US public domain); author died in 1916 (life+70 expired worldwide).",
+        "firstPublicationYear": 1903,
+        "authorDeathYear": 1916,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:gilman-charlotte-perkins",
+      "authorId": "gilman-charlotte-perkins",
+      "authorName": "Charlotte Perkins Gilman (1860-1935)",
+      "workId": "the-yellow-wallpaper",
+      "workTitle": "The Yellow Wallpaper",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-short",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1892 (pre-1928 US public domain); author died in 1935 (life+70 expired worldwide).",
+        "firstPublicationYear": 1892,
+        "authorDeathYear": 1935,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:joyce-james",
+      "authorId": "joyce-james",
+      "authorName": "James Joyce (1882-1941)",
+      "workId": "dubliners",
+      "workTitle": "Dubliners",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-short",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1914 (pre-1928 US public domain); author died in 1941 (life+70 expired worldwide).",
+        "firstPublicationYear": 1914,
+        "authorDeathYear": 1941,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:mansfield-katherine",
+      "authorId": "mansfield-katherine",
+      "authorName": "Katherine Mansfield (1888-1923)",
+      "workId": "the-garden-party-and-other-stories",
+      "workTitle": "The Garden Party and Other Stories",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "fiction-short",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1922 (pre-1928 US public domain); author died in 1923 (life+70 expired worldwide).",
+        "firstPublicationYear": 1922,
+        "authorDeathYear": 1923,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:emerson-ralph-waldo",
+      "authorId": "emerson-ralph-waldo",
+      "authorName": "Ralph Waldo Emerson (1803-1882)",
+      "workId": "essays-first-series",
+      "workTitle": "Essays: First Series",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-essay",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1841 (pre-1928 US public domain); author died in 1882 (life+70 expired worldwide).",
+        "firstPublicationYear": 1841,
+        "authorDeathYear": 1882,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:thoreau-henry-david",
+      "authorId": "thoreau-henry-david",
+      "authorName": "Henry David Thoreau (1817-1862)",
+      "workId": "walden",
+      "workTitle": "Walden",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-essay",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1854 (pre-1928 US public domain); author died in 1862 (life+70 expired worldwide).",
+        "firstPublicationYear": 1854,
+        "authorDeathYear": 1862,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:hazlitt-william",
+      "authorId": "hazlitt-william",
+      "authorName": "William Hazlitt (1778-1830)",
+      "workId": "table-talk",
+      "workTitle": "Table-Talk",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-essay",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1821 (pre-1928 US public domain); author died in 1830 (life+70 expired worldwide).",
+        "firstPublicationYear": 1821,
+        "authorDeathYear": 1830,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:lamb-charles",
+      "authorId": "lamb-charles",
+      "authorName": "Charles Lamb (1775-1834)",
+      "workId": "essays-of-elia",
+      "workTitle": "Essays of Elia",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-essay",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1823 (pre-1928 US public domain); author died in 1834 (life+70 expired worldwide).",
+        "firstPublicationYear": 1823,
+        "authorDeathYear": 1834,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:bacon-francis",
+      "authorId": "bacon-francis",
+      "authorName": "Francis Bacon (1561-1626)",
+      "workId": "essays-1625",
+      "workTitle": "Essays",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-essay",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1625 (pre-1928 US public domain); author died in 1626 (life+70 expired worldwide).",
+        "firstPublicationYear": 1625,
+        "authorDeathYear": 1626,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:arnold-matthew",
+      "authorId": "arnold-matthew",
+      "authorName": "Matthew Arnold (1822-1888)",
+      "workId": "culture-and-anarchy",
+      "workTitle": "Culture and Anarchy",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-essay",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1869 (pre-1928 US public domain); author died in 1888 (life+70 expired worldwide).",
+        "firstPublicationYear": 1869,
+        "authorDeathYear": 1888,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:chesterton-g-k",
+      "authorId": "chesterton-g-k",
+      "authorName": "G. K. Chesterton (1874-1936)",
+      "workId": "orthodoxy",
+      "workTitle": "Orthodoxy",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-essay",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1908 (pre-1928 US public domain); author died in 1936 (life+70 expired worldwide).",
+        "firstPublicationYear": 1908,
+        "authorDeathYear": 1936,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:woolf-virginia",
+      "authorId": "woolf-virginia",
+      "authorName": "Virginia Woolf (1882-1941)",
+      "workId": "monday-or-tuesday",
+      "workTitle": "Monday or Tuesday",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-essay",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1921 (pre-1928 US public domain); author died in 1941 (life+70 expired worldwide).",
+        "firstPublicationYear": 1921,
+        "authorDeathYear": 1941,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:darwin-charles",
+      "authorId": "darwin-charles",
+      "authorName": "Charles Darwin (1809-1882)",
+      "workId": "formation-of-vegetable-mould",
+      "workTitle": "The Formation of Vegetable Mould, through the Action of Worms",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-science",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1881 (pre-1928 US public domain); author died in 1882 (life+70 expired worldwide).",
+        "firstPublicationYear": 1881,
+        "authorDeathYear": 1882,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:faraday-michael",
+      "authorId": "faraday-michael",
+      "authorName": "Michael Faraday (1791-1867)",
+      "workId": "chemical-history-of-a-candle",
+      "workTitle": "The Chemical History of a Candle",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-science",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1861 (pre-1928 US public domain); author died in 1867 (life+70 expired worldwide).",
+        "firstPublicationYear": 1861,
+        "authorDeathYear": 1867,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:huxley-thomas-henry",
+      "authorId": "huxley-thomas-henry",
+      "authorName": "Thomas Henry Huxley (1825-1895)",
+      "workId": "mans-place-in-nature",
+      "workTitle": "Evidence as to Man's Place in Nature",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-science",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1863 (pre-1928 US public domain); author died in 1895 (life+70 expired worldwide).",
+        "firstPublicationYear": 1863,
+        "authorDeathYear": 1895,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:wallace-alfred-russel",
+      "authorId": "wallace-alfred-russel",
+      "authorName": "Alfred Russel Wallace (1823-1913)",
+      "workId": "contributions-theory-natural-selection",
+      "workTitle": "Contributions to the Theory of Natural Selection",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-science",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1870 (pre-1928 US public domain); author died in 1913 (life+70 expired worldwide).",
+        "firstPublicationYear": 1870,
+        "authorDeathYear": 1913,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:maxwell-james-clerk",
+      "authorId": "maxwell-james-clerk",
+      "authorName": "James Clerk Maxwell (1831-1879)",
+      "workId": "matter-and-motion",
+      "workTitle": "Matter and Motion",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-science",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1876 (pre-1928 US public domain); author died in 1879 (life+70 expired worldwide).",
+        "firstPublicationYear": 1876,
+        "authorDeathYear": 1879,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:tyndall-john",
+      "authorId": "tyndall-john",
+      "authorName": "John Tyndall (1820-1893)",
+      "workId": "faraday-as-a-discoverer",
+      "workTitle": "Faraday as a Discoverer",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-science",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1868 (pre-1928 US public domain); author died in 1893 (life+70 expired worldwide).",
+        "firstPublicationYear": 1868,
+        "authorDeathYear": 1893,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:white-gilbert",
+      "authorId": "white-gilbert",
+      "authorName": "Gilbert White (1720-1793)",
+      "workId": "natural-history-of-selborne",
+      "workTitle": "The Natural History and Antiquities of Selborne",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-science",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1789 (pre-1928 US public domain); author died in 1793 (life+70 expired worldwide).",
+        "firstPublicationYear": 1789,
+        "authorDeathYear": 1793,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:babbage-charles",
+      "authorId": "babbage-charles",
+      "authorName": "Charles Babbage (1791-1871)",
+      "workId": "economy-of-machinery-and-manufactures",
+      "workTitle": "On the Economy of Machinery and Manufactures",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-science",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1832 (pre-1928 US public domain); author died in 1871 (life+70 expired worldwide).",
+        "firstPublicationYear": 1832,
+        "authorDeathYear": 1871,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:mill-john-stuart",
+      "authorId": "mill-john-stuart",
+      "authorName": "John Stuart Mill (1806-1873)",
+      "workId": "on-liberty",
+      "workTitle": "On Liberty",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-philosophy",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1859 (pre-1928 US public domain); author died in 1873 (life+70 expired worldwide).",
+        "firstPublicationYear": 1859,
+        "authorDeathYear": 1873,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:locke-john",
+      "authorId": "locke-john",
+      "authorName": "John Locke (1632-1704)",
+      "workId": "second-treatise-of-government",
+      "workTitle": "Second Treatise of Government",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-philosophy",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1689 (pre-1928 US public domain); author died in 1704 (life+70 expired worldwide).",
+        "firstPublicationYear": 1689,
+        "authorDeathYear": 1704,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:hume-david",
+      "authorId": "hume-david",
+      "authorName": "David Hume (1711-1776)",
+      "workId": "enquiry-concerning-human-understanding",
+      "workTitle": "An Enquiry Concerning Human Understanding",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-philosophy",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1748 (pre-1928 US public domain); author died in 1776 (life+70 expired worldwide).",
+        "firstPublicationYear": 1748,
+        "authorDeathYear": 1776,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:berkeley-george",
+      "authorId": "berkeley-george",
+      "authorName": "George Berkeley (1685-1753)",
+      "workId": "principles-of-human-knowledge",
+      "workTitle": "A Treatise Concerning the Principles of Human Knowledge",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-philosophy",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1710 (pre-1928 US public domain); author died in 1753 (life+70 expired worldwide).",
+        "firstPublicationYear": 1710,
+        "authorDeathYear": 1753,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:wollstonecraft-mary",
+      "authorId": "wollstonecraft-mary",
+      "authorName": "Mary Wollstonecraft (1759-1797)",
+      "workId": "vindication-of-the-rights-of-woman",
+      "workTitle": "A Vindication of the Rights of Woman",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-philosophy",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1792 (pre-1928 US public domain); author died in 1797 (life+70 expired worldwide).",
+        "firstPublicationYear": 1792,
+        "authorDeathYear": 1797,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:james-william",
+      "authorId": "james-william",
+      "authorName": "William James (1842-1910)",
+      "workId": "pragmatism",
+      "workTitle": "Pragmatism: A New Name for Some Old Ways of Thinking",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-philosophy",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1907 (pre-1928 US public domain); author died in 1910 (life+70 expired worldwide).",
+        "firstPublicationYear": 1907,
+        "authorDeathYear": 1910,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:paine-thomas",
+      "authorId": "paine-thomas",
+      "authorName": "Thomas Paine (1737-1809)",
+      "workId": "common-sense",
+      "workTitle": "Common Sense",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-philosophy",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1776 (pre-1928 US public domain); author died in 1809 (life+70 expired worldwide).",
+        "firstPublicationYear": 1776,
+        "authorDeathYear": 1809,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:dewey-john",
+      "authorId": "dewey-john",
+      "authorName": "John Dewey (1859-1952)",
+      "workId": "how-we-think",
+      "workTitle": "How We Think",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "nonfiction-philosophy",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1910 (pre-1928 US public domain); author died in 1952 (life+70 expired worldwide).",
+        "firstPublicationYear": 1910,
+        "authorDeathYear": 1952,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:douglass-frederick",
+      "authorId": "douglass-frederick",
+      "authorName": "Frederick Douglass (1818-1895)",
+      "workId": "narrative-of-the-life-of-frederick-douglass",
+      "workTitle": "Narrative of the Life of Frederick Douglass, an American Slave",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "history-biography-public",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1845 (pre-1928 US public domain); author died in 1895 (life+70 expired worldwide).",
+        "firstPublicationYear": 1845,
+        "authorDeathYear": 1895,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:franklin-benjamin",
+      "authorId": "franklin-benjamin",
+      "authorName": "Benjamin Franklin (1706-1790)",
+      "workId": "autobiography-of-benjamin-franklin",
+      "workTitle": "The Autobiography of Benjamin Franklin",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "history-biography-public",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1791 (pre-1928 US public domain); author died in 1790 (life+70 expired worldwide).",
+        "firstPublicationYear": 1791,
+        "authorDeathYear": 1790,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:washington-booker-t",
+      "authorId": "washington-booker-t",
+      "authorName": "Booker T. Washington (1856-1915)",
+      "workId": "up-from-slavery",
+      "workTitle": "Up from Slavery",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "history-biography-public",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1901 (pre-1928 US public domain); author died in 1915 (life+70 expired worldwide).",
+        "firstPublicationYear": 1901,
+        "authorDeathYear": 1915,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:jacobs-harriet",
+      "authorId": "jacobs-harriet",
+      "authorName": "Harriet Jacobs (1813-1897)",
+      "workId": "incidents-in-the-life-of-a-slave-girl",
+      "workTitle": "Incidents in the Life of a Slave Girl",
+      "docId": "d-01",
+      "sourceFamily": "standard-ebooks-or-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "history-biography-public",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1861 (pre-1928 US public domain); author died in 1897 (life+70 expired worldwide).",
+        "firstPublicationYear": 1861,
+        "authorDeathYear": 1897,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:parkman-francis",
+      "authorId": "parkman-francis",
+      "authorName": "Francis Parkman (1823-1893)",
+      "workId": "the-oregon-trail",
+      "workTitle": "The Oregon Trail: Sketches of Prairie and Rocky-Mountain Life",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "history-biography-public",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1849 (pre-1928 US public domain); author died in 1893 (life+70 expired worldwide).",
+        "firstPublicationYear": 1849,
+        "authorDeathYear": 1893,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "author:macaulay-thomas-babington",
+      "authorId": "macaulay-thomas-babington",
+      "authorName": "Thomas Babington Macaulay (1800-1859)",
+      "workId": "essay-on-lord-clive",
+      "workTitle": "Critical and Historical Essays: Lord Clive",
+      "docId": "d-01",
+      "sourceFamily": "project-gutenberg",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "history-biography-public",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "Original English work first published in 1840 (pre-1928 US public domain); author died in 1859 (life+70 expired worldwide).",
+        "firstPublicationYear": 1840,
+        "authorDeathYear": 1859,
+        "editionNotes": "Original English text (no modern translation copyright). Pin a clean plain-text edition without copyrighted modern introductions or footnotes; record exact archive header/colophon handling before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "strip-archive-header-footer-recorded-spans",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "work:us-federal-pd:lincoln-public-papers",
+      "authorId": "us-federal-lincoln",
+      "authorName": "Abraham Lincoln (1809-1865), US Presidential Public Papers",
+      "workId": "lincoln-inaugurals-and-addresses",
+      "workTitle": "Selected Presidential Addresses and Public Papers (1861-1865)",
+      "docId": "d-01",
+      "sourceFamily": "us-federal-pd",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "history-biography-public",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "US federal government work in the public domain under 17 U.S.C. section 105; also originally published by 1865 (pre-1928 US public domain).",
+        "firstPublicationYear": 1865,
+        "authorDeathYear": 1865,
+        "editionNotes": "Original English public-domain text; verify clean plain-text official or archival transcription without modern copyrighted editorial annotations before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "raw-source-no-archive-wrapper",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    },
+    {
+      "groupId": "work:us-federal-pd:us-founding-charters",
+      "authorId": "us-federal-founding-charters",
+      "authorName": "United States Federal Government (Founding Charters)",
+      "workId": "us-founding-charters-1776-1920",
+      "workTitle": "Declaration of Independence, Articles of Confederation, and U.S. Constitution with Amendments I-XIX",
+      "docId": "d-01",
+      "sourceFamily": "us-federal-pd",
+      "sourceUrl": null,
+      "pinnedRevisionOrChecksum": null,
+      "genre": "history-biography-public",
+      "language": "en",
+      "licenceId": "Public-Domain",
+      "licenceVerification": {
+        "basis": "US federal government work in the public domain under 17 U.S.C. section 105; also originally published by 1920 (pre-1928 US public domain).",
+        "firstPublicationYear": 1920,
+        "authorDeathYear": null,
+        "editionNotes": "Original English public-domain text; verify clean plain-text official or archival transcription without modern copyrighted editorial annotations before step-0 freeze.",
+        "licenceFileSha256": null,
+        "metadataVerificationStatus": "needs-verified-metadata-lookup"
+      },
+      "archiveBoilerplatePolicy": "raw-source-no-archive-wrapper",
+      "eligibilityExpectation": {
+        "format": "utf-8-plain-text",
+        "maxInputBytesLimit": 1048576,
+        "minTokensFloor": 16,
+        "nulFreeRequired": true,
+        "verifiedAtAcquisition": false
+      }
+    }
+  ]
+}
