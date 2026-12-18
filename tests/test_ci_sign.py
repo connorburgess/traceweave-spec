@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import copy
 import hashlib
 import importlib.util
 import io
@@ -1078,21 +1079,126 @@ def statement_shape(out: Path) -> dict:
 
 
 class PolicyTests(unittest.TestCase):
-    def test_policy_is_valid_and_its_keys_come_from_the_archive(self):
-        policy = json.loads(POLICY.read_text())
-        checker.read_policy(policy, set())
+    # The policy (2e11e76) pins the first snapshot (186a238). Later sightings
+    # can advance the archive, but its bounds may span gaps between fetches.
+    SNAPSHOT = "2026-12-07T10:30:08Z"
+    PINNED_KEYS = [
+        ("38826b17-6a30-5f9b-b169-8beb8202f723", "92b790cd3edf64a3b1d369fe7e777a01753b0feb323766a3fbcd1cabf3b6f3be"),
+        ("38E9B30B3A023A1B72309921A69A42FCC496C42C", "c1c474f69e0bab1bc47a20fd08037a6e33a6308685903d4d329aa6ee8d9a997e"),
+        ("4F3E9AD8C9A6F5EB3173006F4FA630E28F43DCE9", "759fff3dba00ce211d31cce857a1d1a0b538c2c0ca33b881ad7bf14db9540c28"),
+        ("cc413527-173f-5a05-976e-9c52b1d7b431", "a8f2498a81ee69b679074f3ae9308076f3f8efadba7e7855d0a981d134277653"),
+    ]
+
+    def assert_policy_matches_archive(self, policy: dict, archive_index: dict) -> list[dict]:
+        parsed = checker.read_policy(policy, set())
         push, release = policy["ciIdentities"]
         self.assertEqual((push["events"], push["refs"]), (["push"], ["refs/heads/main"]))
         self.assertEqual((release["events"], release["refs"]), (["release"], ["refs/tags/v*"]))
-        archive = {k["kid"]: k for k in json.loads(ARCHIVE_INDEX.read_text())["keys"]}
+        archive = {k["kid"]: k for k in archive_index["keys"]}
+        self.assertCountEqual([(k["kid"], k["keySha256"]) for k in push["jwks"]], self.PINNED_KEYS)
         for entry in (push, release):
             self.assertEqual((entry["repositoryId"], entry["repositoryOwnerId"]), (REPO_ID, OWNER_ID))
             self.assertEqual(entry["workflowRefs"], [WORKFLOW_PATH])
             self.assertEqual(entry["runnerEnvironments"], ["github-hosted"])
             self.assertEqual(entry["jwks"], push["jwks"])
             for key in entry["jwks"]:
-                for member in ("kty", "n", "e", "keySha256", "observedFrom", "observedTo"):
-                    self.assertEqual(key[member], archive[key["kid"]][member], (key["kid"], member))
+                self.assertIn(key["kid"], archive)
+                archived = archive[key["kid"]]
+                for member in ("kty", "n", "e", "keySha256", "observedFrom"):
+                    self.assertEqual(key[member], archived[member], (key["kid"], member))
+                self.assertEqual((key["observedFrom"], key["observedTo"]), (self.SNAPSHOT, self.SNAPSHOT), key["kid"])
+                self.assertLessEqual(checker.epoch(key["observedTo"]), checker.epoch(archived["observedTo"]), key["kid"])
+        return parsed
+
+    def test_policy_is_valid_and_its_keys_come_from_the_archive(self):
+        self.assert_policy_matches_archive(
+            json.loads(POLICY.read_text()),
+            json.loads(ARCHIVE_INDEX.read_text()),
+        )
+
+    def test_policy_allows_later_archive_observation_and_keeps_extra_archive_keys_untrusted(self):
+        policy = json.loads(POLICY.read_text())
+        archive = json.loads(ARCHIVE_INDEX.read_text())
+        for key in archive["keys"]:
+            key["observedTo"] = "2026-12-14T22:57:56Z"
+        extra = dict(policy["ciIdentities"][0]["jwks"][0], kid="archive-only-kid")
+        archive["keys"].append(extra)
+        parsed = self.assert_policy_matches_archive(policy, archive)
+        for entry in parsed:
+            self.assertNotIn(extra["kid"], entry["keys"])
+
+    def test_policy_rejects_window_and_key_mutations(self):
+        base_policy = json.loads(POLICY.read_text())
+        base_archive = json.loads(ARCHIVE_INDEX.read_text())
+        later = "2026-12-14T22:57:56Z"
+        early = "2026-12-07T10:30:07Z"
+        scenarios = [
+            ("gap", AssertionError),
+            ("later-fetch", AssertionError),
+            ("beyond", AssertionError),
+            ("reversed", checker.Refused),
+            ("malformed", checker.Refused),
+            ("short-archive", AssertionError),
+            ("bad-archive", ValueError),
+            ("first", AssertionError),
+            ("both-first", AssertionError),
+            ("missing", AssertionError),
+            ("drop-policy", AssertionError),
+            ("import", AssertionError),
+            ("swap", AssertionError),
+            ("n", AssertionError),
+            ("e", AssertionError),
+            ("kty", AssertionError),
+            ("keySha256", AssertionError),
+        ]
+        for case, exc_type in scenarios:
+            with self.subTest(case=case):
+                policy = copy.deepcopy(base_policy)
+                archive = copy.deepcopy(base_archive)
+                entries = policy["ciIdentities"]
+                keys = [entry["jwks"][0] for entry in entries]
+                archived = next(k for k in archive["keys"] if k["kid"] == keys[0]["kid"])
+                if case in ("gap", "later-fetch", "beyond", "reversed", "malformed"):
+                    archived["observedTo"] = later
+                    target = {
+                        "gap": "2026-12-10T00:00:00Z",
+                        "later-fetch": later,
+                        "beyond": "2026-12-14T22:57:57Z",
+                        "reversed": early,
+                        "malformed": "2026-02-30T00:00:00Z",
+                    }[case]
+                    for key in keys:
+                        key["observedTo"] = target
+                elif case == "short-archive":
+                    archived["observedTo"] = early
+                elif case == "bad-archive":
+                    archived["observedTo"] = "invalid"
+                elif case == "first":
+                    archived["observedFrom"] = early
+                elif case == "both-first":
+                    archived["observedFrom"] = early
+                    for key in keys:
+                        key["observedFrom"] = early
+                elif case == "missing":
+                    archive["keys"].remove(archived)
+                elif case == "drop-policy":
+                    for entry in entries:
+                        entry["jwks"].pop()
+                elif case == "import":
+                    extra = dict(keys[0], kid="fixture-only")
+                    archive["keys"].append(extra)
+                    for entry in entries:
+                        entry["jwks"].append(dict(extra))
+                elif case == "swap":
+                    for entry in entries:
+                        x, y = entry["jwks"][:2]
+                        x["kid"], y["kid"] = y["kid"], x["kid"]
+                    other = next(k for k in archive["keys"] if k["kid"] == keys[0]["kid"])
+                    archived["kid"], other["kid"] = other["kid"], archived["kid"]
+                elif case in ("n", "e", "kty", "keySha256"):
+                    archived[case] += "X"
+                with self.assertRaises(exc_type):
+                    self.assert_policy_matches_archive(policy, archive)
 
 
 FIXTURES = ROOT / "test-vectors" / "ci-signing"
