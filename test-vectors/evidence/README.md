@@ -11,10 +11,10 @@ Fixtures for the proposed shared evidence summary schema ([`schemas/evidence-sum
 
 ## Contract highlights
 
-- **Versioned envelope:** Every document carries `"summaryVersion": "traceweave-evidence-summary-draft-1"` and `"operation"` (`"fingerprint"` or `"compare"`).
+- **Versioned envelope:** Every document carries `"summaryVersion": "traceweave-evidence-summary-draft-1"` and `"operation"` (`"fingerprint"` or `"compare"`). `summaryVersion` is a forward contract requirement of `traceweave-evidence-summary-draft-1`; a coordinated implementation update to `tw_evidence.py` will emit it alongside the existing fields.
 - **Fixed non-verdict notice:** Every document carries the exact fixed `notice` string (`"Experimental fingerprint overlap is evidence for review. It does not establish copying, authorship, ownership or permission."`).
 - **Opaque host-assigned IDs:** Every artifact and pair ID matches `^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$` and forbids `..`, rejecting raw filesystem paths, URLs, whitespace, and path traversal.
-- **Closed objects:** Every object sets `additionalProperties: false`, and channel/mode maps restrict keys to lowercase channel names (`^[a-z]{1,32}$`) with `exact` required.
+- **Closed objects:** Every object sets `additionalProperties: false`, and channel/mode maps restrict keys to at most 8 lowercase channel names (`^[a-z]{1,32}$`) with `exact` required.
 - **SHA-256 digests:** All digest fields require 64 lowercase hexadecimal characters (`^[0-9a-f]{64}$`).
 - **Per-mode outcomes and bounded spans:** Compare summaries carry per-mode outcomes (`match`, `no-match`, `abstain`) matching [`schemas/report.schema.json`](../../schemas/report.schema.json), `reportable` region counts (`regionCount`), at most 3 example reportable spans per mode (`examples`), and `reviewRequired`.
 - **Strict numbers and JSON:** Every count and span coordinate is a non-negative safe integer (`0..9007199254740991`, or `>= 1` for `distinctHashes` and `exact` fingerprint counts). Parsers must reject duplicate JSON keys and non-finite JSON constants (`NaN`, `Infinity`, `-Infinity`).

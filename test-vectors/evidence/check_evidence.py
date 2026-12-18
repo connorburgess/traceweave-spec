@@ -67,7 +67,12 @@ def check_semantics(doc: dict, label: str) -> None:
             raise ValueError(f"{label}: expected {expected_pairs} pairs, got {len(doc['pairs'])}")
         total_regions = 0
         needs_review = False
+        seen_pairs = set()
         for pair in doc["pairs"]:
+            pair_key = (pair["reference"], pair["candidate"])
+            if pair_key in seen_pairs:
+                raise ValueError(f"{label}: duplicate pair {pair_key}")
+            seen_pairs.add(pair_key)
             if pair["reference"] not in ref_ids or pair["candidate"] not in cand_ids:
                 raise ValueError(f"{label}: pair references unknown file ID")
             for mode_name, mode in pair["modes"].items():
@@ -88,8 +93,16 @@ def check_semantics(doc: dict, label: str) -> None:
             raise ValueError(f"{label}: reviewRequired {doc['reviewRequired']} != expected {expected_review}")
 
 
+def _assert_semantics_rejected(doc: dict, case_name: str) -> None:
+    try:
+        check_semantics(doc, f"self-test:{case_name}")
+    except ValueError:
+        return
+    raise AssertionError(f"check_semantics unexpectedly accepted {case_name}")
+
+
 def run_self_tests(validator: Draft202012Validator) -> None:
-    """Confirm strict JSON and in-memory non-finite rejections."""
+    """Confirm strict JSON, in-memory non-finite, and semantic rejections."""
     for bad_token in ("NaN", "Infinity", "-Infinity"):
         try:
             parse_json_strict(f'{{"regionCount": {bad_token}}}')
@@ -111,6 +124,55 @@ def run_self_tests(validator: Draft202012Validator) -> None:
         mutated["regionCount"] = bad_num
         if validator.is_valid(mutated):
             raise AssertionError(f"schema accepted non-finite value {bad_num!r}")
+
+    # Semantic negative self-tests (valid JSON Schema shape, invalid semantics).
+    match_doc = parse_json_strict((POSITIVE_DIR / "compare-match-review-required.json").read_text(encoding="utf-8"))
+    abstain_doc = parse_json_strict((POSITIVE_DIR / "compare-abstain-review-required.json").read_text(encoding="utf-8"))
+    group_doc = parse_json_strict((POSITIVE_DIR / "fingerprint-group.json").read_text(encoding="utf-8"))
+
+    bad_review_abstain = json.loads(json.dumps(abstain_doc))
+    bad_review_abstain["reviewRequired"] = False
+    validator.validate(bad_review_abstain)
+    _assert_semantics_rejected(bad_review_abstain, "reviewRequired-false-with-abstain")
+
+    bad_review_regions = json.loads(json.dumps(sample))
+    bad_review_regions["regionCount"] = 1
+    bad_review_regions["pairs"][0]["modes"]["exact"]["regionCount"] = 1
+    bad_review_regions["reviewRequired"] = False
+    validator.validate(bad_review_regions)
+    _assert_semantics_rejected(bad_review_regions, "reviewRequired-false-with-regionCount-gt-0")
+
+    bad_inverted_span = json.loads(json.dumps(match_doc))
+    bad_inverted_span["pairs"][0]["modes"]["exact"]["examples"][0]["candidateSpan"] = [10, 5]
+    validator.validate(bad_inverted_span)
+    _assert_semantics_rejected(bad_inverted_span, "inverted-span")
+
+    bad_region_sum = json.loads(json.dumps(match_doc))
+    bad_region_sum["regionCount"] = 99
+    validator.validate(bad_region_sum)
+    _assert_semantics_rejected(bad_region_sum, "mismatched-regionCount-sum")
+
+    bad_examples_exceed = json.loads(json.dumps(match_doc))
+    bad_examples_exceed["pairs"][0]["modes"]["exact"]["regionCount"] = 1
+    bad_examples_exceed["regionCount"] = 2
+    validator.validate(bad_examples_exceed)
+    _assert_semantics_rejected(bad_examples_exceed, "examples-exceed-regionCount")
+
+    bad_group_input_sha = json.loads(json.dumps(group_doc))
+    bad_group_input_sha["candidate"]["inputSha256"] = "5" * 64
+    validator.validate(bad_group_input_sha)
+    _assert_semantics_rejected(bad_group_input_sha, "inputSha256-on-multi-file-group")
+
+    bad_dup_pair = json.loads(json.dumps(sample))
+    bad_dup_pair["candidate"]["files"].append({
+        "id": "candidate-2",
+        "inputSha256": "7" * 64,
+        "fingerprints": {"exact": 10},
+    })
+    del bad_dup_pair["candidate"]["inputSha256"]
+    bad_dup_pair["pairs"].append(json.loads(json.dumps(bad_dup_pair["pairs"][0])))
+    validator.validate(bad_dup_pair)
+    _assert_semantics_rejected(bad_dup_pair, "duplicate-pair")
 
 
 def check_all(verbose: bool = False) -> tuple[int, int]:
