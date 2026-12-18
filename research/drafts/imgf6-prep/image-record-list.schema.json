@@ -1,0 +1,458 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/connorburgess/traceweave-spec/blob/main/research/drafts/imgf6-prep/image-record-list.schema.json",
+  "title": "Traceweave IMGF.6 S1 candidate image-record list (unapproved prep draft)",
+  "description": "Strict Draft 2020-12 JSON Schema for the Step 1 S1 (CC0 / public-domain) metadata-only candidate image-record list under research/drafts/image-evaluation-protocol.md (imgf6-eval-draft-3, owner decisions D1-D7 and rulings R1-R4). Unapproved preparation artifact for owner sign-off; zero images downloaded. Validates structural, provenance, licence, stratum, format, and deterministic split-pin constraints; semantic verification against archive metadata snapshots and eval/imgf6/stratum-map.tsv is performed by verify_image_manifest.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifestVersion",
+    "protocolVersion",
+    "specCommit",
+    "selectionRulesDigest",
+    "stratumMapSha256",
+    "option",
+    "scale",
+    "splitPin",
+    "archives",
+    "varietyCheck",
+    "records"
+  ],
+  "properties": {
+    "manifestVersion": {
+      "const": "traceweave-imgf6-record-list-draft-1",
+      "description": "Schema-bound version identifier for the IMGF.6 Step 1 record list."
+    },
+    "protocolVersion": {
+      "type": "string",
+      "pattern": "^imgf6-eval-draft-[1-9][0-9]*$",
+      "description": "Protocol version in force at Step 0 (imgf6-eval-draft-3, or a later selection-rules version if §3.4 spelling corrections are applied)."
+    },
+    "specCommit": {
+      "$ref": "#/$defs/gitSha1",
+      "description": "40-character lowercase hex commit SHA in traceweave-spec holding the Step 0 selection-rules digest pinned by this manifest (§3.4)."
+    },
+    "selectionRulesDigest": {
+      "$ref": "#/$defs/nonZeroSha256",
+      "description": "Non-zero SHA-256 of sections §3-§4 of research/drafts/image-evaluation-protocol.md committed at Step 0 (§2, §3.4)."
+    },
+    "stratumMapSha256": {
+      "$ref": "#/$defs/nonZeroSha256",
+      "description": "SHA-256 of eval/imgf6/stratum-map.tsv committed before the Step 1 list is generated (§3.4)."
+    },
+    "option": {
+      "const": "S1",
+      "description": "Corpus source option (D2). S2 fallback requires a new selection-rules version, new digest, and separate schema."
+    },
+    "scale": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "falseAlarmBudgetNumerator",
+        "falseAlarmBudgetDenominator",
+        "targetHeldoutCatalogue",
+        "targetHeldoutNegatives",
+        "perGroupCap",
+        "poolSize",
+        "poolSizeReasoning"
+      ],
+      "properties": {
+        "falseAlarmBudgetNumerator": {
+          "const": 1,
+          "description": "Owner decision D1 Option A budget numerator p = 1."
+        },
+        "falseAlarmBudgetDenominator": {
+          "const": 100,
+          "description": "Owner decision D1 Option A budget denominator q = 100."
+        },
+        "targetHeldoutCatalogue": {
+          "const": 2000,
+          "description": "Owner decision D1 Option A held-out catalogue target M = 2,000 (§4.2)."
+        },
+        "targetHeldoutNegatives": {
+          "const": 2000,
+          "description": "Owner decision D1 Option A held-out negative query target N = 2,000 (§4.2)."
+        },
+        "perGroupCap": {
+          "const": 5,
+          "description": "Maximum surviving images kept per creator group K_max = 5 (§4.1 step 3(b))."
+        },
+        "poolSize": {
+          "type": "integer",
+          "minimum": 4000,
+          "description": "Total candidate image count in records[]; must be sized so held-out catalogue and held-out negatives each hold at least 2,000 images after 5% decode exclusion, exact dedup, catalogue sibling rule, and K_max = 5 (§4.2)."
+        },
+        "poolSizeReasoning": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Explicit rationale for poolSize recorded before acquisition (§4.2)."
+        }
+      }
+    },
+    "splitPin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "listOrderDomain",
+        "globalOrderDomain",
+        "splitDomain",
+        "tuningCataloguePercent",
+        "tuningNegativesEndPercent",
+        "heldoutCatalogueEndPercent",
+        "splitsTsvSha256"
+      ],
+      "properties": {
+        "listOrderDomain": {
+          "const": "traceweave-imgf6-list-v1\n",
+          "description": "SHA-256 domain prefix for bounded per-archive record enumeration (§3.2)."
+        },
+        "globalOrderDomain": {
+          "const": "traceweave-imgf6-global-order-v2\n",
+          "description": "SHA-256 domain prefix for global image ordering before dedup, sibling pruning, and per-group cap (§4.1 step 2)."
+        },
+        "splitDomain": {
+          "const": "traceweave-imgf6-split-v1\n",
+          "description": "SHA-256 domain prefix for deterministic group split ordering (§4.2)."
+        },
+        "tuningCataloguePercent": {
+          "const": 15,
+          "description": "Exact integer cut percentage for c1 = (15 * G) // 100 (§4.2)."
+        },
+        "tuningNegativesEndPercent": {
+          "const": 30,
+          "description": "Exact integer cut percentage for c2 = (30 * G) // 100 (§4.2)."
+        },
+        "heldoutCatalogueEndPercent": {
+          "const": 65,
+          "description": "Exact integer cut percentage for c3 = (65 * G) // 100 (§4.2)."
+        },
+        "splitsTsvSha256": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/nonZeroSha256"}
+          ],
+          "description": "Null at Step 1 (pre-download); populated with the SHA-256 of eval/imgf6/splits.tsv at Step 3 (§4.2)."
+        }
+      }
+    },
+    "archives": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commons", "met", "smithsonian"],
+      "description": "Declared enumeration route, pinned metadata snapshot, and optional record bound for each of the three S1 archives (§3.2, §14 Step 1).",
+      "properties": {
+        "commons": {"$ref": "#/$defs/archiveDeclaration"},
+        "met": {"$ref": "#/$defs/archiveDeclaration"},
+        "smithsonian": {"$ref": "#/$defs/archiveDeclaration"}
+      }
+    },
+    "varietyCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "projectedCorpusSize",
+        "projectedHeldoutCatalogue",
+        "projectedHeldoutNegatives",
+        "stratumCounts",
+        "passed"
+      ],
+      "description": "Metadata-only projected-corpus variety test and partition projections computed by verify_image_manifest.py (§3.2, R2).",
+      "properties": {
+        "projectedCorpusSize": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Projected corpus size P after §4.2 split and §4.1 step 3 (catalogue sibling rule and K_max = 5)."
+        },
+        "projectedHeldoutCatalogue": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Projected held-out catalogue count H_c (informational; size does not trigger S2 under R2)."
+        },
+        "projectedHeldoutNegatives": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Projected held-out negatives count H_n (informational; size does not trigger S2 under R2)."
+        },
+        "stratumCounts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "natural-scene",
+            "architecture-urban",
+            "people-portrait",
+            "object-product",
+            "artwork-document",
+            "other"
+          ],
+          "properties": {
+            "natural-scene": {"type": "integer", "minimum": 0},
+            "architecture-urban": {"type": "integer", "minimum": 0},
+            "people-portrait": {"type": "integer", "minimum": 0},
+            "object-product": {"type": "integer", "minimum": 0},
+            "artwork-document": {"type": "integer", "minimum": 0},
+            "other": {"type": "integer", "minimum": 0}
+          }
+        },
+        "passed": {
+          "type": "boolean",
+          "description": "True iff 20 * P_s >= P for each of the five strata other than other (§3.2)."
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/imageRecord"},
+      "description": "Candidate S1 image records. Private acquisition manifest entries carry sourceUrl; public summaries omit sourceUrl and local paths (§3.3)."
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nonZeroSha256": {
+      "allOf": [
+        {"$ref": "#/$defs/sha256"},
+        {"not": {"const": "0000000000000000000000000000000000000000000000000000000000000000"}}
+      ]
+    },
+    "gitSha1": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "archiveDeclaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enumerationRoute", "snapshotDate", "snapshotSha256", "recordBound"],
+      "properties": {
+        "enumerationRoute": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Declared archive metadata enumeration route (e.g., Met /public/collection/v1/objects, Smithsonian AWS Open Data copy, or pinned Commons query; never retired Met search)."
+        },
+        "snapshotDate": {
+          "type": "string",
+          "format": "date",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "UTC date (YYYY-MM-DD) of the pinned metadata snapshot."
+        },
+        "snapshotSha256": {
+          "$ref": "#/$defs/nonZeroSha256",
+          "description": "SHA-256 of the pinned metadata snapshot or query response archive."
+        },
+        "recordBound": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "integer", "minimum": 1}
+          ],
+          "description": "Optional per-archive record cap taken in ascending listOrderDomain order, or null when unbounded (§3.2)."
+        }
+      }
+    },
+    "imageRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "sourceId",
+        "imageIndex",
+        "sourceUrl",
+        "licence",
+        "licenceMetaSha256",
+        "creatorKey",
+        "groupId",
+        "stratum",
+        "stratumRule",
+        "format",
+        "byteLength",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^img[0-9]{6,}$",
+          "description": "Opaque sequential image identifier (img000001..., §1, §3.3)."
+        },
+        "source": {
+          "enum": ["commons", "met", "smithsonian"],
+          "description": "One of the three S1 archives (§3.2, R3)."
+        },
+        "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Pinned archive record ID (Commons pageid, Met objectID, or Smithsonian record_ID; §3.2)."
+        },
+        "sourceRevId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Wikimedia Commons revision ID (revid); required when source is commons, disallowed otherwise (§3.2)."
+        },
+        "sourceSha1": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$",
+          "description": "Wikimedia Commons imageinfo lowercase hex SHA-1; required when source is commons, disallowed otherwise (§3.2)."
+        },
+        "imageIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Per-record 0-based image index (0 for Commons and Met primaryImage; 1+ for Met additionalImages; 0-based media array position for Smithsonian; §3.2)."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://",
+          "description": "HTTPS download URL recorded in the private acquisition manifest only; omitted from public result summaries (§3.3)."
+        },
+        "licence": {
+          "enum": ["CC0-1.0", "PDM-1.0"],
+          "description": "Fail-closed S1 allowlisted licence identifier (§3.1, §3.2). CC-BY-* and all other licences are rejected."
+        },
+        "licenceMetaSha256": {
+          "$ref": "#/$defs/nonZeroSha256",
+          "description": "SHA-256 of the pinned source licence metadata record re-verified at Step 2 acquisition (§3.1, §3.3)."
+        },
+        "creatorKey": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^\\S+(?: \\S+)*$",
+          "description": "Normalized individual creator key per §4.1 (NFKC, Python str.lower(), ASCII whitespace trimmed and collapsed to single spaces)."
+        },
+        "groupId": {
+          "type": "string",
+          "pattern": "^(commons|met|smithsonian):\\S+(?: \\S+)*$",
+          "description": "Grouping key source + ':' + normalized_creator_key (§4.1). Must match this record's source and creatorKey (verified by verify_image_manifest.py)."
+        },
+        "stratum": {
+          "enum": [
+            "natural-scene",
+            "architecture-urban",
+            "people-portrait",
+            "object-product",
+            "artwork-document",
+            "other"
+          ],
+          "description": "Closed-set coarse subject stratum assigned by §3.4."
+        },
+        "stratumRule": {
+          "enum": [
+            "commons-1",
+            "commons-2",
+            "commons-3",
+            "commons-4",
+            "commons-5",
+            "met-1",
+            "met-2",
+            "met-3",
+            "met-4a",
+            "met-4b",
+            "met-5",
+            "smithsonian-1",
+            "smithsonian-2",
+            "smithsonian-3",
+            "none"
+          ],
+          "description": "First matching §3.4 stratum rule ID, or none when stratum is other."
+        },
+        "format": {
+          "enum": ["JPEG", "PNG"],
+          "description": "Allowed still-image format (§3.3). WebP is explicitly excluded under owner decision D4(a)."
+        },
+        "byteLength": {
+          "oneOf": [
+            {"type": "null"},
+            {"type": "integer", "minimum": 1, "maximum": 67108864}
+          ],
+          "description": "Raw file size in bytes (<= 67,108,864 bytes / 64 MiB per §3.3). May be null at Step 1 if omitted from archive metadata; must be populated and verified at Step 2."
+        },
+        "sha256": {
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/nonZeroSha256"}
+          ],
+          "description": "SHA-256 of raw file bytes (§3.3). May be null at Step 1 when archive metadata does not publish SHA-256; must be populated and verified at Step 2."
+        },
+        "partition": {
+          "enum": [
+            "tuning-catalogue",
+            "tuning-negatives",
+            "heldout-catalogue",
+            "heldout-negatives",
+            null
+          ],
+          "description": "Optional Step 3 deterministic split partition (§4.2); null or omitted before Step 3."
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"source": {"const": "commons"}}},
+          "then": {
+            "required": ["sourceRevId", "sourceSha1"],
+            "properties": {
+              "sourceId": {"pattern": "^[1-9][0-9]*$"},
+              "imageIndex": {"const": 0},
+              "licence": {"enum": ["CC0-1.0", "PDM-1.0"]},
+              "creatorKey": {"pattern": "^(wd:q[1-9][0-9]*|user:\\S+(?: \\S+)*)$"},
+              "groupId": {"pattern": "^commons:(wd:q[1-9][0-9]*|user:\\S+(?: \\S+)*)$"},
+              "stratumRule": {"enum": ["commons-1", "commons-2", "commons-3", "commons-4", "commons-5", "none"]}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"source": {"const": "met"}}},
+          "then": {
+            "not": {"anyOf": [{"required": ["sourceRevId"]}, {"required": ["sourceSha1"]}]},
+            "properties": {
+              "sourceId": {"pattern": "^[1-9][0-9]*$"},
+              "licence": {"const": "CC0-1.0"},
+              "creatorKey": {"pattern": "^[1-9][0-9]*$"},
+              "groupId": {"pattern": "^met:[1-9][0-9]*$"},
+              "stratumRule": {"enum": ["met-1", "met-2", "met-3", "met-4a", "met-4b", "met-5", "none"]}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"source": {"const": "smithsonian"}}},
+          "then": {
+            "not": {"anyOf": [{"required": ["sourceRevId"]}, {"required": ["sourceSha1"]}]},
+            "properties": {
+              "licence": {"const": "CC0-1.0"},
+              "creatorKey": {
+                "allOf": [
+                  {"not": {"pattern": "^(unknown|unidentified|anonymous)( |$)"}}
+                ]
+              },
+              "groupId": {"pattern": "^smithsonian:\\S+(?: \\S+)*$"},
+              "stratumRule": {"enum": ["smithsonian-1", "smithsonian-2", "smithsonian-3", "none"]}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"stratumRule": {"const": "none"}}},
+          "then": {"properties": {"stratum": {"const": "other"}}}
+        },
+        {
+          "if": {"properties": {"stratumRule": {"enum": ["commons-1", "met-4a", "met-4b", "smithsonian-2"]}}},
+          "then": {"properties": {"stratum": {"const": "artwork-document"}}}
+        },
+        {
+          "if": {"properties": {"stratumRule": {"enum": ["commons-2", "met-1", "smithsonian-1"]}}},
+          "then": {"properties": {"stratum": {"const": "people-portrait"}}}
+        },
+        {
+          "if": {"properties": {"stratumRule": {"enum": ["commons-3", "met-2"]}}},
+          "then": {"properties": {"stratum": {"const": "architecture-urban"}}}
+        },
+        {
+          "if": {"properties": {"stratumRule": {"enum": ["commons-4", "met-3"]}}},
+          "then": {"properties": {"stratum": {"const": "natural-scene"}}}
+        },
+        {
+          "if": {"properties": {"stratumRule": {"enum": ["commons-5", "met-5", "smithsonian-3"]}}},
+          "then": {"properties": {"stratum": {"const": "object-product"}}}
+        }
+      ]
+    }
+  }
+}
