@@ -1,0 +1,365 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/connorburgess/traceweave-spec/blob/main/schemas/evidence-summary.schema.json",
+  "title": "Traceweave evidence summary (traceweave-evidence-summary-draft-1), proposed",
+  "description": "Proposed draft schema for the shared read-only evidence summary contract used across CI/CD, A2A, and thin local adapters. Covers both fingerprint and compare summaries produced from the deterministic catalogue and comparison report engines. Structure only: strict JSON parsing (rejecting duplicate keys and non-finite numeric constants), span ordering (start <= end), region-count aggregation, and reviewRequired derivation are enforced by parsers and test-vectors/evidence/check_evidence.py. Not normative and not adopted.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/fingerprintSummary"
+    },
+    {
+      "$ref": "#/$defs/compareSummary"
+    }
+  ],
+  "$defs": {
+    "summaryVersion": {
+      "const": "traceweave-evidence-summary-draft-1"
+    },
+    "notice": {
+      "const": "Experimental fingerprint overlap is evidence for review. It does not establish copying, authorship, ownership or permission."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "positive": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9.-]+$",
+      "maxLength": 64
+    },
+    "channelName": {
+      "type": "string",
+      "pattern": "^[a-z]{1,32}$"
+    },
+    "opaqueId": {
+      "type": "string",
+      "description": "Host-assigned opaque identifier. Rejects filesystem paths, URLs, whitespace, and parent-directory traversal.",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "not": {
+        "pattern": "\\.\\."
+      }
+    },
+    "span": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/count"
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "configSha256",
+        "id",
+        "version"
+      ],
+      "properties": {
+        "configSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "version": {
+          "$ref": "#/$defs/name"
+        }
+      }
+    },
+    "fileSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fingerprints",
+        "id",
+        "inputSha256"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "inputSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "fingerprints": {
+          "type": "object",
+          "required": [
+            "exact"
+          ],
+          "maxProperties": 8,
+          "propertyNames": {
+            "$ref": "#/$defs/channelName"
+          },
+          "properties": {
+            "exact": {
+              "$ref": "#/$defs/positive"
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/count"
+          }
+        }
+      }
+    },
+    "catalogueSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalogueSha256",
+        "files",
+        "profile"
+      ],
+      "properties": {
+        "catalogueSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "inputSha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "Present for single-file selections; omitted for multi-file groups."
+        },
+        "profile": {
+          "$ref": "#/$defs/profile"
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/fileSummary"
+          }
+        }
+      }
+    },
+    "outcome": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "class",
+            "code"
+          ],
+          "properties": {
+            "class": {
+              "const": "match"
+            },
+            "code": {
+              "const": "match"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "class",
+            "code"
+          ],
+          "properties": {
+            "class": {
+              "const": "abstain"
+            },
+            "code": {
+              "enum": [
+                "ambiguous",
+                "seed-limit-exceeded"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "class",
+            "code"
+          ],
+          "properties": {
+            "class": {
+              "const": "no-match"
+            },
+            "code": {
+              "enum": [
+                "no-shared-fingerprints",
+                "below-minimum-evidence",
+                "common-only"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "exampleSpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ambiguous",
+        "candidateSpan",
+        "distinctHashes",
+        "referenceSpan"
+      ],
+      "properties": {
+        "candidateSpan": {
+          "$ref": "#/$defs/span"
+        },
+        "referenceSpan": {
+          "$ref": "#/$defs/span"
+        },
+        "distinctHashes": {
+          "$ref": "#/$defs/positive"
+        },
+        "ambiguous": {
+          "type": "boolean"
+        }
+      }
+    },
+    "modeSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "examples",
+        "outcome",
+        "regionCount"
+      ],
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/outcome"
+        },
+        "regionCount": {
+          "$ref": "#/$defs/count",
+          "description": "Count of reportable regions for this mode in the underlying comparison report."
+        },
+        "examples": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/exampleSpan"
+          }
+        }
+      }
+    },
+    "pairSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate",
+        "modes",
+        "reference"
+      ],
+      "properties": {
+        "reference": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "candidate": {
+          "$ref": "#/$defs/opaqueId"
+        },
+        "modes": {
+          "type": "object",
+          "required": [
+            "exact"
+          ],
+          "maxProperties": 8,
+          "propertyNames": {
+            "$ref": "#/$defs/channelName"
+          },
+          "properties": {
+            "exact": {
+              "$ref": "#/$defs/modeSummary"
+            }
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/modeSummary"
+          }
+        }
+      }
+    },
+    "fingerprintSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate",
+        "notice",
+        "operation",
+        "summaryVersion"
+      ],
+      "properties": {
+        "summaryVersion": {
+          "$ref": "#/$defs/summaryVersion"
+        },
+        "operation": {
+          "const": "fingerprint"
+        },
+        "notice": {
+          "$ref": "#/$defs/notice"
+        },
+        "candidate": {
+          "$ref": "#/$defs/catalogueSummary"
+        }
+      }
+    },
+    "compareSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate",
+        "comparisonConfigSha256",
+        "notice",
+        "operation",
+        "pairs",
+        "reference",
+        "regionCount",
+        "reportSha256",
+        "reviewRequired",
+        "summaryVersion"
+      ],
+      "properties": {
+        "summaryVersion": {
+          "$ref": "#/$defs/summaryVersion"
+        },
+        "operation": {
+          "const": "compare"
+        },
+        "notice": {
+          "$ref": "#/$defs/notice"
+        },
+        "reference": {
+          "$ref": "#/$defs/catalogueSummary"
+        },
+        "candidate": {
+          "$ref": "#/$defs/catalogueSummary"
+        },
+        "reportSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "comparisonConfigSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "regionCount": {
+          "$ref": "#/$defs/count"
+        },
+        "reviewRequired": {
+          "type": "boolean"
+        },
+        "pairs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/$defs/pairSummary"
+          }
+        }
+      }
+    }
+  }
+}

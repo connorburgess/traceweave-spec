@@ -1,0 +1,86 @@
+{
+  "summaryVersion": "traceweave-evidence-summary-draft-1",
+  "operation": "compare",
+  "notice": "Experimental fingerprint overlap is evidence for review. It does not establish copying, authorship, ownership or permission.",
+  "reference": {
+    "catalogueSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "inputSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "profile": {
+      "id": "py-tokens",
+      "version": "draft-1",
+      "configSha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "files": [
+      {
+        "id": "reference",
+        "inputSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "fingerprints": {
+          "exact": 50
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "catalogueSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "inputSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "profile": {
+      "id": "py-tokens",
+      "version": "draft-1",
+      "configSha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "files": [
+      {
+        "id": "candidate",
+        "inputSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "fingerprints": {
+          "exact": 42
+        }
+      }
+    ]
+  },
+  "reportSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "comparisonConfigSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "regionCount": 4,
+  "reviewRequired": true,
+  "pairs": [
+    {
+      "reference": "reference",
+      "candidate": "candidate",
+      "modes": {
+        "exact": {
+          "outcome": {
+            "class": "match",
+            "code": "match"
+          },
+          "regionCount": 4,
+          "examples": [
+            {
+              "candidateSpan": [0, 100],
+              "referenceSpan": [0, 100],
+              "distinctHashes": 5,
+              "ambiguous": false
+            },
+            {
+              "candidateSpan": [110, 210],
+              "referenceSpan": [110, 210],
+              "distinctHashes": 5,
+              "ambiguous": false
+            },
+            {
+              "candidateSpan": [220, 320],
+              "referenceSpan": [220, 320],
+              "distinctHashes": 5,
+              "ambiguous": false
+            },
+            {
+              "candidateSpan": [330, 430],
+              "referenceSpan": [330, 430],
+              "distinctHashes": 5,
+              "ambiguous": false
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

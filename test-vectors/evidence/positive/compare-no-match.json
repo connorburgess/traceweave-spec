@@ -1,0 +1,71 @@
+{
+  "summaryVersion": "traceweave-evidence-summary-draft-1",
+  "operation": "compare",
+  "notice": "Experimental fingerprint overlap is evidence for review. It does not establish copying, authorship, ownership or permission.",
+  "reference": {
+    "catalogueSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "inputSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "profile": {
+      "id": "py-tokens",
+      "version": "draft-1",
+      "configSha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "files": [
+      {
+        "id": "reference",
+        "inputSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "fingerprints": {
+          "exact": 50,
+          "normalized": 47
+        }
+      }
+    ]
+  },
+  "candidate": {
+    "catalogueSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "inputSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "profile": {
+      "id": "py-tokens",
+      "version": "draft-1",
+      "configSha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "files": [
+      {
+        "id": "candidate",
+        "inputSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "fingerprints": {
+          "exact": 42,
+          "normalized": 39
+        }
+      }
+    ]
+  },
+  "reportSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "comparisonConfigSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "regionCount": 0,
+  "reviewRequired": false,
+  "pairs": [
+    {
+      "reference": "reference",
+      "candidate": "candidate",
+      "modes": {
+        "exact": {
+          "outcome": {
+            "class": "no-match",
+            "code": "no-shared-fingerprints"
+          },
+          "regionCount": 0,
+          "examples": []
+        },
+        "normalized": {
+          "outcome": {
+            "class": "no-match",
+            "code": "below-minimum-evidence"
+          },
+          "regionCount": 0,
+          "examples": []
+        }
+      }
+    }
+  ]
+}
