@@ -66,7 +66,7 @@ All A2A wire references in this document are grounded in the pinned A2A v1.0 spe
 
 ### 2.3 Shared contract: `traceweave-evidence-summary-draft-1`
 
-The versioned evidence summary contract (`traceweave-evidence-summary-draft-1`) defines the structured JSON payload produced by read-only `fingerprint` and `compare` operations across CI/CD, A2A task artifacts, and any thin local MCP wrapper. (Registration and verification operations continue to use the §10 separate-outcome projection defined in [spec/registration-record.md](../../spec/registration-record.md#10-verification) and [agent-registration-local-first.md §3–§4](agent-registration-local-first.md#3-register-operation).)
+The versioned evidence summary contract (`traceweave-evidence-summary-draft-1`) defines the structured JSON payload produced by read-only `fingerprint` and `compare` operations across CI/CD, A2A task artifacts, and any thin local MCP wrapper. (Registration and verification operations continue to use the §10 separate-outcome projection defined in [spec/registration-record.md](../../spec/registration-record.md#10-verification-procedure) and [agent-registration-local-first.md §3–§4](agent-registration-local-first.md#3-register-operation).)
 
 Key contract properties:
 
