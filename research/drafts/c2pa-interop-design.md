@@ -1,6 +1,6 @@
 # C2PA interoperability and coexistence: design draft
 
-Status: **research design draft, 2026-12-10. Not normative, not reviewed, and no compatibility claim.** This document builds on the [C2PA 2.5 field mapping](c2pa-mapping.md) (reviewed in [media-c2pa-av-review.md](../reviews/media-c2pa-av-review.md)), [c2pa-fixtures/](c2pa-fixtures/README.md), [registration-record.md](../../spec/registration-record.md) (`traceweave-registration-draft-5`), [trust-policy.md](../../spec/trust-policy.md), [attestations.md](../../spec/attestations.md), and [core.md](../../spec/core.md). It changes no wire format, schema, profile, fixture, or roadmap status.
+Status: **research design draft, 2026-12-10 (updated 2026-12-19 to apply [c2pa-side-by-side-wording-review.md](../reviews/c2pa-side-by-side-wording-review.md)). Not normative, and no compatibility claim.** This document builds on the [C2PA 2.5 field mapping](c2pa-mapping.md) (reviewed in [media-c2pa-av-review.md](../reviews/media-c2pa-av-review.md)), [c2pa-fixtures/](c2pa-fixtures/README.md), [registration-record.md](../../spec/registration-record.md) (`traceweave-registration-draft-5`), [trust-policy.md](../../spec/trust-policy.md), [attestations.md](../../spec/attestations.md), and [core.md](../../spec/core.md). It changes no wire format, schema, profile, fixture, or roadmap status.
 
 > Traceweave has a draft mapping between its records and C2PA 2.5 structures, with illustrative fixtures, and this unreviewed coexistence design draft. No C2PA implementation has read or written any Traceweave fixture. Traceweave makes no C2PA compatibility or interoperability claim.
 
@@ -61,7 +61,7 @@ A central reason C2PA and Traceweave are complementary rather than redundant is 
 
 | ID | Threat | Attack / failure vector | Control in this design | Residual risk |
 | --- | --- | --- | --- | --- |
-| **T-C1** | **Hard-binding / exact-byte identity conflation** | Treating a C2PA `c2pa.hash.data` with `exclusions` (embedded manifest or A.9 comment block), a `c2pa.hash.boxes` digest, or an A.8 NFC-normalized hash as equal to Traceweave `subject[].digest.sha256` | Require an explicit closed `relation` (`same-bytes`, `bytes-minus-exclusions`, `derived-copy`, `found-by-soft-binding`). Reject `same-bytes` whenever `exclusions` is non-empty, the binding is not `c2pa.hash.data`, or digests differ (`identity-conflation`) | Two different assets with exclusions could share excluded-range digests if a producer mis-specifies exclusion ranges; verifier must run full C2PA hard-binding check |
+| **T-C1** | **Hard-binding / exact-byte identity conflation** | Treating a C2PA `c2pa.hash.data` with `exclusions` (embedded manifest or A.9 comment block), a `c2pa.hash.boxes` digest, or an A.8 NFC-normalized hash as equal to Traceweave `subject[].digest.sha256` | Require an explicit closed `relation` (`same-bytes`, `bytes-minus-exclusions`, `derived-copy`, or future `found-by-soft-binding`; Stage 1 excludes `found-by-soft-binding` under D11). Reject `same-bytes` whenever `exclusions` is non-empty, the binding is not `c2pa.hash.data`, or digests differ (`identity-conflation`) | Two different assets with exclusions could share excluded-range digests if a producer mis-specifies exclusion ranges; verifier must run full C2PA hard-binding check |
 | **T-C2** | **Trust-store conflation / privilege escalation** | Using a valid C2PA Trust List X.509 chain to mark a Traceweave registration `trusted`, or trusting a C2PA manifest because its assertion cites a trusted Traceweave key | Strictly separate trust configurations and output blocks. C2PA anchors never enter `trust-policy.md`; Traceweave keys never satisfy C2PA `signingCredential.trusted` (`trust-store-conflation`) | Downstream UIs outside Traceweave could still mis-display separate outputs unless they enforce §11 rendering rules |
 | **T-C3** | **Timestamp cross-binding replay (`sigTst2` vs DSSE)** | Supplying a Traceweave RFC 3161 token (which stamps raw DSSE signature bytes) as C2PA `sigTst2`, or claiming a C2PA `sigTst2` (which stamps COSE claim signature bytes) bounds a Traceweave registration | Reject any cross-protocol timestamp reuse (`evidence-wrong-target`). Each protocol computes its own imprint over its own signature bytes and reports time bounds independently | Users may still see two different timestamps (C2PA `sigTst2` vs Traceweave `notAfterQuorum`) and need clear rendering text explaining that neither is a creation time |
 | **T-C4** | **Attribution laundering** | Placing `org.traceweave.registration-link` or `org.traceweave.comparison-report` in C2PA `created_assertions` when the C2PA manifest signer is not the Traceweave registrant or report producer | Default to `gathered_assertions` (`C1` 10.2.2). Reject `created_assertions` unless the fixture/adapter explicitly declares and verifies signer-equals-registrant (`attribution`) | C2PA validators do not verify Traceweave signatures, so an attacker can place a real registrant's `tw1-` / `statementSha256` inside `gathered_assertions` of an unrelated manifest; verifier must check `subjectSha256` and report cross-reference consistency explicitly |
@@ -104,9 +104,11 @@ All three options below are **non-normative proposals**. None modifies `tracewea
       "exclusionsPresent": "boolean | null"
     }
   },
-  "relation": "same-bytes | bytes-minus-exclusions | derived-copy | found-by-soft-binding"
+  "relation": "same-bytes | bytes-minus-exclusions | derived-copy"
 }
 ```
+
+*(Note: under the 2026-12-12 D11 owner boundary, `"found-by-soft-binding"` is excluded from Stage 1 Option A and Option C schemas and rendering templates while resolvers remain deferred.)*
 
 **Fail-closed validation rules:**
 
@@ -161,8 +163,8 @@ All three options below are **non-normative proposals**. None modifies `tracewea
   "c2paManifest": {
     "present": true,
     "tool": {"name": "c2pa-rs", "version": "<pinned>", "commit": "<40 hex>"},
-    "c2paVersion": "2.5",
-    "trustConfigSha256": "<64 hex of local C2PA trust-list/config snapshot>",
+    "validatorSpecVersion": "<reported by tool, e.g. 2.4.0>",
+    "trustConfigSha256": "<64 hex of local C2PA trust-list/config snapshot> | null",
     "trustSnapshotAsOf": "<YYYY-MM-DDTHH:MM:SSZ | null>",
     "revocationDataAsOf": "<YYYY-MM-DDTHH:MM:SSZ | null>",
     "validationState": {
@@ -172,21 +174,25 @@ All three options below are **non-normative proposals**. None modifies `tracewea
     },
     "manifestId": "urn:c2pa:...",
     "manifestStoreSha256": "<64 hex>",
-    "hardBindingOutcome": "match | mismatch | excluded-range-match | not-supplied",
+    "hardBindingOutcome": "match-exact-bytes | excluded-range-match | normalized-text-match | mismatch | not-supplied",
     "sigTst2": {"present": true, "status": "valid | invalid | untrusted-root | absent", "genTime": "<YYYY-MM-DDTHH:MM:SSZ | null>"},
     "statusCodes": ["..."]
   },
   "crossReference": {
     "source": "detached-crossref | c2pa-custom-assertion | none",
     "status": "consistent | divergent | unlinked",
-    "relation": "same-bytes | bytes-minus-exclusions | derived-copy | found-by-soft-binding | null",
+    "relation": "same-bytes | bytes-minus-exclusions | derived-copy | null",
     "divergences": []
   },
   "notShown": ["authorship", "originality", "first-creation", "ownership", "permission"]
 }
 ```
 
-When no C2PA manifest is present (for example, a stripped asset as in `rt-stripped-asset`), `c2paManifest` uses the explicit absent shape: `present: false`, `validationState: null`, `manifestId: null`, `manifestStoreSha256: null`, `hardBindingOutcome: "not-supplied"`, `sigTst2: {"present": false, "status": "absent", "genTime": null}`, and `statusCodes: []` (while retaining `tool`, `c2paVersion`, `trustConfigSha256`, `trustSnapshotAsOf`, and `revocationDataAsOf`).
+`validatorSpecVersion` MUST report the C2PA validator version actually declared by the pinned tool (for example, `"2.4.0"` for `c2pa-rs` `c2pa-v0.92.2`, which declares `C2PA_VALIDATOR_VERSION = "2.4.0"` in `sdk/src/spec_versions.rs`). No dual-receipt field or user-facing rendering line may claim C2PA 2.5 validation unless the pinned tool declares and passes 2.5 validation (C2PA.3).
+
+For `hardBindingOutcome`, `"match-exact-bytes"` is allowed **only** for a sidecar/remote `c2pa.hash.data` binding with no `exclusions` on a non-A.8 asset (matching §3.1 rule 4 and T-C1); `"excluded-range-match"` covers `c2pa.hash.data` with non-empty `exclusions`, `c2pa.hash.boxes`, and `c2pa.hash.bmff.v3`; `"normalized-text-match"` covers C2PA A.8 NFC-normalized unstructured text. For `sigTst2.status`, offline failure states (`expired`, `revoked`, `no-revocation-data`) map to `"invalid"` unless expanded when Option C fixtures are built, and `genTime` is never displayed unless `status == "valid"`. Under the 2026-12-12 D11 boundary, Stage 1 `crossReference.relation` excludes `"found-by-soft-binding"`.
+
+When no C2PA manifest is present (for example, a stripped asset as in `rt-stripped-asset`), `c2paManifest` uses the explicit absent shape: `present: false`, `validationState: null`, `manifestId: null`, `manifestStoreSha256: null`, `hardBindingOutcome: "not-supplied"`, `sigTst2: {"present": false, "status": "absent", "genTime": null}`, and `statusCodes: []` (while retaining `tool`, `validatorSpecVersion`, `trustConfigSha256`, `trustSnapshotAsOf`, and `revocationDataAsOf`). When a manifest store is present but corrupted or unreadable (`present: true`, `validationState.wellFormed: false`), `manifestId` MAY be `null`, `validationState.valid` and `validationState.trusted` MUST be `false`, `manifestStoreSha256` records the SHA-256 of the supplied manifest store bytes, and `sigTst2` reports `{"present": false, "status": "absent", "genTime": null}`.
 
 **Strict separation invariants:**
 
@@ -195,27 +201,51 @@ When no C2PA manifest is present (for example, a stripped asset as in `rt-stripp
 - **Disjoint trust inputs:** The adapter MUST reject any configuration that attempts to pass a C2PA trust-list PEM bundle into Traceweave `trustedKeys`/`timeRoots` or pass Traceweave Ed25519 keys into C2PA trust anchors (`trust-store-conflation`).
 - **Independent revocation freshness:** Traceweave reports `revocationDataAsOf` per time root ([trust-policy.md §7](../../spec/trust-policy.md#7-revocation-freshness-and-offline-first-evaluation)); C2PA reports its own offline OCSP/CRL or trust-list snapshot date. Neither freshness date stands in for the other.
 
-**Proposed §11 rendering notices (non-normative until REG.4 review):**
+**Proposed §11 rendering notices (non-normative until Option C fixtures pass REG.4 review):**
 
-When presenting a dual receipt to a person, the renderer MUST emit:
-1. All standard Traceweave registration lines from the [registration-record.md §11](../../spec/registration-record.md#11-what-a-registration-does-not-show-required-text-f4) allow-list (including `Simulated: ...` first if simulated, key 128-bit prefixes, per-signature bounds, and any §4.7 `aiUse` disclaimer).
-2. The three mandatory fixed Traceweave sentences unchanged:
-   > It does not show who created the content, that it is original, that the registrant was first to create it, who owns it, or that its use is permitted.
-   > First to register is not first to create.
-   > Comparing the times of two registrations does not show which was made first.
-3. Separate, allow-listed C2PA summary lines (never merged into Traceweave's signature or time lines):
-   - When `c2paManifest.present` is `true`:
-     - `C2PA manifest <manifestId> (SHA-256 <first 8 hex>…<last 4 hex>): well-formed <yes/no>; valid <yes/no>; trusted under your C2PA trust list <yes/no>.`
-     - `C2PA hard binding: <matches exact file bytes / matches file bytes excluding manifest ranges / does not match / not checked>.`
-     - `C2PA claim time-stamp (sigTst2): <valid / invalid / untrusted-root> (<genTime>); separate from Traceweave time evidence and not a creation time.` (or `C2PA claim time-stamp (sigTst2): absent.` when `sigTst2.present` is `false`).
+When presenting a dual receipt to a person (Stage 1: Option A + Option C), the renderer MUST emit three strictly ordered sections (never interleaving C2PA lines with Traceweave signature, witness, CI, or time-source lines, and never merging C2PA `c2pa.actions` or IPTC `digitalSourceType` into Traceweave's §4.7 `claims.aiUse` lines per T-C8):
+
+1. **Traceweave registration section (unchanged from [registration-record.md §11](../../spec/registration-record.md#11-what-a-registration-does-not-show-required-text-f4)):**
+   - All applicable standard Traceweave allow-list lines (`Simulated: time evidence is placeholder only.` first if `simulated: true`, 128-bit key prefixes, per-signature bounds, §4.7 `aiUse` lines + `Traceweave did not check this declaration.`, and any §19 witness or CI.6 lines).
+   - The three mandatory fixed Traceweave sentences unchanged:
+     > It does not show who created the content, that it is original, that the registrant was first to create it, who owns it, or that its use is permitted.
+     > First to register is not first to create.
+     > Comparing the times of two registrations does not show which was made first.
+   - When the Traceweave registration is agent-made (§19.5) or CI-bound (CI.6), the corresponding conditional fixed sentence remains mandatory unchanged:
+     - §19.5 agent sentence: `A registration made by or through an agent shows which key signed it and, for a hosted witness, which authenticated caller presented the digest; it does not show whether a person or an agent created the content, or on whose behalf.`
+     - CI.6 sentence: `A CI identity names a workflow run, not a person who wrote the content; a signing time is not a creation time.`
+
+2. **Separate C2PA manifest section (strictly after the Traceweave section; never interleaved):**
+   - When `c2paManifest.present` is `true` and `validationState.wellFormed` is `true`:
+     - `C2PA manifest <manifestId> (manifest store SHA-256 <first 8 hex>…<last 4 hex>): structure well-formed; signature and hashes <valid/not valid>; signer <trusted/not trusted> under your C2PA trust list.`
+     - `C2PA trust and revocation check: offline against local snapshot as of <YYYY-MM-DDTHH:MM:SSZ>; separate from Traceweave revocation data.` *(when a local C2PA trust list/snapshot is supplied)* — or `C2PA trust list: none supplied (signer trust not evaluated).` *(when no local C2PA trust list is supplied)*.
+     - `C2PA file hash (hard binding): <matches exact file bytes (sidecar, no exclusions) / matches file bytes outside embedded C2PA manifest / matches normalized text (not raw file bytes) / does not match the file you supplied / not checked, because no file was supplied>.`
+     - `C2PA signing-claim time-stamp (sigTst2): valid (<YYYY-MM-DDTHH:MM:SSZ>); separate from Traceweave time evidence and not a creation time.` *(when `sigTst2.status == "valid"`)*
+     - `C2PA signing-claim time-stamp (sigTst2): signing authority not trusted under your C2PA trust list; not counted and separate from Traceweave time evidence.` *(when `sigTst2.status == "untrusted-root"`; `genTime` omitted)*
+     - `C2PA signing-claim time-stamp (sigTst2): invalid; not counted and separate from Traceweave time evidence.` *(when `sigTst2.status == "invalid"`; `genTime` omitted)*
+     - `C2PA signing-claim time-stamp (sigTst2): absent.` *(when `sigTst2.present == false`)*
+   - When `c2paManifest.present` is `true` and `validationState.wellFormed` is `false`:
+     - `C2PA manifest (manifest store SHA-256 <first 8 hex>…<last 4 hex>): malformed or unreadable; not verified.`
    - When `c2paManifest.present` is `false`:
      - `C2PA manifest: none present.`
-   - Always:
-     - `Cross-reference between C2PA manifest and Traceweave registration: <consistent (<relation>) / divergent / none present>.`
-4. One mandatory fixed coexistence sentence (proposed; omission rejected as `notice-missing`):
-   > C2PA manifest verification and Traceweave registration verification use separate trust policies; neither establishes the other, and neither proves authorship or first creation.
+   - Cross-reference line (Stage 1 Option A, always shown; explicitly names the detached source to mitigate T-C4):
+     - `Detached cross-reference between C2PA manifest and Traceweave registration: consistent (exact same file bytes).` *(for `same-bytes`)*
+     - `Detached cross-reference between C2PA manifest and Traceweave registration: consistent (file bytes outside embedded C2PA manifest).` *(for `bytes-minus-exclusions`)*
+     - `Detached cross-reference between C2PA manifest and Traceweave registration: consistent (declared derived copy; file bytes differ).` *(for `derived-copy`)*
+     - `Detached cross-reference between C2PA manifest and Traceweave registration: inconsistent with the supplied cross-reference.` *(for `divergent`)*
+     - `Detached cross-reference between C2PA manifest and Traceweave registration: none supplied.` *(for `unlinked`)*
+     - *(Stage 1 excludes `found-by-soft-binding` while D11 remains at "no resolver"; if ever added later, it must never be labeled `consistent` without explicitly stating that it is a C2PA soft-binding lookup pointer and not a Traceweave comparison match. When Stage 2 Option B `c2pa-custom-assertion` is later reviewed, it requires a distinct template stating that the link came from an assertion inside the C2PA manifest and does not establish that the C2PA signer is the Traceweave registrant.)*
 
-Any line outside the allow-list is rejected (`rendering-unlisted-line`), and any forbidden compatibility or authorship wording is rejected (`claim-wording`, `authorship-claim`).
+3. **Mandatory fixed coexistence notice (required whenever any C2PA line is shown or `context` is `"c2pa-dual-receipt"`; omission rejected as `notice-missing`):**
+   > C2PA manifest verification and Traceweave registration verification use separate trust policies; neither establishes the other, and neither is a Traceweave content-comparison result.
+   > A C2PA manifest records only what its signer asserted; neither a C2PA manifest nor a Traceweave registration shows who created the content, that it is original, that anyone was first to create it, who owns it, or that its use is permitted, and comparing their times does not show which was made first.
+
+**REG.4 checker contract (required before Option C templates join [registration-record.md §11](../../spec/registration-record.md#11-what-a-registration-does-not-show-required-text-f4)):**
+
+1. **Anchored slot regexes (`^...\Z`):** Every template line MUST anchor strictly with `^...\Z` (rejecting trailing newlines and free-text injection). Slot grammars: `<manifestId>` matches `^urn:(c2pa|uuid):[A-Za-z0-9._:-]{1,128}\Z`; `<first 8 hex>…<last 4 hex>` matches `[0-9a-f]{8}…[0-9a-f]{4}`; `<YYYY-MM-DDTHH:MM:SSZ>` matches a valid UTC RFC 3339 timestamp with `Z` suffix.
+2. **Explicit context trigger:** Renderings MUST support `context: "c2pa-dual-receipt"`, so omitting C2PA lines or either sentence of the mandatory fixed coexistence notice fails closed with `notice-missing` even if a renderer drops the entire C2PA section.
+3. **Non-interleaving enforcement:** The checker MUST verify that every C2PA line appears strictly after the Traceweave registration lines and all applicable Traceweave fixed sentences (never interleaved with Traceweave signature, witness, CI, or time-source lines).
+4. **Error-code registration:** Any line outside the allow-list is rejected (`rendering-unlisted-line`), and any forbidden compatibility, authorship, ordering, or AI-origin wording is rejected (`claim-wording`, `authorship-claim`, `ordering-claim`, `ai-origin-claim`). Because `claim-wording` is currently enforced only in `research/drafts/c2pa-fixtures/check_fixtures.py`, it MUST be added to `test-vectors/registration/check_registration.py`'s `CODES` list alongside `authorship-claim`, `ordering-claim`, `ai-origin-claim`, `notice-missing`, and `rendering-unlisted-line` when Option C fixtures are introduced.
 
 ### 3.4 Privacy and offline constraints
 
@@ -254,11 +284,11 @@ Implementing any option above for `C2PA.2` requires real serialized CBOR/JUMBF/C
 
 | Vector ID (proposed) | Option | Scenario | Required check |
 | --- | --- | --- | --- |
-| `rt-sidecar-reg-link` | B + C | Sidecar C2PA 2.5 manifest with `c2pa.hash.data` (no exclusions) + `org.traceweave.registration-link` in `gathered_assertions`, signed by test C2PA CA, paired with `traceweave-registration-draft-5` bundle | Pinned C2PA tool validates manifest (`wellFormed`, `valid`, `trusted` under test C2PA CA); Traceweave adapter recovers all mapped fields, verifies `tw1-` and `statementSha256`, and produces identical RFC 8785 dual-receipt bytes across two runs |
-| `rt-embedded-crossref` | A + C | Embedded C2PA 2.5 JPEG/PNG manifest (`c2pa.hash.boxes` with `hardBinding.hash: null` and `exclusionsPresent: null`, or `c2pa.hash.data` with `exclusionsPresent: true`) paired with detached Option A cross-reference (`relation: "bytes-minus-exclusions"`) and Traceweave registration over original pre-embed bytes | Both verifiers succeed independently under their own trust configs; `manifestStoreSha256` binds the serialized JUMBF store; `crossReference.status == "consistent"` |
-| `rt-stripped-asset` | A + C | Asset whose embedded C2PA manifest was stripped (or corrupted) while original bytes and Traceweave registration bundle remain | C2PA block reports `present: false` (rendered as `C2PA manifest: none present.`) or invalid manifest; Traceweave registration block still verifies byte-identically to standalone verification; no failure bleed across blocks |
+| `rt-sidecar-reg-link` | B + C | Sidecar C2PA manifest (validated at the pinned tool's declared `validatorSpecVersion`; C2PA 2.5 once confirmed) with `c2pa.hash.data` (no exclusions) + `org.traceweave.registration-link` in `gathered_assertions`, signed by test C2PA CA, paired with `traceweave-registration-draft-5` bundle | Pinned C2PA tool validates manifest (`wellFormed`, `valid`, `trusted` under test C2PA CA) and reports its declared `validatorSpecVersion`; Traceweave adapter recovers all mapped fields, verifies `tw1-` and `statementSha256`, and produces identical RFC 8785 dual-receipt bytes across two runs |
+| `rt-embedded-crossref` | A + C | Embedded C2PA JPEG/PNG manifest (validated at the pinned tool's declared `validatorSpecVersion`; `c2pa.hash.boxes` with `hardBinding.hash: null` and `exclusionsPresent: null`, or `c2pa.hash.data` with `exclusionsPresent: true`) paired with detached Option A cross-reference (`relation: "bytes-minus-exclusions"`) and Traceweave registration over original pre-embed bytes | Both verifiers succeed independently under their own trust configs; `validatorSpecVersion` matches the pinned tool; `manifestStoreSha256` binds the serialized JUMBF store; `crossReference.status == "consistent"` |
+| `rt-stripped-asset` | A + C | Asset whose embedded C2PA manifest was stripped (or corrupted) while original bytes and Traceweave registration bundle remain | C2PA block reports `present: false` (rendered as `C2PA manifest: none present.`) or `present: true` with `validationState.wellFormed: false` (rendered as `C2PA manifest (manifest store SHA-256 <first 8 hex>…<last 4 hex>): malformed or unreadable; not verified.`); Traceweave registration block still verifies byte-identically to standalone verification; no failure bleed across blocks |
 | `rt-report-intoto-ref` | A (`f3`) | Traceweave comparison report in an in-toto/DSSE statement referencing a real serialized C2PA manifest store with non-null `manifestStoreSha256` | Adapter verifies `bodySha256`, `manifestStoreSha256`, and `relation` without modifying the report body |
-| `rt-untrusted-c2pa-trusted-tw` | C | C2PA manifest signed by an unlisted test CA (`trusted: false`) paired with a Traceweave registration signed by a policy-trusted Ed25519 key (`trusted`) | Dual receipt reports C2PA `trusted: false` and Traceweave `trusted` separately; §11 rendering includes the fixed coexistence sentence |
+| `rt-untrusted-c2pa-trusted-tw` | C | C2PA manifest signed by an unlisted test CA (`trusted: false`) paired with a Traceweave registration signed by a policy-trusted Ed25519 key (`trusted`) | Dual receipt reports C2PA `trusted: false` and Traceweave `trusted` separately; §11 rendering includes the two-sentence fixed coexistence notice |
 
 ### 4.3 Required negative (fail-closed) fixtures
 
@@ -279,8 +309,8 @@ Every proposed failure code below MUST have at least one negative fixture that f
 | `trust-store-conflation` | C2PA CA certificate placed in Traceweave `trustedKeys`/`timeRoots`, or Traceweave Ed25519 key used to satisfy C2PA trust |
 | `evidence-wrong-target` | Traceweave RFC 3161 token over DSSE signature supplied as C2PA `sigTst2`, or C2PA `sigTst2` supplied as Traceweave time evidence |
 | `single-verdict` | Dual-receipt JSON carrying a combined top-level `authentic` / `verified` / `overallStatus` field |
-| `notice-missing` / `rendering-unlisted-line` | Dual-receipt rendering omitting any of the three fixed §11 sentences or the fixed coexistence sentence, or adding an unlisted line |
-| `claim-wording` | Any fixture description or rendering containing forbidden compatibility-claim words ("C2PA-compatible", "supports C2PA", "works with Content Credentials", etc.) |
+| `notice-missing` / `rendering-unlisted-line` | Dual-receipt rendering (`context: "c2pa-dual-receipt"`) omitting any of the three fixed §11 sentences, an applicable §19.5 / CI.6 fixed sentence, the C2PA section, or either sentence of the fixed coexistence notice; interleaving C2PA lines into the Traceweave section; injecting invalid slot syntax (e.g. malformed or >128-char `<manifestId>`, trailing newline, or `genTime` on invalid/untrusted `sigTst2`); or adding an unlisted line |
+| `claim-wording` | Any fixture description or rendering containing forbidden compatibility-claim words ("C2PA-compatible", "supports C2PA", "works with Content Credentials", etc.) or claiming C2PA 2.5 validation when the pinned tool declares an earlier `validatorSpecVersion`; `claim-wording` must be added to `check_registration.py` `CODES` when Option C fixtures are introduced |
 | `offline-only` | Manifest carrying a remote `c2pa.external-reference` URL where the adapter attempts network resolution instead of refusing or recording it unfetched |
 
 ### 4.4 Independent reproducibility and drift checks
@@ -311,4 +341,4 @@ Every proposed failure code below MUST have at least one negative fixture that f
 - **C2PA-OD-3 (D7):** **c2pa-rs at tag `c2pa-v0.92.2`** (commit `d8d5e0ffb0adba8b163b8efdbd06993dbd8e0b6b`), built once and run offline. Licence rechecked at the tag on 2026-12-12: MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`, and the `license` field of every workspace crate). Source downloaded; source tarball SHA-256 `01ca6b03c3b1ac51d40c80e82935ffd07ff5fd985b21186fd453b8cab10377b3` (GitHub generates source archives on demand, so commit `d8d5e0ff` is the stable pin and this hash covers only this one download). The tag has no `Cargo.lock`. Not built yet: the build is a heavy job and job 6 of the heavy-job queue. §4.1's build hashes are recorded at the build.
 - **C2PA-OD-4 (D10):** the **bounded wording**: every mapped field survives a round trip through the pinned tool and the adapter in both directions, and every lossy, opaque, unmapped or conflicting field is declared.
 - **C2PA-OD-5 (D3):** `org.traceweave.registration-link` and `org.traceweave.comparison-report` stay **proposed local identifiers**; nothing is published until the round-trip fixtures pass and are reviewed.
-- **C2PA-OD-6:** the §3.3 summary lines and coexistence notice are **approved for independent wording review** alongside the Option C fixtures; they do not ship until that review passes.
+- **C2PA-OD-6:** the §3.3 summary lines and coexistence notice are **approved for independent wording review** alongside the Option C fixtures; they do not ship until that review passes. Independent wording review completed in [c2pa-side-by-side-wording-review.md](../reviews/c2pa-side-by-side-wording-review.md) (2026-12-19); its findings (B1–B4, SF1–SF4, plus the `{1,128}` `<manifestId>` length bound) are applied in §3.3 and §4.3 above, pending Option C fixtures and non-author REG.4 verification.
