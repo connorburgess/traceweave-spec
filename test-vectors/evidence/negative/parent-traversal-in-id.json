@@ -1,0 +1,23 @@
+{
+  "summaryVersion": "traceweave-evidence-summary-draft-1",
+  "operation": "fingerprint",
+  "notice": "Experimental fingerprint overlap is evidence for review. It does not establish copying, authorship, ownership or permission.",
+  "candidate": {
+    "catalogueSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "inputSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "profile": {
+      "id": "py-tokens",
+      "version": "draft-1",
+      "configSha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "files": [
+      {
+        "id": "candidate..secret",
+        "inputSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "fingerprints": {
+          "exact": 42
+        }
+      }
+    ]
+  }
+}
