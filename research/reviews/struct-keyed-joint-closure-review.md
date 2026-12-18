@@ -22,7 +22,7 @@ All STRUCT.1 figures and baseline checks were independently recomputed directly 
 - **KEYED.1 freeze (step 7):** implementation commit `16103d1b4a28d3b4a7da177c3ed95d210b7572a7` (`eval/keyed1/freeze.json`, `suppression.json`; K1 keys 1–3, K2 subset rates 2 and 4).
 - **Baseline recompute and R25 research-path baseline (step 9):** implementation commit `09b818dacb52e16d95d228d6ce6291b004a89e84` (`eval/results/baseline-recompute/` and `eval/results/baseline-recompute/research-path/`).
 - **STRUCT.1 held-out results (step 10):** implementation commit `272f54d1bfc546d09a86016078984fcf89fa8e2d` (`eval/results/struct1/` for S1 and `eval/results/struct1/s2/` for S2).
-- **KEYED.1 non-results record:** implementation commit `fce9fa0504fb85928b3a89a96b86e3571ab9e850` (`eval/keyed1/step11-abort.md`, outside `eval/results/`); adopted revision [struct-keyed-resume-revision.md](../drafts/struct-keyed-resume-revision.md) (`struct-keyed-draft-3-resume-1`, reviewed object `4ffd5ba2282e100b2499e773f832b293b5198a0f`, merged at spec commit `ce21971`). No commit touches `eval/results/keyed1/`.
+- **KEYED.1 non-results records:** implementation commits `fce9fa0504fb85928b3a89a96b86e3571ab9e850` (`eval/keyed1/step11-abort.md`) and `0326e2392f1d2c0ff2aeecb5f2e1c964cf1b73d7` (`eval/keyed1/step11-resume-abort.md`), both outside `eval/results/`; adopted revision [struct-keyed-resume-revision.md](../drafts/struct-keyed-resume-revision.md) (`struct-keyed-draft-3-resume-1`, reviewed object `4ffd5ba2282e100b2499e773f832b293b5198a0f`, merged at spec commit `ce21971`). No commit touches `eval/results/keyed1/`.
 
 ## 1. STRUCT.1 Independent Verification (`negative-result`)
 
