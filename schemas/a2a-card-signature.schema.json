@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/connorburgess/traceweave-spec/blob/main/schemas/a2a-card-signature.schema.json",
+  "title": "Traceweave A2A signed Agent Card signature, protected header, and verification result (proposed)",
+  "description": "Proposed Draft 2020-12 JSON Schema covering the A2A v1.0 AgentCardSignature entry, its decoded Ed25519 JWS protected header (forbidding jku, x5u, and crit), and the offline Agent Card verification result output including the mandatory non-trust CARD_SIGNATURE_NOTICE. Structure only: strict JSON parsing (rejecting duplicate keys and non-finite numbers), canonical unpadded base64url, RFC 8785 JCS canonicalization, cofactorless RFC 8032 Ed25519 verification, and key continuity checks are enforced by verifiers and test-vectors/a2a/check_a2a_card.py. Not normative and not adopted.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/agentCardSignature"
+    },
+    {
+      "$ref": "#/$defs/protectedHeader"
+    },
+    {
+      "$ref": "#/$defs/verificationResult"
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "base64url": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "ed25519PublicKeyB64Url": {
+      "type": "string",
+      "description": "Canonical unpadded base64url encoding of a 32-byte raw Ed25519 public key.",
+      "pattern": "^[A-Za-z0-9_-]{43}$"
+    },
+    "ed25519SignatureB64Url": {
+      "type": "string",
+      "description": "Canonical unpadded base64url encoding of a 64-byte raw Ed25519 signature.",
+      "pattern": "^[A-Za-z0-9_-]{86}$"
+    },
+    "cardSignatureNotice": {
+      "const": "A valid Agent Card signature proves only which key signed the card bytes; it does not prove that the advertised skills are trustworthy, and an Agent Card is never an artifact signature or publisher trust root."
+    },
+    "unprotectedHeader": {
+      "type": "object",
+      "description": "Unprotected A2A AgentCardSignature lookup hint. Treated strictly as an unauthenticated hint and cross-checked against protected.kid.",
+      "additionalProperties": false,
+      "required": [
+        "kid"
+      ],
+      "properties": {
+        "kid": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "agentCardSignature": {
+      "type": "object",
+      "description": "A2A v1.0 AgentCardSignature entry carrying a detached Ed25519 JWS over the RFC 8785 JCS canonical Agent Card payload (with top-level signatures removed and empty values pruned).",
+      "additionalProperties": false,
+      "required": [
+        "protected",
+        "signature"
+      ],
+      "properties": {
+        "protected": {
+          "$ref": "#/$defs/base64url"
+        },
+        "signature": {
+          "$ref": "#/$defs/ed25519SignatureB64Url"
+        },
+        "header": {
+          "$ref": "#/$defs/unprotectedHeader"
+        }
+      }
+    },
+    "ed25519Jwk": {
+      "type": "object",
+      "description": "Public-only OKP Ed25519 JSON Web Key (RFC 8037). Private key material (such as d) and extra members are forbidden.",
+      "additionalProperties": false,
+      "required": [
+        "crv",
+        "kty",
+        "x"
+      ],
+      "properties": {
+        "kty": {
+          "const": "OKP"
+        },
+        "crv": {
+          "const": "Ed25519"
+        },
+        "x": {
+          "$ref": "#/$defs/ed25519PublicKeyB64Url"
+        }
+      }
+    },
+    "protectedHeader": {
+      "type": "object",
+      "description": "Decoded JWS protected header for an A2A Agent Card Ed25519 signature. Forbids external key references (jku, x5u), critical extensions (crit), algorithm downgrade, and unknown fields.",
+      "additionalProperties": false,
+      "required": [
+        "alg",
+        "jwk",
+        "kid",
+        "typ"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "jku"
+            ]
+          },
+          {
+            "required": [
+              "x5u"
+            ]
+          },
+          {
+            "required": [
+              "crit"
+            ]
+          }
+        ]
+      },
+      "properties": {
+        "alg": {
+          "const": "EdDSA"
+        },
+        "typ": {
+          "const": "JOSE"
+        },
+        "kid": {
+          "$ref": "#/$defs/sha256"
+        },
+        "jwk": {
+          "$ref": "#/$defs/ed25519Jwk"
+        }
+      }
+    },
+    "verificationSuccess": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cardPayloadSha256",
+        "continuity",
+        "notice",
+        "pinnedKeySha256",
+        "previousKeyCoSigned",
+        "previousKeySha256",
+        "valid",
+        "verifiedSignerKeys"
+      ],
+      "properties": {
+        "valid": {
+          "const": true
+        },
+        "continuity": {
+          "enum": [
+            "pinned",
+            "rotated-dual-signed",
+            "rotated-explicit-pin"
+          ]
+        },
+        "pinnedKeySha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "previousKeySha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/sha256"
+            }
+          ]
+        },
+        "previousKeyCoSigned": {
+          "type": "boolean"
+        },
+        "verifiedSignerKeys": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/sha256"
+          }
+        },
+        "cardPayloadSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "notice": {
+          "$ref": "#/$defs/cardSignatureNotice"
+        }
+      }
+    },
+    "verificationFailure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "error",
+        "message",
+        "notice",
+        "pinnedKeySha256",
+        "previousKeySha256",
+        "valid"
+      ],
+      "properties": {
+        "valid": {
+          "const": false
+        },
+        "error": {
+          "enum": [
+            "invalid-pin",
+            "invalid-previous-pin",
+            "invalid-card",
+            "missing-signature",
+            "too-many-signatures",
+            "invalid-card-payload",
+            "invalid-signature-entry",
+            "extra-signature-fields",
+            "invalid-protected-header",
+            "unknown-critical-header",
+            "unsupported-alg",
+            "extra-protected-header-fields",
+            "invalid-jwk",
+            "invalid-kid",
+            "kid-mismatch",
+            "invalid-header",
+            "extra-header-fields",
+            "header-kid-mismatch",
+            "invalid-signature-encoding",
+            "invalid-signature",
+            "duplicate-signer-key",
+            "silent-key-swap",
+            "unexpected-signer-key",
+            "pinned-key-missing"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "pinnedKeySha256": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "previousKeySha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "maxLength": 128
+            }
+          ]
+        },
+        "notice": {
+          "$ref": "#/$defs/cardSignatureNotice"
+        }
+      }
+    },
+    "verificationResult": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/verificationSuccess"
+        },
+        {
+          "$ref": "#/$defs/verificationFailure"
+        }
+      ]
+    }
+  }
+}

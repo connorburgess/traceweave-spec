@@ -1,0 +1,65 @@
+{
+  "vectorId": "external-jku-field",
+  "description": "Protected header includes external jku URL reference; rejected fail-closed by both schema and verifier.",
+  "pinnedKeySha256": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+  "previousKeySha256": null,
+  "card": {
+    "name": "Traceweave Local Evidence & Registration Adapter (Test Fixture)",
+    "description": "Synthetic test-only A2A v1.0 Agent Card fixture. Development/local loopback HTTP only (A2A wire 1.0); not a production TLS endpoint or hosted signing service.",
+    "version": "0.1.0-test",
+    "supportedInterfaces": [
+      {
+        "url": "http://127.0.0.1:8765/a2a/v1",
+        "protocolBinding": "JSONRPC",
+        "protocolVersion": "1.0"
+      }
+    ],
+    "capabilities": {
+      "streaming": false,
+      "pushNotifications": false,
+      "extensions": [
+        {
+          "uri": "https://traceweave.org/a2a/ext/registration/draft-1",
+          "description": "Proposed Traceweave registration and evidence extension (test fixture).",
+          "required": true,
+          "params": {
+            "wire": "local-only",
+            "summaryVersion": "traceweave-evidence-summary-draft-1"
+          }
+        }
+      ]
+    },
+    "defaultInputModes": [
+      "application/json"
+    ],
+    "defaultOutputModes": [
+      "application/json"
+    ],
+    "skills": [
+      {
+        "id": "verify-registration",
+        "name": "Verify Traceweave Registration",
+        "description": "Offline verification of host-pinned Traceweave registration bundles. It does not show who created the content, that it is original, that the registrant was first to create it, who owns it, or that its use is permitted.",
+        "tags": [
+          "traceweave",
+          "verify",
+          "offline"
+        ]
+      }
+    ],
+    "signatures": [
+      {
+        "protected": "eyJhbGciOiJFZERTQSIsImprdSI6Imh0dHBzOi8vYXR0YWNrZXIuaW52YWxpZC9qd2tzLmpzb24iLCJqd2siOnsiY3J2IjoiRWQyNTUxOSIsImt0eSI6Ik9LUCIsIngiOiIxMXFZQVlLeENyZlZTXzdUeVdRSE9nN2hjdlBhcGlNbHJ3SWFhUGNIVVJvIn0sImtpZCI6IjIxZmUzMWRmYTE1NGEyNjE2MjZiZjg1NDA0NmZkMjI3MWI3YmVkNGI2YWJlNDVhYTU4ODc3ZWY0N2Y5NzIxYjkiLCJ0eXAiOiJKT1NFIn0",
+        "signature": "jQArp6D4gEmyRMA65GWb1k1yHu7aN6LmhRfAph_2rXa-Qjh0V0iMloCrpAW5rkgW1R0Zi0zqNIl2PELbgwb4BA",
+        "header": {
+          "kid": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9"
+        }
+      }
+    ]
+  },
+  "expected": {
+    "valid": false,
+    "error": "extra-protected-header-fields",
+    "schemaRejects": "protectedHeader"
+  }
+}
