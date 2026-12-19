@@ -26,7 +26,7 @@ Experimental draft specification — not yet a production release; see [ROADMAP.
 
 ## 10-second example
 
-Synthetic comparison summary from [`test-vectors/evidence/positive/compare-match-review-required.json`](test-vectors/evidence/positive/compare-match-review-required.json) showing opaque IDs, exact byte spans, `reviewRequired: true`, and the fixed non-verdict notice:
+Abridged synthetic comparison summary excerpt from [`test-vectors/evidence/positive/compare-match-review-required.json`](test-vectors/evidence/positive/compare-match-review-required.json) showing opaque IDs, exact byte spans, `reviewRequired: true`, and the fixed non-verdict notice (catalogue metadata, `comparisonConfigSha256`, and additional example spans omitted for brevity):
 
 ```json
 {
@@ -47,6 +47,10 @@ Synthetic comparison summary from [`test-vectors/evidence/positive/compare-match
           "examples": [
             { "candidateSpan": [12, 148], "referenceSpan": [0, 136], "distinctHashes": 9, "ambiguous": false }
           ]
+        },
+        "normalized": {
+          "outcome": { "class": "match", "code": "match" },
+          "regionCount": 1
         }
       }
     }

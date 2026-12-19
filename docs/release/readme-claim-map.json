@@ -1,5 +1,5 @@
 {
-  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. On 2026-12-19, README.md was refreshed into a concise developer front door (86 lines; 27 mapped claims, 41 excluded source lines), moving the full specification index, architecture pipeline, privacy details and measurement notes to docs/index.md and the local repository and signed-commit verification commands to docs/verify-repo.md; this refresh awaits non-author review. Earlier inventory history (2026-12-11 approval at d475bfc, 2026-12-12 re-reviews at 85f655e6 and c0781258, and 2026-12-13 updates) is preserved in docs/release/readme-claim-map.md.",
+  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. On 2026-12-19, README.md was refreshed into a concise developer front door (90 lines; 27 mapped claims, 45 excluded source lines), moving the full specification index, architecture pipeline, privacy details and measurement notes to docs/index.md and the local repository and signed-commit verification commands to docs/verify-repo.md; this refresh awaits non-author review. Earlier inventory history (2026-12-11 approval at d475bfc, 2026-12-12 re-reviews at 85f655e6 and c0781258, and 2026-12-13 updates) is preserved in docs/release/readme-claim-map.md.",
   "exclusionRules": [
     "heading",
     "link-only",
@@ -7,7 +7,7 @@
     "picture",
     "table-header"
   ],
-  "approval": "Awaiting non-author review for the 2026-12-19 README front-door refresh (27 mapped units, 41 excluded source lines). Approved: 2026-12-11, non-author confirmation of the 71-unit inventory and 36 excluded source lines at exact commit d475bfc (research/reviews/readme-claim-map-review-20261211.md; first pass at ee8636e not approved, findings F1-F2 fixed in 067fb41; confirmation pass at 067fb41 not approved, finding F3 fixed in d475bfc). Previous approval: 2026-12-07, non-author review of the 74-unit inventory and 50 excluded source lines at exact commit 13fcd94 (research/reviews/readme-claim-map-review-20261207.md; first pass at 6856355 not approved, findings F1-F3 fixed in 13fcd94). Earlier approval history (exact commit 07c98cad440e3797d0ddc0c4b8c2bfb06a36dbd7; research/reviews/m5-readiness-e7e7149-review.md, research/reviews/m5-readiness-07c98ca-review.md and later count/status reconciliations) covers earlier inventories only.",
+  "approval": "Awaiting non-author review for the 2026-12-19 README front-door refresh (27 mapped units, 45 excluded source lines). Approved: 2026-12-11, non-author confirmation of the 71-unit inventory and 36 excluded source lines at exact commit d475bfc (research/reviews/readme-claim-map-review-20261211.md; first pass at ee8636e not approved, findings F1-F2 fixed in 067fb41; confirmation pass at 067fb41 not approved, finding F3 fixed in d475bfc). Previous approval: 2026-12-07, non-author review of the 74-unit inventory and 50 excluded source lines at exact commit 13fcd94 (research/reviews/readme-claim-map-review-20261207.md; first pass at 6856355 not approved, findings F1-F3 fixed in 13fcd94). Earlier approval history (exact commit 07c98cad440e3797d0ddc0c4b8c2bfb06a36dbd7; research/reviews/m5-readiness-e7e7149-review.md, research/reviews/m5-readiness-07c98ca-review.md and later count/status reconciliations) covers earlier inventories only.",
   "excluded": [
     {
       "line": 1,
@@ -157,60 +157,80 @@
     {
       "line": 50,
       "reason": "code-block",
-      "text": "        }"
+      "text": "        },"
     },
     {
       "line": 51,
       "reason": "code-block",
-      "text": "      }"
+      "text": "        \"normalized\": {"
     },
     {
       "line": 52,
       "reason": "code-block",
-      "text": "    }"
+      "text": "          \"outcome\": { \"class\": \"match\", \"code\": \"match\" },"
     },
     {
       "line": 53,
       "reason": "code-block",
-      "text": "  ]"
+      "text": "          \"regionCount\": 1"
     },
     {
       "line": 54,
       "reason": "code-block",
-      "text": "}"
+      "text": "        }"
     },
     {
       "line": 55,
       "reason": "code-block",
-      "text": "```"
+      "text": "      }"
+    },
+    {
+      "line": 56,
+      "reason": "code-block",
+      "text": "    }"
     },
     {
       "line": 57,
+      "reason": "code-block",
+      "text": "  ]"
+    },
+    {
+      "line": 58,
+      "reason": "code-block",
+      "text": "}"
+    },
+    {
+      "line": 59,
+      "reason": "code-block",
+      "text": "```"
+    },
+    {
+      "line": 61,
       "reason": "heading",
       "text": "## What it does not prove"
     },
     {
-      "line": 65,
+      "line": 69,
       "reason": "heading",
       "text": "## Supported profiles and surfaces"
     },
     {
-      "line": 67,
+      "line": 71,
       "reason": "table-header",
       "text": "| Profile or surface | Scope | Specification |"
     },
     {
-      "line": 68,
+      "line": 72,
       "reason": "table-header",
       "text": "| :--- | :--- | :--- |"
     },
     {
-      "line": 76,
+      "line": 80,
       "reason": "heading",
       "text": "## Where to go next"
     },
     {
-      "line": 84,
+      "line": 88,
       "reason": "heading",
       "text": "## License and contributing"
     }
@@ -421,8 +441,8 @@
     {
       "id": "README-140",
       "line": 29,
-      "sentence": "Synthetic comparison summary from [`test-vectors/evidence/positive/compare-match-review-required.json`](test-vectors/evidence/positive/compare-match-review-required.json) showing opaque IDs, exact byte spans, `reviewRequired: true`, and the fixed non-verdict notice:",
-      "rationale": "Identifies the synthetic comparison summary fixture and its key fields (opaque IDs, byte spans, reviewRequired, fixed notice).",
+      "sentence": "Abridged synthetic comparison summary excerpt from [`test-vectors/evidence/positive/compare-match-review-required.json`](test-vectors/evidence/positive/compare-match-review-required.json) showing opaque IDs, exact byte spans, `reviewRequired: true`, and the fixed non-verdict notice (catalogue metadata, `comparisonConfigSha256`, and additional example spans omitted for brevity):",
+      "rationale": "Labels the 10-second JSON example as an abridged excerpt of the synthetic comparison summary fixture, naming omitted fields while preserving exact region counts (4 exact + 1 normalized = 5), opaque IDs, byte spans, reviewRequired: true, and the fixed non-verdict notice.",
       "evidence": [
         {
           "kind": "fixture",
@@ -443,7 +463,7 @@
     },
     {
       "id": "README-088",
-      "line": 59,
+      "line": 63,
       "sentence": "**Not a legal verdict:** a match is a lead for human review, not a determination of copyright, copying, originality, ownership, or permission, and `no-match` does not rule out reuse.",
       "rationale": "States that a match is a lead for human review, not a legal verdict on copyright, copying, originality, ownership, infringement, or permission, and no-match does not rule out reuse.",
       "evidence": [
@@ -466,7 +486,7 @@
     },
     {
       "id": "README-090",
-      "line": 60,
+      "line": 64,
       "sentence": "**A signature authenticates a record, not truth or authorship:** anyone who obtains a copy can register it, so first to register is not first to create.",
       "rationale": "States that a signature authenticates a record rather than truth or authorship, and first to register is not first to create.",
       "evidence": [
@@ -484,7 +504,7 @@
     },
     {
       "id": "README-141",
-      "line": 61,
+      "line": 65,
       "sentence": "**No hosted service, online clock claim, or compliance certification:** independent time bounds require external time evidence accepted by the verifier's trust policy, and nothing here certifies compliance or ships a hosted service.",
       "rationale": "States that independent time bounds require policy-accepted external time evidence and that no hosted service or compliance certification is claimed.",
       "evidence": [
@@ -507,7 +527,7 @@
     },
     {
       "id": "README-142",
-      "line": 63,
+      "line": 67,
       "sentence": "See the [threat model](spec/threat-model.md) and [registration limits](spec/registration-record.md#11-what-a-registration-does-not-show-required-text-f4) for full boundaries.",
       "rationale": "Directs readers to spec/threat-model.md and spec/registration-record.md §11 for full epistemic and security boundaries.",
       "evidence": [
@@ -525,7 +545,7 @@
     },
     {
       "id": "README-097",
-      "line": 69,
+      "line": 73,
       "sentence": "| `go-tokens` | Go source code | [Extraction contract](spec/extraction.md) |",
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map.",
       "evidence": [
@@ -543,7 +563,7 @@
     },
     {
       "id": "README-098",
-      "line": 70,
+      "line": 74,
       "sentence": "| `rust2024-tokens` | Rust source code | [Extraction contract](spec/extraction.md) |",
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map.",
       "evidence": [
@@ -561,7 +581,7 @@
     },
     {
       "id": "README-100",
-      "line": 71,
+      "line": 75,
       "sentence": "| `py-tokens` | Python source code | [Python profile](profiles/python.md) |",
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map.",
       "evidence": [
@@ -584,7 +604,7 @@
     },
     {
       "id": "README-099",
-      "line": 72,
+      "line": 76,
       "sentence": "| `ts-tokens` / `tsx-tokens` | TypeScript (`.ts`, `.mts`, `.cts`) and frozen JSX/TSX/JS draft | [TypeScript profile](profiles/typescript.md) |",
       "rationale": "Maps TypeScript (.ts, .mts, .cts) and frozen JSX/TSX/JS draft to profiles/typescript.md.",
       "evidence": [
@@ -607,7 +627,7 @@
     },
     {
       "id": "README-101",
-      "line": 73,
+      "line": 77,
       "sentence": "| `text-plain` | Plain text ([known prose limits](profiles/text.md#13-limits-what-the-profile-cannot-detect-or-claim)) | [Text profile](profiles/text.md) |",
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map.",
       "evidence": [
@@ -635,7 +655,7 @@
     },
     {
       "id": "README-143",
-      "line": 74,
+      "line": 78,
       "sentence": "| Registration, CI & A2A drafts | Signed records, trust policy, OIDC CI binding, A2A v1.0 evidence | [Full index](docs/index.md) · [Roadmap](ROADMAP.md) |",
       "rationale": "Summarizes registration, trust policy, OIDC CI binding, and A2A v1.0 evidence draft surfaces and links to docs/index.md and ROADMAP.md.",
       "evidence": [
@@ -658,7 +678,7 @@
     },
     {
       "id": "README-144",
-      "line": 78,
+      "line": 82,
       "sentence": "[Full Specification Index](docs/index.md) — complete spec tables, matching pipeline, privacy defaults, and empirical measurement status.",
       "rationale": "Points to docs/index.md for complete specification tables, matching pipeline, privacy defaults, and empirical measurement status.",
       "evidence": [
@@ -671,7 +691,7 @@
     },
     {
       "id": "README-145",
-      "line": 79,
+      "line": 83,
       "sentence": "[Threat Model & Limits](spec/threat-model.md) — adversaries, privacy boundaries, false claims, and [registration limits](spec/registration-record.md#11-what-a-registration-does-not-show-required-text-f4).",
       "rationale": "Points to spec/threat-model.md and spec/registration-record.md §11.",
       "evidence": [
@@ -689,10 +709,25 @@
     },
     {
       "id": "README-094",
-      "line": 80,
+      "line": 84,
       "sentence": "[Roadmap & Evaluations](ROADMAP.md) — gate statuses, held-out evaluation reports, and open research tracks.",
       "rationale": "Points to ROADMAP.md for gate statuses, held-out evaluation reports, and open research tracks.",
       "evidence": [
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "Every milestone is split into gates. A gate has an ID, a verifiable criterion, a type, a status and an owner."
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "The [M3 results report](research/drafts/m3-results-report.md) is merged (PR #11)."
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "Status: active research roadmap, version 2"
+        },
         {
           "kind": "review",
           "path": "docs/release/readme-scope-review.md",
@@ -702,7 +737,7 @@
     },
     {
       "id": "README-146",
-      "line": 81,
+      "line": 85,
       "sentence": "[A2A Consumer Guide](spec/a2a-consumer.md) — offline signed Agent Card verification and `traceweave-evidence-summary-draft-1` consumption.",
       "rationale": "Points to spec/a2a-consumer.md for offline signed Agent Card verification and traceweave-evidence-summary-draft-1 consumption.",
       "evidence": [
@@ -715,7 +750,7 @@
     },
     {
       "id": "README-147",
-      "line": 82,
+      "line": 86,
       "sentence": "[Local Spec Verification](docs/verify-repo.md) — offline repository validation and signed-commit verification commands.",
       "rationale": "Points to docs/verify-repo.md for offline repository validation and signed-commit verification commands.",
       "evidence": [
@@ -733,7 +768,7 @@
     },
     {
       "id": "README-148",
-      "line": 86,
+      "line": 90,
       "sentence": "Specification and documentation are [CC BY 4.0](LICENSES/CC-BY-4.0.txt); schemas, vectors, examples, and code are [Apache-2.0](LICENSES/Apache-2.0.txt); Unicode-derived vector tables are [Unicode License v3](LICENSES/Unicode-3.0.txt).",
       "rationale": "Summarizes the repository's three license instruments (CC BY 4.0, Apache-2.0, Unicode License v3).",
       "evidence": [
@@ -756,7 +791,7 @@
     },
     {
       "id": "README-149",
-      "line": 86,
+      "line": 90,
       "sentence": "See [LICENSE.md](LICENSE.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md).",
       "rationale": "Points to LICENSE.md, CONTRIBUTING.md, and SECURITY.md.",
       "evidence": [
