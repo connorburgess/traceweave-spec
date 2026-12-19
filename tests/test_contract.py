@@ -156,7 +156,7 @@ class ContractTests(unittest.TestCase):
         from tools.check_readme_claims import MAP, check, extract
         data = read_json(MAP)
         changed_readme = (ROOT / "README.md").read_text().replace(
-            "four local steps", "cryptographically proven ownership after four local steps")
+            "local-first content fingerprinting", "cryptographically proven ownership and local-first content fingerprinting")
         _, exclusions = extract(changed_readme)
         data["excluded"] = exclusions  # The original review's adversarial bypass.
         with self.assertRaisesRegex(ValueError, "claim sentences unmapped"):
