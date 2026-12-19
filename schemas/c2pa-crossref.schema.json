@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/connorburgess/traceweave-spec/blob/main/schemas/c2pa-crossref.schema.json",
+  "title": "Traceweave Stage 1 Option A detached C2PA cross-reference (traceweave-c2pa-crossref-draft-1), proposed",
+  "description": "Proposed non-normative Draft 2020-12 JSON Schema for the Stage 1 Option A detached cross-reference record defined in research/drafts/c2pa-interop-design.md §3.1. Excludes found-by-soft-binding under the 2026-12-12 D11 boundary. Structure and local invariants only: strict JSON parsing (rejecting duplicate keys, non-finite constants, and nesting > 64), tw1- Luhn mod 32 check and 130-bit statementSha256 derivation, same-bytes hash equality against registration.subjectSha256, and A.8 NFC-normalized unstructured-text exclusion are enforced by the checker. Synthetic preparation only; does not close C2PA.1 or C2PA.2 and makes no C2PA compatibility or interoperability claim.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "crossrefVersion",
+    "c2paVersion",
+    "registration",
+    "c2paManifest",
+    "relation"
+  ],
+  "properties": {
+    "crossrefVersion": {
+      "const": "traceweave-c2pa-crossref-draft-1"
+    },
+    "c2paVersion": {
+      "type": "string",
+      "description": "C2PA specification version pinned for the cross-reference mapping (for example, 2.5 or a tool-declared 2.4.0). Does not assert C2PA conformance.",
+      "minLength": 3,
+      "maxLength": 16,
+      "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "registration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statementSha256",
+        "textReference",
+        "subjectSha256"
+      ],
+      "properties": {
+        "statementSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "textReference": {
+          "$ref": "#/$defs/textReference"
+        },
+        "subjectSha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "c2paManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "manifestId",
+        "manifestStoreSha256",
+        "placement",
+        "hardBinding"
+      ],
+      "properties": {
+        "manifestId": {
+          "$ref": "#/$defs/manifestId"
+        },
+        "manifestStoreSha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "placement": {
+          "type": "string",
+          "enum": [
+            "sidecar",
+            "embedded",
+            "remote"
+          ]
+        },
+        "hardBinding": {
+          "$ref": "#/$defs/hardBinding"
+        }
+      }
+    },
+    "relation": {
+      "type": "string",
+      "description": "Closed Stage 1 byte relationship between the Traceweave registered subject and the C2PA hard binding. Excludes found-by-soft-binding while D11 remains at no resolver.",
+      "enum": [
+        "same-bytes",
+        "bytes-minus-exclusions",
+        "derived-copy"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "relation": {
+            "const": "same-bytes"
+          }
+        },
+        "required": [
+          "relation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "c2paManifest": {
+            "properties": {
+              "placement": {
+                "enum": [
+                  "sidecar",
+                  "remote"
+                ]
+              },
+              "hardBinding": {
+                "properties": {
+                  "label": {
+                    "const": "c2pa.hash.data"
+                  },
+                  "alg": {
+                    "const": "sha256"
+                  },
+                  "hash": {
+                    "$ref": "#/$defs/sha256"
+                  },
+                  "exclusionsPresent": {
+                    "const": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "relation": {
+            "const": "bytes-minus-exclusions"
+          }
+        },
+        "required": [
+          "relation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "c2paManifest": {
+            "anyOf": [
+              {
+                "properties": {
+                  "hardBinding": {
+                    "properties": {
+                      "label": {
+                        "const": "c2pa.hash.data"
+                      },
+                      "exclusionsPresent": {
+                        "const": true
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "placement": {
+                    "const": "embedded"
+                  },
+                  "hardBinding": {
+                    "properties": {
+                      "label": {
+                        "enum": [
+                          "c2pa.hash.boxes",
+                          "c2pa.hash.bmff.v3"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sha384": {
+      "type": "string",
+      "minLength": 96,
+      "maxLength": 96,
+      "pattern": "^[0-9a-f]{96}$"
+    },
+    "sha512": {
+      "type": "string",
+      "minLength": 128,
+      "maxLength": 128,
+      "pattern": "^[0-9a-f]{128}$"
+    },
+    "textReference": {
+      "type": "string",
+      "description": "Frozen registration-record.md §9.1 tw1- text reference (26 Crockford base32 characters + 1 Luhn mod 32 check character).",
+      "minLength": 31,
+      "maxLength": 31,
+      "pattern": "^tw1-[0-9A-HJKMNP-TV-Z]{27}$"
+    },
+    "manifestId": {
+      "type": "string",
+      "description": "Closed C2PA active manifest URN grammar (c2pa-interop-design.md §3.3 REG.4 contract).",
+      "minLength": 10,
+      "maxLength": 137,
+      "pattern": "^urn:(c2pa|uuid):[A-Za-z0-9._:-]{1,128}$",
+      "not": {
+        "pattern": "[\\r\\n]"
+      }
+    },
+    "hardBinding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "alg",
+            "hash",
+            "exclusionsPresent"
+          ],
+          "properties": {
+            "label": {
+              "const": "c2pa.hash.data"
+            },
+            "alg": {
+              "const": "sha256"
+            },
+            "hash": {
+              "$ref": "#/$defs/sha256"
+            },
+            "exclusionsPresent": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "alg",
+            "hash",
+            "exclusionsPresent"
+          ],
+          "properties": {
+            "label": {
+              "const": "c2pa.hash.data"
+            },
+            "alg": {
+              "const": "sha384"
+            },
+            "hash": {
+              "$ref": "#/$defs/sha384"
+            },
+            "exclusionsPresent": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "alg",
+            "hash",
+            "exclusionsPresent"
+          ],
+          "properties": {
+            "label": {
+              "const": "c2pa.hash.data"
+            },
+            "alg": {
+              "const": "sha512"
+            },
+            "hash": {
+              "$ref": "#/$defs/sha512"
+            },
+            "exclusionsPresent": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "alg",
+            "hash",
+            "exclusionsPresent"
+          ],
+          "properties": {
+            "label": {
+              "enum": [
+                "c2pa.hash.boxes",
+                "c2pa.hash.bmff.v3"
+              ]
+            },
+            "alg": {
+              "enum": [
+                "sha256",
+                "sha384",
+                "sha512"
+              ]
+            },
+            "hash": {
+              "type": "null"
+            },
+            "exclusionsPresent": {
+              "enum": [
+                true,
+                null
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}
