@@ -76,7 +76,7 @@ class A2ARegistryBundleTests(unittest.TestCase):
         )
 
     def test_positive_registry_bundles_validate(self) -> None:
-        paths = sorted(POSITIVE_DIR.glob("*.json"))
+        paths = sorted(POSITIVE_DIR.glob("bundle-*.json"))
         self.assertEqual({p.name for p in paths}, EXPECTED_POSITIVE_FILES)
         for path in paths:
             bundle = read_json(path)
@@ -100,12 +100,20 @@ class A2ARegistryBundleTests(unittest.TestCase):
 
     def test_positive_bundles_match_signed_card_vectors(self) -> None:
         pairs = (
-            ("bundle-pinned.json", "card-pinned.json"),
-            ("bundle-rotated-dual-signed.json", "card-rotated-dual-signed.json"),
+            ("bundle-pinned.json", CARD_POSITIVE_DIR / "card-pinned.json"),
+            (
+                "bundle-rotated-dual-signed.json",
+                CARD_POSITIVE_DIR / "card-rotated-dual-signed.json",
+            ),
+            (
+                "bundle-rotated-explicit-pin.json",
+                POSITIVE_DIR / "card-rotated-explicit-pin.json",
+            ),
         )
-        for bundle_name, card_name in pairs:
+        self.assertEqual({name for name, _ in pairs}, EXPECTED_POSITIVE_FILES)
+        for bundle_name, card_path in pairs:
             bundle = read_json(POSITIVE_DIR / bundle_name)
-            card_vec = read_json(CARD_POSITIVE_DIR / card_name)
+            card_vec = read_json(card_path)
             card = card_vec["card"]
 
             canonical_card_bytes = json.dumps(

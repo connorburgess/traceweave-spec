@@ -23,7 +23,7 @@ Schema and cross-verification test vectors for the proposed `traceweave-a2a-regi
 | --- | --- | --- |
 | `positive/bundle-pinned.json` | `pinned` | [`../positive/card-pinned.json`](../positive/card-pinned.json) (Key A) |
 | `positive/bundle-rotated-dual-signed.json` | `rotated-dual-signed` | [`../positive/card-rotated-dual-signed.json`](../positive/card-rotated-dual-signed.json) (Key B + Key A co-signature) |
-| `positive/bundle-rotated-explicit-pin.json` | `rotated-explicit-pin` | Explicit key-rotation pin manifest (Key B replacing Key A) |
+| `positive/bundle-rotated-explicit-pin.json` | `rotated-explicit-pin` | [`positive/card-rotated-explicit-pin.json`](positive/card-rotated-explicit-pin.json) (Key B single-signed, explicit rotation from Key A; `cardRef: "card-rotated-explicit-pin.json"`) |
 
 ### Negative vectors (10)
 

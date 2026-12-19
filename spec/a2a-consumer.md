@@ -45,6 +45,7 @@ An Agent Card is **descriptive discovery metadata, never a trust root**. Signing
      ```
      During rotation overlap, pass `--previous-key-sha256 <old-64-hex-sha256>` as well.
 3. Require `valid == true` and `continuity` in `{"pinned", "rotated-dual-signed", "rotated-explicit-pin"}`. Fail closed on missing/empty `signatures`, unpinned keys (`silent-key-swap`), algorithm downgrade (`alg != "EdDSA"`), external `jku`/`x5u` references, or unknown `crit` headers.
+4. Parse the **already-verified** card bytes directly (do not re-fetch the card from the network after verification, which would introduce a TOCTOU window), and confirm that the selected interface URL shares the caller-pinned origin (`scheme` and `netloc`) before sending any `Authorization: Bearer` header.
 
 ### 3.2 Submit `SendMessage` (sync and non-blocking async), `GetTask`, and `CancelTask`
 
@@ -90,13 +91,14 @@ import json
 import os
 from pathlib import Path
 import time
+from urllib.parse import urlparse
 import uuid
 
 import httpx
 from google.protobuf import json_format, struct_pb2
 from jsonschema import Draft202012Validator, FormatChecker
 from a2a import types
-from a2a.client import A2ACardResolver, ClientCallContext
+from a2a.client import ClientCallContext
 from a2a.utils.errors import TaskNotCancelableError
 from a2a.client.service_parameters import (
     ServiceParametersFactory,
@@ -155,6 +157,20 @@ def make_context(token: str) -> ClientCallContext:
     return ClientCallContext(service_parameters=headers)
 
 
+def select_same_origin_rpc_url(card: types.AgentCard, expected_base_url: str) -> str:
+    if not card.supported_interfaces:
+        raise RuntimeError("Agent Card declares no supportedInterfaces")
+    rpc_url = card.supported_interfaces[0].url
+    expected = urlparse(expected_base_url)
+    actual = urlparse(rpc_url)
+    if (actual.scheme, actual.netloc) != (expected.scheme, expected.netloc):
+        raise RuntimeError(
+            f"Refusing cross-origin Agent Card interface URL {rpc_url!r} "
+            f"(expected origin {expected.scheme}://{expected.netloc})"
+        )
+    return rpc_url
+
+
 async def run_client(
     base_url: str,
     token: str,
@@ -165,8 +181,9 @@ async def run_client(
     evidence_validator = load_evidence_validator(SPEC_ROOT)
 
     async with httpx.AsyncClient(timeout=30.0) as http_client:
-        # 1. Discover Agent Card via official A2ACardResolver and verify offline
-        #    Ed25519 signature + key continuity before trusting discovery metadata.
+        # 1. Fetch Agent Card once, verify offline Ed25519 signature + key
+        #    continuity, then parse those exact verified bytes into AgentCard
+        #    (no second fetch) and enforce same-origin before sending Bearer.
         raw_resp = await http_client.get(f"{base_url}/.well-known/agent-card.json")
         raw_resp.raise_for_status()
         raw_card = card_checker.parse_json_strict(raw_resp.text)
@@ -184,9 +201,8 @@ async def run_client(
         print(f"Agent Card continuity: {card_check['continuity']}")
         print(f"Notice: {card_check['notice']}")
 
-        resolver = A2ACardResolver(httpx_client=http_client, base_url=base_url)
-        card = await resolver.get_agent_card()
-        rpc_url = card.supported_interfaces[0].url
+        card = json_format.ParseDict(raw_card, types.AgentCard())
+        rpc_url = select_same_origin_rpc_url(card, base_url)
         transport = JsonRpcTransport(
             httpx_client=http_client, agent_card=card, url=rpc_url
         )

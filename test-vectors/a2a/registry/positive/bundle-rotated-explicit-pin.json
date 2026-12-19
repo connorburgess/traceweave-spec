@@ -1,6 +1,7 @@
 {
   "bundleVersion": "traceweave-a2a-registry-bundle-draft-1",
-  "cardSha256": "8f9127166d2a20642b6c94b6f00560d21d9c4b3888cb93725209251f047d6faf",
+  "cardRef": "card-rotated-explicit-pin.json",
+  "cardSha256": "a6a5cbe2aa5bc76dcfdf777f006bc642f0122e6e5a047e2e43ae62fcc17dde75",
   "cardPayloadSha256": "94d2b3775c453ef9493b0e08f32c33254972ba109cdaa4f373a1af856852ff71",
   "signerKeySha256": "39f713d0a644253f04529421b9f51b9b08979d08295959c4f3990ee617f5139f",
   "previousSignerKeySha256": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
