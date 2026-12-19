@@ -455,9 +455,9 @@ class ConsumerTests(SignerTestCase):
 
     def test_this_repositorys_old_and_new_records_pass_the_readme_command(self):
         """Records signed before the move name traceweave-sign.yml as job workflow, later ones the reusable
-        file; the README lists both, and each record passes with that command."""
-        readme = (ROOT / "README.md").read_text()
-        lines = readme.splitlines()
+        file; docs/verify-repo.md lists both, and each record passes with that command."""
+        verify_doc = (ROOT / "docs/verify-repo.md").read_text()
+        lines = verify_doc.splitlines()
         i = next(n for n, l in enumerate(lines) if l.startswith(".venv/bin/python -I tools/verify_repo_signature.py"))
         line = lines[i]
         # The values are built from shell variables set on the line before the command.
