@@ -1,0 +1,11 @@
+{
+  "bundleVersion": "traceweave-a2a-registry-bundle-draft-1",
+  "cardRef": "/etc/traceweave/agent-card.json",
+  "cardSha256": "082f24d33ba598c73809c3c3333378a9651cb34334d0432c8122263705bed58f",
+  "cardPayloadSha256": "94d2b3775c453ef9493b0e08f32c33254972ba109cdaa4f373a1af856852ff71",
+  "signerKeySha256": "21fe31dfa154a261626bf854046fd2271b7bed4b6abe45aa58877ef47f9721b9",
+  "continuity": "pinned",
+  "a2aSpecTag": "v1.0.1",
+  "a2aWireVersion": "1.0",
+  "notice": "A valid Agent Card signature proves only which key signed the card bytes; it does not prove that the advertised skills are trustworthy, and an Agent Card is never an artifact signature or publisher trust root."
+}
