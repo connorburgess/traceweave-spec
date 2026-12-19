@@ -1,0 +1,35 @@
+{
+  "fixture": {
+    "kind": "c2pa-crossref",
+    "description": "Forbidden similarityScore key rejected by additionalProperties false and checker.",
+    "notice": "Synthetic non-normative preparation fixture for research/drafts/c2pa-interop-design.md. Not produced or validated by any C2PA implementation; does not close C2PA.1 or C2PA.2, and makes no C2PA compatibility or interoperability claim."
+  },
+  "object": {
+    "crossrefVersion": "traceweave-c2pa-crossref-draft-1",
+    "c2paVersion": "2.5",
+    "registration": {
+      "statementSha256": "5aebd44ed220c81ecad36941fba17eef79e838aac88a3e8f4a89d8494b0f5ef1",
+      "textReference": "tw1-BBNX8KPJ4341XJPKD50ZQ8BYXXS",
+      "subjectSha256": "974c8d0ad144c3c39e9f1ce410740f449f623bffd29c750e8ed3bd68640b697c"
+    },
+    "c2paManifest": {
+      "manifestId": "urn:c2pa:11111111-2222-4333-8444-555555555555",
+      "manifestStoreSha256": "7f021c61a4312d182b432ecaa481e01f2934b18d703682589fcd6e9d632567b4",
+      "placement": "sidecar",
+      "hardBinding": {
+        "label": "c2pa.hash.data",
+        "alg": "sha256",
+        "hash": "974c8d0ad144c3c39e9f1ce410740f449f623bffd29c750e8ed3bd68640b697c",
+        "exclusionsPresent": false
+      }
+    },
+    "relation": "same-bytes",
+    "similarityScore": 98
+  },
+  "expect": {
+    "code": "forbidden-field",
+    "alsoReported": [
+      "crossref-shape"
+    ]
+  }
+}

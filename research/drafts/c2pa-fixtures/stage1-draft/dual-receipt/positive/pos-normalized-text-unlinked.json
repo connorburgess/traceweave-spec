@@ -1,0 +1,231 @@
+{
+  "fixture": {
+    "kind": "c2pa-dual-receipt",
+    "description": "C2PA A.8 normalized-text-match with absent sigTst2 and unlinked crossReference.",
+    "notice": "Synthetic non-normative preparation fixture for research/drafts/c2pa-interop-design.md. Not produced or validated by any C2PA implementation; does not close C2PA.1 or C2PA.2, and makes no C2PA compatibility or interoperability claim."
+  },
+  "object": {
+    "dualReceiptVersion": "traceweave-c2pa-dual-receipt-draft-1",
+    "traceweaveRegistration": {
+      "policySha256": "f905a39b30dbc44c6b681455d60391f1f544252857d26a338594e6a98b2b57d0",
+      "result": {
+        "resultVersion": "traceweave-registration-verification-draft-5",
+        "simulated": true,
+        "inputs": {
+          "bundleSha256": "20785e3df3b5b757b94b1bbe0d3d85ce6a18825359cd4344e2801a0dc597ae2a",
+          "artifacts": [
+            {
+              "subjectIndex": 0,
+              "sha256": "974c8d0ad144c3c39e9f1ce410740f449f623bffd29c750e8ed3bd68640b697c"
+            }
+          ],
+          "keyEvents": []
+        },
+        "policy": {
+          "quorum": 2,
+          "timeRoots": [
+            {
+              "anchorSha256": "263ac66fe1570680b0d5323d03cb328cee40565a6b20600463895ccffb6fccde",
+              "kind": "tsa-certificate-chain",
+              "independenceGroup": "tsa-operator-a",
+              "policyOids": [
+                "2.999.1"
+              ]
+            },
+            {
+              "anchorSha256": "b17252a48ba9c0e7d0f9ae5315caa20e2f28fd7ed6a83582b75353de217547f5",
+              "kind": "tsa-certificate-chain",
+              "independenceGroup": "tsa-operator-b",
+              "policyOids": [
+                "2.999.2"
+              ],
+              "accuracySeconds": 1
+            },
+            {
+              "anchorSha256": "732b968caad12f1299febcc258f2c5d5a61a82fb2d6b27f67e3f8a3c57847ac6",
+              "kind": "bitcoin-proof-of-work",
+              "independenceGroup": "bitcoin"
+            },
+            {
+              "anchorSha256": "a119903304b41261ee88a9892057782ac7f9011894981a60348d75ef35b622c4",
+              "kind": "log-key",
+              "independenceGroup": "log-a"
+            },
+            {
+              "anchorSha256": "e4fbf7d5d9e35ceb9fa59efd37544a3c41e1f0d0bb59057832a28b0cd2dab885",
+              "kind": "witness-service-key",
+              "independenceGroup": "witness-a"
+            }
+          ],
+          "trustedKeys": [
+            "18c3eead08646614bc860bf74369ac1f13fb18f914b443401c5542debd006318"
+          ],
+          "recoveryKeys": [],
+          "revocationData": [
+            {
+              "anchorSha256": "263ac66fe1570680b0d5323d03cb328cee40565a6b20600463895ccffb6fccde",
+              "source": "PLACEHOLDER CRL of TSA operator A; not fetched",
+              "asOf": "2026-11-24T00:00:00Z",
+              "revocations": []
+            },
+            {
+              "anchorSha256": "b17252a48ba9c0e7d0f9ae5315caa20e2f28fd7ed6a83582b75353de217547f5",
+              "source": "PLACEHOLDER CRL of TSA operator B; not fetched",
+              "asOf": "2026-11-24T00:00:00Z",
+              "revocations": []
+            }
+          ],
+          "compromiseLookbackSeconds": 2592000,
+          "verificationTime": "2026-11-24T00:00:00Z"
+        },
+        "outcomes": {
+          "envelope": "ok",
+          "statement": "ok",
+          "signatures": [
+            {
+              "index": 0,
+              "keyid": "18c3eead08646614",
+              "keySha256": "18c3eead08646614bc860bf74369ac1f13fb18f914b443401c5542debd006318",
+              "outcome": "valid"
+            }
+          ],
+          "keyEvents": [],
+          "signerTrust": [
+            {
+              "index": 0,
+              "outcome": "trusted"
+            }
+          ],
+          "subjects": [
+            {
+              "index": 0,
+              "outcome": "match"
+            }
+          ],
+          "possession": [
+            {
+              "index": 0,
+              "outcome": "match"
+            }
+          ],
+          "catalogue": "not-supplied",
+          "timeEvidence": [
+            {
+              "index": 0,
+              "target": {
+                "signatureIndex": 0
+              },
+              "type": "rfc3161",
+              "anchorSha256": "263ac66fe1570680b0d5323d03cb328cee40565a6b20600463895ccffb6fccde",
+              "outcome": "placeholder-assumed-valid",
+              "notAfter": "2026-11-23T10:00:01Z",
+              "revocationDataAsOf": "2026-11-24T00:00:00Z"
+            },
+            {
+              "index": 1,
+              "target": {
+                "signatureIndex": 0
+              },
+              "type": "rfc3161",
+              "anchorSha256": "b17252a48ba9c0e7d0f9ae5315caa20e2f28fd7ed6a83582b75353de217547f5",
+              "outcome": "placeholder-assumed-valid",
+              "notAfter": "2026-11-23T10:00:06Z",
+              "revocationDataAsOf": "2026-11-24T00:00:00Z"
+            },
+            {
+              "index": 2,
+              "target": {
+                "signatureIndex": 0
+              },
+              "type": "opentimestamps",
+              "anchorSha256": "732b968caad12f1299febcc258f2c5d5a61a82fb2d6b27f67e3f8a3c57847ac6",
+              "outcome": "placeholder-assumed-valid",
+              "notAfter": "2026-11-23T13:12:00Z",
+              "revocationDataAsOf": null
+            },
+            {
+              "index": 3,
+              "target": {
+                "signatureIndex": 0
+              },
+              "type": "rekor-v2",
+              "anchorSha256": "a119903304b41261ee88a9892057782ac7f9011894981a60348d75ef35b622c4",
+              "outcome": "placeholder-assumed-valid",
+              "notAfter": null,
+              "revocationDataAsOf": null
+            }
+          ],
+          "time": [
+            {
+              "signatureIndex": 0,
+              "keyid": "18c3eead08646614",
+              "keySha256": "18c3eead08646614bc860bf74369ac1f13fb18f914b443401c5542debd006318",
+              "outcome": "quorum-met",
+              "quorum": 2,
+              "distinctRoots": 3,
+              "notAfterAnyRoot": "2026-11-23T10:00:01Z",
+              "notAfterQuorum": "2026-11-23T10:00:06Z"
+            }
+          ],
+          "claimedCreatedAt": {
+            "value": "2026-11-20T09:00:00Z",
+            "status": "claimed-only",
+            "comparedWith": "2026-11-23T10:00:01Z"
+          },
+          "declaredAiUse": {
+            "status": "not-declared"
+          }
+        },
+        "notShown": [
+          "authorship",
+          "originality",
+          "first-creation",
+          "ownership",
+          "permission"
+        ]
+      }
+    },
+    "c2paManifest": {
+      "present": true,
+      "tool": {
+        "name": "c2pa-rs",
+        "version": "c2pa-v0.92.2",
+        "commit": "d8d5e0ffb0adba8b163b8efdbd06993dbd8e0b6b"
+      },
+      "validatorSpecVersion": "2.4.0",
+      "trustConfigSha256": "cd802d34aff3b28450e43d25545ca654a4ec2a7de88be8ddbb8b3dcc28110ac3",
+      "trustSnapshotAsOf": "2026-12-10T00:00:00Z",
+      "revocationDataAsOf": "2026-12-10T00:00:00Z",
+      "validationState": {
+        "wellFormed": true,
+        "valid": true,
+        "trusted": false
+      },
+      "manifestId": "urn:c2pa:11111111-2222-4333-8444-555555555555",
+      "manifestStoreSha256": "7f021c61a4312d182b432ecaa481e01f2934b18d703682589fcd6e9d632567b4",
+      "hardBindingOutcome": "normalized-text-match",
+      "sigTst2": {
+        "present": false,
+        "status": "absent",
+        "genTime": null
+      },
+      "statusCodes": [
+        "claimSignature.validated",
+        "assertion.dataHash.match"
+      ]
+    },
+    "crossReference": {
+      "source": "none",
+      "status": "unlinked",
+      "relation": null,
+      "divergences": []
+    },
+    "notShown": [
+      "authorship",
+      "originality",
+      "first-creation",
+      "ownership",
+      "permission"
+    ]
+  }
+}
