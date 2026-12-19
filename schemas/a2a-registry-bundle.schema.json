@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/connorburgess/traceweave-spec/blob/main/schemas/a2a-registry-bundle.schema.json",
+  "title": "Traceweave A2A signed Agent Card registry bundle manifest (traceweave-a2a-registry-bundle-draft-1), proposed",
+  "description": "Proposed Draft 2020-12 JSON Schema for a registry-ready A2A v1.0 signed Agent Card bundle manifest. Captures the card byte digest, canonical JCS payload digest, pinned Ed25519 signer key anchor, optional outgoing key anchor during rotation, key-continuity mode, pinned A2A specification tag and wire version, and the mandatory non-trust CARD_SIGNATURE_NOTICE. Structure only: strict JSON parsing (rejecting duplicate keys and non-finite numbers), distinctness of signerKeySha256 and previousSignerKeySha256 on rotation, and offline Ed25519 JWS + key-continuity verification of the accompanying Agent Card are enforced by verifiers and tests/test_a2a_registry_bundle.py. Not normative and not adopted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "a2aSpecTag",
+    "a2aWireVersion",
+    "bundleVersion",
+    "cardPayloadSha256",
+    "cardSha256",
+    "continuity",
+    "notice",
+    "signerKeySha256"
+  ],
+  "properties": {
+    "bundleVersion": {
+      "const": "traceweave-a2a-registry-bundle-draft-1"
+    },
+    "cardRef": {
+      "$ref": "#/$defs/opaqueId",
+      "description": "Optional host-assigned opaque card reference. Rejects filesystem paths, URLs, whitespace, and parent-directory traversal."
+    },
+    "cardSha256": {
+      "$ref": "#/$defs/sha256",
+      "description": "SHA-256 hex digest of the exact signed Agent Card JSON bytes."
+    },
+    "cardPayloadSha256": {
+      "$ref": "#/$defs/sha256",
+      "description": "SHA-256 hex digest of the RFC 8785 JCS canonical Agent Card payload (with top-level signatures removed and empty values pruned)."
+    },
+    "signerKeySha256": {
+      "$ref": "#/$defs/sha256",
+      "description": "Full 64-hex SHA-256 digest of the raw 32-byte Ed25519 public key currently pinned for this Agent Card."
+    },
+    "previousSignerKeySha256": {
+      "$ref": "#/$defs/sha256",
+      "description": "Full 64-hex SHA-256 digest of the outgoing raw 32-byte Ed25519 public key during rotation. Required for rotated-explicit-pin and rotated-dual-signed; forbidden for pinned."
+    },
+    "continuity": {
+      "enum": [
+        "pinned",
+        "rotated-explicit-pin",
+        "rotated-dual-signed"
+      ]
+    },
+    "a2aSpecTag": {
+      "type": "string",
+      "description": "Pinned upstream A2A specification tag (for example, v1.0.1).",
+      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "maxLength": 32
+    },
+    "a2aWireVersion": {
+      "const": "1.0",
+      "description": "Pinned A2A wire protocol version (Major.Minor only per A2A §3.6)."
+    },
+    "notice": {
+      "$ref": "#/$defs/cardSignatureNotice"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "continuity": {
+            "const": "pinned"
+          }
+        },
+        "required": [
+          "continuity"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "previousSignerKeySha256"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "continuity": {
+            "enum": [
+              "rotated-explicit-pin",
+              "rotated-dual-signed"
+            ]
+          }
+        },
+        "required": [
+          "continuity"
+        ]
+      },
+      "then": {
+        "required": [
+          "previousSignerKeySha256"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "opaqueId": {
+      "type": "string",
+      "description": "Host-assigned opaque identifier. Rejects filesystem paths, URLs, whitespace, and parent-directory traversal.",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "not": {
+        "pattern": "\\.\\."
+      }
+    },
+    "cardSignatureNotice": {
+      "const": "A valid Agent Card signature proves only which key signed the card bytes; it does not prove that the advertised skills are trustworthy, and an Agent Card is never an artifact signature or publisher trust root."
+    }
+  }
+}
