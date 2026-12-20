@@ -21,7 +21,7 @@ Traceweave's A2A adapter contract is a draft. Its schemas, extension URIs, and m
 | HTTP request header | `A2A-Extensions` | `https://traceweave.org/a2a/ext/registration/draft-1` (proposed) |
 | Signed Agent Card | `signatures[]`, protected header, verification result | [`schemas/a2a-card-signature.schema.json`](../schemas/a2a-card-signature.schema.json) |
 | Registry bundle manifest | `bundleVersion` | `traceweave-a2a-registry-bundle-draft-1` ([`schemas/a2a-registry-bundle.schema.json`](../schemas/a2a-registry-bundle.schema.json)) |
-| Evidence task artifact | `summaryVersion` | `traceweave-evidence-summary-draft-1` ([`schemas/evidence-summary.schema.json`](../schemas/evidence-summary.schema.json)) |
+| Evidence summary after the checks in §3.3 | `summaryVersion` | `traceweave-evidence-summary-draft-1` ([`schemas/evidence-summary.schema.json`](../schemas/evidence-summary.schema.json)) |
 
 For `register` and `verify` operations, the returned artifact carries the separate §10 outcome projection described in [spec/registration-record.md §10](registration-record.md#10-verification-procedure) and [spec/registration-consumer.md](registration-consumer.md), never a collapsed `"verified": true` boolean.
 
@@ -33,17 +33,14 @@ An Agent Card is **descriptive discovery metadata, never a trust root**. Signing
 
 1. Fetch the Agent Card JSON from the local loopback endpoint (`GET http://127.0.0.1:<port>/.well-known/agent-card.json`) or from an organization's authenticated registry alongside a `traceweave-a2a-registry-bundle-draft-1` manifest.
 2. Verify the card's Ed25519 JWS signature and key continuity **offline** against the out-of-band pinned 64-hex SHA-256 of the raw 32-byte Ed25519 public key (and, during key rotation, the previous pinned key):
-   - Using this repository's standalone checker ([`test-vectors/a2a/check_a2a_card.py`](../test-vectors/a2a/check_a2a_card.py)):
-     ```sh
-     python3 -I test-vectors/a2a/check_a2a_card.py --verbose
-     ```
-   - Using the local adapter CLI (`skill/tw_a2a.py` in the implementation repository):
+   - For the fetched card, use the Python example in §4 or save the response as `agent-card.json` and run the local adapter CLI in the implementation repository.
      ```sh
      python3 -I skill/tw_a2a.py verify-card \
        --card agent-card.json \
-       --pinned-key-sha256 <64-hex-public-key-sha256>
+       --pinned-key-sha256 "$TW_CARD_PIN_SHA256"
      ```
      During rotation overlap, pass `--previous-key-sha256 <old-64-hex-sha256>` as well.
+   - The [standalone checker](../test-vectors/a2a/check_a2a_card.py) command `python3 -I test-vectors/a2a/check_a2a_card.py --verbose` is a self-test. It checks only bundled fixtures against their own pins and cannot verify the fetched card.
 3. Require `valid == true` and `continuity` in `{"pinned", "rotated-dual-signed", "rotated-explicit-pin"}`. Fail closed on missing/empty `signatures`, unpinned keys (`silent-key-swap`), algorithm downgrade (`alg != "EdDSA"`), external `jku`/`x5u` references, or unknown `crit` headers.
 4. Parse the **already-verified** card bytes directly (do not re-fetch the card from the network after verification, which would introduce a TOCTOU window), and confirm that the selected interface URL shares the caller-pinned origin (`scheme` and `netloc`) before sending any `Authorization: Bearer` header.
 
@@ -58,23 +55,28 @@ Every JSON-RPC request to `/a2a/v1` sends:
 
 Request payloads use only `application/json` data parts naming host-configured opaque `artifactRefs` (never `raw` bytes, `url` parts, filesystem paths, or thresholds):
 
-- **Synchronous `SendMessage`:** Send `{"operation": "fingerprint", "artifactRefs": ["candidate"]}` or `{"operation": "compare", "artifactRefs": ["reference", "candidate"]}` without `returnImmediately`. The response carries the terminal `Task`.
-- **Non-blocking async `SendMessage`:** Set `configuration.returnImmediately` to `true` (`types.SendMessageConfiguration(return_immediately=True)` in `a2a-sdk==1.3.1`). An accepted `fingerprint` or `compare` request returns `TASK_STATE_SUBMITTED` immediately and runs sequentially in the background.
+- **Synchronous `SendMessage`:** Send `{"operation": "fingerprint", "artifactRefs": ["candidate"]}` or `{"operation": "compare", "artifactRefs": ["reference", "candidate"]}` without `returnImmediately`. For a fresh synchronous submission, the response carries the terminal `Task`.
+- **Non-blocking async `SendMessage`:** Set `configuration.returnImmediately` to `true` (`types.SendMessageConfiguration(return_immediately=True)` in `a2a-sdk==1.3.1`). A newly accepted `fingerprint` or `compare` request returns `TASK_STATE_SUBMITTED` immediately and runs sequentially in the background.
 - **Polling (`GetTask`):** Poll `GetTask` with the returned `task.id` until `task.status.state` reaches a terminal state (`TASK_STATE_COMPLETED`, `TASK_STATE_FAILED`, `TASK_STATE_REJECTED`, or `TASK_STATE_CANCELED`). Both `GetTask` and `SendMessage` replays re-check caller ownership, scopes, `allowedArtifacts`, and current host SHA-256 pins before returning stored task state.
-- **Cancellation (`CancelTask`):** Call `CancelTask` with `task.id` to cancel a `TASK_STATE_SUBMITTED` or `TASK_STATE_WORKING` evidence task before commit. Canceling an already-terminal task returns JSON-RPC `-32002` (`TaskNotCancelableError`).
-- **Idempotency:** Use a fresh `messageId` for each new analysis. Retrying the same `(callerId, messageId)` with an identical canonical payload replays the recorded task; reusing `messageId` with a different payload fails with `-32602`. If a non-blocking submission is rejected with `QUEUE_FULL`, retry with a fresh `messageId`.
+- **Cancellation (`CancelTask`):** Call `CancelTask` with `task.id` to cancel a `TASK_STATE_SUBMITTED` or `TASK_STATE_WORKING` evidence task before commit. Check the returned state. A working task can still be pending after the adapter waits up to five seconds. Only `TASK_STATE_CANCELED` confirms cancellation. Canceling an already-terminal task returns JSON-RPC `-32002` (`TaskNotCancelableError`). If the task finished since the last poll, use `GetTask` to read its final state.
+- **Idempotency:** Use a fresh `messageId` for each new analysis. For the same `(callerId, messageId)`, the adapter compares the canonical operation and data. A mismatch fails with `-32602`. Changing only `configuration.returnImmediately` replays the current task state. For example, omitting that flag on a retry of an async request can still return `TASK_STATE_SUBMITTED` or `TASK_STATE_WORKING`. Continue polling the same task. If a non-blocking submission is rejected with `QUEUE_FULL`, retry with a fresh `messageId`.
 
 ### 3.3 Validate `traceweave-evidence-summary-draft-1` payloads
 
 Only read `task.artifacts[0].parts[0].data` when `task.status.state == TASK_STATE_COMPLETED`:
 
-1. Validate the JSON object strictly against [`schemas/evidence-summary.schema.json`](../schemas/evidence-summary.schema.json) (Draft 2020-12).
-2. Confirm `summaryVersion == "traceweave-evidence-summary-draft-1"` and that `notice` matches the exact experimental-overlap notice.
-3. For `compare` summaries, inspect `reviewRequired` and each pair's per-mode `outcome` (`match`, `no-match`, `abstain`). A `TASK_STATE_COMPLETED` task with `reviewRequired: true` means the deterministic engine produced valid evidence that requires human review — never treat task completion as content clearance.
+1. Check the A2A fields `requiredNotices` (the four strings in REQUIRED_NOTICES in §4, in order) and `outboundContact` (`"disabled"`). Keep the original data and remove only these two checked fields from a copy.
+2. Check that `operation` matches the request. Validate the remaining object strictly against [`schemas/evidence-summary.schema.json`](../schemas/evidence-summary.schema.json) (Draft 2020-12).
+3. Confirm `summaryVersion == "traceweave-evidence-summary-draft-1"` and that `notice` matches the exact experimental-overlap notice.
+4. For `compare` summaries, inspect `reviewRequired` and each pair's per-mode `outcome` (`match`, `no-match`, `abstain`). A `TASK_STATE_COMPLETED` task with `reviewRequired: true` means the deterministic engine produced valid evidence that requires human review — never treat task completion as content clearance.
+
+The example checks structure and the fixed notices. It does not recompute counts, span ordering or the review flag. See the [evidence checks](../test-vectors/evidence/check_evidence.py) for those rules.
 
 ## 4. Runnable Python `a2a-sdk==1.3.1` client example
 
-The script below runs against a local loopback Traceweave A2A adapter (`http://127.0.0.1:8765`) from the root of a checkout of this repository with `a2a-sdk==1.3.1`, `httpx`, `jsonschema`, and `protobuf` installed. Set `TW_A2A_TOKEN` (from the host setup secret store) and `TW_CARD_PIN_SHA256` (the 64-hex Ed25519 public-key pin) in the environment before running.
+The script below runs against a local loopback Traceweave A2A adapter (`http://127.0.0.1:8765`) from the root of a checkout of this repository with `a2a-sdk==1.3.1`, `httpx`, `jsonschema`, and `protobuf` installed. To use another local port, set `TW_A2A_BASE_URL` to `http://127.0.0.1:<port>` or `http://[::1]:<port>`. The client checks this origin before discovery and ignores environment proxies.
+
+The example requires **signed discovery**. When using `skill/setup_evidence.py`, pass `--sign-card` to configure signing and create `card-key.sha256`. Default setup creates a token but leaves the card unsigned, so verification fails. Set `TW_A2A_TOKEN` (from the host setup secret store) and `TW_CARD_PIN_SHA256` (the 64-hex Ed25519 public-key pin) in the environment before running.
 
 ```python
 #!/usr/bin/env python3
@@ -90,6 +92,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import time
 from urllib.parse import urlparse
 import uuid
@@ -109,6 +112,13 @@ from a2a.client.transports.jsonrpc import JsonRpcTransport
 EXTENSION_URI = "https://traceweave.org/a2a/ext/registration/draft-1"
 A2A_WIRE_VERSION = "1.0"
 SPEC_ROOT = Path(__file__).resolve().parent
+
+REQUIRED_NOTICES = [
+    "It does not show who created the content, that it is original, that the registrant was first to create it, who owns it, or that its use is permitted.",
+    "First to register is not first to create.",
+    "Comparing the times of two registrations does not show which was made first.",
+    "A registration made by or through an agent shows which key signed it and, for a hosted witness, which authenticated caller presented the digest; it does not show whether a person or an agent created the content, or on whose behalf."
+]
 
 TERMINAL_STATES = {
     types.TaskState.TASK_STATE_COMPLETED,
@@ -146,6 +156,21 @@ def extract_artifact_data(task: types.Task) -> dict:
     return json_format.MessageToDict(task.artifacts[0].parts[0])["data"]
 
 
+def validate_summary(data: dict, operation: str, validator: Draft202012Validator) -> dict:
+    if not isinstance(data, dict):
+        raise ValueError("Expected an evidence object")
+    summary = data.copy()
+    if summary.pop("requiredNotices", None) != REQUIRED_NOTICES:
+        raise ValueError("Missing or unexpected A2A notices")
+    if summary.pop("outboundContact", None) != "disabled":
+        raise ValueError("Expected outbound contact to be disabled")
+    if summary.get("operation") != operation:
+        raise ValueError("Unexpected evidence operation")
+    validator.validate(summary)
+    print(*REQUIRED_NOTICES, summary["notice"], sep="\n")
+    return summary
+
+
 def make_context(token: str) -> ClientCallContext:
     headers = {
         "Authorization": f"Bearer {token}",
@@ -177,10 +202,14 @@ async def run_client(
     pinned_key_sha256: str,
     previous_key_sha256: str | None = None,
 ) -> None:
+    origin = re.fullmatch(r"http://(?:127\.0\.0\.1|\[::1\]):([1-9][0-9]{0,4})", base_url)
+    if origin is None or int(origin[1]) > 65535:
+        raise ValueError("Expected a literal HTTP loopback origin with a port")
+
     card_checker = load_card_checker(SPEC_ROOT)
     evidence_validator = load_evidence_validator(SPEC_ROOT)
 
-    async with httpx.AsyncClient(timeout=30.0) as http_client:
+    async with httpx.AsyncClient(timeout=30.0, trust_env=False) as http_client:
         # 1. Fetch Agent Card once, verify offline Ed25519 signature + key
         #    continuity, then parse those exact verified bytes into AgentCard
         #    (no second fetch) and enforce same-origin before sending Bearer.
@@ -222,8 +251,9 @@ async def run_client(
         fp_resp = await transport.send_message(
             types.SendMessageRequest(message=fp_msg), context=ctx
         )
-        fp_summary = extract_artifact_data(fp_resp.task)
-        evidence_validator.validate(fp_summary)
+        fp_summary = validate_summary(
+            extract_artifact_data(fp_resp.task), "fingerprint", evidence_validator
+        )
         print(
             "Fingerprint summary valid:",
             fp_summary["candidate"]["catalogueSha256"],
@@ -253,27 +283,48 @@ async def run_client(
             context=ctx,
         )
         task = submit_resp.task
+        cancel_requested = False
         deadline = time.monotonic() + 30.0
         while task.status.state not in TERMINAL_STATES:
             if time.monotonic() > deadline:
-                # 4. CancelTask before commit if the task exceeds caller budget.
-                canceled = await transport.cancel_task(
-                    types.CancelTaskRequest(id=task.id), context=ctx
+                # 4. The polling budget expired. Cancellation can race completion.
+                cancel_requested = True
+                try:
+                    task = await transport.cancel_task(
+                        types.CancelTaskRequest(id=task.id), context=ctx
+                    )
+                except TaskNotCancelableError:
+                    task = await transport.get_task(
+                        types.GetTaskRequest(id=task.id), context=ctx
+                    )
+                state = task.status.state
+                if state == types.TaskState.TASK_STATE_CANCELED:
+                    print("Canceled task:", task.id)
+                    return
+                print(
+                    "Task state after cancellation request:",
+                    task.id,
+                    types.TaskState.Name(state),
                 )
-                print("Canceled task state:", canceled.status.state)
-                return
+                if state != types.TaskState.TASK_STATE_COMPLETED:
+                    return
+                break  # Validate the completed result below.
             await asyncio.sleep(0.1)
             task = await transport.get_task(
                 types.GetTaskRequest(id=task.id), context=ctx
             )
 
-        cmp_summary = extract_artifact_data(task)
-        evidence_validator.validate(cmp_summary)
+        cmp_summary = validate_summary(
+            extract_artifact_data(task), "compare", evidence_validator
+        )
         print(
             "Compare summary valid:",
             f"reviewRequired={cmp_summary['reviewRequired']}",
             f"regionCount={cmp_summary['regionCount']}",
         )
+
+        if cancel_requested:
+            return
 
         # Calling CancelTask on an already-terminal task fails closed (-32002).
         try:
@@ -297,7 +348,7 @@ if __name__ == "__main__":
 
 ## 5. Security boundaries and non-verdict notices
 
-1. **No hosted service or production deployment:** Loopback HTTP (`127.0.0.1` / `::1`) is strictly for local development. Production cross-org deployments require TLS (A2A §7.1), OAuth 2.0 / mTLS caller authentication, and registry-mediated signed Agent Cards, and remain design-only pending owner approval (`SK.5`).
+1. **No hosted service or production deployment:** Loopback HTTP (`127.0.0.1` / `::1`) is strictly for local development. The self-operated adapter supports opt-in TLS and client authentication. Cross-organization production deployment remains design-only and would require TLS (A2A §7.1), OAuth 2.0 / mTLS caller authentication, and registry-mediated signed Agent Cards. `SK.5` covers the separate decision on hosted signing or witnessing.
 2. **Hard host-pinning boundary:** Agents never supply filesystem paths, URLs, raw file bytes, matching thresholds, extraction/comparison configs, verifier trust policies, or signing key material. All inputs are referenced solely by host-configured opaque IDs and verified against host-pinned SHA-256 digests on disk.
 3. **Discovery metadata is never a trust root:** A valid Agent Card signature does not authorize artifact access, substitute for local verifier trust policy ([spec/trust-policy.md](trust-policy.md)), or certify evidence. Every card verification output and registry bundle manifest carries the fixed `CARD_SIGNATURE_NOTICE`:
    > A valid Agent Card signature proves only which key signed the card bytes; it does not prove that the advertised skills are trustworthy, and an Agent Card is never an artifact signature or publisher trust root.
