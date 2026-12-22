@@ -29,7 +29,7 @@ For `register` and `verify` operations, the returned artifact carries the separa
 
 ### 3.1 Discover the Agent Card and verify Ed25519 key continuity offline
 
-An Agent Card is **descriptive discovery metadata, never a trust root**. Signing an Agent Card proves only which key signed the card JSON bytes; it never proves that advertised skills are trustworthy, that the server is authorized to access any artifact or key, or that returned evidence is valid.
+An Agent Card is **descriptive discovery metadata, never a trust root**. A valid card signature proves only which key signed the card's content, apart from the empty values described below; it never proves that advertised skills are trustworthy, that the server is authorized to access any artifact or key, or that returned evidence is valid.
 
 1. Fetch the Agent Card JSON from the local loopback endpoint (`GET http://127.0.0.1:<port>/.well-known/agent-card.json`) or from an organization's authenticated registry alongside a `traceweave-a2a-registry-bundle-draft-1` manifest.
 2. Verify the card's Ed25519 JWS signature and key continuity **offline** against the out-of-band pinned 64-hex SHA-256 of the raw 32-byte Ed25519 public key (and, during key rotation, the previous pinned key):
@@ -41,8 +41,20 @@ An Agent Card is **descriptive discovery metadata, never a trust root**. Signing
      ```
      During rotation overlap, pass `--previous-key-sha256 <old-64-hex-sha256>` as well.
    - The [standalone checker](../test-vectors/a2a/check_a2a_card.py) command `python3 -I test-vectors/a2a/check_a2a_card.py --verbose` is a self-test. It checks only bundled fixtures against their own pins and cannot verify the fetched card.
-3. Require `valid == true` and `continuity` in `{"pinned", "rotated-dual-signed", "rotated-explicit-pin"}`. Fail closed on missing/empty `signatures`, unpinned keys (`silent-key-swap`), algorithm downgrade (`alg != "EdDSA"`), external `jku`/`x5u` references, or unknown `crit` headers.
+3. Require `valid == true` and `continuity` in `{"pinned", "rotated-dual-signed", "rotated-explicit-pin"}`. Fail closed on missing/empty `signatures`, unpinned keys (`silent-key-swap`), algorithm downgrade (`alg != "EdDSA"`), external `jku`/`x5u` references, unknown `crit` headers, or content the signature leaves out (`invalid-card-payload`).
 4. Parse the **already-verified** card bytes directly (do not re-fetch the card from the network after verification, which would introduce a TOCTOU window), and confirm that the selected interface URL shares the caller-pinned origin (`scheme` and `netloc`) before sending any `Authorization: Bearer` header.
+
+**What the signature covers.** It covers every non-empty value in the card except `signatures`, including the login requirement: `bearerAuth` with the scope `caller`, which means the credential must match one configured caller. Each skill also needs its own permission, which the card does not list. A2A signing drops empty values, so they are not signed. `verify-card` and the standalone checker refuse a card with `invalid-card-payload` when an unsigned empty value sits inside `securityRequirements`, or when a field has its protobuf name, such as `security_schemes`. The standalone checker also refuses empty list items, empty map entries and the A2A 0.3 `security` field with empty values; the adapter's `verify-card` does not yet. The [proposed rule and its limits](../test-vectors/a2a/README.md#content-the-signature-leaves-out) give the details.
+
+**SDK verifiers.** The Python SDK 1.3.1 and Go SDK 2.9.0 signature verifiers both accept the adapter's current card. This is a local check, not a conformance claim. An SDK verifier alone is not enough:
+
+- The Python verifier accepts some cards that `verify-card` refuses, such as a signed card with `{}` (anonymous access) added to its requirements. It also accepts a card when any one signature is valid, while `verify-card` requires all of them to be.
+- The Go verifier does not drop empty values, so it refuses any card that contains one, even a harmless one. The adapter's card contains none.
+- Neither SDK verifier checks key continuity. The caller decides which keys to trust.
+
+**Cards signed by earlier adapters.** Earlier adapters signed an empty scope list, and `verify-card` now refuses those cards. Restart the updated adapter to sign a new card, then export any registry bundles again. The key and its pin stay the same. An earlier card with its requirement removed still verifies, because it is identical to a card that never had one. To rule that out, rotate the card key and drop the old pin.
+
+**The server still authenticates.** A card's signature never replaces the server's own authentication. The adapter requires a valid credential and checks the caller's permissions on every request, whatever the card says.
 
 ### 3.2 Submit `SendMessage` (sync and non-blocking async), `GetTask`, and `CancelTask`
 
@@ -69,6 +81,8 @@ Only read `task.artifacts[0].parts[0].data` when `task.status.state == TASK_STAT
 2. Check that `operation` matches the request. Validate the remaining object strictly against [`schemas/evidence-summary.schema.json`](../schemas/evidence-summary.schema.json) (Draft 2020-12).
 3. Confirm `summaryVersion == "traceweave-evidence-summary-draft-1"` and that `notice` matches the exact experimental-overlap notice.
 4. For `compare` summaries, inspect `reviewRequired` and each pair's per-mode `outcome` (`match`, `no-match`, `abstain`). A `TASK_STATE_COMPLETED` task with `reviewRequired: true` means the deterministic engine produced valid evidence that requires human review — never treat task completion as content clearance.
+
+The adapter's storage limit (`maxStoredArtifacts`) prunes the oldest standalone evidence files only. Task records keep their inline summaries, so an old summary can still be returned by `GetTask` after its file is gone. Treat the whole store as sensitive.
 
 The example checks structure and the fixed notices. It does not recompute counts, span ordering or the review flag. See the [evidence checks](../test-vectors/evidence/check_evidence.py) for those rules.
 

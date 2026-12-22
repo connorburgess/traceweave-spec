@@ -6,7 +6,7 @@ Wire-format changes must update the schema, examples, negative cases, and versio
 
 Do not submit private keys, real private catalogues, unpublished suspect content, or identifying investigation records. Use synthetic fixtures you have permission to distribute. Never label a similarity result as proof of infringement.
 
-Run the commands in the README before proposing a change. Contributions are made under the applicable licenses in LICENSE.md; only contribute material you have authority to license. Maintainers review changes through pull requests. Draft identifiers may change before a stable release; released identifiers will not be silently repurposed.
+Run the commands in [docs/verify-repo.md](docs/verify-repo.md) before proposing a change. Contributions are made under the applicable licenses in LICENSE.md; only contribute material you have authority to license. Maintainers review changes through pull requests. Draft identifiers may change before a stable release; released identifiers will not be silently repurposed.
 
 The next release needs interoperability evidence and security review, not only document agreement. There is no certification program or standards-body approval.
 
@@ -19,7 +19,7 @@ The check workflow is [.github/workflows/validate.yml](.github/workflows/validat
 1. `python tools/validate.py`: schema structure, synthetic examples, fixture digests, commitment and DSSE framing vectors, links in the core directories, the promoted schemas, and each promoted vector checker (extraction, extraction token files of the matching vectors, matching with its self-tests, TypeScript, text), plus the offline consistency check of the JWKS archive, each of which must exit 0.
 2. `python -m unittest discover -s tests`.
 3. `python tools/validate.py --links-all`: local Markdown links in every Markdown file, including `research/`.
-4. Every vector builder (`extraction`, `matching`, `extraction-typescript`, `extraction-text`), then `git diff --exit-code` and a clean `git status`: regenerated files must be byte-identical to the committed ones.
+4. Every vector builder (`extraction`, `matching`, `extraction-typescript`, `extraction-text`) and the `ci-signing` fixture builder in `--check` mode, then `git diff --exit-code` and a clean `git status`: regenerated files must be byte-identical to the committed ones.
 5. `python tools/check_hygiene.py --messages <range>`: no absolute home-directory paths, chat-session thread identifiers or AI-attribution trailers in tracked files or in the messages of the pushed commits. The same step also fails on long string literals in `tools/` that are trivially encoded (ROT13 or base64 text), in the tree and in every version of a `tools/` file reachable from the pushed commits.
 
 CI does **not** run:

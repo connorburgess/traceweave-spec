@@ -207,13 +207,55 @@ def _clean_empty_card_values(obj: Any, depth: int = 1) -> Any:
     return obj
 
 
+# Agent Card fields whose keys the card author chooses. The values under a map key are
+# A2A messages again (or plain strings); everything inside params is the author's.
+_CARD_MAP_FIELDS = frozenset({"securitySchemes", "schemes", "scopes"})
+# "security" is the A2A 0.3 name, which some parsers still read as securityRequirements.
+_CARD_REQUIREMENT_FIELDS = frozenset({"securityRequirements", "security"})
+
+
+def _check_unsigned_card_content(value: Any) -> None:
+    """Refuse card content that a parser would read but the signature does not cover.
+
+    Pruning may drop an empty field, which means the same as an absent one. It may not
+    drop a list item, a map entry or anything inside a security requirement, and no field
+    may have its protobuf name (security_schemes), which parsers read as the JSON name.
+    """
+    if isinstance(value, list):
+        for item in value:
+            if _clean_empty_card_values(item) is None:
+                raise ValueError("a list contains an empty item that would not be signed")
+            _check_unsigned_card_content(item)
+    elif isinstance(value, dict):
+        for name, field in value.items():
+            if "_" in name:
+                raise ValueError(f"field name {name!r} is not an A2A JSON name (lowerCamelCase)")
+            if name == "params":
+                continue
+            if name in _CARD_REQUIREMENT_FIELDS:
+                # Null and [] mean the same as an absent field.
+                if field is not None and field != [] and _clean_empty_card_values(field) != field:
+                    raise ValueError(f"{name} contains an empty value that would not be signed")
+                if name == "security":
+                    continue  # its keys are scheme names, and nothing in it is empty
+            if name in _CARD_MAP_FIELDS and isinstance(field, dict):
+                field = list(field.values())
+            _check_unsigned_card_content(field)
+
+
 def canonicalize_agent_card_bytes(card: dict[str, Any]) -> bytes:
-    """Canonicalize an AgentCard dict per A2A v1.0 (RFC 8785 JCS + empty-value pruning)."""
+    """Canonicalize an AgentCard dict per A2A v1.0 (RFC 8785 JCS + empty-value pruning).
+
+    Raises ValueError if a parser would read card content that pruning leaves unsigned.
+    """
     unsigned_card = {k: v for k, v in card.items() if k != "signatures"}
     cleaned = _clean_empty_card_values(unsigned_card)
     if not isinstance(cleaned, dict):
         raise ValueError("Agent Card has no canonical non-empty fields")
-    return jcs_canonical_bytes(cleaned)
+    payload = jcs_canonical_bytes(cleaned)
+    # After pruning and serializing, which bound the depth and refuse non-string keys.
+    _check_unsigned_card_content(unsigned_card)
+    return payload
 
 
 # Pure-stdlib RFC 8032 Ed25519 implementation (cofactorless strict verification).
