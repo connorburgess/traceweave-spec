@@ -111,3 +111,9 @@ The dated reviews that list I1 or I4 as unresolved stay as written.
 | CI signing | 6 met, 3 open of 9 | Unchanged |
 
 SK.4 is the only gate that changes status. The 15 open later-profile gates are TS.4, PY.4, IMGF.6, TXT.5, TXT.6, RES.2, RES.3, C2PA.1, C2PA.2, SK.5, WEB.6, EXT.1, RC.1, RC.2 and RC.3.
+
+## Validation of this change
+
+The repository validator, the check of all local Markdown links and all 140 unit tests passed locally on Python 3.14.6. A recount of the 55 later-profile rows in the roadmap gives the totals above and matches the lists in its progress table. These checks cover the documents and existing fixtures. They do not rerun the two selections.
+
+Only the roadmap, the work queue and this record change. No criterion, schema, fixture, checker, workflow or pinned digest changes. A non-author review of this change is still required before it merges.
