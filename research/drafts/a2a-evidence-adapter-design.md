@@ -103,6 +103,7 @@ A2A v1.0 (§8.4, §8.4.1) supports signing the Agent Card using JSON Web Signatu
 
 1. **Canonical payload construction:**
    - Remove the top-level `signatures` field from the `AgentCard` object before canonicalization.
+   - Drop null and empty strings, lists and objects, as A2A canonicalization does. A verifier refuses a card when this leaves out content that a parser would still read ([proposed rule and limits](../../test-vectors/a2a/README.md#content-the-signature-leaves-out)).
    - Serialize the remaining JSON object using **RFC 8785 (JCS)** UTF-8 bytes with strict JSON rules (rejecting duplicate keys, non-finite numbers, and malformed UTF-8).
    - The JWS signing input is `ASCII(BASE64URL(UTF8(protected)) || "." || BASE64URL(jcs_payload))` (or detached payload equivalent where the card body itself is the payload and `AgentCardSignature` carries `protected` and `signature`, matching A2A `AgentCardSignature`).
 2. **Algorithm and key identity:**
@@ -184,6 +185,7 @@ Consistent with A2A §3.7 ("Results SHOULD BE returned using Artifacts; Messages
 - **Opaque references + bounded summary:**
   - For `fingerprint` and `compare`, the artifact carries the `traceweave-evidence-summary-draft-1` object plus an optional host-scoped opaque `artifactRef` / `resultId` pointing to the full retained report or catalogue in the host's private store (for human review or out-of-band inspection).
   - For `register` and `verify`, the artifact carries opaque `bundleId` / `resultId`, `statementSha256`, the separate §10 outcome projection (no aggregate `"verified"` boolean), `notShown`, and all required §11 + §19.5 notices.
+- **Retention in the local adapter:** Its storage limit prunes the oldest standalone evidence files only. Task records keep their inline summaries, and the limit does not cover them. Bounded task retention is open decision `AD7`.
 - **Store isolation:** Opaque IDs resolve only within the originating `(store, callerId)` boundary. Knowing an ID never grants cross-caller or cross-store access.
 
 ### 4.3 Caller-scoped idempotency and replay re-authorization

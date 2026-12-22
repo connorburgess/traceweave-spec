@@ -68,11 +68,11 @@ python3 -I tools/verify_repo_signature.py --bundle registration.bundle.json --bi
 #   --release-manifest <tag>.traceweave-release-manifest.txt [--artifact traceweave-spec-<tag>.tar]
 ```
 
-The top-level README's command passes both `--job-workflow-ref` values, so it verifies the latest signed push whichever form it has; the report's `claims.jobWorkflowRef` says which.
+The command in [docs/verify-repo.md](../../docs/verify-repo.md#optional-verify-the-latest-signed-commit-on-main) passes both `--job-workflow-ref` values, so it verifies the latest signed push whichever form it has; the report's `claims.jobWorkflowRef` says which.
 
 Tests: `python -m unittest tests.test_ci_sign` (offline, with the CI.1 test-only issuer key; no real token).
 
-The README's "Check this repository yourself" section has an optional step that downloads the latest push run's record with `gh run download` and runs this command against a fresh fetch of GitHub's `main`. **Not yet written:** a README step for release records, after the first signed release exists, with claim-map entries and non-author approval.
+[docs/verify-repo.md](../../docs/verify-repo.md#optional-verify-the-latest-signed-commit-on-main) has an optional step that downloads the latest push run's record with `gh run download` and runs this command against a fresh fetch of GitHub's `main`. **Not yet written:** a step for release records, after the first signed release exists, with claim-map entries and non-author approval.
 
 ## Calling the signer from another repository
 
