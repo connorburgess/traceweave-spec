@@ -53,8 +53,8 @@ Anything missing stays unmeasured, and WEB.6 cannot close without it or a review
 **Answer recorded 2026-12-22.** The owner said that only Parallels, a virtual machine, is available.
 
 - **Desktop:** the protocol's [desktop cell](README.md#2-manifest-and-unresolved-prerequisites) requires a physical Windows 11 x64 computer, so a virtual machine does not fill it. The cell stays unmeasured.
-- **Phone:** none is available, so that cell stays unmeasured too.
-- **Effect:** WEB.6 cannot close.
+- **Phone:** none was named, so that cell stays unmeasured too.
+- **Effect:** WEB.6 cannot close without both devices or a reviewed rule change.
 
 Nothing was bought or authorized. Questions 1–5 are still open.
 
