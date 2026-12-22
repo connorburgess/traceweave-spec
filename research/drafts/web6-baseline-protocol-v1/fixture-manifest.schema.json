@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:traceweave:research:web6:baseline-preparation:v1",
+  "$id": "urn:traceweave:research:web6:baseline-preparation:v1:preparation-2",
   "title": "WEB.6 unfrozen baseline preparation ledger; not execution authority",
   "type": "object",
   "additionalProperties": false,
@@ -9,7 +9,7 @@
       "const": "web6-baseline-preparation-v1"
     },
     "protocolVersion": {
-      "const": "web6-baseline-v1-preparation-1"
+      "const": "web6-baseline-v1-preparation-2"
     },
     "state": {
       "const": "preparation-unfrozen"
@@ -41,12 +41,16 @@
         "shelfRead": {
           "type": "string",
           "minLength": 1
+        },
+        "preparationShelfRead": {
+          "const": "4dbdcd01144d4c6c14752650439aef51a878a86b"
         }
       },
       "required": [
         "specCuratedBase",
         "implementationRead",
-        "shelfRead"
+        "shelfRead",
+        "preparationShelfRead"
       ]
     },
     "candidatePins": {
@@ -188,6 +192,9 @@
         "documentBytes": {
           "const": 4194304
         },
+        "configBytes": {
+          "const": 65536
+        },
         "catalogueEntries": {
           "const": 1000
         },
@@ -303,6 +310,7 @@
         "sourceCount",
         "sourceAggregateBytes",
         "documentBytes",
+        "configBytes",
         "catalogueEntries",
         "coreAggregateBytes",
         "exportBytes",
@@ -341,6 +349,38 @@
         "rMobileSettlementMs"
       ]
     },
+    "coreInputLedger": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "numericFramingBytes": {
+          "const": "4 + 8 * sourceCount"
+        },
+        "F": {
+          "const": "extractionConfig + numericFramingBytes + sourceIds + sources"
+        },
+        "C-catalogue-catalogue": {
+          "const": "comparisonConfig + reference + candidate"
+        },
+        "C-catalogue-files": {
+          "const": "comparisonConfig + reference + extractionConfig + numericFramingBytes + sourceIds + sources"
+        },
+        "C-catalogue-files-derived": {
+          "const": "comparisonConfig + reference + generatedCandidate"
+        },
+        "V": {
+          "const": "loadedReport + comparisonConfig + reference + candidate + suppression"
+        }
+      },
+      "required": [
+        "numericFramingBytes",
+        "F",
+        "C-catalogue-catalogue",
+        "C-catalogue-files",
+        "C-catalogue-files-derived",
+        "V"
+      ]
+    },
     "fixtureSlots": {
       "type": "array",
       "items": {
@@ -352,16 +392,36 @@
             "minLength": 1
           },
           "scope": {
-            "type": "string",
-            "minLength": 1
+            "enum": [
+              "core",
+              "limit-predicate",
+              "suppression-conditional"
+            ]
           },
           "subpath": {
-            "type": "string",
-            "minLength": 1
+            "enum": [
+              "C-catalogue-catalogue",
+              "C-catalogue-files",
+              "F",
+              "V"
+            ]
           },
           "kind": {
-            "type": "string",
-            "minLength": 1
+            "enum": [
+              "adversarial-valid",
+              "byte-boundary",
+              "concurrency",
+              "config-variant",
+              "count-boundary",
+              "empty",
+              "error",
+              "limit-predicate",
+              "limit-valid",
+              "output-boundary",
+              "replay",
+              "tiny-valid",
+              "typical-valid"
+            ]
           },
           "recipe": {
             "type": "string",
@@ -424,7 +484,8 @@
           "expectedStatusReason"
         ]
       },
-      "minItems": 1
+      "minItems": 85,
+      "maxItems": 85
     },
     "coreCancellationBuckets": {
       "type": "array",
@@ -647,19 +708,80 @@
             "additionalProperties": false,
             "properties": {
               "id": {
-                "type": "string",
-                "minLength": 1
+                "enum": [
+                  "D1",
+                  "D2",
+                  "D3",
+                  "D4",
+                  "D5",
+                  "D6"
+                ]
               },
               "recipe": {
                 "type": "string",
                 "minLength": 1
               },
-              "expectedOutcomeClass": {
-                "type": "string",
-                "minLength": 1
-              },
               "fixtureId": {
-                "type": "null"
+                "enum": [
+                  "D1",
+                  "D2",
+                  "D3",
+                  "D4",
+                  "D5",
+                  "D6"
+                ]
+              },
+              "expectedOutcome": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "exact": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "class": {
+                        "enum": [
+                          "match",
+                          "no-match",
+                          "abstain"
+                        ]
+                      },
+                      "code": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "class",
+                      "code"
+                    ]
+                  },
+                  "normalized": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "class": {
+                        "enum": [
+                          "match",
+                          "no-match",
+                          "abstain"
+                        ]
+                      },
+                      "code": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [
+                      "class",
+                      "code"
+                    ]
+                  }
+                },
+                "required": [
+                  "exact",
+                  "normalized"
+                ]
               },
               "measured": {
                 "const": 0
@@ -671,8 +793,8 @@
             "required": [
               "id",
               "recipe",
-              "expectedOutcomeClass",
               "fixtureId",
+              "expectedOutcome",
               "measured",
               "passed"
             ]
@@ -687,10 +809,13 @@
           "minimum": 0
         },
         "identitySelfCheckFixture": {
-          "type": "null"
+          "const": "C-identical"
         },
         "unrelatedSelfCheckFixture": {
-          "type": "null"
+          "const": "C-unrelated"
+        },
+        "outcomeImplementationRevision": {
+          "const": "dcaa0d42e9de63d23aa113d9306134de9b28942c"
         }
       },
       "required": [
@@ -699,7 +824,8 @@
         "minimumCases",
         "minimumNoMatchOrBelowMinimum",
         "identitySelfCheckFixture",
-        "unrelatedSelfCheckFixture"
+        "unrelatedSelfCheckFixture",
+        "outcomeImplementationRevision"
       ]
     },
     "executionPrerequisites": {
@@ -726,6 +852,7 @@
     "devices",
     "tools",
     "candidateTargets",
+    "coreInputLedger",
     "fixtureSlots",
     "coreCancellationBuckets",
     "coreCancellationAllocation",

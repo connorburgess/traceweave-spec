@@ -1,5 +1,7 @@
 # WEB.6 preparation review — proposed resolutions for readiness-audit questions 1–10
 
+**Status, 2026-12-22.** The coordinator adopted the answers to questions 1 (pin only), 2–5 and 7–10, with the conditions in the [independent review](../../reviews/web6-preparation-resolutions-review.md). They are applied in [protocol preparation revision 2](README.md), its ledger and its schema. Read "needs acceptance" below as history for those answers. One figure below is corrected: a comparison configuration can reach 287 B with two channels, not about 260 B. The conclusion that none can reach 65,536 B is unchanged. Question 6 and every scope choice remain open in [owner questions](owner-questions.md). Shelf line numbers below are at `c66979c`; the [readiness audit §7](readiness-audit.md#7-current-state-at-shelf-4dbdcd0) has current ones.
+
 Prepared 2026-12-12 as WEB.6 preparation under the [owner timing/preparation decision](../../../docs/decisions/web6-prospective-timing-2026-11-27.md) and [protocol README](README.md) §1, and updated 2026-12-19 with the coordinator-adoptable clarifications from the [independent review](../../reviews/web6-preparation-resolutions-review.md) (Q6 remains explicitly owner-deferred). It answers the ten open questions in [readiness-audit.md](readiness-audit.md) §6. Nothing was built, installed, run, deployed or measured; no fixture was generated and no CLI was invoked. No candidate target, ledger value, schema constant, device, count or gate status changes here, and nothing is frozen.
 
 Each answer has one of two labels:

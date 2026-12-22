@@ -1,5 +1,7 @@
 # WEB.6 implementation-readiness audit — static source inventory
 
+**Status note, 2026-12-22.** For the current state read [§7](#7-current-state-at-shelf-4dbdcd0), which describes Shelf `4dbdcd0`. Sections 1–6 are the earlier inventory.
+
 **Status note, 2026-12-12.** This inventory describes Shelf `b6116d9` and is kept as written. At Shelf `c66979c` the pasted-text Compare and Verify tabs run the engine in workers under the same job lease, with Cancel; only Register and sample-card generation still call the engine on the main thread. That overtakes the §2 worker/cancel and one-active-job rows, the §4 P5 row and §6 question 8. See [proposed resolutions](preparation-resolutions.md) §1 for the re-read, and that document for answers to §6.
 
 Prepared 2026-12-07 as WEB.6 preparation under the [owner timing/preparation decision](../../../docs/decisions/web6-prospective-timing-2026-11-27.md) and [protocol README](README.md) §1. It turns the README §2 sentence "Implementation readiness is unresolved" into a per-item inventory. It is descriptive only: nothing was built, installed, run, deployed or measured; no candidate target, ledger value or gate status changes; no item below is a runtime, feasibility, accessibility or performance claim. "Present" means the code path exists in source, not that it meets any candidate target.
@@ -100,3 +102,74 @@ Core constants are in `src/lib/core-admission.ts:2-10`; non-core in `src/lib/inp
 8. Are legacy pasted Compare, Register and Verify main-thread engine calls inside P5's "attributable UI processing" scope?
 9. Can the Testing page D1–D6 and control fixtures be bound to `demonstrations`, and do D4–D6 meet the half-negative requirement by CLI outcome?
 10. The entry limit is applied only to engine-valid catalogues. Does `entries-Nplus1` require a valid catalogue (as the recipe implies), and is that precedence accepted?
+
+## 7. Current state at Shelf 4dbdcd0
+
+Read on 2026-12-22 at `4dbdcd01144d4c6c14752650439aef51a878a86b`, by reading source only. Nothing was built or run, so every row says what the code does, not how a browser behaves. The engine, loader and testing fixtures have the same SHA-256 as in §1. `core-admission.ts`, `input-limits.ts`, `core-observation.ts` and `wasm.ts` are unchanged since `c66979c`, so every limit in §3 still has the same value.
+
+### Implemented
+
+| Item | Evidence (`src/`) |
+| --- | --- |
+| Fingerprint, both Catalogue comparison paths and Replay report, each in its own worker | `workers/fingerprint.worker.ts:11-31`, `workers/catalogue-compare.worker.ts:7-37`, `workers/report-replay.worker.ts:8-30` |
+| One active job per tab, shared by F/C/V, pasted Compare and Verify. A second Start is refused | `lib/core-job.ts:36-38`, `lib/use-core-job.ts:24` |
+| Cancel ends the worker and blocks late results. Leaving a tab stops its running job and says so; finished results stay downloadable | `lib/core-job.ts:32-63`, `components/ShelfApp.tsx:87` |
+| Input limits for count, sources, documents, configurations and combined total | `lib/fingerprint.ts:30-52`, `lib/catalogue-compare.ts:50-82,148-159`, `lib/report-replay.ts:84-96` |
+| Second combined check on the generated candidate catalogue | `lib/catalogue-compare.ts:108` |
+| Entry limit, applied to engine-valid catalogues only | `lib/catalogue-compare.ts:98-106`, `lib/report-replay.ts:118-121` |
+| Output limits, checked after construction | `lib/fingerprint.ts:82`, `lib/catalogue-compare.ts:115,137`, `lib/report-replay.ts:125` |
+| Reads in chunks of at most 262,144 B, with a failure if the length changes | `lib/fingerprint.ts:54-68`, `lib/catalogue-compare.ts:83-97` |
+| Replay detects the report format and names each supplied file that differs | `lib/report-replay.ts:49-83`, `components/ReportReplayTab.tsx:119-131` |
+
+### Missing or partial
+
+| Item | What the source shows | Effect |
+| --- | --- | --- |
+| Measurement hook | The app builds its job lease without a collector (`components/ShelfApp.tsx:74`), so phase, clock and engine-memory events are never recorded. The worker, page and loader each stop after 256 events (`lib/core-observation.ts:11-16`, `public/wasm/tw-wasm.js:156`, outside `src/`). Comparing a catalogue with 32 small files makes 287 worker events by count from source, or 317 with a 4 MiB reference. The limit is reached before the compare call runs. The page counts the same events, so it then drops its own Cancel and worker-ended events too. Overflow is already reported as `incomplete` | P7 phases and P9 engine memory have no source in a normal build, and the late phase is lost on large jobs even with a collector |
+| Engine reuse | Every job starts a new worker, which imports the loader and fetches the engine again (`workers/fingerprint.worker.ts:17-19` and the same lines in the other workers) | P14 and P15 depend on question 6 |
+| Extra request outside a job | Choosing a Go reference catalogue fetches Shelf's comparison configuration from the page, before Start (`components/CatalogueCompareTab.tsx:28-42,57`). Question 6 did not consider this. The links that download that configuration are page requests too (`:110,143`, `components/ReportReplayTab.tsx:84`) | P14 fails under a page-level rule, even with engine reuse |
+| Read before Start | The same step reads the last 512 bytes of the reference catalogue to find its profile (`components/CatalogueCompareTab.tsx:31`) | "Nothing read before Start" is not true for that file |
+| Comparison configuration | Shelf ships one for Go only (`lib/catalogue-compare.ts:31-33`). For the other four profiles the user must supply a file | Affects how many C and V tuples are required |
+| Focus after Cancel or completion | In F, C and V the Cancel button is removed when a job ends, and no code moves focus (`components/FingerprintTab.tsx:76-78,160`, `components/CatalogueCompareTab.tsx:73,148`, `components/ReportReplayTab.tsx:29,95`). Start is disabled while it holds focus. The testing page does move focus (`components/TestingPageTab.tsx:28-33`) | Keyboard position may be lost; a browser check is needed |
+| Candidate source files in Catalogue comparison | Still the browser's own file control. After a refusal Shelf drops the files but does not reset the control, and the message appears at the bottom of the panel (`components/CatalogueCompareTab.tsx:133-138,149`) | The control can show files Shelf will not use (P11) |
+| Previous selection after a refusal | In F, C and V a refused file also removes the valid file chosen before it (`components/FingerprintTab.tsx:56-74`, `components/CatalogueCompareTab.tsx:44-58,135-137`, `components/ReportReplayTab.tsx:34-48`). C and V say so on the page | P11 requires the user's input to be kept |
+| Which source file was refused | In C, a source refused for its filename, or for the size limit in the chosen configuration, is not named (`lib/catalogue-compare.ts:54,156`) | Fails the "right item" rule in P11 |
+| Which catalogue was refused | The entry-limit message is the same for either side in C, and for all three catalogues in V. The byte-limit message for a generated catalogue does not name it either (`lib/catalogue-compare.ts:99,104`, `lib/report-replay.ts:120`) | Fails the "right item" rule in P11 |
+| Repeated element ID | Each visited matching tab keeps its own `matching-note-title` heading in the page (`components/MatchingNote.tsx:20-21`, `components/ShelfApp.tsx:608-619`) | Section names may be ambiguous to assistive technology |
+| Registration limits | Files and originals up to 16 MiB, records up to 4 MiB, no policy or total limit (`lib/input-limits.ts:11-15`), against candidates of 1 MiB each and 4 MiB in total. Files are read whole, not in chunks (`components/RegisterTab.tsx:278`, `components/VerifyTab.tsx:137,168`) | R boundary cases and the P10 chunk rule cannot pass |
+| Registration Stop and receipts | Key, signing, checking and saving run as one step with no Stop (`components/RegisterTab.tsx:449-505`), and the check runs on the main thread (`:469`) | The 19 R families have nothing to observe |
+
+### What the Shelf changes of 19 and 22 December altered for keyboard use
+
+The [approved keyboard counts](README.md#4-metrics-and-run-allocations--candidates-not-freezes) do not change. Any script written against `c66979c` must be rewritten, because several controls are different. Changes #10–#14 landed on 19 December and the 14 changes #15–#28 on 22 December.
+
+| Flow | Change |
+| --- | --- |
+| Moving between tabs, all flows (#11) | Arrow keys, Home and End now only move focus. Enter or Space opens the tab (`components/ShelfApp.tsx:336-350`). Files and results stay when the user leaves a tab, and a running job stops |
+| Catalogue comparison (#14) | The comparison configuration picker moved into a closed **Advanced** section, so it needs an extra step to reach. The order is now reference, candidate, then Advanced (`components/CatalogueCompareTab.tsx:129-145`). Results add a scrollable table with its own keyboard stop, and a **Technical details** section (`:158,176`) |
+| Replay report (#14) | The report format selector is gone, and results add a **Technical details** section (`components/ReportReplayTab.tsx:89-90,103`) |
+| Fingerprint (#24, #26) | The browser's file control is hidden behind a **Choose source files** button. The accepted files are listed below it. Refused names are listed in an alert with suggested names, and the button's description includes that list (`components/FingerprintTab.tsx:115-157`) |
+| Catalogue comparison (#28) | Every catalogue and configuration picker is now a **Choose file** button named with its field. The accepted filename and any refusal appear beside it. **Clear** on the comparison configuration returns focus to its picker (`components/CatalogueCompareTab.tsx:75-96`). The candidate source files picker did not change |
+| Replay report (#27) | The same pattern for all five pickers, with **Clear** on the optional suppression catalogue (`components/ReportReplayTab.tsx:30-73`). A refused suppression file is left out, and Replay runs without it |
+| All flows (#21) | The header has one more stop, **Help**, before Keys & Backup (`components/ShelfApp.tsx:482-492`) |
+| Testing page (#25) | Cancel shows only while a comparison is pending, and focus moves to the status line when it goes (`components/TestingPageTab.tsx:28-33,150-152`). This did not reach F, C or V |
+| Outside the core flows (#10, #12, #13) | A date picker in Register, sample and language controls in Compare text, and an action menu, Undo and sorting on Shelf cards |
+| Registration, Verify and Keys & Backup (#15, #16, #18, #20) | New steps for duplicate files, for restoring a backup and for changing a key. The two review steps focus Cancel first (`components/KeysBackupDrawer.tsx:180-187`). These matter only if registration is in scope |
+
+The other four changes (#17, #19, #22, #23) alter wording, dates or the card picture and add no step to a core flow. Choosing a file can now trigger a filename update, a status line and an alert together, so P13 needs a check for repeated speech.
+
+### Shelf changes needed, in order
+
+Each is a separate, bounded change. None is authorized here.
+
+1. **Measurement hook.** Let a test build pass a collector to the job lease, off by default and with no change to the normal build. Raise the 256-event limit in all three places, or stop recording each read and copy, so that the largest allowed job still records its late phase and its Cancel. Without this, or an outside instrument shown to observe the same phases, a baseline cannot measure P7 or P9.
+2. **Focus after Start, Cancel and completion** in F, C and V. The testing page shows the pattern for when Cancel disappears. It does not handle Start, which needs its own answer.
+3. **Candidate source files picker** in Catalogue comparison, using the same button, list and inline refusal as the other pickers.
+4. **Refusals that name the item**: the reference, candidate, suppression or generated catalogue, and each refused source file. The source-file part is already being added to a separate Shelf fix.
+5. **Keep the previous valid selection** when a new file is refused, in F, C and V. This is still to do. Also correct the page text that says otherwise.
+6. **Unique heading IDs** for the note repeated on the matching tabs.
+7. **Ship the Go comparison configuration with the page**, with its exact bytes unchanged, for both automatic use and the download links. Needed if the owner chooses the page-level answer to question 6. Engine reuse does not remove this request.
+8. **Engine reuse across jobs**, under the same condition.
+9. **Registration limits and chunked reads**, then **Stop and receipts** with the check moved to a worker, only if registration is in scope.
+
+Only item 1 must exist before a baseline can start. Items 2–6 would otherwise be recorded as likely failures, so doing them first avoids a repeat run. A baseline also needs the owner's answers, the exact fixtures and binaries, the physical devices and explicit authorization.
