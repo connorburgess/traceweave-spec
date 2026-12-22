@@ -1,6 +1,6 @@
 # WEB.6 implementation-readiness audit — static source inventory
 
-**Status note, 2026-12-22.** For the current state read [§7](#7-current-state-at-shelf-4dbdcd0), which describes Shelf `4dbdcd0`. Sections 1–6 are the earlier inventory.
+**Status note, 2026-12-22.** For the current state read [§7](#7-current-state-at-shelf-4dbdcd0), which describes Shelf `4dbdcd0`, and its [update for Shelf `ad93eb2`](#update-2026-12-22-shelf-ad93eb2). Sections 1–6 are the earlier inventory.
 
 **Status note, 2026-12-12.** This inventory describes Shelf `b6116d9` and is kept as written. At Shelf `c66979c` the pasted-text Compare and Verify tabs run the engine in workers under the same job lease, with Cancel; only Register and sample-card generation still call the engine on the main thread. That overtakes the §2 worker/cancel and one-active-job rows, the §4 P5 row and §6 question 8. See [proposed resolutions](preparation-resolutions.md) §1 for the re-read, and that document for answers to §6.
 
@@ -173,3 +173,23 @@ Each is a separate, bounded change. None is authorized here.
 9. **Registration limits and chunked reads**, then **Stop and receipts** with the check moved to a worker, only if registration is in scope.
 
 Only item 1 must exist before a baseline can start. Items 2–6 would otherwise be recorded as likely failures, so doing them first avoids a repeat run. A baseline also needs the owner's answers, the exact fixtures and binaries, the physical devices and explicit authorization.
+
+### Update, 2026-12-22: Shelf ad93eb2
+
+Everything above in §7 describes `4dbdcd0` and is kept as written. This update covers only the numbered list. It was read in source at Shelf `main` `ad93eb2fd7b4fbf613704b4af0e5a1f679641761`, after [#31](https://github.com/connorburgess/traceweave-shelf/pull/31) (`3224114`) and [#30](https://github.com/connorburgess/traceweave-shelf/pull/30) (`ad93eb2`) were merged. All citations here are at that commit. No baseline was run, and the Shelf revision recorded in the ledger does not change.
+
+| Change | State | What the source shows |
+| --- | --- | --- |
+| 1. Measurement hook | **Done** (#31) | A separate test build passes a collector to the job lease (`next.config.ts:3-10`, `src/components/ShelfApp.tsx:75-79`). The normal build has none. The worker and page limits are now 512 records per job (`src/lib/core-observation.ts:16`) |
+| 2. Focus after Start, Cancel and completion | **Done** in F, C and V (#30) | Focus moves to the status line, but only if Start or Cancel held it (`src/lib/use-core-job.ts:12-13,24,29,31`) |
+| 3. Candidate source files picker | **Done** (#30) | It has the same button, accepted list and inline refusal as the other pickers (`src/components/CatalogueCompareTab.tsx:110-131`) |
+| 4. Refusals that name the item | **In part** (#30) | The entry limit names the reference, candidate or suppression catalogue, and the byte limit names the generated candidate (`src/lib/catalogue-compare.ts:100-108,113,139`, `src/lib/report-replay.ts:118-121`). In C, every source file with an unusable name or over the configured size is named (`src/lib/catalogue-compare.ts:52-53,159-160`). If several files are over the fixed 1 MiB limit, repeat a name or have the wrong extension, C names only the first (`:55-59,156-158`). F does the same (`src/lib/fingerprint.ts:47-54`) |
+| 5. Keep the previous valid selection | **Not done**; being worked on | A refused file still clears the earlier valid one in F, C and V (`src/components/FingerprintTab.tsx:50-68`, `src/components/CatalogueCompareTab.tsx:44-71`, `src/components/ReportReplayTab.tsx:34-48`). The text in C and V still says so (`:163` and `:89`) |
+| 6. Unique heading IDs | **Done** (#30) | Each copy of the note makes its own ID (`src/components/MatchingNote.tsx:20-23`) |
+| 7. Go comparison configuration with the page | **Not done** | Choosing a Go reference still fetches it, and the links still request it (`src/components/CatalogueCompareTab.tsx:36,145,173`, `src/components/ReportReplayTab.tsx:84`) |
+| 8. Engine reuse across jobs | **Not done** | The three workers are unchanged, and each job still loads the engine |
+| 9. Registration limits, chunked reads, Stop and receipts | **Not done** | `src/lib/input-limits.ts`, `RegisterTab.tsx` and `VerifyTab.tsx` are unchanged |
+
+**Record counts for change 1.** Shelf's [browser test run](https://github.com/connorburgess/traceweave-shelf/actions/runs/51051649912) for #31 counted 289 records for a catalogue comparison with 32 small files, and 349 for the largest comparison: 32 files that fill the 8 MiB input limit. Both fit within 512. The loader's own limit stays at 256 (`public/wasm/tw-wasm.js:156`) and did not need raising. It counts only the loader's records, 134 in both comparisons. This corrects the advice above to raise the limit in all three places.
+
+**Not shown.** The collector's browser test covers Catalogue comparison only. Fingerprint and Replay report have not been run in a browser with the collector. The counts show that the record is complete for those comparisons. They are not timing or memory results, and P7 and P9 stay unmeasured.
