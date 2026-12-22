@@ -24,6 +24,9 @@ Revision status (before promotion): draft-5 of 2026-11-24, with the follow-up `d
 - **§6.3:** `minConfirmations` and the checkpoint height are bounded by 2^53 − 1.
 - **§10 step 1:** input-file and count limits replace the signing harness's envelope and payload sizes, which contradicted the 64 subjects of §4.1. An oversized bundle or policy is `input-too-large`; a root certificate or header file an evidence needs that is oversized or unreadable is `evidence-shape`; too many signatures is `envelope-shape`, and too many witness evidences `witness-shape`. Evidences are evaluated in order, each one's file read just before its own checks.
 
+**Changed after promotion (owner-approved, 2026-12-22; the version strings in the table below and the statement format are unchanged):**
+- **§19.2 and §19.3, witness identifiers.** Both passages now name the draft-5 witness predicate type and witness request version, as the version table, the reference checker and the fixtures already did. They said draft-1. The A2A extension identifier stays `registration/draft-1`.
+
 **What changed from draft-4:**
 - **E1** (§8). Key events are now evaluated in two passes with no fixed point: standing first, then disputes, which never feed back. A compromise report never disputes the rotation that gives its own signer standing. The evaluation cannot oscillate, and a non-settling implementation is an error, never a verdict.
 - **Event identity** is the SHA-256 of payload and signature (an enumeration finding).
