@@ -3,6 +3,7 @@ import ast
 import copy
 import importlib.util
 import json
+import re
 import tempfile
 from pathlib import Path
 import unittest
@@ -96,10 +97,20 @@ class AgentRegistrationTests(unittest.TestCase):
         doc = fixture('a2a-request-witness')
         self.assertEqual(checked(doc), set())
         doc['object']['message']['parts'][0]['data']['requestVersion'] = 'traceweave-witness-request-draft-1'
-        self.assertEqual(checked(doc), {'a2a-shape'})  # I4 pending normative choice, no silent version change.
+        self.assertEqual(checked(doc), {'a2a-shape'})  # Draft-1 requests are refused, never upgraded silently.
         out = set()
         C.check_wire_parts([{'text': 'generic A2A text'}], out)
         self.assertEqual(out, set())
+
+    def test_specification_names_the_witness_versions_the_checker_uses(self):
+        text = (ROOT / 'spec/registration-record.md').read_text()
+        for pattern, expected in [
+            (r'https://traceweave\.org/predicate/witness/draft-\d+', C.WITNESS_TYPE),
+            (r'traceweave-witness-draft-\d+', C.WITNESS_VERSION),
+            (r'traceweave-witness-request-draft-\d+', C.WITNESS_REQUEST_VERSION),
+        ]:
+            with self.subTest(expected=expected):
+                self.assertEqual(set(re.findall(pattern, text)), {expected})
 
     def test_selected_pure_builders_reproduce_description_fixtures(self):
         tree = ast.parse((FOLDER / 'build_fixtures.py').read_text())
