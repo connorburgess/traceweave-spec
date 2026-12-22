@@ -879,8 +879,8 @@ content variant is `data`. Deterministic first-failure precedence is:
 
 These stages return before lower-priority checks. Generic A2A task/text handling is
 unchanged. This does not validate every protocol metadata field or prove runtime
-privacy. Current witness draft-5 checker/fixture identifiers are retained despite
-§19's draft-1 prose/examples; that mismatch still needs a separate normative choice.
+privacy. The checker, fixtures and §19 all use the draft-5 witness identifiers (§19 was
+corrected on 2026-12-22; finding I4, option A). Draft-1 requests are refused.
 See the [finding dispositions](../../research/reviews/agent-registration-checker-i2-i3-dispositions.md).
 No published-schema validation, client interoperability, hosted operation or SK.4
 closure follows from these offline fixture checks.
