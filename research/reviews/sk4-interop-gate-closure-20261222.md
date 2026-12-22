@@ -1,6 +1,6 @@
 # SK.4 A2A interoperability evidence and closure recount
 
-Recorded 2026-12-22 on spec `main` at `cae62a6f333621b875e72718335e930dc5adc3cf`. The evidence is two test selections in the private implementation repository, run at commit `007447d1806aa437b7f866917bfd7eee4663a7d5` on 2026-12-20 and again at `36a6bb523df01fec61326792cc13f5a2c2e4ae3a` on 2026-12-22. The second run was part of an independent assessment, which found both halves of the criterion met and this committed record missing.
+Recorded 2026-12-22 on spec `main` at `cae62a6f333621b875e72718335e930dc5adc3cf`. The evidence is two test selections in the private implementation repository, run at commit `007447d1806aa437b7f866917bfd7eee4663a7d5` on 2026-12-20 and again at `36a6bb523df01fec61326792cc13f5a2c2e4ae3a` on 2026-12-22. The `36a6bb5` run was part of an independent assessment, which found both halves of the criterion met and this committed record missing.
 
 This record moves one gate, **SK.4**, from open to met. Its criterion is unchanged:
 
@@ -50,7 +50,7 @@ Both runs set `TRACEWEAVE_CLI` to the existing executable in the pin table. The 
 | `007447d`, 2026-12-20, also checking the installed SDK against its wheel | 4/4 in 0.023 s | 5/5 in 3.517 s |
 | `36a6bb5`, 2026-12-22, independent assessment, clean export | 4/4 in 0.029 s | 5/5 in 10.989 s |
 
-In the second run all 144 package files in the wheel matched the installed copy, and all 38 SDK files the run had imported were among them. The rerun at `36a6bb5` did not repeat that comparison.
+In the second `007447d` run all 144 package files in the wheel matched the installed copy, and all 38 SDK files the run had imported were among them. The rerun at `36a6bb5` did not repeat that comparison.
 
 ## First half: the published schema
 
@@ -91,13 +91,13 @@ The implementation repository is private.
 - install it, hash `a2a.types.AgentCard.DESCRIPTOR.file.serialized_pb`, and compare those declarations with the published file;
 - recount the methods, cards and skills listed here.
 
-A reader without access **cannot** rerun either selection, inspect the tests or the emitted cards, or confirm the implementation commits. For those they rely on this record and its review.
+A reader without access **cannot** rerun either selection, inspect the tests or the emitted cards, or confirm the implementation commits. For those they rely on this record and its [independent review](sk4-interop-gate-closure-review-20261222.md).
 
 **With access**, a reader can check out either commit, build the CLI and run the command above. A new build may not have the executable digest listed here, because no rebuild was compared.
 
 ## Earlier findings
 
-- **I4, witness version drift: resolved.** The [SK.3 closure](sk3-design-gate-closure-4fa00c7.md) required the witness identifiers to be aligned before an SK.4 conformance claim. Pull request #107, merged as `cae62a6`, changed registration §19.2 and §19.3 to the draft-5 identifiers that the version table, checker and fixtures already used (option A in the [dispositions](agent-registration-checker-i2-i3-dispositions.md)). The A2A extension identifier stays `registration/draft-1`.
+- **I4, witness version drift: resolved.** The [SK.3 closure](sk3-design-gate-closure-4fa00c7.md) required the witness identifiers to be aligned before an SK.4 conformance claim. Pull request #107, merged as `cae62a6`, changed registration §19.2 and §19.3 to the draft-5 identifiers that the checker and fixtures already used (option A in the [dispositions](agent-registration-checker-i2-i3-dispositions.md)). The A2A extension identifier stays `registration/draft-1`.
 - **I1, notice count: resolved earlier.** Registration §19.5 has said "three fixed §11 sentences" since `6bcd7d2` (2026-11-30), following an [independent review](sk-i1-975a3d7-independent-review.md). The roadmap and work queue still listed it as open.
 
 The dated reviews that list I1 or I4 as unresolved stay as written.
@@ -116,4 +116,4 @@ SK.4 is the only gate that changes status. The 15 open later-profile gates are T
 
 The repository validator, the check of all local Markdown links and all 140 unit tests passed locally on Python 3.14.6. A recount of the 55 later-profile rows in the roadmap gives the totals above and matches the lists in its progress table. These checks cover the documents and existing fixtures. They do not rerun the two selections.
 
-Only the roadmap, the work queue and this record change. No criterion, schema, fixture, checker, workflow or pinned digest changes. A non-author review of this change is still required before it merges.
+Only the roadmap, the work queue, this record and its review change. No criterion, schema, fixture, checker, workflow or pinned digest changes. The [non-author review](sk4-interop-gate-closure-review-20261222.md) found nothing blocking. Its wording corrections are applied here.
