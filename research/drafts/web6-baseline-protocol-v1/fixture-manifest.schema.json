@@ -392,16 +392,36 @@
             "minLength": 1
           },
           "scope": {
-            "type": "string",
-            "minLength": 1
+            "enum": [
+              "core",
+              "limit-predicate",
+              "suppression-conditional"
+            ]
           },
           "subpath": {
-            "type": "string",
-            "minLength": 1
+            "enum": [
+              "C-catalogue-catalogue",
+              "C-catalogue-files",
+              "F",
+              "V"
+            ]
           },
           "kind": {
-            "type": "string",
-            "minLength": 1
+            "enum": [
+              "adversarial-valid",
+              "byte-boundary",
+              "concurrency",
+              "config-variant",
+              "count-boundary",
+              "empty",
+              "error",
+              "limit-predicate",
+              "limit-valid",
+              "output-boundary",
+              "replay",
+              "tiny-valid",
+              "typical-valid"
+            ]
           },
           "recipe": {
             "type": "string",
@@ -464,7 +484,8 @@
           "expectedStatusReason"
         ]
       },
-      "minItems": 1
+      "minItems": 85,
+      "maxItems": 85
     },
     "coreCancellationBuckets": {
       "type": "array",
