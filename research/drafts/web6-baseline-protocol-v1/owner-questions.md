@@ -1,6 +1,6 @@
 # WEB.6 questions for the owner
 
-Open on 2026-12-22. Nothing below is decided. Questions 1–6 can be answered now. Question 7 waits until there is something to authorize. Background: [protocol](README.md), [readiness audit §7](readiness-audit.md#7-current-state-at-shelf-4dbdcd0).
+Open on 2026-12-22. Questions 1–5 are still open and can be answered now. Question 6 has an answer, recorded there. Question 7 waits until there is something to authorize. Background: [protocol](README.md), [readiness audit §7](readiness-audit.md#7-current-state-at-shelf-4dbdcd0).
 
 ## 1. Network
 
@@ -49,6 +49,14 @@ B narrows the current rule. **Recommendation: B.**
 Do you have a Windows 11 computer (8 GB or more), and an Android 14 or later phone with about 6 GB and an external keyboard? Please send the models.
 
 Anything missing stays unmeasured, and WEB.6 cannot close without it or a reviewed rule change. Nothing is bought without your approval.
+
+**Answer recorded 2026-12-22.** The owner said that only Parallels, a virtual machine, is available.
+
+- **Desktop:** the protocol's [desktop cell](README.md#2-manifest-and-unresolved-prerequisites) requires a physical Windows 11 x64 computer, so a virtual machine does not fill it. The cell stays unmeasured.
+- **Phone:** none is available, so that cell stays unmeasured too.
+- **Effect:** WEB.6 cannot close.
+
+Nothing was bought or authorized. Questions 1–5 are still open.
 
 ## 7. Permission to run (later)
 
