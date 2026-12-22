@@ -53,7 +53,7 @@ Images, audio, video, and other formats are [research topics](../profiles/README
 
 ## What has been measured
 
-A held-out evaluation of Go and Rust code matching has run on 48 repositories, with a test set kept apart from all tuning; its [results report](../research/drafts/m3-results-report.md) is published. The roadmap's M3 result gates (M3.1–M3.6) stay open until their statuses are recorded, so no detection or false-alarm rate is claimed here. Matching for TypeScript, JavaScript, and Python has not been measured yet.
+A held-out evaluation of Go and Rust code matching has run on 48 repositories, with a test set kept apart from all tuning; its [results report](../research/drafts/m3-results-report.md) is published. It stayed inside the false-alarm limit set before the test. The roadmap records M3.1–M3.4 and M3.6 as met ([assessment](../research/reviews/m3-gate-status-assessment.md)); M3.5, a rerun by a second person, is still open. The figures and their limits are in the report. Matching for TypeScript, JavaScript, and Python has not been measured yet.
 
 Plain-text matching is not guaranteed to find paraphrases, fragments under 15 tokens, or text in scripts written without spaces, such as Thai, and is expected to miss translations. Its only test so far of matching edited prose ended in a negative result; see the [text profile limits](../profiles/text.md#13-limits-what-the-profile-cannot-detect-or-claim).
 
