@@ -4,7 +4,9 @@ Author audit for M5.2, 2026-11-26; not the non-author exclusion approval or an i
 
 Historical snapshot: the counts and pending-review statements below describe the earlier author audit on 2026-11-26, before independent closure. At the earlier four-gate closure, status was M5.1/M5.2/M5.4/M5.5 met, core 33/47 met and 14 open, on review of exact commit `07c98cad440e3797d0ddc0c4b8c2bfb06a36dbd7` ([re-review](../../research/reviews/m5-readiness-e7e7149-review.md) `1df04f9`; [final confirmation](../../research/reviews/m5-readiness-07c98ca-review.md) `6ded8a3`; [closure recount](../../research/reviews/m5-gate-closure-07c98ca.md)). M5.3 was then open; M3.1–M3.6 remained open/held. The earlier audit's exact evidence quotations are retained below.
 
-Current status after independent M5.3 recipe review: M5.1–M5.5 met, core **34/47 met and 13 open**. M5.3 cites exact recipe commit `24bb4b8483dc86966cb7c8277130bb816b0c6b3f` and [independent review](../../research/reviews/m5-3-recipe-24bb4b8-review.md) `284ce4e`; see the [M5.3 closure recount](../../research/reviews/m5-3-gate-closure-24bb4b8.md). M3.1–M3.6 remain open/held, and no release approval is implied. The preceding IMGF.1 integration recorded 22/55 met, two negative results and 31 open; the combined current count follows.
+The [roadmap](../../ROADMAP.md#progress-count) has the current counts; every status paragraph below is a dated snapshot.
+
+Dated status after independent M5.3 recipe review (2026-11-26): M5.1–M5.5 met, core **34/47 met and 13 open**. M5.3 cites exact recipe commit `24bb4b8483dc86966cb7c8277130bb816b0c6b3f` and [independent review](../../research/reviews/m5-3-recipe-24bb4b8-review.md) `284ce4e`; see the [M5.3 closure recount](../../research/reviews/m5-3-gate-closure-24bb4b8.md). M3.1–M3.6 were then open/held, and no release approval is implied. The preceding IMGF.1 integration recorded 22/55 met, two negative results and 31 open; the combined current count follows.
 
 Prior integrated later-profile snapshot after the [five scoped closures](../../research/reviews/img-ts-txt-five-gate-closure-73b6d5c.md): **27/55 met, 2 negative-result, 26 open**, on exact evidence `73b6d5c` and independent review `ca8fb4f`. IMG.5 closes the reviewed draft schema route; TS.1/TS.2 cover frozen stage-1 `ts-tokens`; TXT.1/TXT.2 cover frozen stage-1 `text-plain` with documented result-rejection pairing. The scoped research-only [IMGF.1 closure](../../research/reviews/imgf1-gate-closure-db2848c.md) is included. TSX/Markdown remain deferred, and the dated audit below is unchanged.
 
@@ -14,7 +16,7 @@ Dated status after the 2026-11-27 [bounded WEB.3 closure](../../research/reviews
 
 Dated status after the [bounded WEB.4 closure](../../research/reviews/web4-bounded-gate-closure-c0c34cc.md): **30/55 met, 2 negative-result, 23 open**; core **34/47 met,13open**. Only WEB.4 is newly met at Shelf `c0c34cc`, within retained Go/refusal/fixture limits. WEB.5/6 and all other holds remain; inventory/exclusions unchanged.
 
-Proposed status after [WEB.5 source-level review](../../research/reviews/web5-source-gate-closure-proposal-4e092c8.md): **31/55met,2negative-result,22open**; core34/47 unchanged. Subject to independent retention/criterion-scope review, before shared adoption; browser-tool page scope only, broader website/runtime/WEB.6 certification not claimed. Inventory/exclusions unchanged.
+Dated proposed status after [WEB.5 source-level review](../../research/reviews/web5-source-gate-closure-proposal-4e092c8.md): **31/55met,2negative-result,22open**; core34/47 unchanged. It was then subject to independent retention/criterion-scope review, before shared adoption, and was [accepted on 2026-11-27](../../research/reviews/web5-retention-a2a7c9f-review.md); browser-tool page scope only, broader website/runtime/WEB.6 certification not claimed. Inventory/exclusions unchanged.
 
 ## Governance and scope
 
