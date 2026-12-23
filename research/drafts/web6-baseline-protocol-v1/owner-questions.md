@@ -1,6 +1,6 @@
 # WEB.6 questions for the owner
 
-Open on 2026-12-22. Questions 1–5 are still open and can be answered now. Question 6 has an answer, recorded there. Question 7 waits until there is something to authorize. Background: [protocol](README.md), [readiness audit §7](readiness-audit.md#7-current-state-at-shelf-4dbdcd0).
+Questions 1–5 were answered on 2026-12-24 ([decision record](../../../docs/decisions/web6-first-run-scope-2026-12-24.md)). Question 6 has an answer that still blocks closure. Question 7 has not been asked. No test or baseline is authorized. Background: [protocol](README.md), [readiness audit §7](readiness-audit.md#7-current-state-at-shelf-4dbdcd0).
 
 ## 1. Network
 
@@ -11,6 +11,8 @@ The target says Shelf makes no network requests once it has loaded. Today every 
 
 **Recommendation: A.**
 
+**Answer, 2026-12-24: A.** No network requests once the page has loaded. Shelf must change to pass.
+
 ## 2. Registration
 
 - **A.** Leave it out. The result says it was not assessed.
@@ -18,12 +20,16 @@ The target says Shelf makes no network requests once it has loaded. Today every 
 
 **Recommendation: A.**
 
+**Answer, 2026-12-24: A.** Registration is out of the first run. The result says it was not assessed.
+
 ## 3. "How matching works" page
 
 - **A.** Leave it out. The result says its accessibility and speed were not assessed. WEB.4 checked its content only.
 - **B.** Include it. This adds six examples, two self-checks and keyboard tasks on each device.
 
 **Recommendation: A** for the first run.
+
+**Answer, 2026-12-24: A, for the first run.** The result says the page's accessibility and speed were not assessed.
 
 ## 4. Suppression file in Replay
 
@@ -35,6 +41,8 @@ This optional file tells the comparison to ignore common code. The current rule 
 
 B and C narrow the current rule. **Recommendation: B.**
 
+**Answer, 2026-12-24: B.** This narrows the rule. The result lists cancellation, slow-device and timed runs with a suppression file as not tested.
+
 ## 5. Languages in Compare and Replay
 
 Fingerprint offers five. Shelf ships comparison settings for Go only. The current rule asks for all five everywhere.
@@ -43,6 +51,8 @@ Fingerprint offers five. Shelf ships comparison settings for Go only. The curren
 - **B.** Five in Fingerprint, Go elsewhere: 480 cancel tests and 320 timed runs. The result lists the other four as not tested there.
 
 B narrows the current rule. **Recommendation: B.**
+
+**Answer, 2026-12-24: B.** This narrows the rule. The result lists the other four as not tested in either Compare path or in Replay.
 
 ## 6. Devices
 
@@ -56,8 +66,8 @@ Anything missing stays unmeasured, and WEB.6 cannot close without it or a review
 - **Phone:** none was named, so that cell stays unmeasured too.
 - **Effect:** WEB.6 cannot close without both devices or a reviewed rule change.
 
-Nothing was bought or authorized. Questions 1–5 are still open.
+Nothing was bought or authorized. The answers of 2026-12-24 do not change this.
 
 ## 7. Permission to run (later)
 
-This will be asked once Shelf changes 1–6 in the audit, the changes your answers require, the test files and the devices are ready. The request will name exact versions. Approval today could not start a run.
+**Not asked yet.** This will be asked once Shelf changes 1–6 in the audit, the changes your answers require (7 and 8), the test files and the devices are ready. The request will name exact versions. Approval today could not start a run.
