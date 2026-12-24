@@ -41,7 +41,7 @@ This optional file tells the comparison to ignore common code. The current rule 
 
 B and C narrow the current rule. **Recommendation: B.**
 
-**Answer, 2026-12-24: B.** This narrows the rule. The result lists cancellation, slow-device and timed runs with a suppression file as not tested.
+**Answer, 2026-12-24: B.** This narrows the rule. The result lists everything else with a suppression file as not tested, including cancellation, slow-device and timed runs.
 
 ## 5. Languages in Compare and Replay
 
@@ -70,4 +70,4 @@ Nothing was bought or authorized. The answers of 2026-12-24 do not change this.
 
 ## 7. Permission to run (later)
 
-**Not asked yet.** This will be asked once Shelf changes 1–6 in the audit, the changes your answers require (7 and 8), the test files and the devices are ready. The request will name exact versions. Approval today could not start a run.
+**Not asked yet.** This will be asked once Shelf changes 1–6 in the audit, the changes your answers require (7, 8 and 10), the test files and the devices are ready. The request will name exact versions. Approval today could not start a run.

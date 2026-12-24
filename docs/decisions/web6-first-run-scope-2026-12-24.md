@@ -14,6 +14,8 @@ WEB.6 stays **planned**, unfrozen and unmeasured. This decision authorizes no te
 | 4. Suppression file in Replay | B | Correct results and size limits only: five cases |
 | 5. Languages | B | All five profiles in Fingerprint; Go only in both Compare paths and in Replay |
 
+**Engine loading.** Answer 1 means that the engine loads with the page. In the budget proposal, "on first explicit use" (P1) and "after explicit start" (P3) are replaced by the P1 and P3 rows of the baseline protocol. The values stay 1,200,000 B and 10,000 ms. The P3 clock now starts at navigation, which is stricter.
+
 ## What answers 4 and 5 narrow
 
 The rule being narrowed is in two places:
@@ -37,12 +39,14 @@ A suppression file would have added 60 cancel tests, 30 slow-device tests and 40
 **Not tested:**
 
 - `rs-tokens`, `ts-tokens`, `py-tokens` and `text-plain` in Compare with two catalogues, in Compare with a catalogue and source files, and in Replay: 12 combinations.
-- Replay with a suppression file: cancellation, slow-device cancellation and timed runs.
+- Replay with a suppression file: everything except correct results and size limits. This includes cancellation, slow-device cancellation, timed runs, control response, responsiveness, memory, network, keyboard and screen-reader checks.
+- Compare and Replay with a comparison configuration other than the Go one Shelf ships, except in the cases the ledger lists.
 
 **Not assessed:**
 
 - Registration, including registration verification.
 - The accessibility and speed of the "How matching works" page.
+- Compare text, sample cards, the Shelf card list, and Keys & Backup. These were already outside the core flows before this decision; the owner was not asked about them.
 
 A result may not describe these as passed, or make a claim about all languages in Compare or Replay.
 
@@ -50,10 +54,10 @@ A result may not describe these as passed, or make a claim about all languages i
 
 The criterion in the [roadmap](../../ROADMAP.md) is unchanged. It names no languages and no suppression file, and leaves the supported flows and test counts to the frozen protocol, so answers 4 and 5 do not need new wording.
 
-**For review:** the criterion says "each flow". This record reads that as the flows the protocol lists: Fingerprint, Compare and Replay. If a reviewer finds that it also covers registration or the "How matching works" page, a first-run result cannot close WEB.6 without testing them or a visible, owner-approved change to the criterion. No such change is proposed here.
+The criterion says "each flow". WEB.3, added in the same commit, names three flows: Fingerprint, Compare and Verify (Replay). The frozen protocol records the supported flows. Whether a first-run result without registration and the "How matching works" page is enough to close WEB.6 is left to the closure review.
 
 ## Still open
 
 - **Devices (question 6).** Only a Parallels virtual machine is available. No physical Windows computer or phone is named, so WEB.6 cannot close without both or a reviewed rule change.
 - **Permission to run (question 7).** Not asked yet.
-- **Review.** Preparation revision 3 needs its own independent review.
+- **Freeze.** Preparation revision 3 has a non-author [review](../../research/reviews/web6-preparation-revision-3-review.md), and its required changes are applied. It stays unfrozen. A freeze needs its own review.

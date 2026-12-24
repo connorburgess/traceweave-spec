@@ -300,7 +300,7 @@ Recorded from the owner's decisions of 2026-12-24 (Bangkok). No gate status, cou
 
 1. **WEB.6 first-run scope.** No network requests once the page has loaded. Registration and the "How matching works" page are out of the first run. **Two answers narrow the earlier rule:** Replay's suppression file is tested for correct results and size limits only, and Compare and Replay are tested with Go only, while Fingerprint keeps all five profiles. The [decision record](docs/decisions/web6-first-run-scope-2026-12-24.md) lists what the final result must name as not tested or not assessed. Closure is still blocked on physical devices, and permission to run has not been asked.
 2. **M3.5 closes by option A** of the [assessment](research/reviews/m3-gate-status-assessment.md#m35): a person repeats runbook step 17 and the record is committed. The criterion stays as written and the gate stays open. The person is not named, and the repeat is not released.
-3. **Scanner comparison.** The owner approved writing `scanner-cmp-draft-4`. `scanner-cmp-draft-3` stays the frozen version until draft 4 is reviewed and frozen, and the pilot and all runs stay held.
+3. **Scanner comparison.** The owner approved the rules of `scanner-cmp-draft-4`. KEYED.1's closure of 19 December without a verdict counts as "ended". The section 8 file check passes over files that M3 adds later. A file that JPlag leaves unparsed is retried once with a single file of the other side, and is a `tool-error` only if that fails too. `scanner-cmp-draft-3` stays the frozen version until draft 4 is reviewed and frozen, and the pilot and all runs stay held.
 
 ## Progress count
 

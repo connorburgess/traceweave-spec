@@ -452,7 +452,8 @@
             "V:text-plain",
             "V-suppression:cancellation",
             "V-suppression:slow-device-cancellation",
-            "V-suppression:timed-completion"
+            "V-suppression:timed-completion",
+            "V-suppression:every-other-budget"
           ]
         }
       },

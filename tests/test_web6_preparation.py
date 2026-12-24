@@ -165,6 +165,9 @@ class Web6PreparationTests(unittest.TestCase):
             edit("registration", "shippedInCandidate", value=True),
             edit("demonstrations", "shippedInCandidate", value=True),
             edit("firstRunScope", "registration", value="assessed"),
+            edit("firstRunScope", "testingPage", value="assessed"),
+            edit("firstRunScope", "assetReady", value="job"),
+            edit("firstRunScope", "suppression", value="full"),
             edit("firstRunScope", "notTested", value=[]),
             edit("coreCancellationAllocation", "expandedPlanned", value=240),
         ):
@@ -197,6 +200,20 @@ class Web6PreparationTests(unittest.TestCase):
         tested = scope["profilesBySubpath"]
         self.assertEqual({F: 5, CC: 1, CF: 1, V: 1}, {path: len(names) for path, names in tested.items()})
         buckets = self.ledger["coreCancellationBuckets"]
+        devices = [device["id"] for device in self.ledger["devices"]]
+        self.assertEqual(["D1", "D2"], devices)
+        phases = ("early-read-decode", "mid-engine", "late-finalization")
+        self.assertEqual(
+            sorted((path, device, phase) for path in tested for device in devices for phase in phases),
+            sorted((bucket["subpath"], bucket["device"], bucket["phase"]) for bucket in buckets),
+        )
+        self.assertEqual(
+            (len(devices), len(phases), len(tested), 120),
+            tuple(allocation[key] for key in ("requiredDevices", "realPhases", "coreSubpaths", "diagnosticD3MinimumSeparate")),
+        )
+        self.assertEqual("60 * sum(p_s across F, C-catalogue-catalogue, C-catalogue-files, V)", allocation["formula"])
+        self.assertEqual("docs/decisions/web6-first-run-scope-2026-12-24.md", scope["decisionRecord"])
+        self.assertTrue((DRAFTS.parents[1] / scope["decisionRecord"]).is_file())
         self.assertEqual(allocation["minimumPlanned"], sum(bucket["planned"] for bucket in buckets))
         self.assertEqual(
             allocation["expandedPlanned"],
@@ -221,7 +238,8 @@ class Web6PreparationTests(unittest.TestCase):
         untested = {f"{path}:{name}" for path in tested for name in tested[F] if name not in tested[path]}
         suppression = {item for item in scope["notTested"] if item.startswith("V-suppression:")}
         self.assertEqual(untested, set(scope["notTested"]) - suppression)
-        self.assertEqual(3, len(suppression))
+        runs = ("cancellation", "slow-device-cancellation", "timed-completion", "every-other-budget")
+        self.assertEqual({f"V-suppression:{run}" for run in runs}, suppression)
         registration = self.ledger["registration"]
         self.assertEqual(
             registration["candidateConditionalPlanned"],

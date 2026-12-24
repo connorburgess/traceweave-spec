@@ -201,17 +201,20 @@ Read in source at Shelf `main` `a6d15b4008598e9a6bc74e116574ece320cd2ed2`, after
 | Change | State | Needed for the first run |
 | --- | --- | --- |
 | 1. Measurement hook | **Done** (#31), unchanged | Yes |
-| 2. Focus after Start, Cancel and completion | **Done** in F, C and V (#30), unchanged | Yes |
+| 2. Focus after Start, Cancel and completion | **Done** in F, C and V (#30). Same behaviour; #33 moved the check into a shared helper | Yes |
 | 3. Candidate source files picker | **Done** (#30) | Yes |
 | 4. Refusals that name the item | **In part.** If several source files are over the fixed 1 MiB limit, repeat a name or have the wrong extension, F and C still name only the first (`src/lib/fingerprint.ts:55-67`, `src/lib/catalogue-compare.ts:54-59,156-158`). #32 adds that none of the files just chosen is in use | Yes |
 | 5. Keep the previous valid selection | **Done** in F, C and V (#32). A refused file leaves the earlier selection, its result and its downloads in place, and the message names the file still selected (`src/components/FingerprintTab.tsx:52-73`, `src/components/CatalogueCompareTab.tsx:49-72`, `src/components/ReportReplayTab.tsx:37-52,73-78`). The page text now says so (`src/components/CatalogueCompareTab.tsx:169`) | Yes |
 | 6. Unique heading IDs | **Done** (#30), unchanged | Yes |
 | 7. Go comparison configuration with the page | **Not done.** Choosing a Go reference still fetches it, and the links still request it (`src/components/CatalogueCompareTab.tsx:41,151,179`, `src/components/ReportReplayTab.tsx:91`) | **Yes**, by the owner's answer on network requests |
-| 8. Engine reuse across jobs | **Not done.** Each job starts a new worker, which loads the loader and the engine again (`src/workers/fingerprint.worker.ts:18`, `public/wasm/tw-wasm.js:173`). The worker script is requested per job too, so reusing the engine alone may not be enough | **Yes**, by the same answer |
+| 8. Engine reuse across jobs | **Not done.** Each job starts a new worker, which loads the loader and the engine again (`src/workers/fingerprint.worker.ts:18`, `public/wasm/tw-wasm.js:173`). The worker script is requested per job too, so reusing the engine alone may not be enough. This includes a job started after Cancel, because Cancel ends the worker | **Yes**, by the same answer |
 | 9. Registration limits, chunked reads, Stop and receipts | **Not done** | No. Registration is out of the first run |
+| 10. Fonts with the page (new) | **Not done.** Font files are split by character range and weight and are not preloaded (`src/app/layout.tsx:2-8`). Showing a filename in another script, or a weight first used on another tab, can request a file after the page has loaded. Read from source; a browser check is needed | **Yes**, by the same answer |
+
+**Open pull request.** [Shelf #34](https://github.com/connorburgess/traceweave-shelf/pull/34), not merged, reports removing the requests in changes 7, 8 and 10. Its author also measured one request not listed above: at `a6d15b4`, Chrome requests the tab icon each time the user changes tab. That was not repeated here, and #34 was not reviewed for this update.
 
 **Shelf #33.** It keeps keyboard focus in Compare text, Verify registration and Register, and underlines links in running text on every tab. The three tabs are outside the first run. It changes nothing in the numbered list.
 
-**What is left before asking to run:** the rest of change 4, changes 7 and 8, the fixtures and binaries, an independent review of preparation revision 3 and the physical devices. Only a virtual machine is available today.
+**What is left before asking to run:** the rest of change 4, changes 7, 8 and 10, the tab icon request, the fixtures and binaries, and the physical devices. Only a virtual machine is available today.
 
 **Not shown.** Shelf's own [browser tests](https://github.com/connorburgess/traceweave-shelf/actions/runs/51464404443) passed at this commit. They are not WEB.6 evidence: they use no physical device or screen reader and measure no budget.
