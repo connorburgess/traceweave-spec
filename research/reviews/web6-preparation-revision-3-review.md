@@ -31,7 +31,9 @@ In `ROADMAP.md`, "Owner decisions, 2026-12-24", replace item 3 with:
 
 In `research/work-queue.md`, replace "the owner approved writing `scanner-cmp-draft-4`;" with:
 
-> the owner approved the rules of `scanner-cmp-draft-4` ([decision](../ROADMAP.md#owner-decisions-2026-12-24), item 3);
+```markdown
+the owner approved the rules of `scanner-cmp-draft-4` ([decision](../ROADMAP.md#owner-decisions-2026-12-24), item 3);
+```
 
 The PR description needs the same correction.
 
