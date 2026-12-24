@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:traceweave:research:web6:baseline-preparation:v1:preparation-2",
+  "$id": "urn:traceweave:research:web6:baseline-preparation:v1:preparation-3",
   "title": "WEB.6 unfrozen baseline preparation ledger; not execution authority",
   "type": "object",
   "additionalProperties": false,
@@ -9,7 +9,7 @@
       "const": "web6-baseline-preparation-v1"
     },
     "protocolVersion": {
-      "const": "web6-baseline-v1-preparation-2"
+      "const": "web6-baseline-v1-preparation-3"
     },
     "state": {
       "const": "preparation-unfrozen"
@@ -381,6 +381,92 @@
         "V"
       ]
     },
+    "firstRunScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decisionRecord": {
+          "const": "docs/decisions/web6-first-run-scope-2026-12-24.md"
+        },
+        "assetReady": {
+          "const": "page"
+        },
+        "registration": {
+          "const": "not-assessed"
+        },
+        "testingPage": {
+          "const": "not-assessed"
+        },
+        "suppression": {
+          "const": "correct-results-and-size-limits-only"
+        },
+        "profilesBySubpath": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "F": {
+              "const": [
+                "go-tokens",
+                "rs-tokens",
+                "ts-tokens",
+                "py-tokens",
+                "text-plain"
+              ]
+            },
+            "C-catalogue-catalogue": {
+              "const": [
+                "go-tokens"
+              ]
+            },
+            "C-catalogue-files": {
+              "const": [
+                "go-tokens"
+              ]
+            },
+            "V": {
+              "const": [
+                "go-tokens"
+              ]
+            }
+          },
+          "required": [
+            "F",
+            "C-catalogue-catalogue",
+            "C-catalogue-files",
+            "V"
+          ]
+        },
+        "notTested": {
+          "const": [
+            "C-catalogue-catalogue:rs-tokens",
+            "C-catalogue-catalogue:ts-tokens",
+            "C-catalogue-catalogue:py-tokens",
+            "C-catalogue-catalogue:text-plain",
+            "C-catalogue-files:rs-tokens",
+            "C-catalogue-files:ts-tokens",
+            "C-catalogue-files:py-tokens",
+            "C-catalogue-files:text-plain",
+            "V:rs-tokens",
+            "V:ts-tokens",
+            "V:py-tokens",
+            "V:text-plain",
+            "V-suppression:cancellation",
+            "V-suppression:slow-device-cancellation",
+            "V-suppression:timed-completion",
+            "V-suppression:every-other-budget"
+          ]
+        }
+      },
+      "required": [
+        "decisionRecord",
+        "assetReady",
+        "registration",
+        "testingPage",
+        "suppression",
+        "profilesBySubpath",
+        "notTested"
+      ]
+    },
     "fixtureSlots": {
       "type": "array",
       "items": {
@@ -395,7 +481,7 @@
             "enum": [
               "core",
               "limit-predicate",
-              "suppression-conditional"
+              "suppression-result-and-limit"
             ]
           },
           "subpath": {
@@ -585,7 +671,7 @@
           "const": 240
         },
         "expandedPlanned": {
-          "type": "null"
+          "const": 480
         },
         "formula": {
           "type": "string",
@@ -597,6 +683,9 @@
         "diagnosticD3MinimumSeparate": {
           "type": "integer",
           "minimum": 0
+        },
+        "diagnosticD3Planned": {
+          "const": 240
         },
         "validMeasured": {
           "const": 0
@@ -615,7 +704,32 @@
         "formula",
         "profileTupleManifest",
         "diagnosticD3MinimumSeparate",
+        "diagnosticD3Planned",
         "validMeasured",
+        "passed"
+      ]
+    },
+    "completionAllocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repetitionsPerFixture": {
+          "const": 5
+        },
+        "planned": {
+          "const": 320
+        },
+        "measured": {
+          "const": 0
+        },
+        "passed": {
+          "const": 0
+        }
+      },
+      "required": [
+        "repetitionsPerFixture",
+        "planned",
+        "measured",
         "passed"
       ]
     },
@@ -853,9 +967,11 @@
     "tools",
     "candidateTargets",
     "coreInputLedger",
+    "firstRunScope",
     "fixtureSlots",
     "coreCancellationBuckets",
     "coreCancellationAllocation",
+    "completionAllocation",
     "registration",
     "demonstrations",
     "executionPrerequisites",
