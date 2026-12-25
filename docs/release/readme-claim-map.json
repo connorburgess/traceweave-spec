@@ -1,5 +1,5 @@
 {
-  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. On 2026-12-19, README.md was refreshed into a concise developer front door (90 lines; 27 mapped claims, 45 excluded source lines), moving the full specification index, architecture pipeline, privacy details and measurement notes to docs/index.md and the local repository and signed-commit verification commands to docs/verify-repo.md; this refresh awaits non-author review. Earlier inventory history (2026-12-11 approval at d475bfc, 2026-12-12 re-reviews at 85f655e6 and c0781258, and 2026-12-13 updates) is preserved in docs/release/readme-claim-map.md.",
+  "description": "TW-07 complete prose, fragment, table-row and accessible alt-description inventory. Alt text is never excluded. On 2026-12-19, README.md was refreshed into a concise developer front door (90 lines; 27 mapped claims, 45 excluded source lines), moving the full specification index, architecture pipeline, privacy details and measurement notes to docs/index.md and the local repository and signed-commit verification commands to docs/verify-repo.md; a non-author review on 2026-12-24 did not approve it (research/reviews/readme-claim-map-review-20261224.md), and the corrections made the same day (33 mapped claims, 45 excluded source lines) await non-author confirmation. Earlier inventory history (2026-12-11 approval at d475bfc, 2026-12-12 re-reviews at 85f655e6 and c0781258, and 2026-12-13 updates) is preserved in docs/release/readme-claim-map.md.",
   "exclusionRules": [
     "heading",
     "link-only",
@@ -7,7 +7,7 @@
     "picture",
     "table-header"
   ],
-  "approval": "Awaiting non-author review for the 2026-12-19 README front-door refresh (27 mapped units, 45 excluded source lines). Approved: 2026-12-11, non-author confirmation of the 71-unit inventory and 36 excluded source lines at exact commit d475bfc (research/reviews/readme-claim-map-review-20261211.md; first pass at ee8636e not approved, findings F1-F2 fixed in 067fb41; confirmation pass at 067fb41 not approved, finding F3 fixed in d475bfc). Previous approval: 2026-12-07, non-author review of the 74-unit inventory and 50 excluded source lines at exact commit 13fcd94 (research/reviews/readme-claim-map-review-20261207.md; first pass at 6856355 not approved, findings F1-F3 fixed in 13fcd94). Earlier approval history (exact commit 07c98cad440e3797d0ddc0c4b8c2bfb06a36dbd7; research/reviews/m5-readiness-e7e7149-review.md, research/reviews/m5-readiness-07c98ca-review.md and later count/status reconciliations) covers earlier inventories only.",
+  "approval": "Awaiting non-author review for the 2026-12-19 README front-door refresh as corrected on 2026-12-24 (33 mapped units, 45 excluded source lines). The review of the refresh at exact commit 01f00c5 did not approve it (research/reviews/readme-claim-map-review-20261224.md, findings F1-F8); the corrections await its confirmation pass. Approved: 2026-12-11, non-author confirmation of the 71-unit inventory and 36 excluded source lines at exact commit d475bfc (research/reviews/readme-claim-map-review-20261211.md; first pass at ee8636e not approved, findings F1-F2 fixed in 067fb41; confirmation pass at 067fb41 not approved, finding F3 fixed in d475bfc). Previous approval: 2026-12-07, non-author review of the 74-unit inventory and 50 excluded source lines at exact commit 13fcd94 (research/reviews/readme-claim-map-review-20261207.md; first pass at 6856355 not approved, findings F1-F3 fixed in 13fcd94). Earlier approval history (exact commit 07c98cad440e3797d0ddc0c4b8c2bfb06a36dbd7; research/reviews/m5-readiness-e7e7149-review.md, research/reviews/m5-readiness-07c98ca-review.md and later count/status reconciliations) covers earlier inventories only.",
   "excluded": [
     {
       "line": 1,
@@ -27,7 +27,7 @@
     {
       "line": 4,
       "reason": "picture",
-      "text": "  <img alt=\"Traceweave — Open specification for local-first content fingerprinting and verifiable cryptographic provenance\" src=\"docs/assets/traceweave-banner-light.svg\" width=\"1200\">"
+      "text": "  <img alt=\"Traceweave — Open specification for local-first content fingerprinting and verifiable cryptographic provenance. Extraction and comparison run on your machine; no upload is needed.\" src=\"docs/assets/traceweave-banner-light.svg\" width=\"1200\">"
     },
     {
       "line": 5,
@@ -212,7 +212,7 @@
     {
       "line": 69,
       "reason": "heading",
-      "text": "## Supported profiles and surfaces"
+      "text": "## Specified profiles and surfaces"
     },
     {
       "line": 71,
@@ -225,12 +225,12 @@
       "text": "| :--- | :--- | :--- |"
     },
     {
-      "line": 80,
+      "line": 83,
       "reason": "heading",
       "text": "## Where to go next"
     },
     {
-      "line": 88,
+      "line": 91,
       "reason": "heading",
       "text": "## License and contributing"
     }
@@ -239,8 +239,8 @@
     {
       "id": "README-ALT-001",
       "line": 4,
-      "sentence": "Traceweave — Open specification for local-first content fingerprinting and verifiable cryptographic provenance",
-      "rationale": "Complete accessible diagram description is a compound claim; each assertion is reviewed against the cited local-workflow, comparison, policy and research boundary evidence. No independent runtime conformance is inferred.",
+      "sentence": "Traceweave — Open specification for local-first content fingerprinting and verifiable cryptographic provenance. Extraction and comparison run on your machine; no upload is needed.",
+      "rationale": "Complete accessible banner description is a compound claim. Its first sentence is reviewed against the cited local-workflow and registration evidence; its second repeats the sentence shown in the banner picture and rests on the core rule that extraction and comparison are available locally without network registration. No independent runtime conformance is inferred.",
       "evidence": [
         {
           "kind": "review",
@@ -251,14 +251,24 @@
           "kind": "decision",
           "path": "docs/decisions/code-embedding-decision.md",
           "quote": "1. **Deterministic local fingerprinting and comparison** (`spec/extraction.md`, `spec/catalogue-report.md`, frozen Stage-1 profiles `go-tokens`, `rust2024-tokens`, `ts-tokens`, `py-tokens`, and `text-plain`).\n2. **Offline-first cryptographic registration and verification** (`spec/registration-record.md` `traceweave-registration-draft-5`, `spec/trust-policy.md`, `spec/attestations.md`)."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/core.md",
+          "quote": "Local extraction and comparison MUST be available without public network registration."
+        },
+        {
+          "kind": "decision",
+          "path": "docs/index.md",
+          "quote": "Fingerprinting and comparison need no network registration"
         }
       ]
     },
     {
       "id": "README-133",
       "line": 9,
-      "sentence": "Offline, deterministic code and text similarity evidence and signed registration records — re-verifiable by anyone, with no SaaS and no LLM.",
-      "rationale": "Summarizes Traceweave's offline, deterministic similarity evidence and signed registration records without a remote service.",
+      "sentence": "Offline, deterministic code and text similarity evidence and signed registration records.",
+      "rationale": "Names the two kinds of record the specification covers: similarity reports from a deterministic local comparison, and signed registration records verified offline.",
       "evidence": [
         {
           "kind": "decision",
@@ -272,13 +282,46 @@
         },
         {
           "kind": "decision",
+          "path": "test-vectors/evidence/README.md",
+          "quote": "produced from the deterministic catalogue and comparison report engines ([catalogue and report contract](../../spec/catalogue-report.md))."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/conformance.md",
+          "quote": "verify a DSSE / in-toto registration bundle offline under an explicit [trust policy](trust-policy.md)"
+        }
+      ]
+    },
+    {
+      "id": "README-150",
+      "line": 9,
+      "sentence": "Anyone holding the same inputs can re-check them, with no hosted Traceweave service and no LLM.",
+      "rationale": "A comparison report is reproduced from its catalogues and configuration, and a registration is verified from its bundle, the registered bytes and a trust policy. A reader without those inputs, which owners are told to keep private, cannot re-check. The pipeline has no hosted Traceweave service and no LLM step.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "Comparison reads **only** the catalogues and the comparison configuration. It never reads source text, so a report can be reproduced from the catalogues alone."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "extraction config bytes + artifact bytes  ──extract (extraction contract)──►  extraction results\nextraction records (§2a) + config bytes + artifact ids ──catalogue (§3.8)──►  catalogue bytes\nreference + candidate (+ optional suppression) catalogue bytes + comparison config bytes ──compare (§5)──► body (§6)\nbody + provenance (§6.6)                  ──────────────────────────────────►  report document"
+        },
+        {
+          "kind": "decision",
+          "path": "spec/conformance.md",
+          "quote": "verify a DSSE / in-toto registration bundle offline under an explicit [trust policy](trust-policy.md)"
+        },
+        {
+          "kind": "decision",
           "path": "spec/a2a-consumer.md",
           "quote": "**No hosted Traceweave service, public endpoint, or production deployment is claimed or enabled.**"
         },
         {
           "kind": "decision",
-          "path": "test-vectors/evidence/README.md",
-          "quote": "produced from the deterministic catalogue and comparison report engines ([catalogue and report contract](../../spec/catalogue-report.md))."
+          "path": "docs/use-cases.md",
+          "quote": "comparison when private reference material is absent"
         }
       ]
     },
@@ -301,10 +344,33 @@
       ]
     },
     {
+      "id": "README-151",
+      "line": 11,
+      "sentence": "The Rust and Go engines that extract and compare are in a separate repository that is not yet public.",
+      "rationale": "Tells the reader before any use case that the engines are not in this repository and cannot be downloaded yet.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "docs/use-cases.md",
+          "quote": "The reference extractor, matcher and verifiers live in the separate implementation repository."
+        },
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "the implementation repository is private"
+        },
+        {
+          "kind": "decision",
+          "path": "spec/conformance.md",
+          "quote": "It has no complete DSSE signer/verifier, token extractor, resolver, or benchmark corpus"
+        }
+      ]
+    },
+    {
       "id": "README-134",
       "line": 17,
-      "sentence": "**Security, AppSec, and platform teams running AI coding agents:** run offline cross-repository or private-catalogue similarity checks and detached CI provenance with no SaaS uploads and no LLM-as-a-judge.",
-      "rationale": "Describes the offline similarity-check and detached CI provenance use case without SaaS uploads or LLM-as-a-judge heuristics.",
+      "sentence": "**Security, AppSec, and platform teams running AI coding agents:** check code for similarity across repositories or against a private catalogue, offline, with no uploads and no LLM-as-a-judge.",
+      "rationale": "Local similarity checking needs no upload: extraction and comparison are available locally, and the pipeline takes only artifact, catalogue and configuration bytes, so no LLM takes part.",
       "evidence": [
         {
           "kind": "decision",
@@ -313,21 +379,39 @@
         },
         {
           "kind": "decision",
-          "path": "tools/ci-sign/README.md",
-          "quote": "Signs this repository with Traceweave CI signing ([design](../../research/drafts/ci-signing-design.md)), keylessly, from [`.github/workflows/traceweave-sign.yml`](../../.github/workflows/traceweave-sign.yml)."
+          "path": "spec/catalogue-report.md",
+          "quote": "extraction config bytes + artifact bytes  ──extract (extraction contract)──►  extraction results\nextraction records (§2a) + config bytes + artifact ids ──catalogue (§3.8)──►  catalogue bytes\nreference + candidate (+ optional suppression) catalogue bytes + comparison config bytes ──compare (§5)──► body (§6)\nbody + provenance (§6.6)                  ──────────────────────────────────►  report document"
         },
         {
           "kind": "decision",
-          "path": "spec/a2a-consumer.md",
-          "quote": "**No hosted Traceweave service, public endpoint, or production deployment is claimed or enabled.**"
+          "path": "spec/catalogue-report.md",
+          "quote": "Comparison reads **only** the catalogues and the comparison configuration. It never reads source text, so a report can be reproduced from the catalogues alone."
+        }
+      ]
+    },
+    {
+      "id": "README-152",
+      "line": 17,
+      "sentence": "Optional CI signing runs in GitHub Actions, which keeps the signed record as a run artifact.",
+      "rationale": "CI signing is separate from local comparison: it runs on GitHub and its record is uploaded there as a run artifact.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "tools/ci-sign/README.md",
+          "quote": "only then uploads the record as a run artifact, kept 90 days."
+        },
+        {
+          "kind": "decision",
+          "path": "tools/ci-sign/README.md",
+          "quote": "On this public repository, run artifacts can be downloaded by signed-in GitHub users while they are kept"
         }
       ]
     },
     {
       "id": "README-135",
       "line": 18,
-      "sentence": "**Air-gapped and regulated engineering teams:** run offline, deterministic Rust and Go engines with zero network egress and DSSE/in-toto registration records.",
-      "rationale": "Describes offline deterministic Rust and Go implementations with DSSE/in-toto registration records and no required network egress.",
+      "sentence": "**Air-gapped and regulated engineering teams:** evaluate a specification for offline, deterministic comparison and DSSE/in-toto registration records.",
+      "rationale": "Says what a reader can evaluate here: the comparison contract and the DSSE/in-toto registration statement.",
       "evidence": [
         {
           "kind": "decision",
@@ -335,22 +419,45 @@
           "quote": "No remote resolver is required by the core."
         },
         {
-          "kind": "review",
-          "path": "docs/use-cases.md",
-          "quote": "M1.1–M1.6 and M2.1–M2.6 are met: the frozen profiles, two implementations and the offline synthetic walkthrough exist."
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "extraction config bytes + artifact bytes  ──extract (extraction contract)──►  extraction results\nextraction records (§2a) + config bytes + artifact ids ──catalogue (§3.8)──►  catalogue bytes\nreference + candidate (+ optional suppression) catalogue bytes + comparison config bytes ──compare (§5)──► body (§6)\nbody + provenance (§6.6)                  ──────────────────────────────────►  report document"
         },
         {
           "kind": "decision",
-          "path": "spec/core.md",
-          "quote": "An optional in-toto adapter binds the predicate to one exact subject using SHA-256."
+          "path": "spec/registration-record.md",
+          "quote": "\"_type\": \"https://in-toto.io/Statement/v1\""
+        },
+        {
+          "kind": "decision",
+          "path": "spec/conformance.md",
+          "quote": "verify a DSSE / in-toto registration bundle offline under an explicit [trust policy](trust-policy.md)"
+        }
+      ]
+    },
+    {
+      "id": "README-153",
+      "line": 18,
+      "sentence": "Its Rust and Go engines have been tested with the network denied.",
+      "rationale": "The recorded offline check proves network denial first and then runs both engines: Rust and Go conformance both passed under it.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "ROADMAP.md",
+          "quote": "`scripts/offline` proves network denial first, then `scripts/check`, covering extract, catalogue, compare and report across conformance and the checklist, passes under it."
+        },
+        {
+          "kind": "review",
+          "path": "research/reviews/implementation-merge-i2-review.md",
+          "quote": "**`scripts/check` exits 0 offline** (1 min 57 s). Every stage passed: coverage and precedence; fmt, clippy and tests; Rust conformance (76/76 bodies, 168 catalogue sides, 7/7 builds from records, 6/6 refusals, two runs identical); Go conformance (76/76 bodies, 168/168 digests)"
         }
       ]
     },
     {
       "id": "README-136",
       "line": 19,
-      "sentence": "**Clean-room, open-source compliance, and due-diligence triage:** inspect exact UTF-8 byte spans alongside host-pinned boilerplate suppression catalogues for human review.",
-      "rationale": "Describes exact UTF-8 byte-span inspection and boilerplate suppression for human review.",
+      "sentence": "**Clean-room, open-source compliance, and due-diligence triage:** inspect exact UTF-8 byte spans alongside digest-pinned boilerplate suppression catalogues for human review.",
+      "rationale": "Exact UTF-8 byte spans are reported for human review, and the suppression catalogue is bound by digest in the comparison configuration.",
       "evidence": [
         {
           "kind": "decision",
@@ -366,6 +473,11 @@
           "kind": "decision",
           "path": "docs/release/readme-scope-review.md",
           "quote": "catalogues, suppression and reports"
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "Binding the suppression catalogue's digest into the configuration means the configuration digest, which every report records, also identifies which common-code list was used."
         }
       ]
     },
@@ -373,7 +485,7 @@
       "id": "README-137",
       "line": 23,
       "sentence": "**Deterministic fingerprinting and comparison:** hash token runs into private local catalogues outside the working tree and compare candidates with exact byte spans, separate containment and similarity figures, and boilerplate suppression.",
-      "rationale": "Summarizes token-run fingerprinting into private catalogues outside the working tree and deterministic comparison with spans, containment/similarity separation, and boilerplate suppression.",
+      "rationale": "Summarizes token-run fingerprinting into private catalogues outside the working tree and deterministic comparison with spans, containment/similarity separation, and boilerplate suppression. The contract requires private output to be refused inside a version-controlled working tree; its one exception is an explicit override naming exactly that directory.",
       "evidence": [
         {
           "kind": "decision",
@@ -389,14 +501,19 @@
           "kind": "decision",
           "path": "docs/release/readme-scope-review.md",
           "quote": "Deterministic tokens, k-grams, original spans and configuration binding; catalogues, suppression and reports"
+        },
+        {
+          "kind": "decision",
+          "path": "spec/catalogue-report.md",
+          "quote": "An implementation MUST refuse (exit 2) to write private output to a directory inside a version-controlled working tree (B1), whether the directory was chosen by default, by environment variable or by option. The one exception is an explicit override naming exactly that directory (B2)."
         }
       ]
     },
     {
       "id": "README-138",
       "line": 24,
-      "sentence": "**Offline-verifiable signed registration records:** bind exact artifact bytes and optional private catalogue commitments in DSSE/in-toto statements signed with Ed25519 or keyless GitHub Actions OIDC CI signing, verifiable offline under the verifier's own trust policy.",
-      "rationale": "Summarizes DSSE/in-toto registration records with Ed25519 and keyless GitHub Actions OIDC CI signing verified offline under the verifier's trust policy.",
+      "sentence": "**Offline-verifiable signed registration records:** bind exact artifact bytes and optional private catalogue commitments in DSSE/in-toto statements signed with Ed25519, using either your own key or a one-time key whose signature is bound to a GitHub Actions OIDC token (CI signing, on trial), and verifiable offline under the verifier's own trust policy.",
+      "rationale": "Both routes sign with Ed25519; they differ in what vouches for the key. A self-managed key is the default identity option. CI signing uses a fresh key per run and a GitHub token whose audience is the signature's digest, and is a trial. Records are verified offline under the verifier's policy; for CI records the verifier also needs a retained copy of GitHub's issuer keys.",
       "evidence": [
         {
           "kind": "decision",
@@ -412,15 +529,40 @@
           "kind": "decision",
           "path": "spec/trust-policy.md",
           "quote": "This document specifies the **verifier-local trust policy** for evaluating Traceweave in-toto/DSSE attestations and registration bundles."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/registration-record.md",
+          "quote": "| I0 Self-managed Ed25519 key, public key only in the bundle (**default**) |"
+        },
+        {
+          "kind": "decision",
+          "path": "research/drafts/ci-signing-design.md",
+          "quote": "Each run generates a fresh Ed25519 key, signs the statement, and then requests a GitHub OIDC token whose **audience is the SHA-256 of the raw DSSE signature bytes**."
+        },
+        {
+          "kind": "decision",
+          "path": "tools/ci-sign/README.md",
+          "quote": "# CI signer for this repository (CI.4 trial)"
+        },
+        {
+          "kind": "decision",
+          "path": "spec/conformance.md",
+          "quote": "verify a DSSE / in-toto registration bundle offline under an explicit [trust policy](trust-policy.md)"
         }
       ]
     },
     {
       "id": "README-139",
       "line": 25,
-      "sentence": "**Host-pinned local evidence adapters:** anchor local CLI, CI/CD, and A2A v1.0 evidence flows to one versioned, read-only JSON summary contract (`traceweave-evidence-summary-draft-1`) with opaque IDs and no raw filesystem paths.",
-      "rationale": "Summarizes the proposed shared evidence summary JSON contract for CLI, CI/CD, and A2A v1.0 flows with opaque IDs and no raw filesystem paths.",
+      "sentence": "**Proposed local evidence summary:** one versioned, read-only JSON contract (`traceweave-evidence-summary-draft-1`), not yet adopted, for CI/CD steps, A2A v1.0 adapters, and future local tools, with opaque IDs and no raw filesystem paths.",
+      "rationale": "States the evidence summary as what its fixture README calls it: a proposed draft that is not adopted.",
       "evidence": [
+        {
+          "kind": "fixture",
+          "path": "test-vectors/evidence/README.md",
+          "quote": "**Status:** Proposed draft. Not normative and not adopted."
+        },
         {
           "kind": "fixture",
           "path": "test-vectors/evidence/README.md",
@@ -522,6 +664,11 @@
           "kind": "decision",
           "path": "CONTRIBUTING.md",
           "quote": "There is no certification program or standards-body approval."
+        },
+        {
+          "kind": "decision",
+          "path": "spec/trust-policy.md",
+          "quote": "Every accepted time source MUST be listed in `timeRoots`"
         }
       ]
     },
@@ -605,9 +752,14 @@
     {
       "id": "README-099",
       "line": 76,
-      "sentence": "| `ts-tokens` / `tsx-tokens` | TypeScript (`.ts`, `.mts`, `.cts`) and frozen JSX/TSX/JS draft | [TypeScript profile](profiles/typescript.md) |",
-      "rationale": "Maps TypeScript (.ts, .mts, .cts) and frozen JSX/TSX/JS draft to profiles/typescript.md.",
+      "sentence": "| `ts-tokens` | TypeScript (`.ts`, `.mts`, `.cts`) | [TypeScript profile](profiles/typescript.md) |",
+      "rationale": "Maps TypeScript (`.ts`, `.mts`, `.cts`) to `ts-tokens`, which has two agreeing implementations (TS.3). The TS.3 remark about `tsx-tokens` is dated evidence; that profile has its own row (README-154).",
       "evidence": [
+        {
+          "kind": "decision",
+          "path": "profiles/typescript.md",
+          "quote": "| `.ts`, `.mts`, `.cts` | `ts-tokens` |"
+        },
         {
           "kind": "decision",
           "path": "profiles/typescript.md",
@@ -617,17 +769,40 @@
           "kind": "decision",
           "path": "ROADMAP.md",
           "quote": "| TS.3 | E | Two implementations without a shared lexer match the TS.2 expected bytes **Status: met** (`connorburgess/traceweave` `main` @ `8011b6d`; non-author review `docs/reviews/text-ts-review.md`). Independent Rust + Go implementations match `ts-tokens` 132/132 vendored vectors and 3,684 integrator + 768 reviewer + 102 adversarial differential cases with 0 divergences; `tsx-tokens` is rejected as `unsupported-config`. | I |"
-        },
+        }
+      ]
+    },
+    {
+      "id": "README-154",
+      "line": 77,
+      "sentence": "| `tsx-tokens` | JSX, TSX, and JavaScript (`.jsx`, `.tsx`, `.js`, `.mjs`, `.cjs`); frozen draft, implementations not yet released | [TypeScript profile](profiles/typescript.md) |",
+      "rationale": "Lists the profile as specified and frozen, names every extension routed to it, and says its implementations are not yet released.",
+      "evidence": [
         {
           "kind": "decision",
           "path": "profiles/typescript.md",
           "quote": "**`tsx-tokens` `draft-3` is frozen for stage-2 implementation** (profile revision draft-4; §20 lists the frozen files and digests)."
+        },
+        {
+          "kind": "decision",
+          "path": "profiles/typescript.md",
+          "quote": "From the freeze on it takes `.tsx`, `.jsx`, `.js`, `.mjs` and `.cjs` (§5.10, TSOD-14), and `ts-tokens` takes `.ts`, `.mts` and `.cts`."
+        },
+        {
+          "kind": "decision",
+          "path": "docs/index.md",
+          "quote": "use a separate profile, `tsx-tokens`, whose specification was frozen on 2026-12-11; its implementations are not yet released."
+        },
+        {
+          "kind": "decision",
+          "path": "docs/release/0.1.0-draft.1-release-notes.md",
+          "quote": "No met roadmap gate covers `tsx-tokens`, and its matching is not measured"
         }
       ]
     },
     {
       "id": "README-101",
-      "line": 77,
+      "line": 78,
       "sentence": "| `text-plain` | Plain text ([known prose limits](profiles/text.md#13-limits-what-the-profile-cannot-detect-or-claim)) | [Text profile](profiles/text.md) |",
       "rationale": "The exact cited specification, decision or review supports this consumer-facing restatement; implementation evidence is recorded, not rerun for this map.",
       "evidence": [
@@ -655,14 +830,19 @@
     },
     {
       "id": "README-143",
-      "line": 78,
+      "line": 79,
       "sentence": "| Registration, CI & A2A drafts | Signed records, trust policy, OIDC CI binding, A2A v1.0 evidence | [Full index](docs/index.md) · [Roadmap](ROADMAP.md) |",
       "rationale": "Summarizes registration, trust policy, OIDC CI binding, and A2A v1.0 evidence draft surfaces and links to docs/index.md and ROADMAP.md.",
       "evidence": [
         {
           "kind": "decision",
           "path": "spec/registration-record.md",
-          "quote": "## 1. Summary"
+          "quote": "Status: experimental draft, normative for conformance of this draft version (promoted 2026-11-25 from `research/drafts/registration-record.md`"
+        },
+        {
+          "kind": "decision",
+          "path": "spec/trust-policy.md",
+          "quote": "This document specifies the **verifier-local trust policy** for evaluating Traceweave in-toto/DSSE attestations and registration bundles."
         },
         {
           "kind": "decision",
@@ -677,8 +857,26 @@
       ]
     },
     {
+      "id": "README-155",
+      "line": 81,
+      "sentence": "Of the code profiles, only Go and Rust matching has been measured so far; see [what has been measured](docs/index.md#what-has-been-measured).",
+      "rationale": "Restores the measurement limit for every unmeasured code profile, not only `tsx-tokens`. No detection or false-alarm figure is stated.",
+      "evidence": [
+        {
+          "kind": "decision",
+          "path": "docs/index.md",
+          "quote": "A held-out evaluation of Go and Rust code matching has run on 48 repositories"
+        },
+        {
+          "kind": "decision",
+          "path": "docs/index.md",
+          "quote": "Matching for TypeScript, JavaScript, and Python has not been measured yet."
+        }
+      ]
+    },
+    {
       "id": "README-144",
-      "line": 82,
+      "line": 85,
       "sentence": "[Full Specification Index](docs/index.md) — complete spec tables, matching pipeline, privacy defaults, and empirical measurement status.",
       "rationale": "Points to docs/index.md for complete specification tables, matching pipeline, privacy defaults, and empirical measurement status.",
       "evidence": [
@@ -691,7 +889,7 @@
     },
     {
       "id": "README-145",
-      "line": 83,
+      "line": 86,
       "sentence": "[Threat Model & Limits](spec/threat-model.md) — adversaries, privacy boundaries, false claims, and [registration limits](spec/registration-record.md#11-what-a-registration-does-not-show-required-text-f4).",
       "rationale": "Points to spec/threat-model.md and spec/registration-record.md §11.",
       "evidence": [
@@ -709,7 +907,7 @@
     },
     {
       "id": "README-094",
-      "line": 84,
+      "line": 87,
       "sentence": "[Roadmap & Evaluations](ROADMAP.md) — gate statuses, held-out evaluation reports, and open research tracks.",
       "rationale": "Points to ROADMAP.md for gate statuses, held-out evaluation reports, and open research tracks.",
       "evidence": [
@@ -737,7 +935,7 @@
     },
     {
       "id": "README-146",
-      "line": 85,
+      "line": 88,
       "sentence": "[A2A Consumer Guide](spec/a2a-consumer.md) — offline signed Agent Card verification and `traceweave-evidence-summary-draft-1` consumption.",
       "rationale": "Points to spec/a2a-consumer.md for offline signed Agent Card verification and traceweave-evidence-summary-draft-1 consumption.",
       "evidence": [
@@ -750,7 +948,7 @@
     },
     {
       "id": "README-147",
-      "line": 86,
+      "line": 89,
       "sentence": "[Local Spec Verification](docs/verify-repo.md) — offline repository validation and signed-commit verification commands.",
       "rationale": "Points to docs/verify-repo.md for offline repository validation and signed-commit verification commands.",
       "evidence": [
@@ -768,7 +966,7 @@
     },
     {
       "id": "README-148",
-      "line": 90,
+      "line": 93,
       "sentence": "Specification and documentation are [CC BY 4.0](LICENSES/CC-BY-4.0.txt); schemas, vectors, examples, and code are [Apache-2.0](LICENSES/Apache-2.0.txt); Unicode-derived vector tables are [Unicode License v3](LICENSES/Unicode-3.0.txt).",
       "rationale": "Summarizes the repository's three license instruments (CC BY 4.0, Apache-2.0, Unicode License v3).",
       "evidence": [
@@ -791,7 +989,7 @@
     },
     {
       "id": "README-149",
-      "line": 90,
+      "line": 93,
       "sentence": "See [LICENSE.md](LICENSE.md), [CONTRIBUTING.md](CONTRIBUTING.md), and [SECURITY.md](SECURITY.md).",
       "rationale": "Points to LICENSE.md, CONTRIBUTING.md, and SECURITY.md.",
       "evidence": [

@@ -1,28 +1,28 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/traceweave-banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/traceweave-banner-light.svg">
-  <img alt="Traceweave — Open specification for local-first content fingerprinting and verifiable cryptographic provenance" src="docs/assets/traceweave-banner-light.svg" width="1200">
+  <img alt="Traceweave — Open specification for local-first content fingerprinting and verifiable cryptographic provenance. Extraction and comparison run on your machine; no upload is needed." src="docs/assets/traceweave-banner-light.svg" width="1200">
 </picture>
 
 # Traceweave
 
-Offline, deterministic code and text similarity evidence and signed registration records — re-verifiable by anyone, with no SaaS and no LLM.
+Offline, deterministic code and text similarity evidence and signed registration records. Anyone holding the same inputs can re-check them, with no hosted Traceweave service and no LLM.
 
-Experimental draft specification — not yet a production release; see [ROADMAP.md](ROADMAP.md) for current gate status and empirical evaluations.
+Experimental draft specification — not yet a production release; see [ROADMAP.md](ROADMAP.md) for current gate status and empirical evaluations. The Rust and Go engines that extract and compare are in a separate repository that is not yet public.
 
 [Website](https://traceweave.org) · [Docs](https://docs.traceweave.org) · [Spec Index](docs/index.md) · [Roadmap](ROADMAP.md) · [Verify Repo](docs/verify-repo.md) · [License](LICENSE.md)
 
 ## Who it is for
 
-- **Security, AppSec, and platform teams running AI coding agents:** run offline cross-repository or private-catalogue similarity checks and detached CI provenance with no SaaS uploads and no LLM-as-a-judge.
-- **Air-gapped and regulated engineering teams:** run offline, deterministic Rust and Go engines with zero network egress and DSSE/in-toto registration records.
-- **Clean-room, open-source compliance, and due-diligence triage:** inspect exact UTF-8 byte spans alongside host-pinned boilerplate suppression catalogues for human review.
+- **Security, AppSec, and platform teams running AI coding agents:** check code for similarity across repositories or against a private catalogue, offline, with no uploads and no LLM-as-a-judge. Optional CI signing runs in GitHub Actions, which keeps the signed record as a run artifact.
+- **Air-gapped and regulated engineering teams:** evaluate a specification for offline, deterministic comparison and DSSE/in-toto registration records. Its Rust and Go engines have been tested with the network denied.
+- **Clean-room, open-source compliance, and due-diligence triage:** inspect exact UTF-8 byte spans alongside digest-pinned boilerplate suppression catalogues for human review.
 
 ## What it does
 
 - **Deterministic fingerprinting and comparison:** hash token runs into private local catalogues outside the working tree and compare candidates with exact byte spans, separate containment and similarity figures, and boilerplate suppression.
-- **Offline-verifiable signed registration records:** bind exact artifact bytes and optional private catalogue commitments in DSSE/in-toto statements signed with Ed25519 or keyless GitHub Actions OIDC CI signing, verifiable offline under the verifier's own trust policy.
-- **Host-pinned local evidence adapters:** anchor local CLI, CI/CD, and A2A v1.0 evidence flows to one versioned, read-only JSON summary contract (`traceweave-evidence-summary-draft-1`) with opaque IDs and no raw filesystem paths.
+- **Offline-verifiable signed registration records:** bind exact artifact bytes and optional private catalogue commitments in DSSE/in-toto statements signed with Ed25519, using either your own key or a one-time key whose signature is bound to a GitHub Actions OIDC token (CI signing, on trial), and verifiable offline under the verifier's own trust policy.
+- **Proposed local evidence summary:** one versioned, read-only JSON contract (`traceweave-evidence-summary-draft-1`), not yet adopted, for CI/CD steps, A2A v1.0 adapters, and future local tools, with opaque IDs and no raw filesystem paths.
 
 ## 10-second example
 
@@ -66,16 +66,19 @@ Abridged synthetic comparison summary excerpt from [`test-vectors/evidence/posit
 
 See the [threat model](spec/threat-model.md) and [registration limits](spec/registration-record.md#11-what-a-registration-does-not-show-required-text-f4) for full boundaries.
 
-## Supported profiles and surfaces
+## Specified profiles and surfaces
 
 | Profile or surface | Scope | Specification |
 | :--- | :--- | :--- |
 | `go-tokens` | Go source code | [Extraction contract](spec/extraction.md) |
 | `rust2024-tokens` | Rust source code | [Extraction contract](spec/extraction.md) |
 | `py-tokens` | Python source code | [Python profile](profiles/python.md) |
-| `ts-tokens` / `tsx-tokens` | TypeScript (`.ts`, `.mts`, `.cts`) and frozen JSX/TSX/JS draft | [TypeScript profile](profiles/typescript.md) |
+| `ts-tokens` | TypeScript (`.ts`, `.mts`, `.cts`) | [TypeScript profile](profiles/typescript.md) |
+| `tsx-tokens` | JSX, TSX, and JavaScript (`.jsx`, `.tsx`, `.js`, `.mjs`, `.cjs`); frozen draft, implementations not yet released | [TypeScript profile](profiles/typescript.md) |
 | `text-plain` | Plain text ([known prose limits](profiles/text.md#13-limits-what-the-profile-cannot-detect-or-claim)) | [Text profile](profiles/text.md) |
 | Registration, CI & A2A drafts | Signed records, trust policy, OIDC CI binding, A2A v1.0 evidence | [Full index](docs/index.md) · [Roadmap](ROADMAP.md) |
+
+Of the code profiles, only Go and Rust matching has been measured so far; see [what has been measured](docs/index.md#what-has-been-measured).
 
 ## Where to go next
 
