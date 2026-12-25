@@ -1,5 +1,37 @@
 # Non-author review: README claim map after the 2026-12-19 front-door refresh (M5.2)
 
+## Confirmation pass at 70954d2 (2026-12-24)
+
+Reviewed: PR #126, exact commit `70954d2b8983e7f0d487ab8e0c29a7ab5f6c3406` (base `efee2b2`): `README.md`, both banner files, `docs/release/readme-claim-map.md` and `docs/release/readme-claim-map.json`. Reviewer: the author of this review, who wrote none of the corrections.
+
+**Approved.** F1 to F8 and N1 to N3 are fixed. All 33 mapped units are supported by their cited evidence, and all 45 exclusions are justified. This approves the README claim inventory and exclusions at `70954d2` only. A squash merge gives the change a new commit id; the approval carries over if `README.md` is still blob `8eea397` and the map's JSON is still blob `9bd6def`. It changes no gate, criterion or hold, and approves no release.
+
+| Units | Result |
+| --- | --- |
+| README-134, -152 | F1 fixed. Similarity checking and CI signing are now separate sentences, and the second says GitHub keeps the record |
+| README-135, -151, -153 | F2 fixed. The reader learns that the engines are not public before any use case. ROADMAP M2.1 and the I2 review support "tested with the network denied" for both engines |
+| README-099, -154, -155 and the heading | F3 and N3 fixed. "Specified" matches what the table shows, and every routed extension is listed. docs/index.md supports the new sentence below the table: Go and Rust matching measured; TypeScript, JavaScript and Python not |
+| README-138 | F4 fixed. Both routes use Ed25519, and CI signing is described as on trial |
+| README-133, -150 | F5 fixed. Re-checking is limited to holders of the same inputs, with evidence for that limit and for "no LLM" |
+| README-139 | F6 fixed. "Proposed" and "not yet adopted" match the fixture README, and "future local tools" matches its wording |
+| README-136, -137, -141, -143 | F7 fixed. Each added quote exists and supports the part that lacked evidence |
+| README-ALT-001 and both banner files | F8 fixed. The new banner sentence is the same in both files and the alt text, and core.md supports it. Both files were rendered and the line fits. The other banner text is labels |
+
+**Departures from this review's wording.** The PR lists four, and all are accepted:
+
+- The "not yet public" sentence is in the opening lines. This is better, because the limit applies to every row under "Who it is for".
+- The measurement limit covers all code profiles. This is better, for the reason the author gives: on the `tsx-tokens` row alone it would imply that TypeScript and Python are measured.
+- The one-time key's *signature* is bound to the GitHub token. This corrects this review's proposed wording: the design's §2.2 makes the token vouch for one signature, not for the key.
+- "Digest-pinned" replaces "host-pinned", as F7 suggested.
+
+**Commit ids: a correction to this review.** "Links and commit ids" below says a public reader cannot check the older approvals by id. That was wrong: [research/public-history-map.md](../public-history-map.md) already translated all six ids, and this review missed it. The claim map now links it and lists nine translations. Each matches its row in the history map, and each published id is on `main` with the same commit subject.
+
+**Regeneration.** Running the checker's extractor on the README gives the JSON's claims, exclusions and line numbers exactly. Rebuilding the readable index from the JSON gives all 33 rows exactly. The category counts match the text: 25 prose, 7 table rows, 1 alt description.
+
+**Still to record.** The claim map says "awaiting non-author review". PR #126 rewrites those lines, so changing them here would conflict with it. After it merges, the map's status line and the JSON `approval` field can say: "Approved: 2026-12-24, non-author confirmation of the 33-unit inventory and 45 excluded source lines at exact commit `70954d2b8983e7f0d487ab8e0c29a7ab5f6c3406`".
+
+The rest of this file is the first pass, at `01f00c5`.
+
 Reviewed: `main` at exact commit `01f00c514ff125b21d3aef4c9198c3ed215d9d41` (after PR #121). `README.md`, `docs/release/readme-claim-map.md` and `docs/release/readme-claim-map.json` were last changed there by `b709de7` (PR #100) and are unchanged since. Reviewer: not the author of the README refresh or of the map.
 
 Method: the map's own rule. The checker proves that each quote exists; the reviewer judges every assertion against the substantive source section. Earlier approvals (`d475bfc`, `85f655e`, `c078125`) cover only one of the 27 units at its current wording, README-ALT-001. The other 26 are new or reworded, including the nine that reuse an older ID, so all 26 were reviewed in full.
