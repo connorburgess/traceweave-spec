@@ -1,6 +1,6 @@
 {
   "format": "web6-baseline-preparation-v1",
-  "protocolVersion": "web6-baseline-v1-preparation-2",
+  "protocolVersion": "web6-baseline-v1-preparation-3",
   "state": "preparation-unfrozen",
   "executionAuthorized": false,
   "gateStatus": "planned",
@@ -105,6 +105,49 @@
     "C-catalogue-files": "comparisonConfig + reference + extractionConfig + numericFramingBytes + sourceIds + sources",
     "C-catalogue-files-derived": "comparisonConfig + reference + generatedCandidate",
     "V": "loadedReport + comparisonConfig + reference + candidate + suppression"
+  },
+  "firstRunScope": {
+    "decisionRecord": "docs/decisions/web6-first-run-scope-2026-12-24.md",
+    "assetReady": "page",
+    "registration": "not-assessed",
+    "testingPage": "not-assessed",
+    "suppression": "correct-results-and-size-limits-only",
+    "profilesBySubpath": {
+      "F": [
+        "go-tokens",
+        "rs-tokens",
+        "ts-tokens",
+        "py-tokens",
+        "text-plain"
+      ],
+      "C-catalogue-catalogue": [
+        "go-tokens"
+      ],
+      "C-catalogue-files": [
+        "go-tokens"
+      ],
+      "V": [
+        "go-tokens"
+      ]
+    },
+    "notTested": [
+      "C-catalogue-catalogue:rs-tokens",
+      "C-catalogue-catalogue:ts-tokens",
+      "C-catalogue-catalogue:py-tokens",
+      "C-catalogue-catalogue:text-plain",
+      "C-catalogue-files:rs-tokens",
+      "C-catalogue-files:ts-tokens",
+      "C-catalogue-files:py-tokens",
+      "C-catalogue-files:text-plain",
+      "V:rs-tokens",
+      "V:ts-tokens",
+      "V:py-tokens",
+      "V:text-plain",
+      "V-suppression:cancellation",
+      "V-suppression:slow-device-cancellation",
+      "V-suppression:timed-completion",
+      "V-suppression:every-other-budget"
+    ]
   },
   "fixtureSlots": [
     {
@@ -1027,10 +1070,10 @@
     },
     {
       "id": "V-suppression-present",
-      "scope": "suppression-conditional",
+      "scope": "suppression-result-and-limit",
       "subpath": "V",
       "kind": "config-variant",
-      "recipe": "Valid suppression catalogue and loaded report made with it; bind the CLI replay outcome. The comparison config must bind the exact suppression digest. Its own config digest makes this a separate tuple.",
+      "recipe": "Valid suppression catalogue and loaded report made with it; bind the CLI replay outcome. The comparison config must bind the exact suppression digest. Its config digest differs, but it adds no cancellation, slow-device or timed run (owner answer 4 B).",
       "plannedBoundaryBytes": null,
       "profileTupleId": null,
       "path": null,
@@ -1045,7 +1088,7 @@
     },
     {
       "id": "V-suppression-L",
-      "scope": "suppression-conditional",
+      "scope": "suppression-result-and-limit",
       "subpath": "V",
       "kind": "byte-boundary",
       "recipe": "Engine-valid suppression catalogue of 4194304 bytes, the other four inputs together at most 4194304 bytes. The comparison config must bind the exact suppression digest. Otherwise this tests the binding or combined refusal instead.",
@@ -1063,7 +1106,7 @@
     },
     {
       "id": "V-suppression-Lplus1",
-      "scope": "suppression-conditional",
+      "scope": "suppression-result-and-limit",
       "subpath": "V",
       "kind": "byte-boundary",
       "recipe": "Suppression catalogue of 4194305 bytes; document refusal at selection. A later Start would run without suppression, so do not count that as this case.",
@@ -1081,7 +1124,7 @@
     },
     {
       "id": "V-suppression-entries-N",
-      "scope": "suppression-conditional",
+      "scope": "suppression-result-and-limit",
       "subpath": "V",
       "kind": "count-boundary",
       "recipe": "Engine-valid suppression catalogue with 1000 entries, every other input valid; bind the CLI replay outcome. The comparison config must bind the exact suppression digest.",
@@ -1099,7 +1142,7 @@
     },
     {
       "id": "V-suppression-entries-Nplus1",
-      "scope": "suppression-conditional",
+      "scope": "suppression-result-and-limit",
       "subpath": "V",
       "kind": "count-boundary",
       "recipe": "Engine-valid suppression catalogue with 1001 entries, every other input valid; product entry refusal. The comparison config must bind the exact suppression digest.",
@@ -2030,11 +2073,18 @@
     "realPhases": 3,
     "coreSubpaths": 4,
     "minimumPlanned": 240,
-    "expandedPlanned": null,
+    "expandedPlanned": 480,
     "formula": "60 * sum(p_s across F, C-catalogue-catalogue, C-catalogue-files, V)",
     "profileTupleManifest": null,
     "diagnosticD3MinimumSeparate": 120,
+    "diagnosticD3Planned": 240,
     "validMeasured": 0,
+    "passed": 0
+  },
+  "completionAllocation": {
+    "repetitionsPerFixture": 5,
+    "planned": 320,
+    "measured": 0,
     "passed": 0
   },
   "registration": {

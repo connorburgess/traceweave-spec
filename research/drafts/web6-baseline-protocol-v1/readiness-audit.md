@@ -1,6 +1,6 @@
 # WEB.6 implementation-readiness audit — static source inventory
 
-**Status note, 2026-12-22.** For the current state read [§7](#7-current-state-at-shelf-4dbdcd0), which describes Shelf `4dbdcd0`, and its [update for Shelf `ad93eb2`](#update-2026-12-22-shelf-ad93eb2). Sections 1–6 are the earlier inventory.
+**Status note, 2026-12-22.** For the current state read [§7](#7-current-state-at-shelf-4dbdcd0), which describes Shelf `4dbdcd0`, and its updates for [Shelf `ad93eb2`](#update-2026-12-22-shelf-ad93eb2) and [Shelf `a6d15b4`](#update-2026-12-24-shelf-a6d15b4). The last one is the most recent. Sections 1–6 are the earlier inventory.
 
 **Status note, 2026-12-12.** This inventory describes Shelf `b6116d9` and is kept as written. At Shelf `c66979c` the pasted-text Compare and Verify tabs run the engine in workers under the same job lease, with Cancel; only Register and sample-card generation still call the engine on the main thread. That overtakes the §2 worker/cancel and one-active-job rows, the §4 P5 row and §6 question 8. See [proposed resolutions](preparation-resolutions.md) §1 for the re-read, and that document for answers to §6.
 
@@ -193,3 +193,28 @@ Everything above in §7 describes `4dbdcd0` and is kept as written. This update 
 **Record counts for change 1.** Shelf's [browser test run](https://github.com/connorburgess/traceweave-shelf/actions/runs/51051649912) for #31 counted 289 records for a catalogue comparison with 32 small files, and 349 for the largest comparison: 32 files that fill the 8 MiB input limit. Both fit within 512. The loader's own limit stays at 256 (`public/wasm/tw-wasm.js:156`) and did not need raising. It counts only the loader's records, 134 in both comparisons. This corrects the advice above to raise the limit in all three places.
 
 **Not shown.** The collector's browser test covers Catalogue comparison only. Fingerprint and Replay report have not been run in a browser with the collector. The counts show that the record is complete for those comparisons. They are not timing or memory results, and P7 and P9 stay unmeasured.
+
+### Update, 2026-12-24: Shelf a6d15b4
+
+Read in source at Shelf `main` `a6d15b4008598e9a6bc74e116574ece320cd2ed2`, after [#32](https://github.com/connorburgess/traceweave-shelf/pull/32) (`bca3951`) and [#33](https://github.com/connorburgess/traceweave-shelf/pull/33) (`a6d15b4`) were merged. All citations here are at that commit. This update also applies the owner's [first-run scope](../../../docs/decisions/web6-first-run-scope-2026-12-24.md). No baseline was run, and the Shelf revision recorded in the ledger does not change.
+
+| Change | State | Needed for the first run |
+| --- | --- | --- |
+| 1. Measurement hook | **Done** (#31), unchanged | Yes |
+| 2. Focus after Start, Cancel and completion | **Done** in F, C and V (#30). Same behaviour; #33 moved the check into a shared helper | Yes |
+| 3. Candidate source files picker | **Done** (#30) | Yes |
+| 4. Refusals that name the item | **In part.** If several source files are over the fixed 1 MiB limit, repeat a name or have the wrong extension, F and C still name only the first (`src/lib/fingerprint.ts:55-67`, `src/lib/catalogue-compare.ts:54-59,156-158`). #32 adds that none of the files just chosen is in use | Yes |
+| 5. Keep the previous valid selection | **Done** in F, C and V (#32). A refused file leaves the earlier selection, its result and its downloads in place, and the message names the file still selected (`src/components/FingerprintTab.tsx:52-73`, `src/components/CatalogueCompareTab.tsx:49-72`, `src/components/ReportReplayTab.tsx:37-52,73-78`). The page text now says so (`src/components/CatalogueCompareTab.tsx:169`) | Yes |
+| 6. Unique heading IDs | **Done** (#30), unchanged | Yes |
+| 7. Go comparison configuration with the page | **Not done.** Choosing a Go reference still fetches it, and the links still request it (`src/components/CatalogueCompareTab.tsx:41,151,179`, `src/components/ReportReplayTab.tsx:91`) | **Yes**, by the owner's answer on network requests |
+| 8. Engine reuse across jobs | **Not done.** Each job starts a new worker, which loads the loader and the engine again (`src/workers/fingerprint.worker.ts:18`, `public/wasm/tw-wasm.js:173`). The worker script is requested per job too, so reusing the engine alone may not be enough. This includes a job started after Cancel, because Cancel ends the worker | **Yes**, by the same answer |
+| 9. Registration limits, chunked reads, Stop and receipts | **Not done** | No. Registration is out of the first run |
+| 10. Fonts with the page (new) | **Not done.** Font files are split by character range and weight and are not preloaded (`src/app/layout.tsx:2-8`). Showing a filename in another script, or a weight first used on another tab, can request a file after the page has loaded. Read from source; a browser check is needed | **Yes**, by the same answer |
+
+**Open pull request.** [Shelf #34](https://github.com/connorburgess/traceweave-shelf/pull/34), not merged, reports removing the requests in changes 7, 8 and 10. Its author also measured one request not listed above: at `a6d15b4`, Chrome requests the tab icon each time the user changes tab. That was not repeated here, and #34 was not reviewed for this update.
+
+**Shelf #33.** It keeps keyboard focus in Compare text, Verify registration and Register, and underlines links in running text on every tab. The three tabs are outside the first run. It changes nothing in the numbered list.
+
+**What is left before asking to run:** the rest of change 4, changes 7, 8 and 10, the tab icon request, the fixtures and binaries, and the physical devices. Only a virtual machine is available today.
+
+**Not shown.** Shelf's own [browser tests](https://github.com/connorburgess/traceweave-shelf/actions/runs/51464404443) passed at this commit. They are not WEB.6 evidence: they use no physical device or screen reader and measure no budget.

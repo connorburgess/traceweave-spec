@@ -12,7 +12,7 @@ PROTOCOL = DRAFTS / "web6-baseline-protocol-v1"
 
 
 F, CC, CF, V = "F", "C-catalogue-catalogue", "C-catalogue-files", "V"
-CORE, SIZE, SUPP = "core", "limit-predicate", "suppression-conditional"
+CORE, SIZE, SUPP = "core", "limit-predicate", "suppression-result-and-limit"
 
 # id -> (path, scope, kind, bytes). Change a case here and in the ledger together.
 CASES = {
@@ -103,7 +103,7 @@ CASES = {
     "second-job": (F, CORE, "concurrency", None),
 }
 # SHA-256 of the id -> recipe map. Recipes state the expected outcome, so review any change to them.
-RECIPES_SHA256 = "a9cfce89c328d2c97d3924539f25759d8e00ce456b74c86874f9d70030204ce2"
+RECIPES_SHA256 = "82e2806e443782136dd0df066366519230651d29bf095fba16932be8d0903ff1"
 INPUT_LEDGER = {
     "numericFramingBytes": "4 + 8 * sourceCount",
     "F": "extractionConfig + numericFramingBytes + sourceIds + sources",
@@ -164,6 +164,12 @@ class Web6PreparationTests(unittest.TestCase):
             edit("candidateTargets", "exportBytes", value=4194304),
             edit("registration", "shippedInCandidate", value=True),
             edit("demonstrations", "shippedInCandidate", value=True),
+            edit("firstRunScope", "registration", value="assessed"),
+            edit("firstRunScope", "testingPage", value="assessed"),
+            edit("firstRunScope", "assetReady", value="job"),
+            edit("firstRunScope", "suppression", value="full"),
+            edit("firstRunScope", "notTested", value=[]),
+            edit("coreCancellationAllocation", "expandedPlanned", value=240),
         ):
             self.assertFalse(self.validator.is_valid(changed))
 
@@ -188,6 +194,57 @@ class Web6PreparationTests(unittest.TestCase):
                 if sizes != [None, None]:
                     self.assertNotIn(None, sizes)
                     self.assertEqual(1, abs(sizes[0] - sizes[1]))
+
+    def test_first_run_counts_follow_from_the_scope(self):
+        scope, allocation = self.ledger["firstRunScope"], self.ledger["coreCancellationAllocation"]
+        tested = scope["profilesBySubpath"]
+        self.assertEqual({F: 5, CC: 1, CF: 1, V: 1}, {path: len(names) for path, names in tested.items()})
+        buckets = self.ledger["coreCancellationBuckets"]
+        devices = [device["id"] for device in self.ledger["devices"]]
+        self.assertEqual(["D1", "D2"], devices)
+        phases = ("early-read-decode", "mid-engine", "late-finalization")
+        self.assertEqual(
+            sorted((path, device, phase) for path in tested for device in devices for phase in phases),
+            sorted((bucket["subpath"], bucket["device"], bucket["phase"]) for bucket in buckets),
+        )
+        self.assertEqual(
+            (len(devices), len(phases), len(tested), 120),
+            tuple(allocation[key] for key in ("requiredDevices", "realPhases", "coreSubpaths", "diagnosticD3MinimumSeparate")),
+        )
+        self.assertEqual("60 * sum(p_s across F, C-catalogue-catalogue, C-catalogue-files, V)", allocation["formula"])
+        self.assertEqual("docs/decisions/web6-first-run-scope-2026-12-24.md", scope["decisionRecord"])
+        self.assertTrue((DRAFTS.parents[1] / scope["decisionRecord"]).is_file())
+        self.assertEqual(allocation["minimumPlanned"], sum(bucket["planned"] for bucket in buckets))
+        self.assertEqual(
+            allocation["expandedPlanned"],
+            sum(bucket["planned"] * len(tested[bucket["subpath"]]) for bucket in buckets),
+        )
+        tuples = sum(map(len, tested.values()))
+        self.assertEqual(
+            allocation["diagnosticD3Planned"],
+            allocation["repetitionsPerBucket"] * allocation["realPhases"] * tuples,
+        )
+        timed = {"tiny-valid", "typical-valid", "limit-valid", "adversarial-valid"}
+        completion = self.ledger["completionAllocation"]
+        self.assertEqual(
+            completion["planned"],
+            sum(
+                completion["repetitionsPerFixture"] * len(self.ledger["devices"]) * len(tested[slot["subpath"]])
+                for slot in self.slots.values()
+                if slot["kind"] in timed
+            ),
+        )
+        # Every profile Fingerprint offers is either tested on a path or listed as not tested there.
+        untested = {f"{path}:{name}" for path in tested for name in tested[F] if name not in tested[path]}
+        suppression = {item for item in scope["notTested"] if item.startswith("V-suppression:")}
+        self.assertEqual(untested, set(scope["notTested"]) - suppression)
+        runs = ("cancellation", "slow-device-cancellation", "timed-completion", "every-other-budget")
+        self.assertEqual({f"V-suppression:{run}" for run in runs}, suppression)
+        registration = self.ledger["registration"]
+        self.assertEqual(
+            registration["candidateConditionalPlanned"],
+            sum(case["plannedPerRequiredDevice"] for case in registration["cases"]) * len(self.ledger["devices"]),
+        )
 
     def test_input_ledger_and_targets_are_fixed_in_the_schema(self):
         self.assertEqual(INPUT_LEDGER, self.ledger["coreInputLedger"])

@@ -14,6 +14,8 @@ Reviewed numerical limits, device classes, worker architecture, R commit/receipt
 
 The [proposal](../../research/drafts/web6-budget-amendment-proposal.md), [source ledger](../../research/drafts/web6-budget-source-validation.md) and independent reviews remain byte-identical historical records of their reviewed states. Their statements that the timing replacement was proposed/pending describe those states. This dated addendum supersedes only the timing-decision pending status and authorizes protocol preparation; all other proposed/baseline-dependent items remain unresolved. No past statement is silently edited into an adoption, result or freeze.
 
+**Later decision, 2026-12-24.** The owner narrowed the proposal's language and suppression-file coverage for the first run ([record](web6-first-run-scope-2026-12-24.md)). The proposal's bytes are unchanged.
+
 ## Authority retained and not granted
 
 No additional permission is needed to prepare this protocol and review its documentation. The present approval grants **no baseline/conformance execution, fixture generation experiment, device purchase, dependency install/download, product implementation, telemetry, hosting/header/service change, offline reload/persistent cache, release or publication**. In particular it grants no new key/storage/consent default and no R rollback, retry signing or receipt journal. M3 execution/acquisition and every existing owner hold remain in force.
