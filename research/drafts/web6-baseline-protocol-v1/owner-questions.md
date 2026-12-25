@@ -11,7 +11,7 @@ The target says Shelf makes no network requests once it has loaded. Today every 
 
 **Recommendation: A.**
 
-**Answer, 2026-12-24: A.** No network requests once the page has loaded. Shelf must change to pass.
+**Answer, 2026-12-24: A.** No network requests once the page has loaded. Shelf must change to pass. (2026-12-25: Shelf #34 made that change; see the [readiness audit](readiness-audit.md#update-2026-12-25-shelf-623c3ff).)
 
 ## 2. Registration
 
