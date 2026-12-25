@@ -412,7 +412,7 @@ The same method reproduces draft-3's `d74a02cd…de53a`. Any later change to the
 
 - Runs of exposure items 1 to 3: M3's held-out run started and finished (first result commit `6166244`, 2026-12-09). The SK step-9 recompute is committed. STRUCT.1's run has ended (first result commit `272f54d`, 2026-12-14). KEYED.1 is closed without a verdict (`dcc07b4`). I took these from the protocol and the first review, and checked only `dcc07b4`.
 - No scanner has been run on any M3 corpus file. The coordinator should confirm this on the day.
-- Implementation HEADs, to be read again on the day: `main` `c019b1e` and `m3-eval-run` `5308bb7` on 2026-12-24. `struct-keyed-run` is not on GitHub, so its HEAD must be read in the operator's clone.
+- Implementation HEADs, to be read again on the day: `main` `c019b1e` and `m3-eval-run` `5308bb7` on 2026-12-24. `struct-keyed-run` is not on GitHub, so its HEAD must be read in the operator's clone. (Update, 2026-12-25: the branch is now on the private GitHub repository, at `0326e23`.)
 - Label: "design frozen after TW held-out exposure".
 - §10 asks for checks before a freeze, among them rebuilding the tools from their pins. Draft-4 changes no pin, so the record should say that this rests on the earlier reviews. I did not repeat it.
 

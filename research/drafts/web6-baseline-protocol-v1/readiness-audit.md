@@ -1,6 +1,6 @@
 # WEB.6 implementation-readiness audit — static source inventory
 
-**Status note, 2026-12-22.** For the current state read [§7](#7-current-state-at-shelf-4dbdcd0), which describes Shelf `4dbdcd0`, and its updates for [Shelf `ad93eb2`](#update-2026-12-22-shelf-ad93eb2) and [Shelf `a6d15b4`](#update-2026-12-24-shelf-a6d15b4). The last one is the most recent. Sections 1–6 are the earlier inventory.
+**Status note, 2026-12-25.** For the current state read [§7](#7-current-state-at-shelf-4dbdcd0), which describes Shelf `4dbdcd0`, and its updates for [Shelf `ad93eb2`](#update-2026-12-22-shelf-ad93eb2), [Shelf `a6d15b4`](#update-2026-12-24-shelf-a6d15b4) and [Shelf `623c3ff`](#update-2026-12-25-shelf-623c3ff). The last one is the most recent. Sections 1–6 are the earlier inventory.
 
 **Status note, 2026-12-12.** This inventory describes Shelf `b6116d9` and is kept as written. At Shelf `c66979c` the pasted-text Compare and Verify tabs run the engine in workers under the same job lease, with Cancel; only Register and sample-card generation still call the engine on the main thread. That overtakes the §2 worker/cancel and one-active-job rows, the §4 P5 row and §6 question 8. See [proposed resolutions](preparation-resolutions.md) §1 for the re-read, and that document for answers to §6.
 
@@ -218,3 +218,22 @@ Read in source at Shelf `main` `a6d15b4008598e9a6bc74e116574ece320cd2ed2`, after
 **What is left before asking to run:** the rest of change 4, changes 7, 8 and 10, the tab icon request, the fixtures and binaries, and the physical devices. Only a virtual machine is available today.
 
 **Not shown.** Shelf's own [browser tests](https://github.com/connorburgess/traceweave-shelf/actions/runs/51464404443) passed at this commit. They are not WEB.6 evidence: they use no physical device or screen reader and measure no budget.
+
+### Update, 2026-12-25: Shelf 623c3ff
+
+Read in source at Shelf `main` `623c3ff438673c5f41f19f063630c7bb09f94dd2`, after [#34](https://github.com/connorburgess/traceweave-shelf/pull/34) was merged. All citations here are at that commit. It covers changes 7, 8 and 10 and the tab icon; the states in the other rows of the 2026-12-24 table still hold. No baseline was run, and the Shelf revision recorded in the ledger does not change.
+
+| Change | State | What the source shows |
+| --- | --- | --- |
+| 7. Go comparison configuration with the page | **Done** | Its text is part of the page (`src/lib/catalogue-compare.ts:35-39`). Choosing a Go reference uses that text, and the download links hold it (`src/components/CatalogueCompareTab.tsx:65,70,142,170`, `src/components/ReportReplayTab.tsx:92`) |
+| 8. Engine reuse across jobs | **Done** | The page fetches and compiles the engine once (`src/lib/page-load.ts:41-74`) and gives the compiled engine to each job (`:172-188`). The worker and loader code is in the page too, so starting a worker is not a request (`:157-165`, `next.config.ts:13`). Each job still has its own worker, and Cancel still ends it. If the engine did not load, **Try again** or a new job asks for it again (`:113-115,148-153`) |
+| 10. Fonts with the page | **Done** | Only the Latin font files ship (`src/app/layout.tsx:4-12`), and the page loads all of them at the start (`src/lib/page-load.ts:119`). Other letters, such as Greek, Cyrillic or ł, use the device's own fonts |
+| Tab icon | **Done** | The two tab icons are part of the page (`src/app/layout.tsx:15-26`) |
+
+The line under the header says "Loaded" once the engine is ready, the card pictures are held and each font has loaded, failed or run out of time (`src/lib/page-load.ts:114-131`, `src/components/ShelfApp.tsx:77-109`).
+
+**One request left, outside the first run.** On "How matching works", the "Download the example file list" link still points at a file on the site (`src/components/TestingPageTab.tsx:170`). It is requested only when the user follows it.
+
+**What is left before asking to run:** the rest of change 4, the fixtures and binaries, and the physical devices. Only a virtual machine is available today.
+
+**Not shown.** This is a source reading. Shelf's own test cuts the network after loading and completes each flow, in Chrome only (`tests/no-network/browser.mjs`). It is not WEB.6 evidence, and it was not run for this update.
