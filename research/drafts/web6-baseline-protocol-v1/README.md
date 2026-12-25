@@ -44,7 +44,7 @@ Exact trace/observer support, timer precision, cross-context clock calibration, 
 
 A missing required cell stays planned but unmeasured. If existing equipment is unavailable, record the blocker; device purchase/download/install requires separate authority.
 
-Implementation readiness is unresolved. The [readiness audit](readiness-audit.md#7-current-state-at-shelf-4dbdcd0) lists what exists in source at Shelf `4dbdcd0`, what is missing and which Shelf changes a baseline needs first. Its [latest update](readiness-audit.md#update-2026-12-24-shelf-a6d15b4) covers Shelf `a6d15b4`. The reasoning behind the adopted answers is in [preparation resolutions](preparation-resolutions.md), which cites Shelf `c66979c`. A limited future baseline can measure an explicitly authorized ready subset; it cannot certify the absent remainder. There is no obligation or authority to implement missing code merely to make this preparation executable.
+Implementation readiness is unresolved. The [readiness audit](readiness-audit.md#7-current-state-at-shelf-4dbdcd0) lists what exists in source at Shelf `4dbdcd0`, what is missing and which Shelf changes a baseline needs first. Its [latest update](readiness-audit.md#update-2026-12-25-shelf-623c3ff) covers Shelf `623c3ff`. The reasoning behind the adopted answers is in [preparation resolutions](preparation-resolutions.md), which cites Shelf `c66979c`. A limited future baseline can measure an explicitly authorized ready subset; it cannot certify the absent remainder. There is no obligation or authority to implement missing code merely to make this preparation executable.
 
 ## 3. Fixture recipes, byte envelopes and correctness
 
