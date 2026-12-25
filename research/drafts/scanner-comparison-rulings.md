@@ -8,7 +8,7 @@ Rulings are kept here, not in the protocol, so a frozen protocol's digest stays 
 
 R15 to R17 affect time estimates only, and through them the grid reduction, the refusals, the abort at 3 times the estimate and the hang limit. R18 affects only which seconds count as machine time. None of the four changes a score or a threshold.
 
-**Status on 2026-12-22.** All seventeen rulings, R1 to R6 and R8 to R18, are certified, and the owner has decided R7. No question for the owner is open here. (On 2026-12-24, Bangkok time, the owner also approved the handling of the files in N3; it is in draft-4 §1.) The harness reviewer certified R2, R4, R5, R6, R8 and R15 to R17. The reviewer amended or wrote the wording of R1, R3, R9 to R14 and R18, so the study coordinator, who wrote neither the harness nor any of those wordings, certified those nine.
+**Status on 2026-12-22.** All seventeen rulings, R1 to R6 and R8 to R18, are certified, and the owner has decided R7. No question for the owner is open here. (On 2026-12-24 and 2026-12-25, Bangkok time, the owner also approved the handling of the files in N3; it is in draft-4 §1 and §6.2.) The harness reviewer certified R2, R4, R5, R6, R8 and R15 to R17. The reviewer amended or wrote the wording of R1, R3, R9 to R14 and R18, so the study coordinator, who wrote neither the harness nor any of those wordings, certified those nine.
 
 In R1 to R6 and R8 to R18, the ruling itself is the text in quotation marks, and section numbers in it are the protocol's. The reasons are explanation, not certified text. Cells contain no `|`.
 
@@ -35,15 +35,16 @@ In R1 to R6 and R8 to R18, the ruling itself is the text in quotation marks, and
 
 ## Rulings under draft-4
 
-Draft-4 changes the start condition (§2.1 rule 1, §3, §8), one file check in §8, and the handling of files that JPlag leaves `UNPARSED` (§1, §4.2, §9 H4). The author of draft-4 wrote this table, with the rows R1 and R8 as its [non-author review](../reviews/scanner-cmp-draft-4-review.md) corrected them; another non-author checks it before the freeze. It is not a ruling, and the certified texts above are not altered.
+Draft-4 changes the start condition (§2.1 rule 1, §3, §8), one file check in §8, and the handling of files that JPlag leaves `UNPARSED` (§1, §4.2, §6.2, §9 H4, §11). The author of draft-4 wrote this table; the rows R1, R8 and R9 follow wording by the tester named in the protocol's "Changes in draft-4". Another non-author checks it before the freeze. It is not a ruling, and the certified texts above are not altered.
 
 | Rows | Under draft-4 |
 | --- | --- |
-| R1 | **Applies, narrowed by draft-4 §1.** Draft-4 changes only what happens when JPlag counts fewer valid submissions than its log leaves unnamed. Where §1 can tell which file was left unparsed, that file is run once more, and the run is not a `resource-failure` for its count alone. A two-file run in this state is repeated once, and which file was unparsed may be read after the setting's last run. Where §1 cannot tell, and for any other difference, R1's count rule stands. A file the log names as failed to parse is still `tool-error` at once. |
+| R1 | **Applies, narrowed by draft-4 §1.** Draft-4 changes only what happens when JPlag counts fewer valid submissions than its log leaves unnamed. If JPlag counts none, or the run has two files, the run is not a `resource-failure` for its count alone: the second run of §1 decides, and is read from its archive. For any other difference, R1's count rule stands. A file the log names as failed to parse is still `tool-error` at once. |
 | R2 to R7 | Apply unchanged. R7 stays the owner's decision. |
-| R8 | **Applies, narrowed by draft-4 §1.** It is unchanged for a `resource-failure`. Where a file was left unparsed, the second run of draft-4 §1 is the rerun that R8 asks for, and a file that both runs left unparsed is `tool-error` alone. |
-| R9 | Applies unchanged to pairs whose two-file run still fails. Draft-4 §1 uses the same scope for a file that is twice left unparsed, but for that file alone and not for the other file of its run. |
-| R10 to R12 | Apply unchanged. |
+| R8 | **Applies, narrowed for JPlag by draft-4 §1.** The rerun R8 asks for is then the second run of §1, with its two made-up files, and a file it leaves unparsed is `tool-error` alone. If the second run is a `resource-failure`, both files are `tool-error`, as R8 says. Unchanged for Dolos. |
+| R9 | Applies unchanged to pairs whose two-file run still fails. Draft-4 §1 uses the same scope for a file that its second run leaves unparsed, but for that file alone and not for the other file of its run. |
+| R10 | Applies unchanged. Draft-4 §6.2 adds a separate count for a pair that one of two compared runs left without output because of an unparsed file. |
+| R11, R12 | Apply unchanged. |
 | R13 | Applies unchanged. Its reason says that an error JPlag does not report is not covered and points to N3; draft-4 §1 now covers that case. |
 | R14 to R17 | Apply unchanged. |
 | R18 | Applies unchanged. The step-4 gate it names is now draft-4's (§8). |
