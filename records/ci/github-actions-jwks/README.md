@@ -20,7 +20,7 @@ Every key is RSA, `RS256` / `sig` where stated, with a modulus of at least 2048 
 - `update` fetches the issuer's discovery document, follows its `jwks_uri` (only under the issuer's own origin, no redirects), and writes a new set file only when the canonical set differs from every archived one. When the set is already archived, it moves that set's `lastSeen` forward only if the recorded time is at least seven days old, so the daily job commits at most weekly when nothing changes. The same archive, key set and time give byte-identical output, and a second run changes nothing.
 - `check` verifies the archive: file names, digests, canonical form, key validity, `kid` uniqueness, and that `index.json` is exactly what the sets imply. `tools/validate.py` runs it.
 
-The [scheduled workflow](../../../.github/workflows/jwks-archive.yml) runs `update` daily and commits any change to `roadmap-v2` as `github-actions[bot]`.
+The [scheduled workflow](../../../.github/workflows/jwks-archive.yml) runs `update` daily and commits any change to `main` as `github-actions[bot]`, after running `check`. If the push is refused, it rebases onto the current `main` once and tries again; if that fails too, the commit is left on a branch named `jwks-archive/<date>-<run id>` and the run fails. GitHub starts no other workflow for a push made with the job's own token, so these commits get no `validate` run and no signing run of their own; the next push or pull request that contains them is validated in full. The workflow first committed to `roadmap-v2`; its updates of 2026-12-14 and 2026-12-22 were copied to `main` by pull request #135.
 
 ## Precision
 
