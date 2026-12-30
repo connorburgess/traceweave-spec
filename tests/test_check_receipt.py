@@ -22,9 +22,14 @@ MUTATIONS = {
     "suppressed needs suppression": (
         'settings["suppression"] != "none" or not any(m["noMatchSuppressed"] for m in modes.values())', "True"),
     "one profile": ('all(c["profile"] == p["reference"]["profile"] for c in commitments)', "True"),
+    "extraction values": ('hashlib.sha256(configuration).hexdigest() == p["reference"]["profile"]["configSha256"]', "True"),
+    "known profile": ("if configuration is None:", "if False:"),
     "distinct commitments": ('len({c["sha256"] for c in commitments}) == len(commitments)', "True"),
     "suppression counted apart": ('"noMatchSuppressed" if value["sharedCommonDistinctHashes"] else "noMatch"', '"noMatch"'),
     "strongest outcome": ("next((n for n in order if", "next((n for n in reversed(order) if"),
+    # settings
+    "expected settings": ('"as-expected" if same else "differs"', '"as-expected"'),
+    "expected profile": ('p["settings"] | {"profile": profile}', 'p["settings"] | {"profile": inputs["expectedSettings"]["profile"]}'),
     # commit
     "executable files": ('(b"100644 ", b"100755 ")', 'b"100644 "'),
     "manifest digest": ("hashlib.sha256(manifest).hexdigest() != subject_sha256", "False"),
@@ -42,7 +47,8 @@ MUTATIONS = {
     "catalogue commitment": (' or REG.catalogue_commitment(bytes.fromhex(nonce), raw) != commitment["sha256"]', ""),
     "valid catalogue": ("error is None and catalogue", "catalogue is None or catalogue"),
     "opened profile": (' and catalogue["profile"] == commitment["profile"]', ""),
-    "extraction": ('"agrees" if inputs[f"{side}Files"] == catalogue else "disagrees"', '"agrees"'),
+    "extraction": (
+        '"agrees" if extract(inputs[f"{side}Files"], catalogue["extractionConfig"]) == catalogue else "disagrees"', '"agrees"'),
     # coverage
     "foreign files": ('if {a["sha256"] for a in catalogue["artifacts"]} - {None} - set(files):', "if False:"),
     "covered count": ('covered(files, parsed["candidate"]) == p["candidate"]["filesCovered"]',
@@ -51,6 +57,7 @@ MUTATIONS = {
     "over-large entries": ('for a in catalogue["artifacts"]} - {None} - set(files)', 'for a in catalogue["artifacts"]} - set(files)'),
     # report
     "over-large entries in the report": ('for pair in body["pairs"]} - {None}', 'for pair in body["pairs"]}'),
+    "report size": (' and len(inputs["report"][0]) <= MAX_REPORT_BYTES', ""),
     "report nonce": ("if nonce_ok(nonce, nonces) and report_commitment", "if report_commitment"),
     "report commitment": (' and report_commitment(bytes.fromhex(nonce), raw) == p["result"]["report"]["sha256"]', ""),
     "report schema": ('        MATCH.schema_check(REPORT_SCHEMA, body, "report body", "body")\n', ""),
@@ -58,7 +65,7 @@ MUTATIONS = {
     "report canonical": ("body if canonical and", "body if"),
     "report compared": (' and body["status"] == "compared" else None', " else None"),
     "report configuration": ('config == inputs["comparisonConfigSha256"]', "True"),
-    "report settings": ('all(body["comparison"][k] == v for k, v in settings.items() if k != "suppression")', "True"),
+    "report settings": ('all(body["comparison"][k] == v for k, v in settings.items() if k not in ("suppression", "extraction"))', "True"),
     "report suppression": ('(used == "none") == (settings["suppression"] == "none")', "True"),
     "report profile": ('body["profile"] == p["reference"]["profile"]', "True"),
     "report counts": ('count_candidates(body) == p["result"]["modes"]', "True"),
@@ -71,7 +78,6 @@ MUTATIONS = {
     "report inputs": ('all(hashlib.sha256(raw).hexdigest() == inputs[f"{side}CatalogueSha256"] for side, raw in raws.items())', "True"),
     "report files": ('"in-commit" if named <= set(files) else "not-in-commit"', '"in-commit"'),
     # rerun
-    "rerun compared": ('again["status"] == "compared" and all((', "all(("),
     "rerun counts": ('count_candidates(again) == p["result"]["modes"]', "True"),
     "rerun completeness": ('complete == p["result"]["referenceComplete"]', "True"),
     "rerun report": ("body is None or again == body", "True"),

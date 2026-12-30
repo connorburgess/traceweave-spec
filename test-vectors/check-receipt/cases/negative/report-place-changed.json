@@ -22,6 +22,7 @@
       "valid"
     ],
     "commit": "match",
+    "settings": "not-checked",
     "candidateCatalogue": "opens",
     "candidateExtraction": "not-run",
     "referenceCatalogue": "opens",

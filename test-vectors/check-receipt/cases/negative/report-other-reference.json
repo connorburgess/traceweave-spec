@@ -18,6 +18,7 @@
       "valid"
     ],
     "commit": "match",
+    "settings": "not-checked",
     "candidateCatalogue": "not-supplied",
     "candidateExtraction": "not-run",
     "referenceCatalogue": "opens",

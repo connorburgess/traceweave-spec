@@ -1,5 +1,5 @@
 {
-  "description": "Two files over the size limit have no digest in the catalogue. They count as not compared.",
+  "description": "Two files over the size limit have no digest in the catalogue. They count as not compared, and the low limit differs from the expected one.",
   "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
   "bundle": "bundles/too-large.json",
   "inputs": {
@@ -32,6 +32,27 @@
         "source": "../extraction/limits-go.json#go-limit-exact"
       }
     ],
+    "expectedSettings": {
+      "comparison": "traceweave-seed-merge-draft-2",
+      "modes": [
+        "exact",
+        "normalized"
+      ],
+      "minRegionDistinctHashes": 2,
+      "mergeGap": 4,
+      "maxSeedsPerMode": 100000,
+      "maxRegionsPerMode": 1000,
+      "extraction": {
+        "k": 5,
+        "window": 4,
+        "maxInputBytes": 1048576
+      },
+      "profile": {
+        "id": "go-tokens",
+        "version": "draft-1"
+      },
+      "suppression": "none"
+    },
     "report": {
       "source": "inputs/too-large.report.json",
       "nonceHex": "27b0ff36e78b642511422419b8c51ed92cdf623ef7ed9bb80249b8a01a19a98a"
@@ -42,6 +63,7 @@
       "valid"
     ],
     "commit": "match",
+    "settings": "differs",
     "candidateCatalogue": "opens",
     "candidateExtraction": "agrees",
     "referenceCatalogue": "opens",

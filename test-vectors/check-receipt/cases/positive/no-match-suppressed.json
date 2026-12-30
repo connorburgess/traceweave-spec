@@ -42,6 +42,35 @@
         "source": "extraction-go.json#mv-go-b3"
       }
     ],
+    "expectedSettings": {
+      "comparison": "traceweave-seed-merge-draft-2",
+      "modes": [
+        "exact",
+        "normalized"
+      ],
+      "minRegionDistinctHashes": 2,
+      "mergeGap": 4,
+      "maxSeedsPerMode": 100000,
+      "maxRegionsPerMode": 1000,
+      "extraction": {
+        "k": 5,
+        "window": 4,
+        "maxInputBytes": 1048576
+      },
+      "profile": {
+        "id": "go-tokens",
+        "version": "draft-1"
+      },
+      "suppression": {
+        "scheme": "sha256-salted-catalogue-v1",
+        "profile": {
+          "configSha256": "dfbc5fe3517e9da65189cf2ef32c4655b5ec662441f2e71f508543a0a5c8f7b2",
+          "id": "go-tokens",
+          "version": "draft-1"
+        },
+        "sha256": "8e3f81840d12fb298cda794e92bd1f373b7401dd21e0053c0a2871acb91b1634"
+      }
+    },
     "report": {
       "source": "inputs/suppressed.report.json",
       "nonceHex": "1dca26b17759f486b190aa172de5f39218de74360dc2124f9d9fc2b614b82b23"
@@ -52,6 +81,7 @@
       "valid"
     ],
     "commit": "match",
+    "settings": "as-expected",
     "candidateCatalogue": "opens",
     "candidateExtraction": "agrees",
     "referenceCatalogue": "opens",

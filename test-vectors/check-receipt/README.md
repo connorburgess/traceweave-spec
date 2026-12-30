@@ -10,12 +10,14 @@ Everything here is synthetic. The signing key and the nonces are derived from pu
 | `bundles/` | Signed receipts, in the unchanged registration bundle format |
 | `manifests/` | Git tree manifests of synthetic commits (`traceweave-git-tree-manifest-v1`; the records end in NUL bytes) |
 | `inputs/` | Report bodies, and catalogues that differ from the matching vectors' |
-| `cases/positive/` | 12 cases in which no step disagrees |
-| `cases/negative/` | 59 cases: 20 refused receipts, and 39 whose signature is valid and in which at least one step fails |
+| `cases/positive/` | 16 cases in which no step disagrees |
+| `cases/negative/` | 61 cases: 23 refused receipts, and 38 whose signature is valid and in which at least one step fails |
 | `check_receipts.py` | The checker, with self-tests |
 | `build_fixtures.py` | Rebuilds every file; `--check` compares only |
 
-**A positive case is not a good receipt.** In three of them every step agrees and the result still misleads; a signed field shows why. `suppression-is-reference` and `suppression-near-reference` hide a true match behind the common-code list, which `noMatchSuppressed` shows. `minimum-out-of-reach` uses a minimum that nothing can meet, which `settings` shows.
+**A positive case is not a good receipt.** In some of them no step fails and the result still misleads. A signed field shows why, and `settings` is `differs` when the receiver's expected settings are supplied:
+- `suppression-is-reference` and `suppression-near-reference` hide a true match behind the common-code list. `noMatchSuppressed` shows it too.
+- `minimum-out-of-reach`, `merge-gap-too-small` and `extraction-too-coarse` hide a true match behind the matching settings. In the last two the files are identical.
 
 ```sh
 python3 -I test-vectors/check-receipt/check_receipts.py --verbose

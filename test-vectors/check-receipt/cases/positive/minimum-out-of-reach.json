@@ -24,6 +24,27 @@
         "source": "extraction-go.json#mv-go-sum"
       }
     ],
+    "expectedSettings": {
+      "comparison": "traceweave-seed-merge-draft-2",
+      "modes": [
+        "exact",
+        "normalized"
+      ],
+      "minRegionDistinctHashes": 2,
+      "mergeGap": 4,
+      "maxSeedsPerMode": 100000,
+      "maxRegionsPerMode": 1000,
+      "extraction": {
+        "k": 5,
+        "window": 4,
+        "maxInputBytes": 1048576
+      },
+      "profile": {
+        "id": "go-tokens",
+        "version": "draft-1"
+      },
+      "suppression": "none"
+    },
     "report": {
       "source": "inputs/minimum-out-of-reach.report.json",
       "nonceHex": "90fe45b1e1f44ffdaf6a88024cd2761874413afd48f9ebddad0a5a2fb8783745"
@@ -34,6 +55,7 @@
       "valid"
     ],
     "commit": "match",
+    "settings": "differs",
     "candidateCatalogue": "opens",
     "candidateExtraction": "agrees",
     "referenceCatalogue": "opens",

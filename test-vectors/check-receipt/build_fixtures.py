@@ -26,6 +26,9 @@ REG, MATCH = R.REG, R.MATCH
 NOTICE = R.SCHEMA.schema["properties"]["predicate"]["properties"]["notice"]["const"]
 FIXTURE_NOTICE = "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing."
 MATCHING = json.loads((R.ROOT / "test-vectors/matching/matching.json").read_text(encoding="utf-8"))["vectors"]
+SHIPPED = {k: v for k, v in MATCHING[1]["expectedReport"]["body"]["comparison"].items()
+           if k not in ("parameterStatus", "suppressionCatalogueSha256")} | {
+    "extraction": {"k": 5, "window": 4, "maxInputBytes": 1048576}}
 FOLDERS = ("bundles", "cases", "inputs", "manifests")
 FILES: dict[str, bytes] = {}
 
@@ -102,6 +105,14 @@ def forge(catalogue):
                 fingerprint["hash"] = sha(fingerprint["hash"].encode())[:16]
 
 
+def extracted(name, file, **values) -> Side:
+    """The catalogue of one Rust vector under other extraction values."""
+    config = MATCH.parse_extraction_config((R.ROOT / "test-vectors/extraction/config-rust.json").read_bytes()) | values
+    raw = MATCH.canon_bytes(R.extract([file], config))
+    FILES[f"inputs/{name}.json"] = raw
+    return Side(raw, f"inputs/{name}.json", [file])
+
+
 # ---------------------------------------------------------------- receipts and cases
 
 def bundle(statement, payload=None, signed=None):
@@ -119,13 +130,12 @@ class Check:
     """One check and its receipt. The receipt is honest about the given inputs until edit() changes it."""
 
     def __init__(self, name, files, candidate, reference, suppression=None, *, settings=None, manifest=None,
-                 body=None, nonces=None, edit=None):
+                 body=None, nonces=None, edit=None, expected=None):
         self.name = name
         manifest = manifest or make_manifest(files)
         FILES[f"manifests/{name}.bin"] = manifest
         self.inputs = {"manifest": f"manifests/{name}.bin"}
-        config = {k: v for k, v in MATCHING[1]["expectedReport"]["body"]["comparison"].items()
-                  if k not in ("parameterStatus", "suppressionCatalogueSha256")} | (settings or {})
+        config = {k: v for k, v in SHIPPED.items() if k != "extraction"} | (settings or {})
         commitments, sides = {}, {"candidate": candidate, "reference": reference, "suppression": suppression}
         for key, value in sides.items():
             if value is None:
@@ -136,6 +146,10 @@ class Check:
                 self.inputs[f"{key}Files"] = value.files
             commitments[key] = {"scheme": "sha256-salted-catalogue-v1", "profile": json.loads(value.raw)["profile"],
                                 "sha256": REG.catalogue_commitment(bytes.fromhex(nonce), value.raw)}
+        extraction = {k: json.loads(candidate.raw)["extractionConfig"][k] for k in ("k", "window", "maxInputBytes")}
+        profile = {k: commitments["reference"]["profile"][k] for k in ("id", "version")}
+        self.inputs["expectedSettings"] = SHIPPED | {"profile": profile, "suppression": commitments.get("suppression", "none")} \
+            | (expected or {})
         self.body = MATCH.compare(reference.raw, candidate.raw, R.comparison_config(config, sha(suppression.raw) if suppression else "none"),
                                   R.CATALOGUE_SCHEMA, suppression.raw if suppression else None)
         honest = self.body if self.body["status"] == "compared" else MATCHING[1]["expectedReport"]["body"]
@@ -156,7 +170,7 @@ class Check:
                               "filesCovered": sum(h in ok for h in hashes), "otherEntries": others,
                               "catalogue": commitments["candidate"]},
                 "reference": commitments["reference"],
-                "settings": config | {"suppression": commitments.get("suppression", "none")},
+                "settings": config | {"extraction": extraction, "suppression": commitments.get("suppression", "none")},
                 "result": {"modes": R.count_candidates(honest),
                            "referenceComplete": all(a["status"] == "ok" for a in json.loads(reference.raw)["artifacts"]),
                            "report": {"scheme": "sha256-salted-report-v1", "sha256": R.report_commitment(nonce, raw)}},
@@ -170,11 +184,12 @@ class Check:
             edit(self.statement["predicate"])
         FILES[f"bundles/{name}.json"] = dump(bundle(self.statement))
 
-    def case(self, name, description, only=None, replace=None, **expected):
+    def case(self, name, description, only=None, replace=None, settings="as-expected", **expected):
         """Every step passes unless expected says otherwise. `only` limits the inputs supplied."""
         inputs = {k: v for k, v in self.inputs.items() if only is None or k in only} | (replace or {})
         used = "suppressionCatalogue" in self.inputs
-        result = {"signatures": ["valid"], "commit": "match" if "manifest" in inputs else "not-supplied"}
+        result = {"signatures": ["valid"], "commit": "match" if "manifest" in inputs else "not-supplied",
+                  "settings": settings if "expectedSettings" in inputs else "not-checked"}
         for key in R.SIDES:
             absent = key == "suppression" and not used
             result[f"{key}Catalogue"] = "not-used" if absent else "opens" if f"{key}Catalogue" in inputs else "not-supplied"
@@ -213,7 +228,7 @@ def build():
     match.case("match-all-inputs", "A match. Every input is supplied and every step agrees.")
     match.case("match-no-inputs", "The same receipt with no inputs: only the signature is checked.", only=())
     match.case("match-candidate-side-only", "A receiver who holds the code but may not see the reference checks the commit, "
-               "the coverage and the candidate's fingerprints.", only=("manifest", "candidateCatalogue", "candidateFiles"))
+               "the coverage and the candidate's fingerprints.", only=("manifest", "candidateCatalogue", "candidateFiles", "expectedSettings"))
     files = {"pair.go": REG.load_source(GO + "mv-go-pair"), "put.go": REG.load_source(GO + "mv-go-put")} | README
     v = "go-boilerplate-suppressed"
     Check("suppressed", files, side(v, "candidate"), side(v, "reference"), side(v, "suppression")).case(
@@ -231,25 +246,45 @@ def build():
     limits = "test-vectors/extraction/limits-go.json#go-limit-"
     large = {f"{n}.go": REG.load_source(limits + n) for n in ("exact", "over", "precedence")}
     Check("too-large", large, side(v, "candidate"), side(v, "reference")).case(
-        "too-large", "Two files over the size limit have no digest in the catalogue. They count as not compared.")
+        "too-large", "Two files over the size limit have no digest in the catalogue. They count as not compared, and the low limit differs from the "
+        "expected one.", settings="differs")
     others = HOST | {"run.sh": ("100755", b"#!/bin/sh\n"), "link.go": ("120000", b"host.go"), "module": ("160000", "a" * 40)}
     Check("other-entries", others, cand, ref).case(
         "other-entries", "A commit with a symbolic link and a submodule, which are counted and never compared, and an executable file.")
 
     # Honest arithmetic, misleading set-up: every step agrees, and a signed field shows the limit.
-    Check("suppression-is-reference", HOST, cand, ref, ref).case(
-        "suppression-is-reference", "The reference is also listed as common code, which hides a true match. noMatchSuppressed shows it.")
+    Check("suppression-is-reference", HOST, cand, ref, ref, expected={"suppression": "none"}).case(
+        "suppression-is-reference", "The reference is also listed as common code, which hides a true match. noMatchSuppressed shows it.",
+        settings="differs")
 
     def two_changed(catalogue):
         for channel in catalogue["artifacts"][0]["channels"].values():
             channel["fingerprints"][0]["hash"] = "0" * 15 + "1"
 
-    Check("suppression-near-reference", HOST, cand, ref, changed(ref, "near-reference", two_changed)).case(
+    Check("suppression-near-reference", HOST, cand, ref, changed(ref, "near-reference", two_changed),
+          expected={"suppression": "none"}).case(
         "suppression-near-reference", "Most of the reference is listed as common, so the match falls below the minimum instead of "
-        "being common only. noMatchSuppressed still shows it.",
-        only=("manifest", "candidateCatalogue", "candidateFiles", "referenceCatalogue", "referenceFiles", "suppressionCatalogue", "report"))
+        "being common only. noMatchSuppressed still shows it.", settings="differs",
+        only=("manifest", "candidateCatalogue", "candidateFiles", "referenceCatalogue", "referenceFiles", "suppressionCatalogue", "report",
+              "expectedSettings"))
     Check("minimum-out-of-reach", HOST, cand, ref, settings={"minRegionDistinctHashes": 4294967295}).case(
-        "minimum-out-of-reach", "A minimum so high that nothing can match. The signed settings show it.")
+        "minimum-out-of-reach", "A minimum so high that nothing can match. The signed settings show it.", settings="differs")
+    rust = "../extraction/rust.json#rust-lifetimes-chars"
+    same = {"m.rs": REG.load_source("test-vectors/extraction/rust.json#rust-lifetimes-chars")} | README
+    v = "rust-identical"
+    Check("merge-gap-too-small", same, side(v, "candidate"), side(v, "reference"), settings={"mergeGap": 1}).case(
+        "merge-gap-too-small", "Two identical files. A merge gap of 1 hides the match in one mode, and the signed settings show it.",
+        settings="differs")
+    wide = {"k": 16, "window": 128}
+    coarse = Check("extraction-too-coarse", same, extracted("coarse-candidate", {"id": "m.rs", "source": rust}, **wide),
+                   extracted("coarse-reference", {"id": "l.rs", "source": rust}, **wide))
+    coarse.case("extraction-too-coarse", "Two identical files. Long token runs and a wide window leave one fingerprint, which hides the "
+                "match in both modes. The signed settings show it.", settings="differs")
+    coarse.case("extraction-too-coarse-receipt-only", "The same receipt with no other input than the expected settings, which is enough "
+                "to see the difference.", only=("expectedSettings",), settings="differs")
+    Check("other-profile-than-expected", same, side(v, "candidate"), side(v, "reference"), expected={
+        "profile": {"id": "go-tokens", "version": "draft-1"}}).case(
+        "other-profile-than-expected", "The settings are the expected ones for another language profile.", settings="differs")
 
     refusals(match)
 
@@ -296,11 +331,11 @@ def build():
 
     def other_profile(p):
         for commitment in (p["candidate"]["catalogue"], p["reference"]):
-            commitment["profile"] = commitment["profile"] | {"id": "rust-tokens"}
+            commitment["profile"] = json.loads(side("rust-identical", "candidate").raw)["profile"]
 
     Check("profile-not-the-catalogues", HOST, cand, ref, edit=other_profile).case(
         "profile-not-the-catalogues", "The receipt names another profile than the opened catalogues and the report.",
-        candidateCatalogue="does-not-open", candidateExtraction="not-run", coverage="not-checked", report="disagrees", **closed)
+        candidateCatalogue="does-not-open", candidateExtraction="not-run", coverage="not-checked", report="disagrees", settings="differs", **closed)
 
     # Fingerprints that are not those of the files.
     Check("candidate-fingerprints-forged", HOST, changed(cand, "forged-candidate", forge), ref).case(
@@ -334,14 +369,8 @@ def build():
     Check("signer-hides-match", HOST, cand, ref, edit=hide_match).case(
         "signer-hides-match", "The signed counts hide a match. Only the report or a rerun shows it.", **lies)
     Check("signer-changes-settings", HOST, cand, ref, edit=lambda p: p["settings"].update(minRegionDistinctHashes=3)).case(
-        "signer-changes-settings", "The signed settings are not the report's.", **lies)
+        "signer-changes-settings", "The signed settings are not the report's.", settings="differs", **lies)
 
-    def exact_only(p):
-        p["settings"]["modes"] = ["exact"]
-        del p["result"]["modes"]["normalized"]
-
-    Check("signer-drops-mode", HOST, cand, ref, edit=exact_only).case(
-        "signer-drops-mode", "One of the profile's modes is left out, so the comparison cannot run.", **lies)
     complete = Check("signer-hides-incomplete-reference", PARTIAL, part_cand, part_ref,
                      edit=lambda p: p["result"].update(referenceComplete=True))
     complete.case("signer-hides-incomplete-reference", "The receipt calls an incomplete reference complete.", **lies)
@@ -435,8 +464,18 @@ def refusals(match):
         return change
 
     one = {"match": 1}
-    refused("modes-not-the-settings", "Counts for a mode that the settings do not list.", "receipt-inconsistent",
-            lambda s, p: p["settings"].update(modes=["exact"]))
+    refused("modes-not-the-settings", "No counts for one of the modes that the settings list.", "receipt-inconsistent",
+            lambda s, p: p["result"]["modes"].pop("normalized"))
+
+    def exact_only(s, p):
+        p["settings"]["modes"] = ["exact"]
+        del p["result"]["modes"]["normalized"]
+
+    refused("signer-drops-mode", "One of the profile's modes is left out of the settings and the counts.", "receipt-inconsistent", exact_only)
+    refused("extraction-values-false", "The receipt shows a window that is not the one in the profile's configuration digest.",
+            "receipt-inconsistent", lambda s, p: p["settings"]["extraction"].update(window=16))
+    refused("profile-unknown", "A profile that the verifier does not know.", "unsupported-profile",
+            lambda s, p: [c["profile"].update(id="rust-tokens") for c in (p["candidate"]["catalogue"], p["reference"])])
     refused("counts-differ", "The two modes count different numbers of entries.", "receipt-inconsistent",
             counts(one, {"match": 2}, filesCovered=2))
     refused("not-compared-differs", "An entry compared in one mode only.", "receipt-inconsistent", counts(one, {"notCompared": 1}))
@@ -449,7 +488,7 @@ def refusals(match):
     refused("suppressed-without-suppression", "Suppressed entries although no suppression catalogue was used.", "receipt-inconsistent",
             counts(hidden, hidden))
     refused("profile-differs", "Candidate and reference under different profiles.", "receipt-inconsistent",
-            lambda s, p: p.update(reference=p["reference"] | {"profile": p["reference"]["profile"] | {"id": "rust-tokens"}}))
+            lambda s, p: p["candidate"]["catalogue"]["profile"].update(id="rust2024-tokens"))
     refused("commitment-repeated", "One commitment for both the candidate and the reference.", "receipt-inconsistent",
             lambda s, p: p.update(reference=p["candidate"]["catalogue"]))
 

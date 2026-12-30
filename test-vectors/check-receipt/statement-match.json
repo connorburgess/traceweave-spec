@@ -45,6 +45,11 @@
       "mergeGap": 4,
       "maxSeedsPerMode": 100000,
       "maxRegionsPerMode": 1000,
+      "extraction": {
+        "k": 5,
+        "window": 4,
+        "maxInputBytes": 1048576
+      },
       "suppression": "none"
     },
     "result": {
@@ -79,6 +84,6 @@
     "claims": {
       "checkedAt": "2026-12-29T00:00:00Z"
     },
-    "notice": "This receipt records its signer's statement that a comparison was run. It is not a clearance. A match is evidence for review. No match does not show that nothing was reused: files can be left out, and code listed as common does not count. Rerunning the comparison does not check the fingerprints; that needs the source files of both sides."
+    "notice": "This receipt records its signer's statement that a comparison was run. It is not a clearance. A match is evidence for review. No match does not show that nothing was reused: files can be left out, code listed as common does not count, and the signer chose the settings that decide what counts as a match. Rerunning the comparison does not check the fingerprints; that needs the source files of both sides."
   }
 }

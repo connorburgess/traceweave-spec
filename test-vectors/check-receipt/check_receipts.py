@@ -39,7 +39,8 @@ SCHEMA = Draft202012Validator(json.loads((ROOT / "schemas/check-receipt.schema.j
 CATALOGUE_SCHEMA = json.loads((ROOT / "schemas/catalogue.schema.json").read_text(encoding="utf-8"))
 REPORT_SCHEMA = MATCH.strict_loads((ROOT / "schemas/report.schema.json").read_bytes())
 SIDES = ("candidate", "reference", "suppression")
-INPUTS = {"manifest", "report", *(f"{s}Catalogue" for s in SIDES), *(f"{s}Files" for s in SIDES)}
+MAX_REPORT_BYTES = 67_108_864  # draft section 3.4
+INPUTS = {"manifest", "report", "expectedSettings", *(f"{s}Catalogue" for s in SIDES), *(f"{s}Files" for s in SIDES)}
 
 
 def report_commitment(nonce: bytes, body: bytes) -> str:
@@ -53,6 +54,40 @@ def comparison_config(settings: dict, suppression_sha256: str) -> bytes:
     keys = ("comparison", "modes", "minRegionDistinctHashes", "mergeGap", "maxSeedsPerMode", "maxRegionsPerMode")
     value = {k: settings[k] for k in keys} | {"suppressionCatalogueSha256": suppression_sha256}
     return json.dumps(value, separators=(",", ":")).encode() + b"\n"
+
+
+def extraction_config(profile: dict, settings: dict):
+    """The one valid byte form of the extraction configuration, or None for an unknown profile."""
+    known = MATCH.supported(profile["id"], profile["version"])
+    if known is None:
+        return None
+    return MATCH.ex_config_bytes({
+        "contract": known.get("contract", "traceweave-token-winnow-draft-1"), "profile": profile["id"],
+        "profileVersion": profile["version"], "channels": settings["modes"], "hash": "sha256-first8-u64be"} | settings["extraction"])
+
+
+def extract(files: list[dict], config: dict) -> dict:
+    """The catalogue of these files under config. This checker has no lexer: each file is an extraction vector,
+    whose recorded tokens stand in for reading the source. The fingerprints are computed again from them."""
+    sources, profile, entries = MATCH.Sources(), MATCH.supported(config["profile"], config["profileVersion"]), []
+    for file in files:
+        record, data, _, _, recorded = sources.get(file["source"])
+        if (recorded["profile"], recorded["profileVersion"]) != (config["profile"], config["profileVersion"]):
+            raise ValueError("the extraction vector has another profile")
+        entry = {"id": file["id"], "byteLength": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+        result = MATCH.derive_result(record["result"], config, profile)
+        if len(data) > config["maxInputBytes"]:
+            entry |= {"byteLength": None, "sha256": None, "status": "error", "error": {"code": "input-too-large", "offset": 0}}
+        elif result["status"] == "error":
+            entry |= {"status": "error", "error": result["error"]}
+        else:
+            entry |= {"status": result["status"], "tokenCount": result["tokenCount"], "channels": {
+                name: {"fingerprints": channel["fingerprints"], "kgramCount": len(channel["kgrams"]),
+                       "partialWindow": channel["partialWindow"]} for name, channel in result["channels"].items()}}
+        entries.append(entry)
+    return {"artifacts": sorted(entries, key=lambda e: e["id"].encode()), "catalogueVersion": MATCH.CATALOGUE_VERSION,
+            "extractionConfig": config, "profile": {"configSha256": hashlib.sha256(MATCH.ex_config_bytes(config)).hexdigest(),
+                                                    "id": config["profile"], "version": config["profileVersion"]}}
 
 
 def count_candidates(body: dict) -> dict:
@@ -131,6 +166,10 @@ def check_statement(st, _artifacts, out):
         return
     candidate, settings, modes = p["candidate"], p["settings"], p["result"]["modes"]
     commitments = [c for c in (candidate["catalogue"], p["reference"], settings["suppression"]) if c != "none"]
+    configuration = extraction_config(p["reference"]["profile"], settings)
+    if configuration is None:
+        out.add("unsupported-profile")
+        return
     entries = {sum(m.values()) for m in modes.values()}
     not_compared = {m["notCompared"] for m in modes.values()}
     consistent = (
@@ -143,6 +182,7 @@ def check_statement(st, _artifacts, out):
         max(entries) - min(not_compared) <= candidate["filesCovered"],
         settings["suppression"] != "none" or not any(m["noMatchSuppressed"] for m in modes.values()),
         all(c["profile"] == p["reference"]["profile"] for c in commitments),
+        hashlib.sha256(configuration).hexdigest() == p["reference"]["profile"]["configSha256"],
         len({c["sha256"] for c in commitments}) == len(commitments),
     )
     if not all(consistent):
@@ -189,7 +229,7 @@ def report_agrees(body, p, raws) -> bool:
     config = hashlib.sha256(comparison_config(settings, used)).hexdigest()
     agrees = (
         config == inputs["comparisonConfigSha256"],
-        all(body["comparison"][k] == v for k, v in settings.items() if k != "suppression"),
+        all(body["comparison"][k] == v for k, v in settings.items() if k not in ("suppression", "extraction")),
         (used == "none") == (settings["suppression"] == "none"),
         body["profile"] == p["reference"]["profile"],
         count_candidates(body) == p["result"]["modes"],
@@ -201,7 +241,7 @@ def report_agrees(body, p, raws) -> bool:
 
 def verify(bundle_bytes: bytes, inputs: dict) -> dict:
     """All inputs are optional: manifest bytes; the catalogues and the report as (bytes, nonce hex);
-    and the files of each side as the catalogue that extracting them gives."""
+    the files of each side; and the settings the receiver expects."""
     out: set[str] = set()
     try:
         bundle = REG.strict_loads(bundle_bytes.decode("utf-8"))
@@ -217,6 +257,12 @@ def verify(bundle_bytes: bytes, inputs: dict) -> dict:
     manifest = inputs.get("manifest")
     result = {"signatures": opened["sigOutcomes"],
               "commit": check_commit(manifest, statement["subject"][0]["digest"]["sha256"], p["candidate"])}
+    # What the receiver expects is their own choice. A difference is something to look at, not a failure.
+    result["settings"] = "not-checked"
+    if "expectedSettings" in inputs:
+        profile = {k: p["reference"]["profile"][k] for k in ("id", "version")}
+        same = inputs["expectedSettings"] == p["settings"] | {"profile": profile}
+        result["settings"] = "as-expected" if same else "differs"
     files = manifest_records(manifest)[0] if result["commit"] == "match" else None
 
     # The catalogues, and each one against its source files.
@@ -239,7 +285,7 @@ def verify(bundle_bytes: bytes, inputs: dict) -> dict:
         if error is None and catalogue["profile"] == commitment["profile"]:
             result[name], raws[side], parsed[side] = "opens", raw, catalogue
             if f"{side}Files" in inputs:
-                result[extraction] = "agrees" if inputs[f"{side}Files"] == catalogue else "disagrees"
+                result[extraction] = "agrees" if extract(inputs[f"{side}Files"], catalogue["extractionConfig"]) == catalogue else "disagrees"
 
     result["coverage"] = "not-checked"
     if files is not None and "candidate" in parsed:
@@ -248,7 +294,7 @@ def verify(bundle_bytes: bytes, inputs: dict) -> dict:
 
     body = None
     result["report"], result["reportFiles"] = "not-supplied", "not-checked"
-    if "report" in inputs:
+    if "report" in inputs and len(inputs["report"][0]) <= MAX_REPORT_BYTES:
         raw, nonce = inputs["report"]
         result["report"] = "does-not-open"
         if nonce_ok(nonce, nonces) and report_commitment(bytes.fromhex(nonce), raw) == p["result"]["report"]["sha256"]:
@@ -264,7 +310,7 @@ def verify(bundle_bytes: bytes, inputs: dict) -> dict:
         config = comparison_config(p["settings"], "none" if suppression is None else hashlib.sha256(suppression).hexdigest())
         again = MATCH.compare(raws["reference"], raws["candidate"], config, CATALOGUE_SCHEMA, suppression)
         complete = all(a["status"] == "ok" for a in parsed["reference"]["artifacts"])
-        same = again["status"] == "compared" and all((
+        same = all((
             count_candidates(again) == p["result"]["modes"],
             complete == p["result"]["referenceComplete"],
             body is None or again == body,
@@ -291,10 +337,8 @@ def case_inputs(case: dict) -> dict:
     for name, value in case["inputs"].items():
         if name == "manifest":
             inputs[name] = inside(value).read_bytes()
-        elif name.endswith("Files"):
-            # This checker has no lexer. Each file is an extraction vector, whose recorded tokens stand in for
-            # reading the source; the fingerprints are computed again from them.
-            inputs[name] = MATCH.build_catalogue({"artifacts": value}, MATCH.Sources())
+        elif name.endswith("Files") or name == "expectedSettings":
+            inputs[name] = value
         else:
             inputs[name] = (load_bytes(value["source"]), value["nonceHex"])
     return inputs
@@ -322,7 +366,8 @@ def check_all(verbose=False) -> tuple[int, int]:
 
 
 def self_test():
-    """A receipt is never a registration, and a catalogue over the size cap is not read."""
+    """A receipt is never a registration, and a catalogue or report over its size limit is not read."""
+    global MAX_REPORT_BYTES
     case = MATCH.strict_loads((HERE / "cases/positive/match-all-inputs.json").read_bytes())
     raw = inside(case["bundle"]).read_bytes()
     out: set[str] = set()
@@ -333,6 +378,10 @@ def self_test():
     inputs["referenceCatalogue"] = (b" " * (REG.MAX_CATALOGUE_BYTES + 1), inputs["referenceCatalogue"][1])
     if verify(raw, inputs)["referenceCatalogue"] != "not-supplied":
         raise ValueError("a catalogue over the size cap must not be read")
+    limit, MAX_REPORT_BYTES = MAX_REPORT_BYTES, len(inputs["report"][0]) - 1
+    outcome, MAX_REPORT_BYTES = verify(raw, inputs)["report"], limit
+    if outcome != "not-supplied":
+        raise ValueError("a report over the size limit must not be read")
 
 
 def main() -> int:
