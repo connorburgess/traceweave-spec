@@ -1,0 +1,11 @@
+{
+  "description": "Candidate and reference under different profiles.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/neg-profile-differs.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-inconsistent"
+    ]
+  }
+}

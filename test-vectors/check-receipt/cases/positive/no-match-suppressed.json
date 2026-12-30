@@ -1,0 +1,36 @@
+{
+  "description": "No match, with a suppression catalogue that has its own commitment.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/no-match-suppressed.json",
+  "inputs": {
+    "manifest": "manifests/no-match-suppressed.bin",
+    "candidateCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/21/candidate/canonical",
+      "nonceHex": "da02a63acbec700180aa857f9df7fca7a4c0af1f6b5980e5491ac04bda858375"
+    },
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/21/reference/canonical",
+      "nonceHex": "6f3692fb6fbae8a80baa31f994a293578b60322b3d151ce3369f9dcc96b34577"
+    },
+    "suppressionCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/21/suppression/canonical",
+      "nonceHex": "d4ee00de0fab2483562993c8dc01705fcef1b316f4162a5137c71663b04da8ec"
+    },
+    "report": {
+      "source": "test-vectors/matching/matching.json#/vectors/21/expectedReport/body",
+      "nonceHex": "8501c96591fa7a1b69939564d55717154ff8118fcc36162e0a120db8d3740c26"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "match",
+    "candidateCatalogue": "opens",
+    "referenceCatalogue": "opens",
+    "suppressionCatalogue": "opens",
+    "coverage": "agrees",
+    "report": "agrees",
+    "rerun": "reproduced"
+  }
+}

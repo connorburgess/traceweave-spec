@@ -1,0 +1,32 @@
+{
+  "description": "The manifest of another commit.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/match.json",
+  "inputs": {
+    "manifest": "manifests/partial.bin",
+    "candidateCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/candidate/canonical",
+      "nonceHex": "ea03086d67814fd3b7e73e1ac9e3303ffbcbb933fa3ad28cbc5aed90b473b6f3"
+    },
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
+      "nonceHex": "edc452c19dd1ac5ac0cdcba8fc0383b4a3d5aa1943a45b8ac63f9d7a3278f72c"
+    },
+    "report": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/expectedReport/body",
+      "nonceHex": "af675c1e57dcff9fd6529abbb7528a44b6ff0678aa56801f0a701e0463b5e8d7"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "mismatch",
+    "candidateCatalogue": "opens",
+    "referenceCatalogue": "opens",
+    "suppressionCatalogue": "not-used",
+    "coverage": "not-checked",
+    "report": "agrees",
+    "rerun": "reproduced"
+  }
+}

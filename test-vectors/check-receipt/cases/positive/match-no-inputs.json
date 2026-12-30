@@ -1,0 +1,18 @@
+{
+  "description": "The same receipt with no inputs: only the signature is checked, and the rest rests on the signer.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/match.json",
+  "inputs": {},
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "not-supplied",
+    "candidateCatalogue": "not-supplied",
+    "referenceCatalogue": "not-supplied",
+    "suppressionCatalogue": "not-used",
+    "coverage": "not-checked",
+    "report": "not-supplied",
+    "rerun": "not-run"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "subject": [
+    {
+      "name": "git-tree-manifest",
+      "digest": {
+        "sha256": "df7b49c8aaba79e81a6342b26c9661de5680ddf9a559fe60dd3248f74381ea88"
+      }
+    }
+  ],
+  "predicateType": "https://traceweave.org/predicate/check-receipt/draft-1",
+  "predicate": {
+    "receiptVersion": "traceweave-check-receipt-draft-1",
+    "candidate": {
+      "commit": "0b8554c75c50b62e17269244c0c2f275397be468",
+      "files": 2,
+      "filesCovered": 1,
+      "catalogue": {
+        "scheme": "sha256-salted-catalogue-v1",
+        "profile": {
+          "configSha256": "dfbc5fe3517e9da65189cf2ef32c4655b5ec662441f2e71f508543a0a5c8f7b2",
+          "id": "go-tokens",
+          "version": "draft-1"
+        },
+        "sha256": "39b86e88cc820a9f8b7cea3990d8e0098c1d3f40fb3121eb1a771256e3683eb8"
+      }
+    },
+    "reference": {
+      "scheme": "sha256-salted-catalogue-v1",
+      "profile": {
+        "configSha256": "dfbc5fe3517e9da65189cf2ef32c4655b5ec662441f2e71f508543a0a5c8f7b2",
+        "id": "go-tokens",
+        "version": "draft-1"
+      },
+      "sha256": "289d8df441d10246ed7bb4353d11b77fb9c4027eeffdd6b6941b5f1bf7b0c180"
+    },
+    "settings": {
+      "comparison": "traceweave-seed-merge-draft-2",
+      "modes": [
+        "exact",
+        "normalized"
+      ],
+      "minRegionDistinctHashes": 2,
+      "mergeGap": 4,
+      "maxSeedsPerMode": 100000,
+      "maxRegionsPerMode": 1000,
+      "suppression": "none"
+    },
+    "result": {
+      "modes": {
+        "exact": {
+          "match": 1,
+          "abstain": 0,
+          "noMatch": 0,
+          "notCompared": 0
+        },
+        "normalized": {
+          "match": 1,
+          "abstain": 0,
+          "noMatch": 0,
+          "notCompared": 0
+        }
+      },
+      "referenceComplete": true,
+      "report": {
+        "scheme": "sha256-salted-report-v1",
+        "sha256": "38ec7aaf5714ec7d932f8d6046c476c405f19f109b7fea78a9a49061262d93ce"
+      }
+    },
+    "implementation": {
+      "commit": "0000000000000000000000000000000000000000",
+      "name": "build_fixtures.py",
+      "version": "draft-1"
+    },
+    "specCommit": "0000000000000000000000000000000000000000",
+    "claims": {
+      "checkedAt": "2026-12-29T00:00:00Z"
+    },
+    "notice": "This receipt records that a comparison was run. It is not a clearance: a match is evidence for review, and finding none does not show that nothing was reused. Without the inputs, the result rests on the signer's word."
+  }
+}

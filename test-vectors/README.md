@@ -19,7 +19,7 @@ Promoted experimental vector sets, each with a checker that must exit 0 (`tools/
 | [registration](registration/README.md) | Offline-first registration, key-event, time-evidence, real-format RFC 3161 / OpenTimestamps, `tw1-`, and `claims.aiUse` fixtures | [Registration record](../spec/registration-record.md); [trust policy](../spec/trust-policy.md) |
 | [ci-signing](ci-signing/README.md) | CI binding, verifier-policy and git-tree / release manifest fixtures: test-only RSA issuer key, positive commit, release and tag runs, a negative per reason code, checker with self-tests (proposed, CI.1) | [CI signing design draft](../research/drafts/ci-signing-design.md) |
 
-Two further sets are proposed drafts, not promoted: [a2a](a2a/README.md) (signed Agent Cards and [registry bundles](a2a/registry/README.md)) and [evidence](evidence/README.md) (evidence summaries).
+Three further sets are proposed drafts, not promoted: [a2a](a2a/README.md) (signed Agent Cards and [registry bundles](a2a/registry/README.md)), [evidence](evidence/README.md) (evidence summaries) and [check-receipt](check-receipt/README.md) (signed check receipts; `tools/validate.py` runs its checker).
 
 [registration-vectors.sha256](registration-vectors.sha256) lists every file in `intoto-adapter/` and `registration/` with its SHA-256, so a tool that pins a commit can check its copy; `tools/registration_manifest.py check` (run by `tools/validate.py`) keeps it current. See the [registration consumer guide](../spec/registration-consumer.md).
 
