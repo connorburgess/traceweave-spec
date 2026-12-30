@@ -286,6 +286,27 @@ def build():
         "profile": {"id": "go-tokens", "version": "draft-1"}}).case(
         "other-profile-than-expected", "The settings are the expected ones for another language profile.", settings="differs")
 
+    # Settings that are not the ones used. The receipt alone looks as expected; the inputs show it.
+    def usual_extraction(p):
+        p["settings"]["extraction"] = dict(SHIPPED["extraction"])
+        for commitment in (p["candidate"]["catalogue"], p["reference"]):
+            commitment["profile"] = json.loads(side("rust-identical", "candidate").raw)["profile"]
+
+    stated = Check("stated-extraction-false", same, extracted("coarse-candidate", {"id": "m.rs", "source": rust}, **wide),
+                   extracted("coarse-reference", {"id": "l.rs", "source": rust}, **wide), edit=usual_extraction,
+                   expected={"extraction": SHIPPED["extraction"]})
+    stated.case("stated-extraction-false-receipt-and-commit", "Two identical files. The receipt states the usual extraction values and digest over "
+                "catalogues made with others. The receipt and the commit do not show it.", only=("manifest", "expectedSettings"))
+    stated.case("stated-extraction-false", "The same receipt with every input. No catalogue opens and the report disagrees.",
+                candidateCatalogue="does-not-open", candidateExtraction="not-run", coverage="not-checked", report="disagrees",
+                referenceCatalogue="does-not-open", referenceExtraction="not-run", rerunFromCatalogues="not-run")
+    stated = Check("stated-merge-gap-false", same, side(v, "candidate"), side(v, "reference"), settings={"mergeGap": 1},
+                   edit=lambda p: p["settings"].update(mergeGap=SHIPPED["mergeGap"]))
+    stated.case("stated-merge-gap-false-candidate-side", "Two identical files. The receipt states the usual merge gap and the comparison used 1. The "
+                "commit and the candidate catalogue do not show it.", only=("manifest", "candidateCatalogue", "candidateFiles", "expectedSettings"))
+    stated.case("stated-merge-gap-false", "The same receipt with every input. The report and the rerun disagree.",
+                report="disagrees", rerunFromCatalogues="different")
+
     refusals(match)
 
     # The commit.
