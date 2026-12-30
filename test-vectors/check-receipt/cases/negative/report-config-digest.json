@@ -1,0 +1,28 @@
+{
+  "description": "The report's configuration digest is not that of the signed settings.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/report-config-digest.json",
+  "inputs": {
+    "manifest": "manifests/report-config-digest.bin",
+    "report": {
+      "source": "inputs/report-config-digest.report.json",
+      "nonceHex": "836f70a6a1799d840e5f08fa2bbb78dc3f59ac170a8f1b66a2a0f9ea541a7770"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "match",
+    "candidateCatalogue": "not-supplied",
+    "candidateExtraction": "not-run",
+    "referenceCatalogue": "not-supplied",
+    "referenceExtraction": "not-run",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "not-checked",
+    "report": "disagrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "not-run"
+  }
+}

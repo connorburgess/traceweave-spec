@@ -8,12 +8,24 @@
       "source": "test-vectors/matching/matching.json#/vectors/1/candidate/canonical",
       "nonceHex": "ea03086d67814fd3b7e73e1ac9e3303ffbcbb933fa3ad28cbc5aed90b473b6f3"
     },
+    "candidateFiles": [
+      {
+        "id": "host.go",
+        "source": "extraction-go.json#mv-go-host"
+      }
+    ],
     "referenceCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
       "nonceHex": "843e9a91df1e180acd2b8c75f069a4d1d36f90b065915e8c23c4bb0f53b4e0a1"
     },
+    "referenceFiles": [
+      {
+        "id": "sum.go",
+        "source": "extraction-go.json#mv-go-sum"
+      }
+    ],
     "report": {
-      "source": "test-vectors/matching/matching.json#/vectors/1/expectedReport/body",
+      "source": "inputs/match.report.json",
       "nonceHex": "af675c1e57dcff9fd6529abbb7528a44b6ff0678aa56801f0a701e0463b5e8d7"
     }
   },
@@ -23,10 +35,14 @@
     ],
     "commit": "match",
     "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
     "referenceCatalogue": "does-not-open",
+    "referenceExtraction": "not-run",
     "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
     "coverage": "agrees",
     "report": "agrees",
-    "rerun": "not-run"
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "not-run"
   }
 }

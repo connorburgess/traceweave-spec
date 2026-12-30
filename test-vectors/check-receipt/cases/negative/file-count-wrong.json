@@ -1,0 +1,48 @@
+{
+  "description": "The file count is not the manifest's.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/file-count-wrong.json",
+  "inputs": {
+    "manifest": "manifests/file-count-wrong.bin",
+    "candidateCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/candidate/canonical",
+      "nonceHex": "acae4b8115c131777e3875b1a4c71bd2b656204207472ad3f6f011ae0dddba1f"
+    },
+    "candidateFiles": [
+      {
+        "id": "host.go",
+        "source": "extraction-go.json#mv-go-host"
+      }
+    ],
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
+      "nonceHex": "1ea7b0838ca2bb8e02b4f6a02ac761837d4fac244258d376e1082a6ffe5c8f5f"
+    },
+    "referenceFiles": [
+      {
+        "id": "sum.go",
+        "source": "extraction-go.json#mv-go-sum"
+      }
+    ],
+    "report": {
+      "source": "inputs/file-count-wrong.report.json",
+      "nonceHex": "c2856f3e6a2c9670381cdc8e86965119a8f2b54019a6023f8181783be9c93d4c"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "mismatch",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "agrees",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "not-checked",
+    "report": "agrees",
+    "reportFiles": "not-checked",
+    "rerunFromCatalogues": "same-result"
+  }
+}

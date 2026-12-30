@@ -8,12 +8,24 @@
       "source": "test-vectors/matching/matching.json#/vectors/1/candidate/canonical",
       "nonceHex": "ea03086d67814fd3b7e73e1ac9e3303ffbcbb933fa3ad28cbc5aed90b473b6f3"
     },
+    "candidateFiles": [
+      {
+        "id": "host.go",
+        "source": "extraction-go.json#mv-go-host"
+      }
+    ],
     "referenceCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
       "nonceHex": "edc452c19dd1ac5ac0cdcba8fc0383b4a3d5aa1943a45b8ac63f9d7a3278f72c"
     },
+    "referenceFiles": [
+      {
+        "id": "sum.go",
+        "source": "extraction-go.json#mv-go-sum"
+      }
+    ],
     "report": {
-      "source": "test-vectors/matching/matching.json#/vectors/1/expectedReport/body",
+      "source": "inputs/match.report.json",
       "nonceHex": "af675c1e57dcff9fd6529abbb7528a44b6ff0678aa56801f0a701e0463b5e8d7"
     }
   },
@@ -23,10 +35,14 @@
     ],
     "commit": "mismatch",
     "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
     "referenceCatalogue": "opens",
+    "referenceExtraction": "agrees",
     "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
     "coverage": "not-checked",
     "report": "agrees",
-    "rerun": "reproduced"
+    "reportFiles": "not-checked",
+    "rerunFromCatalogues": "same-result"
   }
 }

@@ -1,7 +1,7 @@
 {
   "description": "More files covered than the commit has.",
   "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
-  "bundle": "bundles/neg-covered-over-files.json",
+  "bundle": "bundles/covered-over-files.json",
   "inputs": {},
   "expected": {
     "refused": [

@@ -1,24 +1,50 @@
 {
   "description": "No match, with a suppression catalogue that has its own commitment.",
   "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
-  "bundle": "bundles/no-match-suppressed.json",
+  "bundle": "bundles/suppressed.json",
   "inputs": {
-    "manifest": "manifests/no-match-suppressed.bin",
+    "manifest": "manifests/suppressed.bin",
     "candidateCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/21/candidate/canonical",
-      "nonceHex": "da02a63acbec700180aa857f9df7fca7a4c0af1f6b5980e5491ac04bda858375"
+      "nonceHex": "53383ca0e32fee2ca19187319fc201a9f6390512892649d80665140e19bf6ef2"
     },
+    "candidateFiles": [
+      {
+        "id": "put.go",
+        "source": "extraction-go.json#mv-go-put"
+      },
+      {
+        "id": "pair.go",
+        "source": "extraction-go.json#mv-go-pair"
+      }
+    ],
     "referenceCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/21/reference/canonical",
-      "nonceHex": "6f3692fb6fbae8a80baa31f994a293578b60322b3d151ce3369f9dcc96b34577"
+      "nonceHex": "4dfb49026a6f3d586f444d609034712c21d525e7d7a4893d8335a03cdab5f1a7"
     },
+    "referenceFiles": [
+      {
+        "id": "b1.go",
+        "source": "extraction-go.json#mv-go-b1"
+      }
+    ],
     "suppressionCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/21/suppression/canonical",
-      "nonceHex": "d4ee00de0fab2483562993c8dc01705fcef1b316f4162a5137c71663b04da8ec"
+      "nonceHex": "db72707c1bc5e266d563df8049e160047e3b1d45121ed33936ca64f4b2ea4fbc"
     },
+    "suppressionFiles": [
+      {
+        "id": "b2.go",
+        "source": "extraction-go.json#mv-go-b2"
+      },
+      {
+        "id": "b3.go",
+        "source": "extraction-go.json#mv-go-b3"
+      }
+    ],
     "report": {
-      "source": "test-vectors/matching/matching.json#/vectors/21/expectedReport/body",
-      "nonceHex": "8501c96591fa7a1b69939564d55717154ff8118fcc36162e0a120db8d3740c26"
+      "source": "inputs/suppressed.report.json",
+      "nonceHex": "1dca26b17759f486b190aa172de5f39218de74360dc2124f9d9fc2b614b82b23"
     }
   },
   "expected": {
@@ -27,10 +53,14 @@
     ],
     "commit": "match",
     "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
     "referenceCatalogue": "opens",
+    "referenceExtraction": "agrees",
     "suppressionCatalogue": "opens",
+    "suppressionExtraction": "agrees",
     "coverage": "agrees",
     "report": "agrees",
-    "rerun": "reproduced"
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "same-result"
   }
 }

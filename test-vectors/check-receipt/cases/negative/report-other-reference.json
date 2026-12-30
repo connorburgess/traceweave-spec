@@ -1,0 +1,32 @@
+{
+  "description": "The report was made from another reference catalogue than the one opened.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/report-other-reference.json",
+  "inputs": {
+    "manifest": "manifests/report-other-reference.bin",
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
+      "nonceHex": "8f7fd100bcaa9f3eb2b7ac81668b307e804a48164f7113cb102f7e115ea0c1c4"
+    },
+    "report": {
+      "source": "inputs/report-other-reference.report.json",
+      "nonceHex": "be9f495f5b0ee80bab35d33afb7c5a859b7b6cb767d96d20c9c2c80aa9e1c374"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "match",
+    "candidateCatalogue": "not-supplied",
+    "candidateExtraction": "not-run",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "not-run",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "not-checked",
+    "report": "disagrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "not-run"
+  }
+}

@@ -1,7 +1,7 @@
 {
   "description": "The notice calls the result a clearance.",
   "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
-  "bundle": "bundles/neg-notice-altered.json",
+  "bundle": "bundles/notice-altered.json",
   "inputs": {},
   "expected": {
     "refused": [

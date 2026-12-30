@@ -37,8 +37,9 @@ PREDICATE_TYPE = "https://traceweave.org/predicate/check-receipt/draft-1"
 REPORT_DOMAIN = b"Traceweave-Report-v1\x00"
 SCHEMA = Draft202012Validator(json.loads((ROOT / "schemas/check-receipt.schema.json").read_text(encoding="utf-8")))
 CATALOGUE_SCHEMA = json.loads((ROOT / "schemas/catalogue.schema.json").read_text(encoding="utf-8"))
-CATALOGUES = ("candidateCatalogue", "referenceCatalogue", "suppressionCatalogue")
-INPUTS = {"manifest", "report", *CATALOGUES}
+REPORT_SCHEMA = MATCH.strict_loads((ROOT / "schemas/report.schema.json").read_bytes())
+SIDES = ("candidate", "reference", "suppression")
+INPUTS = {"manifest", "report", *(f"{s}Catalogue" for s in SIDES), *(f"{s}Files" for s in SIDES)}
 
 
 def report_commitment(nonce: bytes, body: bytes) -> str:
@@ -55,31 +56,49 @@ def comparison_config(settings: dict, suppression_sha256: str) -> bytes:
 
 
 def count_candidates(body: dict) -> dict:
-    """Per mode, each candidate artifact once, under its strongest outcome over all its pairs."""
+    """Per mode, each candidate entry once, under its strongest outcome over all its pairs."""
     modes = body["comparison"]["modes"]
-    names = {"match": "match", "abstain": "abstain", "no-match": "noMatch"}
+    order = ("match", "abstain", "noMatchSuppressed", "noMatch")
     seen = {}
     for pair in body["pairs"]:
-        classes = seen.setdefault(pair["candidate"]["id"], {m: set() for m in modes})
+        found = seen.setdefault(pair["candidate"]["id"], {m: set() for m in modes})
         for mode, value in pair.get("modes", {}).items():
-            classes[mode].add(value["outcome"]["class"])
-    counts = {m: {"match": 0, "abstain": 0, "noMatch": 0, "notCompared": 0} for m in modes}
-    for classes in seen.values():
+            name = value["outcome"]["class"]
+            if name == "no-match":
+                name = "noMatchSuppressed" if value["sharedCommonDistinctHashes"] else "noMatch"
+            found[mode].add(name)
+    counts = {m: dict.fromkeys((*order, "notCompared"), 0) for m in modes}
+    for found in seen.values():
         for mode in modes:
-            strongest = next((names[c] for c in names if c in classes[mode]), "notCompared")
-            counts[mode][strongest] += 1
+            counts[mode][next((n for n in order if n in found[mode]), "notCompared")] += 1
     return counts
 
 
-def manifest_files(data: bytes) -> list[str]:
-    """SHA-256 of each regular file. The bytes have already passed the strict manifest reader."""
+def report_completeness(body: dict):
+    """Whether every reference entry was ok, as far as the pairs show it; None when they do not."""
+    pairs = body["pairs"]
+    compared = [p for p in pairs if p["status"] == "compared"]
+    if {p["reference"]["id"] for p in pairs} == {p["reference"]["id"] for p in compared}:
+        return True
+    ok_candidates = {p["candidate"]["id"] for p in compared}
+    codes = {(p["outcome"]["code"], p["candidate"]["id"] in ok_candidates) for p in pairs if p["status"] != "compared"}
+    if any(code == "reference-extraction-error" for code, _ in codes):
+        return False
+    if ("insufficient-tokens", True) in codes:
+        return False
+    return None
+
+
+def manifest_records(data: bytes) -> tuple[list[str], int]:
+    """SHA-256 of each regular file, and the number of other entries. The strict reader has passed the bytes."""
     records = data.partition(b"\n\n")[2].split(b"\x00")[:-1]
-    return [r.split(b" ", 2)[1].decode() for r in records if r.startswith((b"100644 ", b"100755 "))]
+    files = [r.split(b" ", 2)[1].decode() for r in records if r.startswith((b"100644 ", b"100755 "))]
+    return files, len(records) - len(files)
 
 
 def covered(files: list[str], catalogue: dict):
     """filesCovered, or None when the catalogue names bytes that are no regular file of the commit."""
-    if {a["sha256"] for a in catalogue["artifacts"] if a["sha256"] is not None} - set(files):
+    if {a["sha256"] for a in catalogue["artifacts"]} - {None} - set(files):
         return None
     ok = {a["sha256"] for a in catalogue["artifacts"] if a["status"] == "ok"}
     return sum(f in ok for f in files)
@@ -111,20 +130,78 @@ def check_statement(st, _artifacts, out):
         out.add("receipt-shape")
         return
     candidate, settings, modes = p["candidate"], p["settings"], p["result"]["modes"]
-    commitments = [candidate["catalogue"], p["reference"]]
-    if settings["suppression"] != "none":
-        commitments.append(settings["suppression"])
-    totals = {sum(m.values()) for m in modes.values()}
-    if (set(modes) != set(settings["modes"]) or len(totals) != 1 or 0 in totals
-            or len({m["notCompared"] for m in modes.values()}) != 1
-            or candidate["filesCovered"] > candidate["files"]
-            or any(c["profile"] != p["reference"]["profile"] for c in commitments)
-            or len({c["sha256"] for c in commitments}) != len(commitments)):
+    commitments = [c for c in (candidate["catalogue"], p["reference"], settings["suppression"]) if c != "none"]
+    entries = {sum(m.values()) for m in modes.values()}
+    not_compared = {m["notCompared"] for m in modes.values()}
+    consistent = (
+        set(modes) == set(settings["modes"]),
+        len(entries) == 1,
+        len(not_compared) == 1,
+        min(entries) > 0,
+        max(entries) <= candidate["files"],
+        candidate["filesCovered"] <= candidate["files"],
+        max(entries) - min(not_compared) <= candidate["filesCovered"],
+        settings["suppression"] != "none" or not any(m["noMatchSuppressed"] for m in modes.values()),
+        all(c["profile"] == p["reference"]["profile"] for c in commitments),
+        len({c["sha256"] for c in commitments}) == len(commitments),
+    )
+    if not all(consistent):
         out.add("receipt-inconsistent")
 
 
+def check_commit(manifest, subject_sha256, candidate) -> str:
+    if manifest is None:
+        return "not-supplied"
+    if hashlib.sha256(manifest).hexdigest() != subject_sha256:
+        return "mismatch"
+    try:
+        header = CI.parse_tree_manifest(manifest)
+    except ValueError:
+        return "mismatch"
+    files, others = manifest_records(manifest)
+    agrees = (
+        not header["filters"],
+        header["commit"] == candidate["commit"],
+        len(files) == candidate["files"],
+        others == candidate["otherEntries"],
+    )
+    return "match" if all(agrees) else "mismatch"
+
+
+def nonce_ok(nonce, supplied) -> bool:
+    return bool(REG.HEX64.fullmatch(nonce)) and set(nonce) != {"0"} and supplied.count(nonce) == 1
+
+
+def readable_report(raw: bytes):
+    """The body, if it is a canonical, valid, compared report body; otherwise None."""
+    try:
+        body = MATCH.strict_loads(raw)
+        MATCH.schema_check(REPORT_SCHEMA, body, "report body", "body")
+        MATCH.report_semantic_check(body, "report body")
+        canonical = MATCH.canon_bytes(body) == raw
+    except (MATCH.CheckError, ValueError):
+        return None
+    return body if canonical and body["status"] == "compared" else None
+
+
+def report_agrees(body, p, raws) -> bool:
+    inputs, settings, used = body["inputs"], p["settings"], body["comparison"]["suppressionCatalogueSha256"]
+    config = hashlib.sha256(comparison_config(settings, used)).hexdigest()
+    agrees = (
+        config == inputs["comparisonConfigSha256"],
+        all(body["comparison"][k] == v for k, v in settings.items() if k != "suppression"),
+        (used == "none") == (settings["suppression"] == "none"),
+        body["profile"] == p["reference"]["profile"],
+        count_candidates(body) == p["result"]["modes"],
+        report_completeness(body) in (None, p["result"]["referenceComplete"]),
+        all(hashlib.sha256(raw).hexdigest() == inputs[f"{side}CatalogueSha256"] for side, raw in raws.items()),
+    )
+    return all(agrees)
+
+
 def verify(bundle_bytes: bytes, inputs: dict) -> dict:
-    """inputs: manifest bytes; the catalogues and the report body as (bytes, nonce hex). All optional."""
+    """All inputs are optional: manifest bytes; the catalogues and the report as (bytes, nonce hex);
+    and the files of each side as the catalogue that extracting them gives."""
     out: set[str] = set()
     try:
         bundle = REG.strict_loads(bundle_bytes.decode("utf-8"))
@@ -137,34 +214,22 @@ def verify(bundle_bytes: bytes, inputs: dict) -> dict:
         return {"refused": sorted(out)}
     statement = opened["statement"]
     p = statement["predicate"]
-    result = {"signatures": opened["sigOutcomes"]}
-
-    # Step 3: the commit.
     manifest = inputs.get("manifest")
-    if manifest is None:
-        result["commit"] = "not-supplied"
-    else:
-        result["commit"] = "mismatch"
-        if hashlib.sha256(manifest).hexdigest() == statement["subject"][0]["digest"]["sha256"]:
-            try:
-                header = CI.parse_tree_manifest(manifest)
-            except ValueError:
-                header = None
-            if header and not header["filters"] and header["commit"] == p["candidate"]["commit"] \
-                    and len(manifest_files(manifest)) == p["candidate"]["files"]:
-                result["commit"] = "match"
+    result = {"signatures": opened["sigOutcomes"],
+              "commit": check_commit(manifest, statement["subject"][0]["digest"]["sha256"], p["candidate"])}
+    files = manifest_records(manifest)[0] if result["commit"] == "match" else None
 
-    # Step 4: the catalogues. A nonce used for two commitments is refused for both.
-    nonces = [inputs[k][1] for k in (*CATALOGUES, "report") if k in inputs]
-    commitments = dict(zip(CATALOGUES, (p["candidate"]["catalogue"], p["reference"], p["settings"]["suppression"])))
+    # The catalogues, and each one against its source files.
+    nonces = [value[1] for name, value in inputs.items() if name == "report" or name.endswith("Catalogue")]
     raws, parsed = {}, {}
-    for name, commitment in commitments.items():
+    for side, commitment in zip(SIDES, (p["candidate"]["catalogue"], p["reference"], p["settings"]["suppression"])):
+        name, extraction = f"{side}Catalogue", f"{side}Extraction"
         if commitment == "none":
-            result[name] = "not-used"
+            result[name] = result[extraction] = "not-used"
             continue
+        result[name], result[extraction] = "not-supplied", "not-run"
         # Over the harness cap of 1 MiB the bytes are not read, as if they had not been supplied.
         if name not in inputs or len(inputs[name][0]) > REG.MAX_CATALOGUE_BYTES:
-            result[name] = "not-supplied"
             continue
         result[name] = "does-not-open"
         raw, nonce = inputs[name]
@@ -172,63 +237,40 @@ def verify(bundle_bytes: bytes, inputs: dict) -> dict:
             continue
         catalogue, error = MATCH.catalogue_rejection(raw, CATALOGUE_SCHEMA)
         if error is None and catalogue["profile"] == commitment["profile"]:
-            result[name], raws[name], parsed[name] = "opens", raw, catalogue
+            result[name], raws[side], parsed[side] = "opens", raw, catalogue
+            if f"{side}Files" in inputs:
+                result[extraction] = "agrees" if inputs[f"{side}Files"] == catalogue else "disagrees"
 
-    # Step 5: coverage, which needs nothing of the reference.
     result["coverage"] = "not-checked"
-    if result["commit"] == "match" and "candidateCatalogue" in parsed:
-        agrees = covered(manifest_files(manifest), parsed["candidateCatalogue"]) == p["candidate"]["filesCovered"]
+    if files is not None and "candidate" in parsed:
+        agrees = covered(files, parsed["candidate"]) == p["candidate"]["filesCovered"]
         result["coverage"] = "agrees" if agrees else "disagrees"
 
-    # Step 6: the report.
     body = None
-    result["report"] = "not-supplied"
+    result["report"], result["reportFiles"] = "not-supplied", "not-checked"
     if "report" in inputs:
         raw, nonce = inputs["report"]
         result["report"] = "does-not-open"
         if nonce_ok(nonce, nonces) and report_commitment(bytes.fromhex(nonce), raw) == p["result"]["report"]["sha256"]:
-            try:
-                body = MATCH.strict_loads(raw)
-            except (MATCH.CheckError, ValueError):
-                body = {}
-            result["report"] = "agrees" if report_agrees(body, raw, p, raws) else "disagrees"
+            body = readable_report(raw)
+            result["report"] = "agrees" if body is not None and report_agrees(body, p, raws) else "disagrees"
+    if body is not None and files is not None:
+        named = {pair["candidate"]["sha256"] for pair in body["pairs"]} - {None}
+        result["reportFiles"] = "in-commit" if named <= set(files) else "not-in-commit"
 
-    # Step 7: the rerun, from the opened catalogues.
-    result["rerun"] = "not-run"
-    if all(result[name] in ("opens", "not-used") for name in CATALOGUES):
-        suppression = raws.get("suppressionCatalogue")
+    result["rerunFromCatalogues"] = "not-run"
+    if all(result[f"{side}Catalogue"] in ("opens", "not-used") for side in SIDES):
+        suppression = raws.get("suppression")
         config = comparison_config(p["settings"], "none" if suppression is None else hashlib.sha256(suppression).hexdigest())
-        again = MATCH.compare(raws["referenceCatalogue"], raws["candidateCatalogue"], config, CATALOGUE_SCHEMA, suppression)
-        complete = all(a["status"] == "ok" for a in parsed["referenceCatalogue"]["artifacts"])
-        same = (again["status"] == "compared" and count_candidates(again) == p["result"]["modes"]
-                and complete == p["result"]["referenceComplete"] and (body is None or again == body))
-        result["rerun"] = "reproduced" if same else "different"
+        again = MATCH.compare(raws["reference"], raws["candidate"], config, CATALOGUE_SCHEMA, suppression)
+        complete = all(a["status"] == "ok" for a in parsed["reference"]["artifacts"])
+        same = again["status"] == "compared" and all((
+            count_candidates(again) == p["result"]["modes"],
+            complete == p["result"]["referenceComplete"],
+            body is None or again == body,
+        ))
+        result["rerunFromCatalogues"] = "same-result" if same else "different"
     return result
-
-
-def nonce_ok(nonce, supplied) -> bool:
-    return isinstance(nonce, str) and bool(REG.HEX64.fullmatch(nonce)) and set(nonce) != {"0"} and supplied.count(nonce) == 1
-
-
-def report_agrees(body, raw, p, raws) -> bool:
-    """The opened body is a canonical compared body that has the receipt's settings and result."""
-    try:
-        MATCH.schema_check(MATCH.strict_loads((ROOT / "schemas/report.schema.json").read_bytes()), body, "report body", "body")
-        MATCH.report_semantic_check(body, "report body")
-    except MATCH.CheckError:
-        return False
-    if MATCH.canon_bytes(body) != raw or body["status"] != "compared":
-        return False
-    inputs, suppression = body["inputs"], body["comparison"]["suppressionCatalogueSha256"]
-    config = comparison_config(p["settings"], suppression)
-    names = {"candidateCatalogue": "candidateCatalogueSha256", "referenceCatalogue": "referenceCatalogueSha256",
-             "suppressionCatalogue": "suppressionCatalogueSha256"}
-    return (hashlib.sha256(config).hexdigest() == inputs["comparisonConfigSha256"]
-            and all(body["comparison"][k] == v for k, v in p["settings"].items() if k != "suppression")
-            and (suppression == "none") == (p["settings"]["suppression"] == "none")
-            and body["profile"] == p["reference"]["profile"]
-            and count_candidates(body) == p["result"]["modes"]
-            and all(hashlib.sha256(raw_).hexdigest() == inputs[names[k]] for k, raw_ in raws.items()))
 
 
 def inside(relative: str) -> Path:
@@ -238,6 +280,10 @@ def inside(relative: str) -> Path:
     return path
 
 
+def load_bytes(source: str) -> bytes:
+    return inside(source).read_bytes() if source.startswith("inputs/") else REG.load_source(source)
+
+
 def case_inputs(case: dict) -> dict:
     if set(case["inputs"]) - INPUTS:
         raise ValueError("unknown input")
@@ -245,8 +291,12 @@ def case_inputs(case: dict) -> dict:
     for name, value in case["inputs"].items():
         if name == "manifest":
             inputs[name] = inside(value).read_bytes()
+        elif name.endswith("Files"):
+            # This checker has no lexer. Each file is an extraction vector, whose recorded tokens stand in for
+            # reading the source; the fingerprints are computed again from them.
+            inputs[name] = MATCH.build_catalogue({"artifacts": value}, MATCH.Sources())
         else:
-            inputs[name] = (REG.load_source(value["source"]), value["nonceHex"])
+            inputs[name] = (load_bytes(value["source"]), value["nonceHex"])
     return inputs
 
 
@@ -258,7 +308,7 @@ def check_all(verbose=False) -> tuple[int, int]:
             actual = verify(inside(case["bundle"]).read_bytes(), case_inputs(case))
             if actual != case["expected"]:
                 raise ValueError(f"{kind}/{path.stem}: expected {case['expected']}, got {actual}")
-            bad = {"mismatch", "does-not-open", "disagrees", "different"}
+            bad = {"mismatch", "does-not-open", "disagrees", "not-in-commit", "different"}
             faulty = "refused" in actual or any(v in bad for v in actual.values() if isinstance(v, str))
             if faulty != (kind == "negative"):
                 raise ValueError(f"{kind}/{path.stem}: the outcome does not belong in {kind}/")
@@ -272,21 +322,17 @@ def check_all(verbose=False) -> tuple[int, int]:
 
 
 def self_test():
-    """A receipt is never a registration, and its subject passes the CI design's commit-mode subject step."""
+    """A receipt is never a registration, and a catalogue over the size cap is not read."""
     case = MATCH.strict_loads((HERE / "cases/positive/match-all-inputs.json").read_bytes())
     raw = inside(case["bundle"]).read_bytes()
     out: set[str] = set()
     REG.check_bundle(json.loads(raw), [], out)
     if out != {"predicate-type"}:
         raise ValueError(f"the registration checker must refuse a receipt with predicate-type, got {sorted(out)}")
-    statement = json.loads(REG.b64d(json.loads(raw)["envelope"]["payload"]))
-    subject = statement["subject"][0]
-    manifest = inside(case["inputs"]["manifest"]).read_bytes()
-    mode, _ = CI.check_subjects([(subject["name"], subject["digest"]["sha256"])],
-                                {"sha": statement["predicate"]["candidate"]["commit"]},
-                                {"git-tree-manifest": manifest}, {}, None, set())
-    if mode != "commit":
-        raise ValueError("the receipt's subject must be a commit-mode subject")
+    inputs = case_inputs(case)
+    inputs["referenceCatalogue"] = (b" " * (REG.MAX_CATALOGUE_BYTES + 1), inputs["referenceCatalogue"][1])
+    if verify(raw, inputs)["referenceCatalogue"] != "not-supplied":
+        raise ValueError("a catalogue over the size cap must not be read")
 
 
 def main() -> int:

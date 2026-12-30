@@ -1,27 +1,28 @@
 # Signed check receipt: format draft
 
-Status: **proposed draft (`traceweave-check-receipt-draft-1`), 2026-12-30. Not normative and not adopted. Nothing writes or requires a receipt until the owner approves the format (§10).** It changes no existing format.
+Status: **proposed draft (`traceweave-check-receipt-draft-1`), 2026-12-30, revised after a non-author review. Not normative and not adopted. Nothing writes or requires a receipt until the owner approves the format (§10).** It changes no existing format.
 
 Files: [schema](../../schemas/check-receipt.schema.json), [vectors and checker](../../test-vectors/check-receipt/README.md), [example statement](../../test-vectors/check-receipt/statement-match.json).
 
 ## 1. Purpose and non-goals
 
-A **check receipt** is a signed record that says: this commit was compared with that reference, under these settings, with this result. The reference is named only by a salted commitment, never by its contents.
+A **check receipt** is a signed record in which the signer says: I compared this commit with this reference, under these settings, with this result. The reference is named only by a salted commitment, never by its contents.
 
-It is for handing over code between teams, vendors or agents. A receiver can check offline who signed it and that it names the commit they received. A receiver who also gets the inputs can rerun the comparison.
+It is for handing over code between teams, vendors or agents. A receiver can check offline who signed it and that it names the commit they received. A receiver who also gets the inputs can check more, up to repeating the whole comparison (§5).
 
 **Non-goals:**
 - It is not a verdict or a clearance, and has no pass or fail field.
 - It is not a registration. It makes no claim about who made or held the code.
 - It carries no matched places, file names or fingerprints. Those stay in the report.
 - It defines no service, storage place or A2A operation.
+- **This version has no receipts signed by a CI identity** (§9).
 
 ## 2. What is reused and what is new
 
 | Part | Source |
 | --- | --- |
 | Statement, DSSE envelope, bundle, Ed25519 rules | [Registration record](../../spec/registration-record.md) §3, §10.1: the bundle format is unchanged and only the predicate differs, as for a key event |
-| Signer trust, key events, time evidence | Registration record §6, §8, §10, and the [trust policy](../../spec/trust-policy.md), unchanged |
+| Signer trust, key events, time evidence | Registration record §6, §8, §10, and the [trust policy](../../spec/trust-policy.md), unchanged; which keys count is §4.1 |
 | The commit's name | `traceweave-git-tree-manifest-v1`, [CI signing design](ci-signing-design.md) §1.2 |
 | Catalogue commitments | `sha256-salted-catalogue-v1`, in the registration's `catalogue` shape (§4.4) |
 | Settings and result | [Catalogue and report contract](../../spec/catalogue-report.md) §4, §5.8 |
@@ -29,7 +30,7 @@ It is for handing over code between teams, vendors or agents. A receiver can che
 
 ## 3. The statement
 
-The subject is exactly one entry: the name `git-tree-manifest` and the SHA-256 of the checked commit's manifest. The manifest must say `paths all`, so the file counts always describe the whole commit.
+The subject is exactly one entry: the name `git-tree-manifest` and the SHA-256 of the checked commit's manifest. The manifest must say `paths all`, so nothing in the commit is left out of the counts.
 
 The predicate type is `https://traceweave.org/predicate/check-receipt/draft-1`. Every object is closed: an unknown field is refused.
 
@@ -39,24 +40,39 @@ The predicate type is `https://traceweave.org/predicate/check-receipt/draft-1`. 
 | `candidate.commit` | The commit id, equal to the one in the manifest |
 | `candidate.files` | Regular files in the commit (modes `100644` and `100755`) |
 | `candidate.filesCovered` | Those whose SHA-256 is that of an `ok` entry in the candidate catalogue. The rest were not compared |
+| `candidate.otherEntries` | Symbolic links and submodules in the commit. None is compared, and a submodule's own files are not counted anywhere |
 | `candidate.catalogue` | Salted commitment to the candidate catalogue |
 | `reference` | Salted commitment to the reference catalogue |
-| `settings` | The comparison configuration's values. `suppression` is `none` or a salted commitment to the suppression catalogue |
-| `result.modes` | For each mode, how many candidate entries fall under `match`, `abstain`, `noMatch` and `notCompared` |
+| `settings` | The comparison configuration's values. `suppression` is `none` or a salted commitment to the suppression catalogue, the list of code treated as common |
+| `result.modes` | For each mode, how many candidate entries fall under each outcome of §3.1 |
 | `result.referenceComplete` | `true` exactly when every reference entry has status `ok` |
 | `result.report` | Salted commitment to the report body |
 | `implementation`, `specCommit` | As in a registration (§4.5): a clean, stamped build |
 | `claims.checkedAt` | Optional. The signer's own statement of the time, never proof |
 | `notice` | The fixed text of §6 |
 
+A Git LFS file is stored in git as a small pointer. The receipt sees only the pointer and counts it as a regular file, not covered unless a catalogue names it.
+
 ### 3.1 Counting
 
-Each candidate catalogue entry is counted once per mode, under its strongest outcome over all its pairs: `match`, then `abstain`, then `noMatch`. An entry with no compared pair in any mode is `notCompared`. The report counts pairs; the receipt counts candidate entries, because a pair count would reveal how many files the reference has.
+Each candidate catalogue entry is counted once per mode, under its strongest outcome over all its pairs, in this order:
+
+1. `match`
+2. `abstain`
+3. `noMatchSuppressed`: no match, but the entry shares at least one fingerprint with the reference that the suppression catalogue lists as common
+4. `noMatch`: any other no-match
+5. `notCompared`: no pair was compared
+
+**Why `noMatchSuppressed` exists.** A signer who lists the reference itself as common code turns a true match into no match. Counting only the report's `common-only` code would not show this reliably: with most of the reference listed, the same match becomes `below-minimum-evidence` (vectors `suppression-is-reference`, `suppression-near-reference`). The count is a reason to ask what was suppressed. It is not evidence of bad faith, because ordinary common code produces it too.
+
+The report counts pairs. The receipt counts candidate entries, because a pair count would reveal how many files the reference has.
 
 A statement is refused as `receipt-inconsistent` unless all of these hold:
 - the modes are those in `settings`;
 - each mode's counts have the same non-zero total, and the same `notCompared`;
-- `filesCovered` is at most `files`;
+- the total is at most `files`, and `filesCovered` is at most `files`;
+- the entries that were compared are at most `filesCovered`;
+- `noMatchSuppressed` is 0 when `suppression` is `none`;
 - the committed catalogues share one profile, and no two commitments are equal.
 
 ### 3.2 Why the report digest is salted
@@ -81,25 +97,40 @@ A producer:
 
 A reference commitment may be cited in many receipts. That is not nonce reuse: it is one commitment, made once.
 
+### 3.4 Several languages, and work done in batches
+
+**One receipt covers one language profile.** It holds one candidate catalogue, one reference catalogue and one report, and the engine compares files only within a profile. A commit with Go and Python files needs two receipts, which name the same commit. Each says nothing about the other's files: they are part of `files` and not of `filesCovered`. Nothing in one receipt says that others exist, so a receiver who expects several languages must ask for each.
+
+**Batches are joined before signing.** A pair's result does not depend on the other files in its catalogue, so a producer may compare in batches if:
+1. every batch uses the same configuration and the same suppression catalogue;
+2. the batches together contain every pair of the whole candidate and reference catalogues, each once;
+3. the pairs are put in the contract's order, under the input digests and file counts of the whole catalogues.
+
+The joined body must be byte-identical to that of a single run, and the receipt signs that one body. Receipts for single batches are not allowed, because each would look like a check of the whole reference. A pair may not be skipped because it cannot match: its entry in the body has counts that the report needs.
+
+The project check proposed for the implementation repository does not yet meet these rules. It reads files from disk, skips pairs that cannot match, and makes no joined body. It would need a mode that reads a commit and completes the body.
+
 ## 4. What is signed
 
-The signature covers the exact statement bytes under DSSE, as for a registration. Outside it, and so open to change without breaking the signature, are the time evidence, the listed public keys and any CI binding. Each of these is checked by its own rules.
+The signature covers the exact statement bytes under DSSE, as for a registration. The time evidence and the listed public keys are outside it, and each is checked by its own rules.
 
-A receipt can be signed in two ways:
-- **With the signer's own key**, which the receiver lists in `trustedKeys`.
-- **In CI**, with a throwaway key and a CI binding. The receipt has the one subject that the CI design's commit mode expects. A CI verifier must also accept the new predicate type. The CI design refuses tokens from pull request events, so a CI-signed receipt exists only after a push.
+### 4.1 Whose signature counts
+
+**Trusting a key for registrations does not trust it for receipts.** A registration says "I held these bytes". A receipt asks the receiver to believe a result. The existing policy lists `trustedKeys` without a purpose, so a receiver keeps **a separate policy file for receipts**, in the same format, that lists only the keys they trust to report a check. A verifier must be given that policy by name and must not fall back to the one for registrations. No format changes.
 
 ## 5. Verification
 
 Every step works offline and reports its own outcome. There is no combined result.
 
-1. **Bundle, signatures, key events, signer trust, time.** Registration record §10 steps 1–4, 9 and 10. Compare `checkedAt` as step 11 compares `createdAt`.
+1. **Bundle, signatures, key events, signer trust, time.** Registration record §10 steps 1–4, 9 and 10, under the receipt policy (§4.1). Compare `checkedAt` as step 11 compares `createdAt`.
 2. **Statement.** Refuse another predicate type (`predicate-type`), a wrong shape (`receipt-shape`) or counts that cannot be true (`receipt-inconsistent`).
-3. **`commit`:** `match`, `mismatch` or `not-supplied`. Take the commit **you received**, build its manifest from your own clone, and compare its digest with the subject. Its commit id and file count must also agree. Do not look up the commit the receipt names and stop there.
-4. **`candidateCatalogue`, `referenceCatalogue`, `suppressionCatalogue`:** `opens`, `does-not-open`, `not-supplied` or `not-used`. The supplied bytes and nonce must give the commitment, and the profile must agree. A nonce supplied for two commitments opens neither.
-5. **`coverage`:** `agrees`, `disagrees` or `not-checked`. With the manifest and the candidate catalogue, recompute `filesCovered`. Every digest in the catalogue must belong to a regular file of the commit. This step needs nothing from the reference.
-6. **`report`:** `agrees`, `disagrees`, `does-not-open` or `not-supplied`. The body must open its commitment, be a valid `compared` body, and give the receipt's settings and counts. Its input digests must be those of any opened catalogues.
-7. **`rerun`:** `reproduced`, `different` or `not-run`. With all catalogues opened, run the comparison again. The counts and `referenceComplete` must agree, and so must the report body if supplied. A rerun from catalogues trusts that they describe the source files; a receiver holding the files should extract them again too.
+3. **`commit`:** `match`, `mismatch` or `not-supplied`. Take the commit **you received**, build its manifest from your own clone, and compare its digest with the subject. Its commit id, file count and count of other entries must also agree. Do not look up the commit the receipt names and stop there.
+4. **`candidateCatalogue`, `referenceCatalogue`, `suppressionCatalogue`:** `opens`, `does-not-open`, `not-supplied` or `not-used`. The supplied bytes and nonce must give the commitment, the catalogue must be valid, and its profile must be the receipt's. A nonce supplied for two commitments opens neither.
+5. **`candidateExtraction`, `referenceExtraction`, `suppressionExtraction`:** `agrees`, `disagrees`, `not-run` or `not-used`. Extract that side's source files again, and compare the result with the opened catalogue. **Without this step a catalogue's fingerprints are only the signer's word:** false ones can sit beside a file's true digest (vector `candidate-fingerprints-forged`). For the candidate it needs the commit and nothing of the reference.
+6. **`coverage`:** `agrees`, `disagrees` or `not-checked`. With the manifest and the candidate catalogue, recompute `filesCovered`. Every digest in the catalogue must belong to a regular file of the commit. An entry for a file over the size limit has no digest, so only step 5 checks it.
+7. **`report`:** `agrees`, `disagrees`, `does-not-open` or `not-supplied`. The body must open its commitment, be a valid `compared` body, and give the receipt's settings and counts. `referenceComplete` must not contradict its pairs. Its input digests must be those of any opened catalogues.
+8. **`reportFiles`:** `in-commit`, `not-in-commit` or `not-checked`. With the manifest and the report, every candidate digest in the report must belong to a regular file of the commit.
+9. **`rerunFromCatalogues`:** `same-result`, `different` or `not-run`. With all catalogues opened, run the comparison again. The counts and `referenceComplete` must agree, and so must the report body if supplied. **This repeats the comparison, not the extraction.** It says nothing about whether the catalogues describe the files.
 
 What a receiver can check depends on what they hold:
 
@@ -107,9 +138,10 @@ What a receiver can check depends on what they hold:
 | --- | --- |
 | The receipt only | Who signed it, under their own policy, and any time evidence |
 | + the commit | That it names this commit |
-| + the candidate catalogue and its nonce | Which files were covered |
-| + the report and its nonce | That the signed counts are the report's |
-| + the reference and its nonce, and any suppression catalogue and its nonce | The result itself, by rerunning it |
+| + the candidate catalogue and its nonce | Which files were covered, and, by extracting them again, that their fingerprints are true |
+| + the report and its nonce | That the signed counts are the report's, and that the report is about this commit's files |
+| + the reference catalogue, any suppression catalogue, and their nonces | That comparing these catalogues gives the signed result |
+| + the source files of the reference and of any suppression catalogue | The whole check: extraction and comparison |
 
 A receiver may refuse work that arrives without a receipt from a signer they trust. That is a rule about paperwork. The counts do not support an automatic pass or fail: no study has measured error rates for that use.
 
@@ -117,17 +149,21 @@ A receiver may refuse work that arrives without a receipt from a signer they tru
 
 Every receipt carries this fixed text, and any display of a receipt must show it:
 
-> This receipt records that a comparison was run. It is not a clearance: a match is evidence for review, and finding none does not show that nothing was reused. Without the inputs, the result rests on the signer's word.
+> This receipt records its signer's statement that a comparison was run. It is not a clearance. A match is evidence for review. No match does not show that nothing was reused: files can be left out, and code listed as common does not count. Rerunning the comparison does not check the fingerprints; that needs the source files of both sides.
+
+A display must also show, beside the counts: the files not covered, the other entries, `noMatchSuppressed`, `notCompared`, whether the reference was complete, and the minimum evidence in the settings.
 
 In particular, a receipt does not show:
-- **that the code is clean.** `noMatch` means too little matching evidence under these settings. Uncovered files, `notCompared` entries and an incomplete reference were not fully compared;
-- **that the result is true,** unless the receiver reruns it. A signer can sign false counts, and the vectors include one who does (`signer-hides-match`);
+- **that the code is clean.** `noMatch` means too little matching evidence under these settings. A signer can choose settings under which nothing matches (vector `minimum-out-of-reach`), so compare them with the ones you expect;
+- **that the result is true,** unless every step of §5 was run. A signer can sign false counts (`signer-hides-match`) or true counts from false fingerprints (`candidate-fingerprints-forged`);
+- **that the signer held or used the reference it names.** Anyone who has seen a commitment can copy it into a receipt of their own. Until the reference is opened, the receipt shows only that the signer *names* it;
 - **what the reference is,** or that it was the right one. A signer can commit to an empty or irrelevant reference;
 - **that no other check was made.** A signer can run several and hand over the best one;
+- **which repository the commit is in.** A receipt names none, so it holds equally for a fork or copy that contains the same commit;
 - **when the check ran.** `checkedAt` is a claim. Time evidence shows only that the signature existed no later than a given time;
 - **authorship, originality, first creation, ownership or permission,** as in registration record §11.
 
-A squash, rebase or merge makes a new commit, which needs a new receipt.
+A squash, rebase or merge makes a new commit, which needs a new receipt. This holds even when the files are identical, because the manifest contains the commit id.
 
 ## 7. Privacy
 
@@ -136,20 +172,33 @@ Receipts are private by default. This is what one reveals to whoever reads it:
 | Value | Reveals |
 | --- | --- |
 | Manifest digest, commit id | Which commit was checked, to anyone who has the repository or can look the id up |
-| File counts | The commit's size and how much of it was covered |
-| Salted commitments | Nothing about the contents until opened. **The same reference commitment in two receipts shows that the same reference was used** |
+| File counts | The commit's size, how much of it was covered, and its links and submodules |
+| Salted commitments | Nothing about the contents until opened. **The same reference commitment in two receipts shows that both name the same reference** |
 | Settings, profile | The language profile and matching settings, and whether a suppression catalogue was used |
-| Result counts | How many candidate files matched. **This is a fact about the reference:** some of it resembles this code |
+| Result counts | How many candidate files resemble the reference. **This is a fact about the reference.** `noMatchSuppressed` adds that some share common code with it |
 | `referenceComplete` | Whether part of the reference could not be compared |
 | Public key | Links all receipts signed with it |
-| CI binding, if any | Repository, workflow and triggering account ([CI signing design](ci-signing-design.md) §2.5) |
+
+**What a reader learns about the reference depends on what else they hold:**
+- **The receipt alone** gives the counts, but not which code they are about.
+- **The receipt and the candidate** show how many of its files resemble the reference. If only one file was compared, that is an exact answer about that file, for each mode.
 
 **Opening a commitment reveals everything it covers:**
 - The candidate catalogue tells a receiver who has the code nothing new about the reference.
 - The report reveals the digests and ids of the reference files and the matched places.
 - The reference catalogue reveals the whole catalogue. Treat it like source code.
+- **An opening cannot be limited to one receipt.** Whoever gets the reference catalogue and its nonce can recognise that reference in every receipt that cites the commitment, past and future. To stop that for later receipts, make a new commitment.
 
-**Probing.** Someone who can get a receipt for any code they choose can learn what the reference contains, one question at a time. A producer must not issue receipts on request to people who may not know the reference. The [resolver threat model](resolver-threat-model.md) covers that risk.
+**Probing.** Someone who can get receipts for code they choose can learn what the reference contains, one question at a time. This applies to a person who asks, to an agent, and to any automatic job:
+- A job that signs a receipt on every push answers anyone who can push and read the receipts.
+- Someone who can only read them can compare the counts from one commit to the next and learn which change resembles the reference.
+
+A producer must therefore:
+- not issue receipts on request to people who may not know the reference;
+- give receipts only to named receivers, and not store them where everyone who can push or read the repository can read them;
+- sign for commits chosen for handover, not for every push.
+
+The [resolver threat model](resolver-threat-model.md) covers the wider risk.
 
 **Evidence summaries are different.** A `traceweave-evidence-summary-draft-1` object holds plain catalogue and report digests. Do not send one with a receipt to someone who may not confirm the reference.
 
@@ -157,26 +206,34 @@ Receipts are private by default. This is what one reveals to whoever reads it:
 
 | | Report link (registration record §9) | Check receipt |
 | --- | --- | --- |
-| Says | This report's file is the registered file | This commit was compared, with this result |
+| Says | This report's file is the registered file | The signer compared this commit, with this result |
 | Signed | No | Yes |
 | Names the commit | No | Yes |
 | Shows the reference | The report's digests; the whole catalogue if opened | A commitment only |
 
-They work together without a new field. If the reference was registered, the receipt copies the registration's `catalogue` object unchanged. A receiver who has both sees equal commitments, and so knows that the reference is the registered one, with whatever time evidence that registration has. A receiver who also gets the report can join it to the registration with a report link.
+They work together without a new field. If the reference was registered, the receipt copies the registration's `catalogue` object unchanged. Equal commitments then show that the receipt **names** the registered reference. They do not show that the receipt's signer held it or compared against it, because the commitment can be copied. Opening the reference and rerunning shows that the result fits it. A receiver who also gets the report can join it to the registration with a report link.
 
 ## 9. With A2A and CI
 
-- **A2A.** A receipt travels as data beside the work. The Agent Card, the transport and a completed task add no trust to it; the receiver verifies it under their own policy. The draft adds no operation to the adapter. The [consumer guide](../../spec/a2a-consumer.md) changes only if the format is adopted.
-- **CI.** A run that signs a receipt stores it as a run artifact, the default already chosen for CI records. Receipts are not committed to the repository or put in commit trailers.
+- **A2A.** A receipt travels as data beside the work. The Agent Card, the transport and a completed task add no trust to it; the receiver verifies it under their own receipt policy. The draft adds no operation to the adapter. The [consumer guide](../../spec/a2a-consumer.md) changes only if the format is adopted.
+- **CI identities: not in this version.** A receipt is signed with the signer's own key. A verifier must not accept a CI binding as a reason to trust a receipt, even if the CI check reports `verified`. That check never reads the predicate type, so a policy written for registrations would pass a receipt too. Before a later version allows it, all of these are needed:
+  1. the CI verifier reads the predicate type and refuses one that the matching policy entry does not list. An entry without a list means registrations only;
+  2. the CI identity policy, its schema and its vectors carry that list;
+  3. a rule for who can read the receipts, since run artifacts are readable by more people than may know the reference (§7);
+  4. a decision about pull requests, which the approved CI design refuses.
+- **An own key used inside a CI job** is still an own key. The probing rules of §7 apply to that job, and the key is then a stored secret, which the CI design set out to avoid.
+- **Storage.** Receipts are not committed to the repository or put in commit trailers.
 
 ## 10. Decisions for the owner
 
-1. **What does a receipt name?** Recommended: one whole commit, through the existing git tree manifest, with the commit id readable. Uncommitted work then cannot have a receipt, and a squash or rebase needs a new one. The alternative is a list of files, which also covers work outside git but can leave files out silently.
-2. **May receipts show that they used the same reference?** Recommended: yes, by citing one commitment for each version of the reference. A receiver can then require "checked against that reference". The cost is that receipts can be linked to each other. A signer who minds can make a fresh commitment.
-3. **How much of the result can everyone read?** Recommended: the counts per mode, plus the covered files. The alternatives are a single "needs review" flag, which is easily read as pass or fail, or the full report, which exposes the reference.
-4. **Who may sign?** Recommended: both a signer's own key and CI, with the receiver's policy deciding. CI-signed receipts then exist only after a push, because the approved CI design refuses pull request runs. The alternative is CI only, which excludes agents and vendors who do not use GitHub.
+1. **What does a receipt name?** Recommended: one whole commit, through the existing git tree manifest, with the commit id readable and links and submodules counted. Uncommitted work then cannot have a receipt, and a squash or rebase needs a new one. The alternative is a list of files, which also covers work outside git but can leave files out silently.
+2. **May receipts show that they name the same reference?** Recommended: yes, by citing one commitment for each version of the reference. A receiver can then ask for "a check that names that reference". It does not prove that the signer used it. The cost is that receipts can be linked to each other. A signer who minds can make a fresh commitment.
+3. **How much of the result can everyone read?** Recommended: the counts per mode, with matches hidden by the common-code list counted apart, plus the covered files. The alternatives are a single "needs review" flag, which is easily read as pass or fail, or the full report, which exposes the reference.
+4. **Who may sign?** Recommended: in this version, only a signer's own key. CI signing waits until the four conditions of §9 are met.
 5. **Is the fixed notice in §6 right, and should there be no pass or fail field?** Recommended: yes to both. The text is signed into every receipt, so changing it later means a new version.
+6. **What does one receipt cover when a project has several languages?** Recommended: one receipt for each language, always for the whole commit and the whole reference, with batches joined before signing (§3.4). The alternative is one receipt for the whole project. It is simpler to hand over, but needs a larger format with several catalogues and reports in it.
+7. **Does trusting a key for registrations also trust it for receipts?** Recommended: no. A receiver keeps a separate policy file for receipts (§4.1). The alternative, one list for both, is less work but lets anyone trusted to register their own files also vouch for a check.
 
 ## 11. Before adoption
 
-The owner's decisions above, a review by someone other than the author, and wording for how tools display a receipt (the registration §11 list has no receipt lines). A second implementation should pass the vectors before the format is called stable.
+The owner's decisions above, a second non-author review of the revised draft, and wording for how tools display a receipt (the registration §11 list has no receipt lines). A second implementation should pass the vectors before the format is called stable.

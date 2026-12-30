@@ -1,0 +1,28 @@
+{
+  "description": "The report shows every reference file compared, and the receipt says otherwise.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/signer-understates-reference.json",
+  "inputs": {
+    "manifest": "manifests/signer-understates-reference.bin",
+    "report": {
+      "source": "inputs/signer-understates-reference.report.json",
+      "nonceHex": "c967678215ad9521e553f56871caf0e70c8f8b28c2c8f80a0645e559ef1ca3eb"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "match",
+    "candidateCatalogue": "not-supplied",
+    "candidateExtraction": "not-run",
+    "referenceCatalogue": "not-supplied",
+    "referenceExtraction": "not-run",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "not-checked",
+    "report": "disagrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "not-run"
+  }
+}

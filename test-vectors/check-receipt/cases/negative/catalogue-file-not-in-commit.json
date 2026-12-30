@@ -1,0 +1,52 @@
+{
+  "description": "The candidate catalogue holds a file that is not in the commit.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/catalogue-file-not-in-commit.json",
+  "inputs": {
+    "manifest": "manifests/catalogue-file-not-in-commit.bin",
+    "candidateCatalogue": {
+      "source": "inputs/candidate-with-foreign-file.json",
+      "nonceHex": "0975774ac6087fb076c8599dc385a296bdc573440333afee48483d2c3ca35009"
+    },
+    "candidateFiles": [
+      {
+        "id": "host.go",
+        "source": "extraction-go.json#mv-go-host"
+      },
+      {
+        "id": "cbad.go",
+        "source": "../extraction/go.json#go-err-unterminated-comment"
+      }
+    ],
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
+      "nonceHex": "f355222dc6be16922d03d5277526770a7a220b1e2d91c1cefe8830f0a78c1ad8"
+    },
+    "referenceFiles": [
+      {
+        "id": "sum.go",
+        "source": "extraction-go.json#mv-go-sum"
+      }
+    ],
+    "report": {
+      "source": "inputs/catalogue-file-not-in-commit.report.json",
+      "nonceHex": "f6e5b27969fcbaa7f703e69e6ba62a23bcd4264fe0973df57af781f08b0f147b"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "match",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "agrees",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "disagrees",
+    "report": "agrees",
+    "reportFiles": "not-in-commit",
+    "rerunFromCatalogues": "same-result"
+  }
+}

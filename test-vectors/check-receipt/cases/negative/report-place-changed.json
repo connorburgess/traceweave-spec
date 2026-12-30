@@ -1,0 +1,36 @@
+{
+  "description": "The report's counts are right and one matched place is false.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/report-place-changed.json",
+  "inputs": {
+    "manifest": "manifests/report-place-changed.bin",
+    "candidateCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/candidate/canonical",
+      "nonceHex": "e1bfa5d2065964dbf889c631f3d628321ea314f940995894cce866064dd3a25b"
+    },
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
+      "nonceHex": "31841ae964dd75d94e791d32dafe61a956a7217f1c13021a7067d1e3b4a486ea"
+    },
+    "report": {
+      "source": "inputs/report-place-changed.report.json",
+      "nonceHex": "ed2eaa5a3a0d4ce12fcabb6b1329bc2695559e8483fa324f59ffbd19f783f0f7"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "match",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "not-run",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "not-run",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "agrees",
+    "report": "agrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "different"
+  }
+}

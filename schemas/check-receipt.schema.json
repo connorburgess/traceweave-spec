@@ -29,11 +29,12 @@
         "receiptVersion": {"const": "traceweave-check-receipt-draft-1"},
         "candidate": {
           "type": "object", "additionalProperties": false,
-          "required": ["commit", "files", "filesCovered", "catalogue"],
+          "required": ["commit", "files", "filesCovered", "otherEntries", "catalogue"],
           "properties": {
             "commit": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
             "files": {"$ref": "#/$defs/count", "description": "Regular files (modes 100644 and 100755) in the git tree manifest."},
             "filesCovered": {"$ref": "#/$defs/count", "description": "Those whose SHA-256 is that of an ok entry of the candidate catalogue."},
+            "otherEntries": {"$ref": "#/$defs/count", "description": "Symbolic links and submodules in the manifest. None is compared."},
             "catalogue": {"$ref": "#/$defs/catalogueCommitment"}
           }
         },
@@ -60,10 +61,11 @@
               "propertyNames": {"$ref": "#/$defs/channelName"},
               "additionalProperties": {
                 "type": "object", "additionalProperties": false,
-                "required": ["match", "abstain", "noMatch", "notCompared"],
+                "required": ["match", "abstain", "noMatchSuppressed", "noMatch", "notCompared"],
                 "properties": {
                   "match": {"$ref": "#/$defs/count"},
                   "abstain": {"$ref": "#/$defs/count"},
+                  "noMatchSuppressed": {"$ref": "#/$defs/count", "description": "No match, but the entry shares fingerprints with the reference that the suppression catalogue lists as common."},
                   "noMatch": {"$ref": "#/$defs/count"},
                   "notCompared": {"$ref": "#/$defs/count"}
                 }
@@ -89,7 +91,7 @@
           "type": "object", "additionalProperties": false,
           "properties": {"checkedAt": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"}}
         },
-        "notice": {"const": "This receipt records that a comparison was run. It is not a clearance: a match is evidence for review, and finding none does not show that nothing was reused. Without the inputs, the result rests on the signer's word."}
+        "notice": {"const": "This receipt records its signer's statement that a comparison was run. It is not a clearance. A match is evidence for review. No match does not show that nothing was reused: files can be left out, and code listed as common does not count. Rerunning the comparison does not check the fingerprints; that needs the source files of both sides."}
       }
     }
   },

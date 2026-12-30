@@ -1,7 +1,7 @@
 {
   "description": "An unsalted report digest, which confirms a guessed reference to anyone holding the candidate.",
   "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
-  "bundle": "bundles/neg-plain-report-digest.json",
+  "bundle": "bundles/plain-report-digest.json",
   "inputs": {},
   "expected": {
     "refused": [

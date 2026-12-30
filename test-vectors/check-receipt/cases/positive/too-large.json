@@ -1,0 +1,56 @@
+{
+  "description": "Two files over the size limit have no digest in the catalogue. They count as not compared.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/too-large.json",
+  "inputs": {
+    "manifest": "manifests/too-large.bin",
+    "candidateCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/59/candidate/canonical",
+      "nonceHex": "5fed406affd623dcf70565357cef562cbb1fccc147e5dc8ea073251c9970aeec"
+    },
+    "candidateFiles": [
+      {
+        "id": "copy.go",
+        "source": "../extraction/limits-go.json#go-limit-exact"
+      },
+      {
+        "id": "over.go",
+        "source": "../extraction/limits-go.json#go-limit-over"
+      },
+      {
+        "id": "prec.go",
+        "source": "../extraction/limits-go.json#go-limit-precedence"
+      }
+    ],
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/59/reference/canonical",
+      "nonceHex": "70fa24c128fde81ca260e10ccf64e99f93d03761a01c9689f6b98a4968d006d0"
+    },
+    "referenceFiles": [
+      {
+        "id": "tiny.go",
+        "source": "../extraction/limits-go.json#go-limit-exact"
+      }
+    ],
+    "report": {
+      "source": "inputs/too-large.report.json",
+      "nonceHex": "27b0ff36e78b642511422419b8c51ed92cdf623ef7ed9bb80249b8a01a19a98a"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "match",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "agrees",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "agrees",
+    "report": "agrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "same-result"
+  }
+}

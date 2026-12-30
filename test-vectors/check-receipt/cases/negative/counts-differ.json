@@ -1,7 +1,7 @@
 {
-  "description": "The two modes count different numbers of files.",
+  "description": "The two modes count different numbers of entries.",
   "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
-  "bundle": "bundles/neg-counts-differ.json",
+  "bundle": "bundles/counts-differ.json",
   "inputs": {},
   "expected": {
     "refused": [
