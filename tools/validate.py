@@ -133,6 +133,7 @@ VECTOR_CHECKERS = (
     ("CI signing binding and manifest fixtures (CI.1, proposed; with self-tests)",
      ("test-vectors/ci-signing/check_ci_signing.py",)),
     ("check receipt (with self-tests)", ("test-vectors/check-receipt/check_receipts.py",)),
+    ("review decisions (proposed)", ("test-vectors/review-decisions/check_review_decisions.py",)),
     ("README claim map (M5.2 / TW-07)", ("tools/check_readme_claims.py",)),
     ("requirement maps (M1.5 / M5.1) and registration item map (M1.1)", ("tools/check_requirement_map.py",)),
 )

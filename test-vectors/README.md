@@ -21,6 +21,8 @@ Promoted experimental vector sets, each with a checker that must exit 0 (`tools/
 
 Two further sets are proposed drafts, not promoted: [a2a](a2a/README.md) (signed Agent Cards and [registry bundles](a2a/registry/README.md)) and [evidence](evidence/README.md) (evidence summaries). A third, [check-receipt](check-receipt/README.md) (signed check receipts; `tools/validate.py` runs its checker), is not promoted either, but the owner approved its format on 2027-01-02.
 
+[review-decisions](review-decisions/README.md) is a proposed draft too (remembered review decisions). `tools/validate.py` runs its checker.
+
 [registration-vectors.sha256](registration-vectors.sha256) lists every file in `intoto-adapter/` and `registration/` with its SHA-256, so a tool that pins a commit can check its copy; `tools/registration_manifest.py check` (run by `tools/validate.py`) keeps it current. See the [registration consumer guide](../spec/registration-consumer.md).
 
 The mapping from the earlier `research/drafts/` locations, with SHA-256 digests before and after, is in the [promotion map](../research/promotion-map.md).

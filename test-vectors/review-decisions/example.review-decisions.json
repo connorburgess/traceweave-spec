@@ -1,0 +1,69 @@
+{
+  "decisionsVersion": "traceweave-review-decisions-draft-1",
+  "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+  "decisions": [
+    {
+      "project": {
+        "path": "src/clamp.py",
+        "lines": [
+          1,
+          4
+        ],
+        "linesSha256": "b312b80e6bcd20ef9de7636172101daa709537416910729d55a6a0d4a1ac732b"
+      },
+      "reference": {
+        "linesSha256": "2e51f4ced12ee30323c301e24aabe7aa5b3b428eb5fc1f89b99769833942b52f"
+      },
+      "decision": {
+        "kind": "own-origin",
+        "repositoryCommit": "1111111111111111111111111111111111111111"
+      },
+      "decidedBy": "reviewer-a",
+      "decidedAt": "2026-12-01T09:00:00Z",
+      "expiresAt": "2027-06-01T00:00:00Z"
+    },
+    {
+      "project": {
+        "path": "src/text/pad.go",
+        "lines": [
+          4,
+          10
+        ],
+        "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+      },
+      "reference": {
+        "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+      },
+      "decision": {
+        "kind": "reviewed",
+        "reason": "Argument order and early return follow the usual padding idiom; compared with the team on 1 December."
+      },
+      "decidedBy": "reviewer-a",
+      "decidedAt": "2026-12-01T09:00:00Z",
+      "expiresAt": "2027-06-01T00:00:00Z"
+    },
+    {
+      "project": {
+        "path": "vendor/strutil/pad.go",
+        "lines": [
+          4,
+          10
+        ],
+        "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+      },
+      "reference": {
+        "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+      },
+      "decision": {
+        "kind": "vendored-dependency",
+        "package": {
+          "name": "example.org/strutil",
+          "version": "1.4.0"
+        }
+      },
+      "decidedBy": "reviewer-a",
+      "decidedAt": "2026-12-01T09:00:00Z",
+      "expiresAt": "2029-06-01T00:00:00Z"
+    }
+  ]
+}
