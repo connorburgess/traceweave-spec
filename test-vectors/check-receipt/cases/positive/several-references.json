@@ -3,59 +3,47 @@
   "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
   "bundle": "bundles/several-references.json",
   "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
     "manifest": "manifests/several-references.bin",
     "candidateCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/48/candidate/canonical",
       "nonceHex": "bb2c09cb08b66fd3d8791f7cf0e265c9110b797a85d1798319fe87538300952e"
     },
     "candidateFiles": [
-      {
-        "id": "partial.go",
-        "source": "extraction-go.json#mv-go-partial"
-      }
+      "extraction-go.json#mv-go-partial"
     ],
     "referenceCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/48/reference/canonical",
       "nonceHex": "61f97ec57b721ca3bdb54fb03cb1a33087f2c210f7c6cd5c5ed6f5d490ef6cc2"
     },
     "referenceFiles": [
-      {
-        "id": "host.go",
-        "source": "extraction-go.json#mv-go-host"
-      },
-      {
-        "id": "sum.go",
-        "source": "extraction-go.json#mv-go-sum"
-      },
-      {
-        "id": "twice.go",
-        "source": "extraction-go.json#mv-go-twice"
-      },
-      {
-        "id": "pair.go",
-        "source": "extraction-go.json#mv-go-pair"
-      }
+      "extraction-go.json#mv-go-host",
+      "extraction-go.json#mv-go-sum",
+      "extraction-go.json#mv-go-twice",
+      "extraction-go.json#mv-go-pair"
     ],
     "expectedSettings": {
-      "comparison": "traceweave-seed-merge-draft-2",
-      "modes": [
-        "exact",
-        "normalized"
-      ],
-      "minRegionDistinctHashes": 2,
-      "mergeGap": 4,
-      "maxSeedsPerMode": 100000,
-      "maxRegionsPerMode": 1000,
-      "extraction": {
-        "k": 5,
-        "window": 4,
-        "maxInputBytes": 1048576
-      },
       "profile": {
         "id": "go-tokens",
         "version": "draft-1"
       },
-      "suppression": "none"
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
     },
     "report": {
       "source": "inputs/several-references.report.json",
@@ -65,6 +53,9 @@
   "expected": {
     "signatures": [
       "valid"
+    ],
+    "signerTrust": [
+      "trusted"
     ],
     "commit": "match",
     "settings": "as-expected",

@@ -1,0 +1,64 @@
+{
+  "description": "Two identical files. Both catalogues declare the usual extraction values and hold hashes of longer token runs, which hides the match. Without the source files no step shows it, the rerun included.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/repeated-extraction-false.json",
+  "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
+    "manifest": "manifests/repeated-extraction-false.bin",
+    "candidateCatalogue": {
+      "source": "inputs/longer-runs-candidate.json",
+      "nonceHex": "da2e2672351eb373eb5aa0b923d96dc4d58f643e7cb3910f60bea979d378814d"
+    },
+    "referenceCatalogue": {
+      "source": "inputs/longer-runs-reference.json",
+      "nonceHex": "e097a273d9e6dfe25e8b18ed44a667fb946eaf8cdf7d6a5c0831b0c51297cc2b"
+    },
+    "expectedSettings": {
+      "profile": {
+        "id": "rust2024-tokens",
+        "version": "draft-1"
+      },
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
+    },
+    "report": {
+      "source": "inputs/repeated-extraction-false.report.json",
+      "nonceHex": "557ce3ae862adfa1c64588ec3a31481074da6993c2f0a9451cacc3b413e4a0a3"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "signerTrust": [
+      "trusted"
+    ],
+    "commit": "match",
+    "settings": "as-expected",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "not-run",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "not-run",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "agrees",
+    "report": "agrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "same-result"
+  }
+}

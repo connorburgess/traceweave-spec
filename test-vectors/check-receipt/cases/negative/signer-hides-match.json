@@ -3,47 +3,44 @@
   "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
   "bundle": "bundles/signer-hides-match.json",
   "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
     "manifest": "manifests/signer-hides-match.bin",
     "candidateCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/1/candidate/canonical",
       "nonceHex": "743da1524c8483a8aa7158ef87dc26966be9da8d22cbb0a4768738e415dbc75c"
     },
     "candidateFiles": [
-      {
-        "id": "host.go",
-        "source": "extraction-go.json#mv-go-host"
-      }
+      "extraction-go.json#mv-go-host"
     ],
     "referenceCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
       "nonceHex": "85d6f95ddf2733f0bba3610d8ff5ce1de463ae994a50d2f9ba15245df6c1be32"
     },
     "referenceFiles": [
-      {
-        "id": "sum.go",
-        "source": "extraction-go.json#mv-go-sum"
-      }
+      "extraction-go.json#mv-go-sum"
     ],
     "expectedSettings": {
-      "comparison": "traceweave-seed-merge-draft-2",
-      "modes": [
-        "exact",
-        "normalized"
-      ],
-      "minRegionDistinctHashes": 2,
-      "mergeGap": 4,
-      "maxSeedsPerMode": 100000,
-      "maxRegionsPerMode": 1000,
-      "extraction": {
-        "k": 5,
-        "window": 4,
-        "maxInputBytes": 1048576
-      },
       "profile": {
         "id": "go-tokens",
         "version": "draft-1"
       },
-      "suppression": "none"
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
     },
     "report": {
       "source": "inputs/signer-hides-match.report.json",
@@ -53,6 +50,9 @@
   "expected": {
     "signatures": [
       "valid"
+    ],
+    "signerTrust": [
+      "trusted"
     ],
     "commit": "match",
     "settings": "as-expected",

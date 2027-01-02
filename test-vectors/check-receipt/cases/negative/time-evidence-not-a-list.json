@@ -1,0 +1,11 @@
+{
+  "description": "The bundle's timeEvidence is text.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/time-evidence-not-a-list.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "envelope-shape"
+    ]
+  }
+}

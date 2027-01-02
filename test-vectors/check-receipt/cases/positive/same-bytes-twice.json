@@ -1,0 +1,70 @@
+{
+  "description": "Two files of the commit have the same bytes. They share one catalogue entry, and both count as covered.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/same-bytes-twice.json",
+  "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
+    "manifest": "manifests/same-bytes-twice.bin",
+    "candidateCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/candidate/canonical",
+      "nonceHex": "30c1d0d3bcb903489ab287c20e9b8cef5645eff99ce12bb2508224dcf13e7023"
+    },
+    "candidateFiles": [
+      "extraction-go.json#mv-go-host"
+    ],
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
+      "nonceHex": "b9ed215464cd7cc038453d48ab4a400b0543982ae274d9f9ed91357d40318748"
+    },
+    "referenceFiles": [
+      "extraction-go.json#mv-go-sum"
+    ],
+    "expectedSettings": {
+      "profile": {
+        "id": "go-tokens",
+        "version": "draft-1"
+      },
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
+    },
+    "report": {
+      "source": "inputs/same-bytes-twice.report.json",
+      "nonceHex": "6fcc0bc30469f8ae4d38fe6fc6b075f0b83b9a91d171cda1ea51613771faa004"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "signerTrust": [
+      "trusted"
+    ],
+    "commit": "match",
+    "settings": "as-expected",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "agrees",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "agrees",
+    "report": "agrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "same-result"
+  }
+}

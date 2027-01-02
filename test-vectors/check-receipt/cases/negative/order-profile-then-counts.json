@@ -1,0 +1,11 @@
+{
+  "description": "An unknown profile, and more files covered than the commit has.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/order-profile-then-counts.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "unsupported-profile"
+    ]
+  }
+}

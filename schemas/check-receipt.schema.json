@@ -39,28 +39,7 @@
           }
         },
         "reference": {"$ref": "#/$defs/catalogueCommitment"},
-        "settings": {
-          "type": "object", "additionalProperties": false,
-          "required": ["extraction", "comparison", "modes", "minRegionDistinctHashes", "mergeGap", "maxSeedsPerMode", "maxRegionsPerMode", "suppression"],
-          "properties": {
-            "extraction": {
-              "description": "With the profile and the modes, these values give the extraction configuration, whose SHA-256 must be profile.configSha256.",
-              "type": "object", "additionalProperties": false, "required": ["k", "window", "maxInputBytes"],
-              "properties": {
-                "k": {"type": "integer", "minimum": 1, "maximum": 16},
-                "window": {"type": "integer", "minimum": 1, "maximum": 128},
-                "maxInputBytes": {"type": "integer", "minimum": 1, "maximum": 8388608}
-              }
-            },
-            "comparison": {"const": "traceweave-seed-merge-draft-2"},
-            "modes": {"type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": {"$ref": "#/$defs/channelName"}},
-            "minRegionDistinctHashes": {"$ref": "#/$defs/u32"},
-            "mergeGap": {"$ref": "#/$defs/u32"},
-            "maxSeedsPerMode": {"type": "integer", "minimum": 1, "maximum": 10000000},
-            "maxRegionsPerMode": {"type": "integer", "minimum": 1, "maximum": 100000},
-            "suppression": {"oneOf": [{"const": "none"}, {"$ref": "#/$defs/catalogueCommitment"}]}
-          }
-        },
+        "settings": {"$ref": "#/$defs/settings"},
         "result": {
           "type": "object", "additionalProperties": false,
           "required": ["modes", "referenceComplete", "report"],
@@ -112,6 +91,39 @@
     "name": {"type": "string", "pattern": "^[a-z0-9.-]+$", "maxLength": 64},
     "label": {"type": "string", "pattern": "^[A-Za-z0-9._+-]{1,64}$"},
     "channelName": {"type": "string", "pattern": "^[a-z]{1,32}$"},
+    "settings": {
+      "type": "object", "additionalProperties": false,
+      "required": ["extraction", "comparison", "modes", "minRegionDistinctHashes", "mergeGap", "maxSeedsPerMode", "maxRegionsPerMode", "suppression"],
+      "properties": {
+        "extraction": {
+          "description": "With the profile and the modes, these values give the extraction configuration, whose SHA-256 must be profile.configSha256.",
+          "type": "object", "additionalProperties": false, "required": ["k", "window", "maxInputBytes"],
+          "properties": {
+            "k": {"type": "integer", "minimum": 1, "maximum": 16},
+            "window": {"type": "integer", "minimum": 1, "maximum": 128},
+            "maxInputBytes": {"type": "integer", "minimum": 1, "maximum": 8388608}
+          }
+        },
+        "comparison": {"const": "traceweave-seed-merge-draft-2"},
+        "modes": {"type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": {"$ref": "#/$defs/channelName"}},
+        "minRegionDistinctHashes": {"$ref": "#/$defs/u32"},
+        "mergeGap": {"$ref": "#/$defs/u32"},
+        "maxSeedsPerMode": {"type": "integer", "minimum": 1, "maximum": 10000000},
+        "maxRegionsPerMode": {"type": "integer", "minimum": 1, "maximum": 100000},
+        "suppression": {"oneOf": [{"const": "none"}, {"$ref": "#/$defs/catalogueCommitment"}]}
+      }
+    },
+    "expectedSettings": {
+      "description": "Not part of a receipt. The receiver's own file of expected settings (section 5 step 3), kept apart from the trust policy: the profile they expect, and the same object as a receipt's settings.",
+      "type": "object", "additionalProperties": false, "required": ["profile", "settings"],
+      "properties": {
+        "profile": {
+          "type": "object", "additionalProperties": false, "required": ["id", "version"],
+          "properties": {"id": {"$ref": "#/$defs/name"}, "version": {"$ref": "#/$defs/name"}}
+        },
+        "settings": {"$ref": "#/$defs/settings"}
+      }
+    },
     "catalogueCommitment": {
       "description": "The registration record's catalogue object (section 4.4), unchanged.",
       "type": "object", "additionalProperties": false, "required": ["scheme", "sha256", "profile"],

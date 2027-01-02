@@ -1,0 +1,9 @@
+{
+  "quorum": 1,
+  "timeRoots": [],
+  "trustedKeys": [
+    "325be95901c2bcc44faae8d08099b569b0a80aa77d3f33d3382b03b8f493197d"
+  ],
+  "compromiseLookbackSeconds": 2592000,
+  "verificationTime": "2026-12-30T00:00:00Z"
+}

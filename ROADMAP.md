@@ -1,6 +1,6 @@
 # Traceweave roadmap
 
-Status: active research roadmap, version 2, updated 2026-12-30. The 0.1.0-draft.1 scaffold validates record shapes and synthetic vectors. Separate experimental harnesses recover synthetic carrier states and cross-verify Go/Rust signatures; production reuse detection remains unimplemented. No dates and no detection guarantees are promised. See the [measured checkpoint](research/experiment-checkpoint.md), the [active work queue](research/work-queue.md) and the [implementation repository plan](docs/implementation-repo-plan.md).
+Status: active research roadmap, version 2, updated 2027-01-02. The 0.1.0-draft.1 scaffold validates record shapes and synthetic vectors. Separate experimental harnesses recover synthetic carrier states and cross-verify Go/Rust signatures; production reuse detection remains unimplemented. No dates and no detection guarantees are promised. See the [measured checkpoint](research/experiment-checkpoint.md), the [active work queue](research/work-queue.md) and the [implementation repository plan](docs/implementation-repo-plan.md).
 
 Start with [use cases](docs/use-cases.md), then [implementation patterns](docs/implementation-patterns.md) and the [source register](docs/sources.md). These planning documents do not change normative wire formats.
 
@@ -331,7 +331,7 @@ Recorded from the owner's decision of 2027-01-02. It closes RCPT.2. No other gat
 1. **Signed check receipt: format approved.** The owner approved all seven decisions of the [format draft](research/drafts/check-receipt.md#10-owner-decisions-2027-01-02) as recommended:
    - a receipt covers one whole commit;
    - receipts may show that they name the same reference, never its content;
-   - the counts, the covered files and every setting are readable;
+   - the counts, the number of covered files and every setting are readable;
    - only a signer's own key may sign, for now;
    - the notice is fixed, and there is no pass or fail field;
    - one receipt covers one language, with limits of 64 MiB for the report and 1 MiB for each catalogue;
@@ -533,7 +533,7 @@ Added by the [owner decisions of 2026-12-30](#owner-decisions-2026-12-30) and co
 | OWN.1 | E | Noise: from local git history, one command reports how many of the last N merged changes would have asked for review, out of how many checked, and lists the changes it skipped. On a made-up repository the counts equal those worked out by hand (k/k), and two runs agree **Status: open** | I |
 | OWN.2 | E | Catch: one command plants copies of the user's own reference after standard edits, at least renaming and reformatting, and reports found out of planted for each edit. On a made-up reference the counts equal a separate recount, two runs agree, and the user's files are unchanged. The noise and catch pages both say that the figures describe this code only and are no guarantee, and that real copying is messier than planted edits **Status: open** | I |
 | **RCPT — signed check receipt** | | | |
-| RCPT.1 | E | A draft format in which a signed receipt names the commit checked, the reference (by digest or private commitment, never its content), the settings and the result. It has a schema, a valid example, a rejection fixture for each required field, and one each for a changed commit, reference, setting, result and signature and for an untrusted key. It has no field for a verdict such as "cleared". `validate` checks it **Status: open.** The [draft](research/drafts/check-receipt.md), schema, example and most rejection fixtures exist. Missing: a rejection fixture for each required field left out, one for an untrusted key, and a non-author review that says the criterion is met | S |
+| RCPT.1 | E | A draft format in which a signed receipt names the commit checked, the reference (by digest or private commitment, never its content), the settings and the result. It has a schema, a valid example, a rejection fixture for each required field, and one each for a changed commit, reference, setting, result and signature and for an untrusted key. It has no field for a verdict such as "cleared". `validate` checks it **Status: open.** The [draft](research/drafts/check-receipt.md), schema, example and rejection fixtures exist, including one for each required field left out and one for an untrusted key. Missing: a non-author review that says the criterion is met | S |
 | RCPT.2 | O | The owner approves the format. Until then no tool, CI job or agent adopts it **Status: met** by the [owner's decision of 2027-01-02](#owner-decisions-2027-01-02), on the [format draft](research/drafts/check-receipt.md) | S |
 | RCPT.3 | E | After RCPT.2: two implementations give the same verification result on every RCPT.1 fixture, with the network denied and 0 differences **Status: open** | I |
 | RCPT.4 | E | After RCPT.2: with the same inputs, a receiver reruns the check and gets the result the receipt names (k/k); with any one input changed, the mismatch is reported. The readable form says that a check ran, that this is not a clearance, and that a receiver without the inputs relies on the signer **Status: open** | I |

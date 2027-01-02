@@ -1,0 +1,11 @@
+{
+  "description": "A malformed key, and another predicate type.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/order-envelope-then-statement.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "envelope-shape"
+    ]
+  }
+}

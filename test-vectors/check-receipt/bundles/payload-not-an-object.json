@@ -1,0 +1,23 @@
+{
+  "bundleVersion": "traceweave-registration-bundle-draft-5",
+  "envelope": {
+    "payloadType": "application/vnd.in-toto+json",
+    "payload": "W10=",
+    "signatures": [
+      {
+        "keyid": "0038d0d0a0f2afc9",
+        "sig": "cdxXldnko+Ha6r8zi80tdfsDTzsm6qkJ/WIxh0b0hXTKh8upVzKykJo/8uSnM4TQPMYjLBw++xWZGOpOCPcuDg=="
+      }
+    ]
+  },
+  "verificationMaterial": {
+    "publicKeys": [
+      {
+        "keyid": "0038d0d0a0f2afc9",
+        "alg": "ed25519",
+        "publicKeyHex": "7a9f5e47b6992176dac258126b01c74dbb05980c0736b9a207d3b180cc4995ac"
+      }
+    ]
+  },
+  "timeEvidence": []
+}

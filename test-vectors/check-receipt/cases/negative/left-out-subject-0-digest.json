@@ -1,0 +1,11 @@
+{
+  "description": "The required field subject.0.digest is left out.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/left-out-subject-0-digest.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-shape"
+    ]
+  }
+}

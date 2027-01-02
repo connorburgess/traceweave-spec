@@ -1,0 +1,70 @@
+{
+  "description": "The same with every input. The rerun gives the signed result and is not compared with the unreadable report.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/report-not-json-all-inputs.json",
+  "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
+    "manifest": "manifests/report-not-json-all-inputs.bin",
+    "candidateCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/candidate/canonical",
+      "nonceHex": "7e1da4dc7fe089aadced10942cb34ee1098ccc3a6c813ac94ca0a436844274c9"
+    },
+    "candidateFiles": [
+      "extraction-go.json#mv-go-host"
+    ],
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
+      "nonceHex": "15ab683bb57a331314e38ffa40457960eec5a8cfc991dc09099d91aa5c2dc2ab"
+    },
+    "referenceFiles": [
+      "extraction-go.json#mv-go-sum"
+    ],
+    "expectedSettings": {
+      "profile": {
+        "id": "go-tokens",
+        "version": "draft-1"
+      },
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
+    },
+    "report": {
+      "source": "inputs/report-not-json-all-inputs.report.json",
+      "nonceHex": "2549548cdc2adb76f1d355b3355d5cf3964f55cefeb96f33a8efaa6b80768e4c"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "signerTrust": [
+      "trusted"
+    ],
+    "commit": "match",
+    "settings": "as-expected",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "agrees",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "agrees",
+    "report": "disagrees",
+    "reportFiles": "not-checked",
+    "rerunFromCatalogues": "same-result"
+  }
+}

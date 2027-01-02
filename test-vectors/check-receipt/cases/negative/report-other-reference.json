@@ -17,6 +17,9 @@
     "signatures": [
       "valid"
     ],
+    "signerTrust": [
+      "not-evaluated"
+    ],
     "commit": "match",
     "settings": "not-checked",
     "candidateCatalogue": "not-supplied",

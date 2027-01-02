@@ -3,47 +3,44 @@
   "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
   "bundle": "bundles/reference-fingerprints-forged.json",
   "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
     "manifest": "manifests/reference-fingerprints-forged.bin",
     "candidateCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/1/candidate/canonical",
       "nonceHex": "3fa93220073677adba8d0bf28be30c578b3c3c97a12437fc594433c949e6151e"
     },
     "candidateFiles": [
-      {
-        "id": "host.go",
-        "source": "extraction-go.json#mv-go-host"
-      }
+      "extraction-go.json#mv-go-host"
     ],
     "referenceCatalogue": {
       "source": "inputs/forged-reference.json",
       "nonceHex": "d6b786d031a4fbee1f92853347482aa7cd57a3c65b462dad0cae5c5c35afee3a"
     },
     "referenceFiles": [
-      {
-        "id": "sum.go",
-        "source": "extraction-go.json#mv-go-sum"
-      }
+      "extraction-go.json#mv-go-sum"
     ],
     "expectedSettings": {
-      "comparison": "traceweave-seed-merge-draft-2",
-      "modes": [
-        "exact",
-        "normalized"
-      ],
-      "minRegionDistinctHashes": 2,
-      "mergeGap": 4,
-      "maxSeedsPerMode": 100000,
-      "maxRegionsPerMode": 1000,
-      "extraction": {
-        "k": 5,
-        "window": 4,
-        "maxInputBytes": 1048576
-      },
       "profile": {
         "id": "go-tokens",
         "version": "draft-1"
       },
-      "suppression": "none"
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
     },
     "report": {
       "source": "inputs/reference-fingerprints-forged.report.json",
@@ -53,6 +50,9 @@
   "expected": {
     "signatures": [
       "valid"
+    ],
+    "signerTrust": [
+      "trusted"
     ],
     "commit": "match",
     "settings": "as-expected",

@@ -1,0 +1,11 @@
+{
+  "description": "Time evidence of an unknown type, and no receipt policy. It is refused although it would not be evaluated.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/time-evidence-malformed.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "evidence-shape"
+    ]
+  }
+}

@@ -9,36 +9,38 @@
       "nonceHex": "48e0ab138c29ce8d71d2f7787b79f6a4286ad43d9610a98eb2f4154dd0d7107d"
     },
     "candidateFiles": [
-      {
-        "id": "m.rs",
-        "source": "../extraction/rust.json#rust-lifetimes-chars"
-      }
+      "../extraction/rust.json#rust-lifetimes-chars"
     ],
     "expectedSettings": {
-      "comparison": "traceweave-seed-merge-draft-2",
-      "modes": [
-        "exact",
-        "normalized"
-      ],
-      "minRegionDistinctHashes": 2,
-      "mergeGap": 4,
-      "maxSeedsPerMode": 100000,
-      "maxRegionsPerMode": 1000,
-      "extraction": {
-        "k": 5,
-        "window": 4,
-        "maxInputBytes": 1048576
-      },
       "profile": {
         "id": "rust2024-tokens",
         "version": "draft-1"
       },
-      "suppression": "none"
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
     }
   },
   "expected": {
     "signatures": [
       "valid"
+    ],
+    "signerTrust": [
+      "not-evaluated"
     ],
     "commit": "match",
     "settings": "as-expected",
