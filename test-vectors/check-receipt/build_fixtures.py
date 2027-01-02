@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the proposed check-receipt vectors. Deterministic, offline.
+"""Rebuild the check-receipt vectors. Deterministic, offline.
 
 The key and every nonce come from fixed public labels: test only, never use them for anything real.
 Catalogues and files come from existing synthetic matching vectors, by reference where the bytes are unchanged.

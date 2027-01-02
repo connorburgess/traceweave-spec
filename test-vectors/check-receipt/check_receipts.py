@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the proposed check-receipt vectors (research/drafts/check-receipt.md).
+"""Check the check-receipt vectors (research/drafts/check-receipt.md).
 
 Offline. Reuses the repository's checkers for the bundle, Ed25519 and DSSE (registration), the git
 tree manifest (ci-signing) and the comparison (matching). Signer trust, key events and time evidence

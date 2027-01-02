@@ -1,6 +1,6 @@
 # Signed check receipt: format draft
 
-Status: **proposed draft (`traceweave-check-receipt-draft-1`), 2026-12-30, revised after two non-author reviews. Not normative and not adopted. Nothing writes or requires a receipt until the owner approves the format (§10).** It changes no existing format.
+Status: **approved by the owner on 2027-01-02 (§10); implementations may adopt it (RCPT.3, RCPT.4 open).** Format `traceweave-check-receipt-draft-1`, written 2026-12-30 and revised after non-author reviews. It is not part of the normative documents in `spec/`, and it changes no existing format.
 
 Files: [schema](../../schemas/check-receipt.schema.json), [vectors and checker](../../test-vectors/check-receipt/README.md), [example statement](../../test-vectors/check-receipt/statement-match.json).
 
@@ -122,7 +122,7 @@ A report body signed by a receipt is at most **64 MiB** (67,108,864 bytes). That
 
 **Each catalogue is limited too, and that limit is reached much sooner.** Every catalogue a receipt commits to (candidate, reference and suppression) is at most **1 MiB** (1,048,576 bytes), the limit the repository's checkers already use ([core](../../spec/core.md#private-catalogue-commitment)). In the vectors a catalogue is about 14 to 16 times the size of its source, so 1 MiB holds very roughly 70 KB of code per side. That is a rough estimate from small files. The same two rules apply: a producer must refuse, and a verifier treats a larger catalogue as `not-supplied`, so coverage, extraction and the rerun cannot be checked. This draft keeps the existing limit because other formats share it; raising it is a separate change.
 
-The alternative is a report that counts empty pairs instead of listing them. It would suit large projects. But it changes the report contract, its canonical bytes and both engines, and a reader could no longer see which pairs were empty. This draft therefore sets the limit and leaves the shorter report to a later version, if large projects need receipts.
+A report that counts empty pairs instead of listing them would suit large projects. But it changes the report contract, its canonical bytes and both engines, and a reader could no longer see which pairs were empty. This version therefore sets the limit. A shorter report is left to a later version, if large projects need receipts.
 
 The project check proposed for the implementation repository does not yet meet these rules. It reads files from disk, skips pairs that cannot match, and makes no joined body. It would need a mode that reads a commit and completes the body.
 
@@ -265,16 +265,22 @@ They work together without a new field. If the reference was registered, the rec
 - **An own key used inside a CI job** is still an own key. The probing rules of §7 apply to that job, and the key is then a stored secret, which the CI design set out to avoid.
 - **Storage.** Receipts are not committed to the repository or put in commit trailers.
 
-## 10. Decisions for the owner
+## 10. Owner decisions, 2027-01-02
 
-1. **What does a receipt name?** Recommended: one whole commit, through the existing git tree manifest, with the commit id readable and links and submodules counted. Uncommitted work then cannot have a receipt, and a squash or rebase needs a new one. The alternative is a list of files, which also covers work outside git but can leave files out silently.
-2. **May receipts show that they name the same reference?** Recommended: yes, by citing one commitment for each version of the reference. A receiver can then ask for "a check that names that reference". It does not prove that the signer used it. The cost is that receipts can be linked to each other. A signer who minds can make a fresh commitment.
-3. **How much of the result can everyone read?** Recommended: the counts per mode, with matches hidden by the common-code list counted apart, plus the covered files and every setting that decides a match. The alternatives are a single "needs review" flag, which is easily read as pass or fail, or the full report, which exposes the reference.
-4. **Who may sign?** Recommended: in this version, only a signer's own key. CI signing waits until the four conditions of §9 are met.
-5. **Is the fixed notice in §6 right, and should there be no pass or fail field?** Recommended: yes to both. The text is signed into every receipt, so changing it later means a new version.
-6. **What does one receipt cover when a project has several languages?** Recommended: one receipt for each language, always for the whole commit and the whole reference, with batches joined before signing, with a report of at most 64 MiB and catalogues of at most 1 MiB each (§3.4). **The cost:** This version suits small projects. The report limit allows at most about 250 files on each side per language, and the current checker's catalogue limit is reached much sooner, at very roughly 70 KB of code per side. Larger projects get no receipt that can be fully checked until those limits are raised. A report that counts empty pairs would lift the report limit, but changes the report format and both engines, so it is better left until someone needs it. The alternative to one receipt per language is one for the whole project. It is simpler to hand over, but needs a larger format and has the same size problem.
-7. **Does trusting a key for registrations also trust it for receipts?** Recommended: no. A receiver keeps a separate policy file for receipts (§4.1). The alternative, one list for both, is less work but lets anyone trusted to register their own files also vouch for a check.
+The owner approved all seven format decisions as recommended.
 
-## 11. Before adoption
+1. **A receipt names one whole commit,** through the existing git tree manifest, with the commit id readable and links and submodules counted (§3). Uncommitted work cannot have a receipt, and a squash or rebase needs a new one.
+2. **Receipts may show that they name the same reference,** by citing one commitment for each version of the reference, never its content (§3.3, §7, §8). A receiver can then ask for "a check that names that reference". It does not prove that the signer used it. The cost is that receipts can be linked to each other. A signer who minds can make a fresh commitment.
+3. **Everyone who has the receipt can read the counts, the covered files and every setting** that decides a match (§3, §3.1, §3.5). The counts are per mode, with matches hidden by the common-code list counted apart.
+4. **Only a signer's own key may sign, for now.** CI signing waits until the four conditions of §9 are met.
+5. **The notice in §6 is fixed, and there is no pass or fail field.** The text is signed into every receipt, so changing it later means a new version.
+6. **One receipt covers one language,** always for the whole commit and the whole reference, with batches joined before signing. A report is at most 64 MiB and each catalogue at most 1 MiB (§3.4). **The cost:** This version suits small projects. The report limit allows at most about 250 files on each side per language, and the current checker's catalogue limit is reached much sooner, at very roughly 70 KB of code per side. Larger projects get no receipt that can be fully checked until those limits are raised.
+7. **Trusting a key for registrations does not trust it for receipts.** A receiver keeps a separate trust policy file for receipts (§4.1).
 
-The owner's decisions above, a non-author recheck of the latest changes, and wording for how tools display a receipt (the registration §11 list has no receipt lines). A second implementation should pass the vectors before the format is called stable.
+## 11. Still open
+
+- **RCPT.1:** the vectors have no case for each required field left out, and none for an untrusted key.
+- **RCPT.3:** a second implementation should pass the vectors before the format is called stable.
+- **RCPT.4:** a receiver's rerun, and wording for how tools display a receipt (the registration §11 list has no receipt lines).
+
+The criteria are in the [roadmap](../../ROADMAP.md#feature-gates-2026-12-30).

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/connorburgess/traceweave-spec/blob/main/schemas/check-receipt.schema.json",
-  "title": "Traceweave check receipt statement (traceweave-check-receipt-draft-1), proposed",
-  "description": "Proposed draft schema for the signed statement of research/drafts/check-receipt.md. Structure only. Strict JSON, the signature, the count rules, the commitments and the comparison with supplied inputs are checked by test-vectors/check-receipt/check_receipts.py. Not normative and not adopted.",
+  "title": "Traceweave check receipt statement (traceweave-check-receipt-draft-1)",
+  "description": "Draft schema for the signed statement of research/drafts/check-receipt.md. Structure only. Strict JSON, the signature, the count rules, the commitments and the comparison with supplied inputs are checked by test-vectors/check-receipt/check_receipts.py. Format approved by the owner on 2027-01-02; implementations may adopt it (RCPT.3, RCPT.4 open). Not part of the normative documents in spec/.",
   "type": "object",
   "additionalProperties": false,
   "required": ["_type", "subject", "predicateType", "predicate"],

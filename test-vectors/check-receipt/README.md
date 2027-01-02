@@ -1,6 +1,6 @@
-# Check receipt vectors (`traceweave-check-receipt-draft-1`, proposed)
+# Check receipt vectors (`traceweave-check-receipt-draft-1`)
 
-Vectors for the [check receipt draft](../../research/drafts/check-receipt.md). **Status: proposed. Not normative and not adopted.**
+Vectors for the [check receipt draft](../../research/drafts/check-receipt.md). **Status:** format approved by the owner on 2027-01-02; implementations may adopt it (RCPT.3, RCPT.4 open). Not part of the normative documents in `spec/`.
 
 Everything here is synthetic. The signing key and the nonces are derived from public labels; never use them. The catalogues and files come from the [matching vectors](../matching/README.md) and extraction vectors.
 
