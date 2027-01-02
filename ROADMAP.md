@@ -570,7 +570,7 @@ These stay with the owner. No agent or supervision loop decides them or does the
 - New diagrams.
 - M3.5: naming the person who repeats runbook step 17. Any day is fine ([owner decisions, 2026-12-25](#owner-decisions-2026-12-25), item 2).
 - WEB.6: the physical Windows computer and Android phone, or a reviewed rule change, and later permission to run ([owner questions](research/drafts/web6-baseline-protocol-v1/owner-questions.md)).
-- RCPT.2: approving the receipt format. REG.3: seeing the list of time services before the one test ([owner decisions, 2026-12-30](#owner-decisions-2026-12-30), items 2 and 3).
+- REG.3: seeing the list of time services before the one test ([owner decisions, 2026-12-30](#owner-decisions-2026-12-30), item 3).
 - First outside users: naming them, and approving a separate plan (item 5 of the same record).
 - Paid services.
 - Corpus acquisition beyond the approved 48 repositories and their mechanical replacements (approved 2026-11-23).

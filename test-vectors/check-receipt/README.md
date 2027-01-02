@@ -19,7 +19,7 @@ Everything here is synthetic. The signing key and the nonces are derived from pu
 - `suppression-is-reference` and `suppression-near-reference` hide a true match behind the common-code list. `noMatchSuppressed` shows it too.
 - `minimum-out-of-reach`, `merge-gap-too-small` and `extraction-too-coarse` hide a true match behind the matching settings. In the last two the files are identical.
 
-In two others the signer states settings that were not used, and `settings` is `as-expected`: `stated-extraction-false-receipt-and-commit` and `stated-merge-gap-false-candidate-side`. Only further inputs show it, as the negative cases `stated-extraction-false` and `stated-merge-gap-false` do.
+In two others the signer states settings that were not used, and `settings` is `as-expected`: `stated-extraction-false-receipt-and-commit` and `stated-merge-gap-false-candidate-side`. Only further inputs show it, as the negative cases `stated-extraction-false` and `stated-merge-gap-false` do. There the catalogues and the report state the true settings. A signer can make those state the false ones too; then only extracting the files again can show false extraction values, and only the rerun a false merge gap. No vector covers that yet.
 
 ```sh
 python3 -I test-vectors/check-receipt/check_receipts.py --verbose
