@@ -1,6 +1,6 @@
 # Remembered review decisions: format draft
 
-Status: **proposed draft (`traceweave-review-decisions-draft-1`), 2027-01-02, revised after a non-author review. Not normative and not adopted. No tool reads or writes it until the owner approves the format (§10).** It changes no existing format.
+Status: **proposed draft (`traceweave-review-decisions-draft-1`), 2027-01-02, revised after a non-author review and a recheck. Not normative and not adopted. No tool reads or writes it until the owner approves the format (§10).** It changes no existing format.
 
 Files: [schema](../../schemas/review-decisions.schema.json), [example with one decision of each kind](../../test-vectors/review-decisions/example.review-decisions.json), [vectors and checker](../../test-vectors/review-decisions/README.md).
 
@@ -26,7 +26,21 @@ A reviewer who sees the project check every week meets the same matches again. T
 - The version on another commit is read from the same path in Git. A list that was moved therefore counts as new.
 - Every path in the list is relative to the root of the repository, also when only one folder is checked. Otherwise one entry could mean two files.
 
-**The one exception is a private list.** The person who runs the check may name a list outside the repository instead, for a project whose readers must not see it (§9). A list in the repository is then a second list, and is refused. Nothing in Git speaks for a private list, so §5.2 does not apply, and every output says that a private list was used. If the checked folder is not in a repository, the list is at the root of that folder.
+If the checked folder is not in a repository, the list is at the root of that folder.
+
+#### 2.1.1 The private list
+
+**The one exception is a list outside the repository, which the person who runs the check names.** It is for a project whose readers must not see the list (§9). The tool enforces this:
+- the named file must not lie in the repository, also not under another name or through a link (`private-list-in-repository`);
+- if the repository has a list, now, on the merge base or on the tip of the base branch, the private one is refused (`second-list`). A project that changes over to a private list first removes the other one in a change of its own;
+- **if the change deletes the repository's list, the output names every decision that goes with it** and suggests a look (§5.4), although a private list is named;
+- every output says that a private list was used, with its SHA-256 and its number of entries, so that a swapped list can be noticed;
+- a match the change brings is open, whatever the private list says (rule 3 of §5.2). After the merge, the private list covers it. Rules 1 and 2 and the history rule of §5.3 do not apply, because Git does not hold the list.
+
+**The tool cannot tell who named the list.** A pull request that controls the configuration of its own check can write a list elsewhere on the machine and name that one. It could also fake the whole page, but a list looks more innocent. So the project must configure this:
+- the option, the list and the configuration of the job come from the base branch or from a protected setting, never from the change;
+- no step that runs the project's own code, before or during the check, can write to the list. The safest way is a separate job that runs nothing from the change;
+- a run for a fork does not get the list.
 
 ### 2.2 What it holds
 
@@ -72,7 +86,7 @@ A checker refuses what it can recognise. In a reason, after runs of spaces are m
 - an unbroken string of letters, digits and `+ / = _ -` that has 32 characters, or 20 with both a letter and a digit. Keys, tokens and digests look like that;
 - a matched line of 16 or more characters, or the file name of the matched reference file. A tool can see this only when it has the match, so it is an outcome of the one decision (§4).
 
-In a package name or version it refuses 32 unbroken letters, digits or underscores (`package-not-allowed`). In every text of the list, paths included, it refuses characters that are invisible or reorder text: the Unicode categories Cc, Cf, Cs, Co, Zl and Zp, and the four blank Hangul fillers U+115F, U+1160, U+3164 and U+FFA0. Which characters belong to a category can depend on the Unicode version of the tool.
+In a package name or version it refuses 32 unbroken letters, digits or underscores (`package-not-allowed`). A version that is exactly a 40-character commit id is allowed. In every text of the list, paths included, it refuses characters that are invisible or reorder text: the Unicode categories Cc, Cf, Cs, Co, Zl and Zp, and the four blank Hangul fillers U+115F, U+1160, U+3164 and U+FFA0. Which characters belong to a category can depend on the Unicode version of the tool.
 
 **These rules catch shapes and words, not meaning.** A short password, one paraphrased line of code, a personal name or a verdict in other words passes. So a person must read every reason. The word rule can also refuse a harmless sentence, which then needs other words.
 
@@ -111,7 +125,7 @@ Joining first gives a match the same lines in the whole-project view and in the 
 
 **A cosmetic edit brings the match back too.** That costs a second look at a change that may not matter. The alternative, comparing fingerprints, would keep a match quiet after every name in it was changed.
 
-A Windows checkout that converts line endings has other bytes, so decisions made elsewhere do not fit there.
+A Windows checkout that converts line endings has other bytes than Git stores, so decisions do not fit there.
 
 ### 3.3 No wildcard
 
@@ -126,6 +140,7 @@ Every decision gets one of these outcomes. The first that applies is reported.
 | Outcome | Meaning |
 | --- | --- |
 | `proposed-in-change` | The change adds or edits it: the list on the merge base does not hold it in this form (§5.2) |
+| `base-branch-unknown` | The check was not given a branch, so the tip is not known (§5.2) |
 | `not-on-base-branch` | The merge base has it, but the tip of the base branch does not (§5.2) |
 | `file-not-checked` | This check did not read the file: it was not in the change, was excluded, or does not exist |
 | `reference-lines-changed` | The project lines still match, but other reference lines |
@@ -136,16 +151,16 @@ Every decision gets one of these outcomes. The first that applies is reported.
 | `reason-discloses` | The reason repeats a matched line or names the reference file |
 | `dated-in-future` | `decidedAt` is later than the time of the check |
 | `expired` | `expiresAt` is not later than the time of the check |
-| `lines-new-in-change` | On the merge base the file did not hold the matched lines (§5.2) |
-| `history-missing` | The history that is present does not show when the decision was added (§5.3) |
-| `lines-not-there-when-added` | When the decision was added, the file did not hold the matched lines (§5.3) |
+| `match-new-in-change` | On the merge base, the check does not find this match (§5.2) |
+| `match-missing-in-history` | Some commit lists the decision, and the check does not find this match there (§5.3) |
+| `history-missing` | The clone does not hold the whole history (§5.3) |
 | `applies` | The match is quiet |
 
-The first two come first for a reason. Otherwise someone could put a guessed reference digest in a pull request and read from the outcome whether the guess is right.
+`proposed-in-change` comes first for a reason. Otherwise someone could put a guessed reference digest in a pull request and read from the outcome whether the guess is right.
 
 The time of the check is the clock of the machine that runs it, in UTC, and the report shows it. Otherwise two runs on the same files could differ without a visible cause.
 
-**A list that breaks a rule of §2 is refused as a whole.** Nothing is quiet, every match is open, and the page says why. A half-read list could hide which decisions counted. The codes are `second-list`, `list-not-a-file`, `list-too-large`, `list-not-json`, `duplicate-key`, `list-shape`, `expiry-out-of-range`, `package-not-allowed`, `reason-not-allowed` and `duplicate-binding`, and those of §6.
+**A list that breaks a rule of §2 is refused as a whole.** Nothing is quiet, every match is open, and the page says why. A half-read list could hide which decisions counted. The codes are `second-list`, `private-list-in-repository`, `list-not-a-file`, `list-too-large`, `list-not-json`, `duplicate-key`, `list-shape`, `expiry-out-of-range`, `package-not-allowed`, `reason-not-allowed` and `duplicate-binding`, and those of §6.
 
 ## 5. Keeping real matches visible
 
@@ -154,11 +169,11 @@ The main risk is that a decision hides something real. Every output follows thes
 ### 5.1 What every output shows
 
 1. **The total comes first,** with its parts: "12 matches: 9 open, 3 with an earlier decision". An output with quiet matches must never say "no match".
-2. **Every quiet match is listed** with its path, its current lines, the reference file as the output shows it elsewhere, the kind, who decided, when, until when, and the package, commit or reason. If a page shortens the list it gives the count, and the JSON file has all of them.
+2. **Every quiet match is listed** with its path, its current lines, the reference file as the output shows it elsewhere, the kind, who decided, when, until when, and the package, commit or reason. If the decision covers more than one reference file, the output adds: "These lines are in 2 reference files. The decision does not say which one was meant." If a page shortens the list it gives the count, and the JSON file has all of them.
 3. **Every decision that does not count is listed** with its outcome. `file-not-checked` may be a count, except for a decision the change touches.
 4. **Every decision the change adds, edits or removes is named in full** (§5.4).
 5. **A pair of files that the check could not decide stays open,** and so does every match listed in it.
-6. **A look is suggested** while any match is open, any pair is undecided, the change touches any decision, a signature was removed, the base list could not be read, or the list was refused.
+6. **A look is suggested** while any match is open, any pair is undecided, the change touches any decision, a decision is `match-new-in-change`, a signature was removed, the base list could not be read, or the list was refused.
 7. **Decisions are shown as the reviewer's words.** Write "noted by reviewer-a", never a bare "reviewed". No output turns a decision into "cleared", "licensed" or "not copied".
 
 The exit code of a completed check does not depend on matches (CHK.3), and it must not depend on decisions.
@@ -169,34 +184,60 @@ In the view of a change, a decision counts only if **all three** hold:
 
 1. **It is in the list on the merge base,** the commit the changed lines are measured from. So the change did not add or edit it.
 2. **It is in the list on the tip of the base branch.** So the base branch shows it now. This stops two cases. A decision can sit on a merge base inside a merged branch that added it and took it out again, so that the base branch never showed it. And it can have been withdrawn after this branch began.
-3. **On the merge base, the file at that path already holds exactly the matched lines,** as whole lines next to each other, at any position. So the change did not bring the lines.
+3. **On the merge base, the file at that path has this match** (§5.3). So the change did not bring it.
 
-"In the list" means the same entry with every member unchanged. A new end date or corrected line numbers make it a new decision. A list that is missing or refused on either commit holds no decisions.
+"In the list" means the same entry with every member unchanged. A new end date or corrected line numbers make it a new decision. A list that is missing, not a regular file or not valid on some commit holds no decisions there. A second list elsewhere in that commit does not change what the one at the root holds.
 
 Because of rule 3, a match that a change touches is nearly always open, whatever the list says. The exception is lines that only moved within their file.
 
-### 5.3 What a decision must have seen
+**The tip must come from a branch of the target repository, given by name.** A commit does not say which branch it belongs to, and some CI systems hand over the merge base itself. Rule 2 would then compare the merge base with itself.
+- The tool reads the tip from the named branch as this clone has it, and works out the merge base from that tip. If it is also given a commit for the changed lines, that commit must be in the history of the tip.
+- **If it has only a commit, or the branch is not in the clone, or a tag has the same name, no decision counts** (`base-branch-unknown`). Every match is open, and the output says why and which option names the branch. Changes to the list are still reported.
+- The output shows the branch and the commit of its tip. A clone that was not updated has an old tip, and the tool cannot see that.
+- The name must come from the person who runs the check or from the hosting site's own variable for the target branch.
 
-**When a decision was added to the main line, the named file must have held exactly the matched lines.** If not, the decision never covers anything (`lines-not-there-when-added`). Otherwise one pull request could plant a decision for a file that does not exist yet, and a second could bring the copy. Rule 3 above keeps the match open in the second pull request. Without this rule it would fall quiet once that is merged.
+### 5.3 The match must be there wherever the decision is
 
-A tool finds the commit as follows. It starts at the tip of the base branch, or at `HEAD` when the whole project is checked, and follows first parents only. It goes back while each commit's list holds the same entry. The last such commit added the decision, and the file is read from that commit. Only commits that changed the list need to be read.
+**A decision counts only if, in every commit of the base branch's history whose list holds it, the file has this match.** Otherwise it covers nothing (`match-missing-in-history`).
 
-- If one change brings both the lines and the decision, the merged commit holds both, and the decision counts afterwards. The page of that change showed the match as open, with the decision beside it.
-- A planted decision can still be accepted once the lines are there: edit it, for example with a new `decidedAt`, in a change of its own. That is a new decision, and its page shows the match.
-- If the clone is too shallow to show the commit, the decision does not count (`history-missing`), and the output says how to fetch more.
+Without this rule a contributor can plant a decision in one pull request and bring the copy in another. That works with a file that does not exist yet, and also with the code inside a comment, where the second pull request only deletes the comment marks.
+
+**"Has this match" is the check's own result for that commit, not the presence of the lines.** The tool takes the file as that commit has it, and compares it with today's reference, settings and common-code list. The result must be exactly one place, as defined in §3.1, whose lines have both digests of the decision, in a pair that could be decided. Its line numbers may differ. Code in a comment, a file the check would not read, such as one marked as generated or over the size limit, and lines that stand there twice all fail.
+
+**"The history" is every commit that can be reached from the tip,** through all parents of every merge, not only the first. For a check of the whole project it is the history of `HEAD`. Following first parents is not enough: a contributor can merge the base branch into their own branch and have that fast-forwarded. The commit that planted the decision is then on the second parent's side (case `planted-on-the-other-parent`). For the same reason the tool does not stop where the decision was missing for a while.
+
+**What a tool must do.** For each decision that fits a match now:
+1. list the commits that changed the list or the file, through all parents, for example with `git log --full-history` and the two paths taken literally. Between them, both stay as they were. A merge that takes the list from one side and the file from the other is one of them;
+2. leave out those whose list does not hold the decision;
+3. for each different version of the file that remains, run extraction and comparison against the reference files of today's match. A version that does not hold the project lines at all fails without that. Versions already seen need no second run.
+
+It reads the bytes Git stores, before any conversion of line endings or other filter.
+
+**What it costs:**
+- **The full history is needed.** A shallow clone gives `history-missing` and no decision counts, and the output says how to fetch the rest. The same holds for a clone that leaves out old file contents.
+- **Time.** Each older version that was listed with the decision is one more comparison. Vendored files have few versions, and a file that is edited often can have many. This has not been built or measured.
+- **A decision can be lost for good.** If the file was removed, or its match changed, and later came back while the list still held the decision, the decision needs a new `decidedAt`. So it does when a new reference, new settings or another common-code list changes what the check finds in an old version.
+- **The branch's own commits count too, unless it is squashed.** With a merge commit, a rebase or a fast-forward they become part of the history. A decision committed before its lines, or one whose match was broken for one commit, then covers nothing. The page of the change cannot know how it will be merged, so it says this next to each added decision. Commit the decision with the lines or after them.
+
+**What follows:**
+- If one change brings both the lines and the decision, the decision counts after the merge. The page of that change showed the match as open, with the decision beside it.
+- A planted or lost decision can still be accepted: give it a new `decidedAt` in a change. That is a new decision, and the page of that change names it and its match.
+- **A file that was deleted together with its decision, and later restored together with it, is quiet again after that merge,** without a new date. The page of the change that restores them shows the match as open and the decision as added. If only the file was deleted and the decision stayed in the list, the match stays open after the restore, until the decision gets a new date.
+- A list that was broken in one commit and repaired in a later one starts again with the repair for the commits in between. The page of the repair names every decision as added. Commits before the break still count.
 - A decision that is not committed yet counts in a check of the whole project, if it fits.
 
-**This shows that the lines were there, not that they matched.** The reference is not in Git. If it did not hold the lines when the decision was added, the page of that change said so (`no-such-match`), but no later check can tell.
+**One thing this cannot show: what the reference held at that time.** The reference is not in Git, so the tool uses today's. If the project had the lines first, and the same lines were added to the reference later, a decision from before then counts. The page of the change that added it said `no-such-match`, unless the reference was hidden.
 
 ### 5.4 A change to the list is never empty
 
 The output of a change names **every** decision the change adds, edits or removes: the whole entry, before any shortening of other lists. This holds when nothing else changed, when the file is not part of the change, and when the list itself was deleted. A look is suggested for each.
 
-For an added or edited one it also shows:
-- what would apply after the merge (`ifMerged`, with the outcomes from `file-not-checked` to `expired`), and the lines where its match is now. To know this, the tool also compares the files these decisions name. Their matches do not count as matches of the change;
-- a warning when `project.lines` are not the lines of that match. The digest decides what is covered, so wrong line numbers would mislead the person who approves.
+For an added or edited one it also shows, **always**, because this needs nothing of the reference:
+- whether the file exists;
+- whether the file holds the decided lines, and where. This uses the number of lines in `project.lines`;
+- a warning when the lines named in `project.lines` do not have the project digest. The digest decides what is covered, so wrong line numbers would mislead the person who approves.
 
-If reference names are hidden, both are left out. They would answer a guess about the reference, as in §4.
+If the reference is not hidden, it also shows what the check finds for the decision (`ifMerged`, with the outcomes from `file-not-checked` to `expired`), and the lines where its match is now. To know this, the tool also compares the files these decisions name. Their matches do not count as matches of the change. Whether the history rule will hold after the merge is not known yet. With a hidden reference this part is left out, because it would answer a guess about the reference, as in §4. The output then says: "Whether these lines match is not shown here."
 
 The output is needed because the diff on a hosting site is not enough: it can fold a long file, and a setting in the repository can fold this one.
 
@@ -207,22 +248,24 @@ If the base list cannot be read, the output says so, and every decision then app
 **From the commits it is given, a tool can establish:**
 - which decisions a change adds, edits or removes;
 - whether a decision is on the merge base and on the tip of the base branch;
-- whether the file held the lines on the merge base, and in the commit that added the decision on the main line.
+- what the check finds, with today's reference, in the file on the merge base and on every commit in the history that lists the decision.
 
 **It cannot establish any of this:**
 
 | Case | What happens |
 | --- | --- |
 | Who approved a change, or that anyone read the page | Only the hosting site knows. Who may merge, and who must approve a change to the list, are settings of the repository, for example a code-owner rule |
-| **Direct push** to the base branch | The decision counts from the next check, if its file held the lines. No page of a change was ever shown |
-| **Rewritten history** on the base branch | The tool sees only the new history. One that puts the decision after the lines looks like an honest one |
+| **Direct push** to the base branch | The decision counts from the next check, if its match was there. No page of a change was ever shown |
+| **Rewritten history** on the base branch | The tool sees only the new history. One without the commit that planted a decision looks like an honest one |
 | **Fork** | The owner of a fork controls its base branch, its list and the way the check is run. Only a run in the target repository, against its base branch, means anything there |
 | **Squash merge** | The base branch gets one commit with the net change, which is the simplest case. A branch that goes on after its own squash merge sees its decisions as proposed until it takes in the base branch |
-| **Rebase or fast-forward merge** | The branch's own commits become the main line. A decision committed before its lines is then treated as planted. Put both in one commit, or the decision later |
-| **A merge with its parents swapped** | First parents then follow the other branch. The rule on the lines still holds, for a history the base branch did not show |
+| **Merge commit, rebase or fast-forward** | The branch's own commits become part of the history, so the contributor chooses what they look like. They cannot remove the commits that were there before, and each commit that lists the decision must have the match (§5.3) |
+| **Which commit is the tip** | A name given by the change, or an old clone, gives the wrong tip (§5.2) |
+| **Who named a private list** | See §2.1.1 |
+| **A match that appears because lines were deleted** | The view of a change lists matches that touch added or edited lines. Code that becomes active when its comment marks are deleted is listed only by a check of the whole project, unless a decision names it |
 | **Whole-project check** | It has no base, so it cannot tell a merged decision from one just typed. It applies §5.3 and must say: "Decisions were counted without checking that they were merged." A check of a pull request should always be given the base |
 
-So these rules stop a contributor who can only open pull requests. They do not stop someone who can push to the base branch, or a reviewer who merges without reading. The tool must come from a trusted installation, and the base branch, a private list and the list of reviewers (§6) from the person who runs it, never from the change.
+So these rules stop a contributor who can only open pull requests. They do not stop someone who can push to the base branch, or a reviewer who merges without reading. The tool must come from a trusted installation, and the configuration of the check, the base branch, a private list and the list of reviewers (§6) from the person who runs it, never from the change.
 
 ## 6. Signature (optional)
 
@@ -289,7 +332,7 @@ The list holds no source code and no reference file name. Its existence still sa
 
 **Git keeps all of this.** A removed entry stays in the history, and everyone who can read the repository later can read it too, also if it is made public years from now.
 
-**So the list belongs in a private repository whose readers may know all this, and never in a public one.** For a public project, or one that may become public, use a private list (§2.1). The price is that a pull request does not show its changes, and that §5.2 to §5.4 do not apply: whoever keeps that list must look after it.
+**So the list belongs in a private repository whose readers may know all this, and never in a public one.** For a public project, or one that may become public, use a private list (§2.1). The price is that a pull request does not show its changes, and that only rule 3 of §5.2 protects it: whoever keeps that list must guard it (§2.1.1).
 
 The outputs of a check need the same care. Someone who can open pull requests and read the page can test guesses, which is why §4 and §5.4 hold back answers about an unmerged decision when reference names are hidden. Once a decision is merged, its outcome is an answer.
 
@@ -299,16 +342,16 @@ A salted digest would stop the guess only if the salt were kept out of the list,
 
 A "note" here is a decision in the list. Questions 8 and 9 are mostly technical.
 
-1. **May a note hold only while the matched lines on both sides stay exactly the same?** Reformatting the code, or sometimes editing right beside it, brings the match back for a second look. Recommended: yes. Holding on to whole files is stricter, but a match would return after every edit anywhere in either file.
-2. **Should a note count only after it is merged, and only if the file already held those lines at that time?** Merging then means accepting the note. A note written before its code arrives never counts. Anyone who can merge can quiet a match; the tool shows this but cannot prevent it. Recommended: yes.
+1. **May a note hold only while the matched lines on both sides stay exactly the same?** Reformatting the code, or sometimes editing right beside it, brings the match back for a second look. If you later add another file with the same lines to your private code, the note covers that match too. It is listed, but not marked as new. Recommended: yes. Holding on to whole files is stricter, but a match would return after every edit anywhere in either file.
+2. **Should a note count only after it is merged, and only if the check finds its match in every version in the project's history that lists the note?** Merging then means accepting the note. A note merged before its code arrives, or while the code is commented out, never counts. The price: the check needs the full history, and a note needs a new date if its code was removed for a while and put back. Anyone who can merge or push can still quiet a match; the tool shows this but cannot prevent it. This holds for a list kept in the repository. Recommended: yes.
 3. **Should each note cover one match in one file, never a whole folder?** A tool can write many notes at once, and a new copy elsewhere is never covered. A large vendored folder can mean hundreds of entries in one change. Recommended: yes.
 4. **Should every note end?** After one year for "reviewed" and for own code without a commit, and after three years for vendored code and for own code with a commit. Without an end, a wrong note stays for as long as the lines do. Recommended: yes.
-5. **May the list be kept in the project's repository?** Everyone who can read it, now or later in its history, learns which lines match your private code. Where the copy is exact, they have that text. Where it is nearly exact, they can often work out the rest by trying. Recommended: yes for private repositories, no for public ones. A public project keeps a private list outside the repository, and its changes then do not show in a pull request.
-6. **May the list stay unsigned?** A signature is optional. If you name reviewers, an unsigned list is refused. Recommended: yes.
-7. **Is a reviewer's word enough, shown as their word?** For vendored code that is a package name and version. Own code should name the commit it came from; without one, the note ends after one year instead of three. Recommended: yes. Evidence goes into a review packet.
+5. **May the list be kept in the project's repository?** Everyone who can read it, now or later in its history, learns which lines match your private code. Where the copy is exact, they have that text. Where it is nearly exact, they can often work out the rest by trying. Recommended: yes for private repositories, no for public ones. A public project keeps a private list outside the repository. Its changes then do not show in a pull request, and most of the protection in question 2 is lost: whoever keeps that list must guard it.
+6. **May the list stay unsigned?** A signature is optional. Without one, the name on a note is only text. If you name reviewers, an unsigned list is refused. Recommended: yes.
+7. **Is a reviewer's word enough, shown as their word?** For vendored code that is a package name and version. Own code should name the commit it came from; without one, the note ends after one year instead of three. The tool does not check the package or the commit. Recommended: yes. Proof, where you need it, is kept in a separate record.
 8. **Are the limits on the written reason right?** One line, only for "reviewed". The tool refuses some words, such as "cleared", "approved" and "licensed", and text that looks like a key. It cannot catch everything, so a person must read each reason. Recommended: yes, agreed unless you object.
 9. **Should one bad entry make the whole list unusable?** One typing mistake or merge conflict makes every match show again until it is fixed. Recommended: yes, agreed unless you object.
 
 ## 11. Before adoption
 
-The owner's decisions above, a non-author recheck of this revision, and wording for how the tools show open and quiet matches. The project check must meet the rules of §3.1 before it can apply decisions.
+The owner's decisions above, a non-author recheck of the changes in §2.1.1 and §5.2 to §5.4, a measurement of what the history rule costs on a real repository, and wording for how the tools show open and quiet matches. The project check must meet the rules of §3.1 before it can apply decisions.

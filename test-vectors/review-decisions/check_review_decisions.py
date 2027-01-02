@@ -2,8 +2,8 @@
 """Check the proposed review-decision vectors (research/drafts/review-decisions.md).
 
 Offline. Reuses the registration checker for strict JSON, times, Ed25519, the bundle and signer trust.
-It compares no code and runs no Git: a case gives the matching regions of each file pair, and the
-commits a tool would read, as data.
+It compares no code and runs no Git: a case gives the commits a tool would read, and the matching
+regions of each file pair and of each older version of a file, as data.
 Not a production tool.
 """
 
@@ -41,6 +41,7 @@ VERDICT = re.compile(
 ADDRESS = re.compile(r"[^\s@]@[^\s@]")
 SECRET_LIKE = re.compile(r"[A-Za-z0-9+/=_-]{32}|(?=[A-Za-z0-9+/=_-]*[0-9])(?=[A-Za-z0-9+/=_-]*[A-Za-z])[A-Za-z0-9+/=_-]{20}")
 SECRET_LIKE_NAME = re.compile(r"[A-Za-z0-9_]{32}")
+COMMIT = re.compile(r"[0-9a-f]{40}")
 HIDDEN = {"Cc", "Cf", "Cs", "Co", "Zl", "Zp"}
 FILLERS = set("\u115f\u1160\u3164\uffa0")  # letters by category, blank on screen
 QUOTE_LENGTH = 16
@@ -105,7 +106,8 @@ def check_entry(entry: dict) -> None:
     long_term = decision["kind"] == "vendored-dependency" or "repositoryCommit" in decision
     if not 0 < length <= (1096 if long_term else 366) * DAY:
         raise Refused("expiry-out-of-range")
-    if any(SECRET_LIKE_NAME.search(text) for text in decision.get("package", {}).values()):
+    package = decision.get("package", {})
+    if any(SECRET_LIKE_NAME.search(text) and not (member == "version" and COMMIT.fullmatch(text)) for member, text in package.items()):
         raise Refused("package-not-allowed")
     if "reason" in decision:
         reason = " ".join(decision["reason"].split())
@@ -124,9 +126,11 @@ def binding(entry: dict) -> tuple[str, str, str]:
 def locate(inputs: dict):
     """The bytes of the one list, or None. `foundLists` are the files of that name, in any letter case, anywhere in
     the repository. A private list is one the person running the check names, outside the repository."""
-    found = inputs["foundLists"]
-    if inputs.get("privateList"):
-        if found:
+    found, private = inputs["foundLists"], inputs.get("privateList")
+    if private is not None:
+        if private["inRepository"]:
+            raise Refused("private-list-in-repository")
+        if found or any(commit["list"] is not None for commit in base_commits(inputs)):
             raise Refused("second-list")
         return inputs["list"]
     if any(f["path"] != LIST_NAME for f in found):
@@ -134,6 +138,13 @@ def locate(inputs: dict):
     if any(f["type"] != "file" for f in found):
         raise Refused("list-not-a-file")
     return inputs["list"]
+
+
+def base_commits(inputs: dict) -> list[dict]:
+    """In the view of a change: the merge base and, if it is known, the tip of the base branch."""
+    if "change" not in inputs:
+        return []
+    return [inputs["change"]["mergeBase"], *inputs.get("history", {"commits": []})["commits"][:1]]
 
 
 # ---------------------------------------------------------------- the optional signature
@@ -184,12 +195,12 @@ def matched_lines(data: bytes, lines: list[int]) -> bytes:
     return b"".join(rows[first - 1:last])
 
 
-def holds(data, block: bytes) -> bool:
-    """Whether the file has these whole lines somewhere, next to each other."""
-    if data is None:
-        return False
-    rows, n = rows_of(data), len(rows_of(block))
-    return any(b"".join(rows[i:i + n]) == block for i in range(len(rows) - n + 1))
+def decided_lines(entry: dict, data: bytes) -> list[list[int]]:
+    """Where the file holds the decided project lines. Needs the file and the entry only, not the reference."""
+    first, last = entry["project"]["lines"]
+    rows, n = rows_of(data), last - first + 1
+    return [[i + 1, i + n] for i in range(len(rows) - n + 1)
+            if sha(b"".join(rows[i:i + n])) == entry["project"]["linesSha256"]]
 
 
 def overlap(a: list[int], b: list[int]) -> bool:
@@ -217,9 +228,10 @@ def list_places(inputs: dict) -> list[dict]:
             mine = matched_lines(pair["file"], place["lines"])
             theirs = matched_lines(pair["referenceFile"], place["referenceLines"])
             for path in pair["paths"]:
-                places.append({**place, "path": path, "referencePath": pair["referencePath"], "undecided": pair["undecided"],
+                places.append({**place, "path": path, "referencePaths": pair["referencePaths"],
+                               "referenceFile": pair["referenceFile"], "undecided": pair["undecided"],
                                "bytes": mine, "referenceBytes": theirs, "mine": sha(mine), "theirs": sha(theirs)})
-    return sorted(places, key=lambda p: (p["path"], p["lines"], p["referencePath"]))
+    return sorted(places, key=lambda p: (p["path"], p["lines"], p["referencePaths"]))
 
 
 def discloses(reason: str, places: list[dict]) -> bool:
@@ -228,7 +240,7 @@ def discloses(reason: str, places: list[dict]) -> bool:
     rows = {" ".join(row.split()) for p in places for side in ("bytes", "referenceBytes")
             for row in p[side].decode("utf-8", "replace").split("\n")}
     return any(len(row) >= QUOTE_LENGTH and row in text for row in rows) \
-        or any(p["referencePath"].rpartition("/")[2] in text for p in places)
+        or any(path.rpartition("/")[2] in text for p in places for path in p["referencePaths"])
 
 
 # ---------------------------------------------------------------- whether a decision counts
@@ -269,41 +281,46 @@ def entries_at(commit: dict) -> list[dict]:
         return []
 
 
-def seen_state(entry: dict, block: bytes, history) -> str:
-    """Follow the main line back to the commit that brought the entry, and ask whether the file had the lines there."""
+def has_match(entry: dict, commit: dict, references: list[bytes]) -> bool:
+    """Whether the check itself, run on this commit's version of the file, lists exactly this match. The lines alone
+    are not enough: they can stand in a comment. `regions` is the check's result for that version and the reference
+    files of today's match."""
+    version = commit["files"].get(entry["project"]["path"])
+    if version is None:
+        return False
+    found = [p for p in join(version["regions"]) if any(
+        (sha(matched_lines(version["file"], p["lines"])), sha(matched_lines(r, p["referenceLines"]))) == binding(entry)[1:]
+        for r in references)]
+    return len({tuple(p["lines"]) for p in found}) == 1 and not version.get("undecided", False)
+
+
+def history_state(entry: dict, references: list[bytes], history) -> str:
+    """Every commit whose list holds the entry must have the match, in any order and on any side of a merge."""
     if history is None:
         return "applies"  # not a repository: nothing to follow
-    brought = None
-    for commit in history["commits"]:
-        if entry not in entries_at(commit):
-            break
-        brought = commit
-    else:
-        if not history["complete"]:
-            return "history-missing"
-    if brought is not None and not holds(brought["files"].get(entry["project"]["path"]), block):
-        return "lines-not-there-when-added"
-    return "applies"
+    if any(entry in entries_at(c) and not has_match(entry, c, references) for c in history["commits"]):
+        return "match-missing-in-history"
+    return "applies" if history["complete"] else "history-missing"
 
 
 def decision_state(entry: dict, places: list[dict], inputs: dict) -> str:
     """The first rule that stops the decision, or `applies`."""
-    change, history = inputs.get("change"), inputs.get("history")
-    if inputs.get("privateList"):
-        return fit_state(entry, places, inputs)
-    if change is not None:
+    change, history, private = inputs.get("change"), inputs.get("history"), inputs.get("privateList") is not None
+    if change is not None and not private:
         # First, so that an unmerged entry cannot be used to test a guess about the reference.
         if entry not in entries_at(change["mergeBase"]):
             return "proposed-in-change"
+        if history is None:
+            return "base-branch-unknown"
         if entry not in entries_at(history["commits"][0]):
             return "not-on-base-branch"
     state = fit_state(entry, places, inputs)
     if state != "applies":
         return state
-    block = fitting(entry, places)[0]["bytes"]
-    if change is not None and not holds(change["mergeBase"]["files"].get(entry["project"]["path"]), block):
-        return "lines-new-in-change"
-    return seen_state(entry, block, history)
+    references = [p["referenceFile"] for p in fitting(entry, places)]
+    if change is not None and not has_match(entry, change["mergeBase"], references):
+        return "match-new-in-change"
+    return "applies" if private else history_state(entry, references, history)
 
 
 def changed_decisions(entries: list[dict], places: list[dict], inputs: dict) -> list[dict]:
@@ -316,10 +333,15 @@ def changed_decisions(entries: list[dict], places: list[dict], inputs: dict) -> 
         if old == new:
             continue
         item = {"change": "added" if old is None else "removed" if new is None else "edited", "entry": new or old}
-        if new is not None and not inputs.get("referenceHidden"):
-            item["ifMerged"] = fit_state(new, places, inputs)
-            item["matchLines"] = [p["lines"] for p in fitting(new, places)]
-            item["linesAgree"] = new["project"]["lines"] in item["matchLines"]
+        if new is not None:
+            # These need nothing of the reference, so they are shown even when it is hidden.
+            data = inputs["projectFiles"].get(key[0])
+            item["fileExists"] = data is not None
+            item["linesFound"] = [] if data is None else decided_lines(new, data)
+            item["linesAgree"] = new["project"]["lines"] in item["linesFound"]
+            if not inputs.get("referenceHidden"):
+                item["ifMerged"] = fit_state(new, places, inputs)
+                item["matchLines"] = [p["lines"] for p in fitting(new, places)]
         changes.append(item)
     return changes
 
@@ -328,7 +350,7 @@ def changed_decisions(entries: list[dict], places: list[dict], inputs: dict) -> 
 
 def evaluate(inputs: dict) -> dict:
     """What a project check would report. Every match is counted and listed, whatever the list says."""
-    change = inputs.get("change")
+    change, private = inputs.get("change"), inputs.get("privateList")
     places = list_places(inputs)
     result, entries = {"list": "none", "signature": "not-supplied"}, []
     try:
@@ -339,13 +361,19 @@ def evaluate(inputs: dict) -> dict:
     except Refused as exc:
         entries, result = [], {"list": f"refused: {exc}", "signature": "not-used"}
     refused = result["list"].startswith("refused")
-    result["merged"] = "private-list" if inputs.get("privateList") else "not-checked" if change is None else "checked"
+    result["merged"] = "private-list" if private is not None else "not-checked" if change is None else "checked"
+    if private is not None:
+        # So that a list that was swapped for another one is noticed.
+        result["privateList"] = {"sha256": sha(inputs["list"]), "entries": len(entries)}
     result["decisions"] = [decision_state(e, places, inputs) for e in entries]
     covering = {binding(e): i for i, (e, s) in enumerate(zip(entries, result["decisions"])) if s == "applies"}
-    if change is not None and not inputs.get("privateList"):
+    if change is not None:
         base = change["mergeBase"]["list"]
         result["baseList"] = "none" if base is None else usable(base)
-        result["changedDecisions"] = [] if refused else changed_decisions(entries, places, inputs)
+        result["baseBranch"] = "unknown" if "history" not in inputs else "known"
+        # A private list leaves the repository without one, so every decision the base list held is removed.
+        deleted = private is not None and not inputs["foundLists"]
+        result["changedDecisions"] = changed_decisions([] if deleted else entries, places, inputs) if deleted or not refused else []
     # Only now is the result narrowed to the changed lines.
     shown = places if change is None else [
         p for p in places if any(overlap(p["lines"], lines) for lines in change["lines"].get(p["path"], []))]
@@ -353,13 +381,17 @@ def evaluate(inputs: dict) -> dict:
     for p in shown:
         number = covering.get((p["path"], p["mine"], p["theirs"]))
         listed = {"path": p["path"], "lines": p["lines"], "state": "open" if number is None else "quiet"}
-        result["places"].append(listed if number is None else listed | {"decision": number})
+        if number is not None:
+            # One decision can cover several reference files. It does not say which one the reviewer meant.
+            listed |= {"decision": number, "referenceFiles": len({r for q in fitting(entries[number], places) for r in q["referencePaths"]})}
+        result["places"].append(listed)
     quiet = sum(p["state"] == "quiet" for p in result["places"])
     result["matches"] = {"total": len(shown), "open": len(shown) - quiet, "quiet": quiet}
     result["incomplete"] = sum(pair["undecided"] and (change is None or path in change["lines"])
                                for pair in inputs["pairs"] for path in pair["paths"])
     result["reviewSuggested"] = bool(
         len(shown) > quiet or result["incomplete"] or refused or result.get("changedDecisions")
+        or "match-new-in-change" in result["decisions"]
         or result["signature"] == "removed-in-change" or result.get("baseList") == "unreadable")
     return result
 
@@ -382,7 +414,8 @@ def list_bytes(case: dict):
 
 
 def commit_inputs(commit: dict, files: dict) -> dict:
-    return commit | {"list": list_bytes(commit), "files": {path: files[name].encode("utf-8") for path, name in commit["files"].items()}}
+    return commit | {"list": list_bytes(commit), "files": {
+        path: version | {"file": files[version["file"]].encode("utf-8")} for path, version in commit["files"].items()}}
 
 
 def case_inputs(case: dict, files: dict) -> dict:
@@ -392,6 +425,8 @@ def case_inputs(case: dict, files: dict) -> dict:
     inputs.setdefault("foundLists", [] if inputs["list"] is None or "privateList" in case else [{"path": LIST_NAME, "type": "file"}])
     inputs["pairs"] = [{"undecided": False} | p | {k: files[p[k]].encode("utf-8") for k in ("file", "referenceFile")}
                        for p in case["pairs"]]
+    inputs["projectFiles"] = {path: p["file"] for p in inputs["pairs"] for path in p["paths"]} | {
+        path: files[name].encode("utf-8") for path, name in case.get("projectFiles", {}).items()}
     if "history" in case:
         inputs["history"] = case["history"] | {"commits": [commit_inputs(c, files) for c in case["history"]["commits"]]}
     if "change" in case:
