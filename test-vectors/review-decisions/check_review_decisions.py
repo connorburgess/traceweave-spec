@@ -300,7 +300,9 @@ def history_state(entry: dict, references: list[bytes], history) -> str:
         return "applies"  # not a repository: nothing to follow
     if any(entry in entries_at(c) and not has_match(entry, c, references) for c in history["commits"]):
         return "match-missing-in-history"
-    return "applies" if history["complete"] else "history-missing"
+    if not history["complete"] or history.get("graftsFile", False):
+        return "history-missing"
+    return "applies" if history.get("finished", True) else "history-not-finished"
 
 
 def decision_state(entry: dict, places: list[dict], inputs: dict) -> str:

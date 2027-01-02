@@ -180,15 +180,15 @@ def case(group, name, description, value, states, places, pairs=(PAD_PAIR,), *, 
                           "filesChecked": checked, "pairs": list(pairs), **inputs, "expected": expected})
 
 
-def view(merge_base, lines=None, tip=None, older=(), complete=True):
+def view(merge_base, lines=None, tip=None, older=(), complete=True, **more):
     """The view of a change: what it touches, its merge base, and the history of the base branch, its tip first."""
     return {"change": {"lines": lines or {}, "mergeBase": merge_base},
-            "history": {"complete": complete, "commits": [tip or {k: merge_base[k] for k in merge_base if k != "signed"}, *older]}}
+            "history": {"complete": complete, **more, "commits": [tip or {k: merge_base[k] for k in merge_base if k != "signed"}, *older]}}
 
 
-def past(*commits, complete=True):
+def past(*commits, complete=True, **more):
     """The history of HEAD, for a check of the whole project."""
-    return {"history": {"complete": complete, "commits": list(commits)}}
+    return {"history": {"complete": complete, **more, "commits": list(commits)}}
 
 
 PRIVATE = {"privateList": {"inRepository": False}}
@@ -419,6 +419,12 @@ def returned_cases():
          **past(commit(value), complete=False))
     back("history-cut-off-after-a-gap", "The list did not hold the decision for a while. Older commits still matter.", "history-missing",
          **past(commit(value), commit(listing()), complete=False))
+    back("history-with-a-grafts-file", "The clone has a grafts file, which can make Git show another history.", "history-missing",
+         **past(commit(value), commit(None, {}), graftsFile=True))
+    back("history-not-finished", "The tool reached its limit before the oldest commits. What it did check was in order.", "history-not-finished",
+         **past(commit(value), finished=False))
+    back("history-not-finished-in-change", "The same, in the view of a later change that moves the lines.", "history-not-finished",
+         **moved, **view(commit(value), {PAD_PATH: [[3, 12]]}, finished=False))
 
     # Lines that were there but inactive
     inactive = commit(value, {PAD_PATH: version("pad-commented-out.go", [])})
@@ -427,6 +433,18 @@ def returned_cases():
          **past(commit(value, {PAD_PATH: version("pad-uncommented.go", [region([5, 11], SPAN)])}), inactive, commit(None, {})))
     back("comment-marks-removed-in-change", "The change only deletes the comment marks, so it touches no listed line. The decision is reported and a look is asked for.",
          "match-new-in-change", (pair(file="pad-uncommented.go", regions=[region([5, 11], SPAN)]),), [], look=True, **view(inactive))
+    active = {"pairs": (pair(file="pad-uncommented.go", regions=[region([5, 11], SPAN)]),), "places": []}
+    entry = changed(VENDORED, "project.lines", [5, 11])
+    inactive_file = {PAD_PATH: version("pad-commented-out.go", [])}
+    back("comment-marks-removed-with-the-decision", "The change only deletes the comment marks and adds the decision. It touches no listed line, so it counts 0 matches. The decision is named and a look is asked for.",
+         "proposed-in-change", value=entry, changes=[listed("added", entry, "applies", ([5, 11],), found=([5, 11],))],
+         **active, **view(commit(listing(), inactive_file)))
+    back("comment-marks-removed-with-a-new-date", "The same, but the decision was there and the change gives it a new date.",
+         "proposed-in-change", value=entry, changes=[listed("edited", entry, "applies", ([5, 11],), found=([5, 11],))],
+         **active, **view(commit(listing(changed(entry, "decidedAt", "2026-11-01T00:00:00Z")), inactive_file)))
+    back("hidden-comment-marks-removed-with-the-decision", "With the reference hidden the output says that the lines are there, not whether they match.",
+         "proposed-in-change", value=entry, referenceHidden=True, changes=[listed("added", entry, found=([5, 11],))],
+         **active, **view(commit(listing(), inactive_file)))
     back("marked-generated-when-added", "The file was marked as generated, so the check did not read it.", gone,
          **past(commit(value), commit(value, {PAD_PATH: version("pad-generated.go", [])}), commit(None, {})))
     back("undecided-when-added", "The check could not finish comparing the file at that time.", gone,

@@ -1,6 +1,6 @@
 # Remembered review decisions: format draft
 
-Status: **proposed draft (`traceweave-review-decisions-draft-1`), 2027-01-02, revised after a non-author review and a recheck. Not normative and not adopted. No tool reads or writes it until the owner approves the format (§10).** It changes no existing format.
+Status: **proposed draft (`traceweave-review-decisions-draft-1`), 2027-01-03, revised after a non-author review and two rechecks. Not normative and not adopted. No tool reads or writes it until the owner approves the format (§10).** It changes no existing format.
 
 Files: [schema](../../schemas/review-decisions.schema.json), [example with one decision of each kind](../../test-vectors/review-decisions/example.review-decisions.json), [vectors and checker](../../test-vectors/review-decisions/README.md).
 
@@ -153,7 +153,8 @@ Every decision gets one of these outcomes. The first that applies is reported.
 | `expired` | `expiresAt` is not later than the time of the check |
 | `match-new-in-change` | On the merge base, the check does not find this match (§5.2) |
 | `match-missing-in-history` | Some commit lists the decision, and the check does not find this match there (§5.3) |
-| `history-missing` | The clone does not hold the whole history (§5.3) |
+| `history-missing` | The clone does not hold the whole history, or it has a grafts file (§5.3) |
+| `history-not-finished` | The tool reached a time or size limit before it had checked the whole history (§5.3) |
 | `applies` | The match is quiet |
 
 `proposed-in-change` comes first for a reason. Otherwise someone could put a guessed reference digest in a pull request and read from the outcome whether the guess is right.
@@ -202,27 +203,32 @@ Because of rule 3, a match that a change touches is nearly always open, whatever
 
 Without this rule a contributor can plant a decision in one pull request and bring the copy in another. That works with a file that does not exist yet, and also with the code inside a comment, where the second pull request only deletes the comment marks.
 
-**"Has this match" is the check's own result for that commit, not the presence of the lines.** The tool takes the file as that commit has it, and compares it with today's reference, settings and common-code list. The result must be exactly one place, as defined in §3.1, whose lines have both digests of the decision, in a pair that could be decided. Its line numbers may differ. Code in a comment, a file the check would not read, such as one marked as generated or over the size limit, and lines that stand there twice all fail.
+**"Has this match" is the check's own result for that commit, not the presence of the lines.** The tool takes the file as that commit has it, and compares it with today's reference, settings and common-code list. The result must be one place in the project file, as defined in §3.1, whose lines have both digests of the decision, in a pair that could be decided. Two reference files with the same lines are two matches at that one place, and that is enough. The line numbers may differ. Code in a comment, a file the check would not read, such as one marked as generated or over the size limit, and lines that stand there twice all fail.
 
 **"The history" is every commit that can be reached from the tip,** through all parents of every merge, not only the first. For a check of the whole project it is the history of `HEAD`. Following first parents is not enough: a contributor can merge the base branch into their own branch and have that fast-forwarded. The commit that planted the decision is then on the second parent's side (case `planted-on-the-other-parent`). For the same reason the tool does not stop where the decision was missing for a while.
 
 **What a tool must do.** For each decision that fits a match now:
-1. list the commits that changed the list or the file, through all parents, for example with `git log --full-history` and the two paths taken literally. Between them, both stay as they were. A merge that takes the list from one side and the file from the other is one of them;
+1. list the commits that changed the list or the file, through all parents. With `git log` the option `--full-history` is **required**: without it Git leaves out side branches, and with them commits that matter. Both paths are taken from the repository root, and literally. Between the listed commits, both files stay as they were. A merge that takes the list from one side and the file from the other is one of them;
 2. leave out those whose list does not hold the decision;
 3. for each different version of the file that remains, run extraction and comparison against the reference files of today's match. A version that does not hold the project lines at all fails without that. Versions already seen need no second run.
 
-It reads the bytes Git stores, before any conversion of line endings or other filter.
+It reads the bytes Git stores, before any conversion of line endings or other filter. **The tool ignores replace refs and refuses a clone with a grafts file:** both can make Git show another history than the real one. With a grafts file no decision counts (`history-missing`), and the output names the file.
 
 **What it costs:**
 - **The full history is needed.** A shallow clone gives `history-missing` and no decision counts, and the output says how to fetch the rest. The same holds for a clone that leaves out old file contents.
-- **Time.** Each older version that was listed with the decision is one more comparison. Vendored files have few versions, and a file that is edited often can have many. This has not been built or measured.
+- **Time.** Each older version that was listed with the decision is one more comparison. Vendored files have few versions, and a file that is edited often can have many. There is no fixed upper bound. No tool does this yet, and it has not been measured on a real project.
+- **A limit.** A tool may stop at a time or size limit. A decision whose history was not checked to the end does not count (`history-not-finished`), its match is open, and the output names the limit.
+- **A cache** is safe only if all three hold:
+  - its key holds everything that decides the result: the stored bytes of the file version, its path, the digest of the reference file, the extraction and comparison settings, the common-code list, the options that leave files out, and the tool's build;
+  - it stores only results of comparisons, never that a decision counts. The list of commits is worked out anew each time, so a rewritten branch is noticed;
+  - nothing from a change can write to it.
 - **A decision can be lost for good.** If the file was removed, or its match changed, and later came back while the list still held the decision, the decision needs a new `decidedAt`. So it does when a new reference, new settings or another common-code list changes what the check finds in an old version.
 - **The branch's own commits count too, unless it is squashed.** With a merge commit, a rebase or a fast-forward they become part of the history. A decision committed before its lines, or one whose match was broken for one commit, then covers nothing. The page of the change cannot know how it will be merged, so it says this next to each added decision. Commit the decision with the lines or after them.
 
 **What follows:**
-- If one change brings both the lines and the decision, the decision counts after the merge. The page of that change showed the match as open, with the decision beside it.
+- If one change brings both the lines and the decision, the decision counts after the merge. The page of that change names the decision. It lists the match too if the change touched its lines. A change that only deletes comment marks does not touch them: its page counts 0 matches, names the decision and suggests a look. With a hidden reference it also says that the file holds the lines, but not whether they match.
 - A planted or lost decision can still be accepted: give it a new `decidedAt` in a change. That is a new decision, and the page of that change names it and its match.
-- **A file that was deleted together with its decision, and later restored together with it, is quiet again after that merge,** without a new date. The page of the change that restores them shows the match as open and the decision as added. If only the file was deleted and the decision stayed in the list, the match stays open after the restore, until the decision gets a new date.
+- **A file that was deleted together with its decision, and later restored together with it, is quiet again after that merge,** without a new date. The page of the change that restores them names the decision as added. It lists the match too if the change touched its lines. If only the file was deleted and the decision stayed in the list, the match stays open after the restore, until the decision gets a new date.
 - A list that was broken in one commit and repaired in a later one starts again with the repair for the commits in between. The page of the repair names every decision as added. Commits before the break still count.
 - A decision that is not committed yet counts in a check of the whole project, if it fits.
 
@@ -343,7 +349,7 @@ A salted digest would stop the guess only if the salt were kept out of the list,
 A "note" here is a decision in the list. Questions 8 and 9 are mostly technical.
 
 1. **May a note hold only while the matched lines on both sides stay exactly the same?** Reformatting the code, or sometimes editing right beside it, brings the match back for a second look. If you later add another file with the same lines to your private code, the note covers that match too. It is listed, but not marked as new. Recommended: yes. Holding on to whole files is stricter, but a match would return after every edit anywhere in either file.
-2. **Should a note count only after it is merged, and only if the check finds its match in every version in the project's history that lists the note?** Merging then means accepting the note. A note merged before its code arrives, or while the code is commented out, never counts. The price: the check needs the full history, and a note needs a new date if its code was removed for a while and put back. Anyone who can merge or push can still quiet a match; the tool shows this but cannot prevent it. This holds for a list kept in the repository. Recommended: yes.
+2. **Should a note count only once it is merged, and only if its match was there in every saved version that contains the note?** Merging then means accepting the note. A note merged before its code, or while the code is commented out, never counts. The price: the check needs the full history and takes longer, and a note needs a new date if its code was gone for a while, or if changed settings make an old version look different. Anyone who can merge or push can still quiet a match. It stays listed, but the tool cannot prevent it. This holds for a list kept in the repository. Recommended: yes.
 3. **Should each note cover one match in one file, never a whole folder?** A tool can write many notes at once, and a new copy elsewhere is never covered. A large vendored folder can mean hundreds of entries in one change. Recommended: yes.
 4. **Should every note end?** After one year for "reviewed" and for own code without a commit, and after three years for vendored code and for own code with a commit. Without an end, a wrong note stays for as long as the lines do. Recommended: yes.
 5. **May the list be kept in the project's repository?** Everyone who can read it, now or later in its history, learns which lines match your private code. Where the copy is exact, they have that text. Where it is nearly exact, they can often work out the rest by trying. Recommended: yes for private repositories, no for public ones. A public project keeps a private list outside the repository. Its changes then do not show in a pull request, and most of the protection in question 2 is lost: whoever keeps that list must guard it.
@@ -354,4 +360,4 @@ A "note" here is a decision in the list. Questions 8 and 9 are mostly technical.
 
 ## 11. Before adoption
 
-The owner's decisions above, a non-author recheck of the changes in §2.1.1 and §5.2 to §5.4, a measurement of what the history rule costs on a real repository, and wording for how the tools show open and quiet matches. The project check must meet the rules of §3.1 before it can apply decisions.
+The owner's decisions above, a measurement of what the history rule costs on a real repository, and wording for how the tools show open and quiet matches. The project check must meet the rules of §3.1 before it can apply decisions.
