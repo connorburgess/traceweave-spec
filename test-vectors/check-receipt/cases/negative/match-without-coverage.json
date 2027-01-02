@@ -1,0 +1,11 @@
+{
+  "description": "A match although no file was covered.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/match-without-coverage.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-inconsistent"
+    ]
+  }
+}

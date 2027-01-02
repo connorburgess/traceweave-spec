@@ -1,0 +1,11 @@
+{
+  "description": "No counts for one of the modes that the settings list.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/modes-not-the-settings.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-inconsistent"
+    ]
+  }
+}

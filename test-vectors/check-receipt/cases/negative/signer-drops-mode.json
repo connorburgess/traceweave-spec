@@ -1,0 +1,11 @@
+{
+  "description": "One of the profile's modes is left out of the settings and the counts.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/signer-drops-mode.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-inconsistent"
+    ]
+  }
+}

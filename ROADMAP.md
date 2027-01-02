@@ -174,7 +174,7 @@ These cannot close until the owner acts:
 - **TXT.5, TXT.6:** the PAN-PC-10 download (TXT.5, deferred by the [owner decisions of 2026-12-12](#owner-decisions-2026-12-12-text)); approving the open-prose record list and naming the two alarm-audit labellers (TXT.6). TXT.0 is met and TXT.6 no longer waits on TXT.5.
 - **TXT.8:** any new text-mark experiment.
 - **CI.4:** creating trial releases. The owner chose this repository and GitHub-hosted runners on [2026-12-12](#owner-decisions-2026-12-12).
-- **REG.3, RCPT.2:** seeing the list of time services before the one test, and approving the receipt format ([owner decisions, 2026-12-30](#owner-decisions-2026-12-30)).
+- **REG.3:** seeing the list of time services before the one test ([owner decisions, 2026-12-30](#owner-decisions-2026-12-30)).
 
 Approved on 2026-11-23 and executed: the promotion (`c512550..f42156d`); the publication (`c06b214`); and the implementation re-vendor with a passing strict pin check (`6d35308`). Corpus acquisition (M3.1) awaited execution until the owner lifted the M3 hold on 2026-12-02. The [M3 results report](research/drafts/m3-results-report.md) is merged (PR #11). Its evidence is on the private implementation repository's `m3-eval-run` branch (head `5308bb7`) and is cited in the report by commit. M3.1–M3.4 and M3.6 were recorded met on 2026-12-22 on a non-author [assessment](research/reviews/m3-gate-status-assessment.md); M3.5 stays open (see the [work queue](research/work-queue.md)). The websites went live on 2026-11-23. See the [decision records](#owner-decisions-2026-11-23).
 
@@ -324,9 +324,26 @@ Recorded from the owner's answers of 2026-12-30. They add 12 open gates ([featur
 4. **Checking against a reference you cannot see: a short design note only.** RES.2 and every run stay held, and SK.5 stays open.
 5. **First outside users: a few people the owner names, later.** This waits until the project check and "measure it on your own code" exist, and needs its own plan and approval. Nothing is released now, and no visibility changes.
 
+## Owner decisions, 2027-01-02
+
+Recorded from the owner's decision of 2027-01-02. It closes RCPT.2. No other gate changes status, no criterion changes, and no run starts.
+
+1. **Signed check receipt: format approved.** The owner approved all seven decisions of the [format draft](research/drafts/check-receipt.md#10-owner-decisions-2027-01-02) as recommended:
+   - a receipt covers one whole commit;
+   - receipts may show that they name the same reference, never its content;
+   - the counts, the covered files and every setting are readable;
+   - only a signer's own key may sign, for now;
+   - the notice is fixed, and there is no pass or fail field;
+   - one receipt covers one language, with limits of 64 MiB for the report and 1 MiB for each catalogue;
+   - a receiver keeps a separate trust policy for receipts.
+
+   Implementations may adopt the format. RCPT.1, RCPT.3 and RCPT.4 stay open.
+
 ## Progress count
 
-Recounted on 2026-12-30 after the owner added the [feature gates](#feature-gates-2026-12-30): 12 new gates enter as a new row, all open (**0 met, 12 open** of 12). Core (39 met, 8 open of 47), Later profiles, EXT and RC (36 met, 3 negative-result, 1 closed (no verdict), 15 open of 55) and CI signing (7 met, 2 open of 9) are unchanged.
+Recounted on 2027-01-02 after **RCPT.2** was met by [owner decision](#owner-decisions-2027-01-02): Features moves from 0 met, 12 open to **1 met, 11 open** of 12. Core (39 met, 8 open of 47), Later profiles, EXT and RC (36 met, 3 negative-result, 1 closed (no verdict), 15 open of 55) and CI signing (7 met, 2 open of 9) are unchanged.
+
+Earlier: recounted on 2026-12-30 after the owner added the [feature gates](#feature-gates-2026-12-30): 12 new gates enter as a new row, all open (**0 met, 12 open** of 12). Core (39 met, 8 open of 47), Later profiles, EXT and RC (36 met, 3 negative-result, 1 closed (no verdict), 15 open of 55) and CI signing (7 met, 2 open of 9) are unchanged.
 
 Earlier: recounted on 2026-12-22 after **M3.1–M3.4 and M3.6** closed as **met** on a non-author [assessment](research/reviews/m3-gate-status-assessment.md): core moves from 34 met, 13 open to **39 met, 8 open** of 47 (open: M2E.1–M2E.7, M3.5). M3.5 stays open because no second person ran the rerun and its record is not committed. Later profiles, EXT and RC (36 met, 3 negative-result, 1 closed (no verdict), 15 open of 55) and CI signing (7 met, 2 open of 9) are unchanged.
 
@@ -355,7 +372,7 @@ Earlier: recounted on 2026-12-06 from the status columns after the scoped IMGF.5
 | Core M0–M5 | 47 | 39 (M0.1, M0.2, M0.3, M0.4, M1.1, M1.2, M1.3, M1.4, M1.5, M1.6, M2.1, M2.2, M2.3, M2.4, M2.5, M2.6, M2.7, M2.8, M2.9, M2.10, M2.11, M2E.0, M3.0, M3.1, M3.2, M3.3, M3.4, M3.6, M4.1, M4.2, M4.3, M4.4, M4.5, M4.6, M5.1, M5.2, M5.3, M5.4, M5.5) | 0 | 0 | 8 (M2E.1–M2E.7, M3.5) |
 | Later profiles, EXT and RC | 55 | 36 (TS.1, TS.2, TS.3, PY.1, PY.2, PY.3, IMGF.1, IMGF.2, IMGF.3, IMGF.4, IMGF.5, IMG.0, IMG.1, IMG.2, IMG.3, IMG.4, IMG.5, TXT.0, TXT.1, TXT.2, TXT.3, TXT.7, RES.1, C2PA.3, SK.1, SK.2, SK.3, SK.4, WEB.0, WEB.1, WEB.2, WEB.3, WEB.4, WEB.5, BIN.1, BIN.2) | 3 (TXT.4, TXT.8, STRUCT.1) | 1 (KEYED.1) | 15 (TS.4, PY.4, IMGF.6, TXT.5, TXT.6, RES.2, RES.3, C2PA.1, C2PA.2, SK.5, WEB.6, EXT.1, RC.1, RC.2, RC.3; WEB.6 and SK.5 planned) |
 | CI signing (adopted 2026-12-07) | 9 | 7 (CI.0, CI.8 as owner decisions; CI.1, CI.2, CI.3, CI.5, CI.6) | 0 | 0 | 2 (CI.4, CI.7) |
-| Features (adopted 2026-12-30) | 12 | 0 | 0 | 0 | 12 (CHK.1, CHK.2, CHK.3, OWN.1, OWN.2, RCPT.1, RCPT.2, RCPT.3, RCPT.4, REG.3, TIME.1, REF.1) |
+| Features (adopted 2026-12-30) | 12 | 1 (RCPT.2 as an owner decision) | 0 | 0 | 11 (CHK.1, CHK.2, CHK.3, OWN.1, OWN.2, RCPT.1, RCPT.3, RCPT.4, REG.3, TIME.1, REF.1) |
 
 M0.1 is met on the second non-author recount (`3a640b3`). M2.5 and M2.8 are met on the [I2 review](research/reviews/implementation-merge-i2-review.md) (`de9a5b7`) of implementation `82b02ab`. M1.4 (with A16 caveat on TEST-ONLY exclusion positives), M1.6, M2.2, M2.3, M2.7 (CLI + spec both met) and M2.9 are met on the round-three spot-check (`docs/reviews/core-gates-review.md` @ `12cf016` on `connorburgess/traceweave`, pinned to public spec `6437c26`).
 
@@ -373,7 +390,7 @@ I0 ► I1 ► I2 ► I3;  I4 after I0;  I5a after I2 and M2E.1 met;  I5b after I
 Now, by owner override (research and fingerprint-only): TS, IMGF, TXT.0–TXT.4, TXT.7, TXT.8
 Now, by owner decision of 2026-11-23: IMG.0–IMG.5 (synthetic images, permissive weights), C2PA.1–C2PA.3
 Now, by owner decision of 2026-12-07: TS priority (tsx-tokens; TS.4 placed in the [heavy-job queue](#owner-decisions-2026-12-11) of 2026-12-11), CI.1–CI.7
-Now, by owner decision of 2026-12-30: CHK ► OWN; RCPT.1 ► RCPT.2 (owner) ► RCPT.3, RCPT.4; REG.3 (owner sees the services first) ► TIME.1; REF.1 (design note only)
+Now, by owner decision of 2026-12-30: CHK ► OWN; RCPT.1 ► RCPT.2 (met by owner decision, 2027-01-02) ► RCPT.3, RCPT.4; REG.3 (owner sees the services first) ► TIME.1; REF.1 (design note only)
 Heavy jobs, by owner decision of 2026-12-11, one at a time: STRUCT.1/KEYED.1 (closed 2026-12-19: STRUCT.1 negative-result for S1, KEYED.1 no verdict) ► TS.4 and RES.2 as each is ready (TS.4 first if both) ► scanner comparison ► rename-channel sweep ► c2pa-rs build
 Owner-gated: TXT.5 (PAN-PC-10 download); TXT.6's open-prose download (after the owner approves the record list, 2026-12-12)
 CI.4 on this repository, by owner decision of 2026-12-12: pushes to `main` signed since 2026-12-12, through the reusable workflow since 2026-12-13 (the tally restarts there); releases stay with the owner
@@ -504,7 +521,7 @@ The owner may narrow this reading. Core M1–M3 gates keep priority under the su
 
 ### Feature gates, 2026-12-30
 
-Added by the [owner decisions of 2026-12-30](#owner-decisions-2026-12-30) and counted in their own summary row. All 12 are open. Results are advice and never block a merge. No accuracy is promised beyond the studies: M3 measured Go and Rust per repository search, not per change. Tests use made-up files, no corpus and no study run. RC.1 does not depend on these gates.
+Added by the [owner decisions of 2026-12-30](#owner-decisions-2026-12-30) and counted in their own summary row. RCPT.2 is met; the other 11 are open. Results are advice and never block a merge. No accuracy is promised beyond the studies: M3 measured Go and Rust per repository search, not per change. Tests use made-up files, no corpus and no study run. RC.1 does not depend on these gates.
 
 | ID | Type | Verifiable criterion | Owner |
 | --- | --- | --- | --- |
@@ -516,8 +533,8 @@ Added by the [owner decisions of 2026-12-30](#owner-decisions-2026-12-30) and co
 | OWN.1 | E | Noise: from local git history, one command reports how many of the last N merged changes would have asked for review, out of how many checked, and lists the changes it skipped. On a made-up repository the counts equal those worked out by hand (k/k), and two runs agree **Status: open** | I |
 | OWN.2 | E | Catch: one command plants copies of the user's own reference after standard edits, at least renaming and reformatting, and reports found out of planted for each edit. On a made-up reference the counts equal a separate recount, two runs agree, and the user's files are unchanged. The noise and catch pages both say that the figures describe this code only and are no guarantee, and that real copying is messier than planted edits **Status: open** | I |
 | **RCPT — signed check receipt** | | | |
-| RCPT.1 | E | A draft format in which a signed receipt names the commit checked, the reference (by digest or private commitment, never its content), the settings and the result. It has a schema, a valid example, a rejection fixture for each required field, and one each for a changed commit, reference, setting, result and signature and for an untrusted key. It has no field for a verdict such as "cleared". `validate` checks it **Status: open** | S |
-| RCPT.2 | O | The owner approves the format. Until then no tool, CI job or agent adopts it **Status: open** | S |
+| RCPT.1 | E | A draft format in which a signed receipt names the commit checked, the reference (by digest or private commitment, never its content), the settings and the result. It has a schema, a valid example, a rejection fixture for each required field, and one each for a changed commit, reference, setting, result and signature and for an untrusted key. It has no field for a verdict such as "cleared". `validate` checks it **Status: open.** The [draft](research/drafts/check-receipt.md), schema, example and most rejection fixtures exist. Missing: a rejection fixture for each required field left out, one for an untrusted key, and a non-author review that says the criterion is met | S |
+| RCPT.2 | O | The owner approves the format. Until then no tool, CI job or agent adopts it **Status: met** by the [owner's decision of 2027-01-02](#owner-decisions-2027-01-02), on the [format draft](research/drafts/check-receipt.md) | S |
 | RCPT.3 | E | After RCPT.2: two implementations give the same verification result on every RCPT.1 fixture, with the network denied and 0 differences **Status: open** | I |
 | RCPT.4 | E | After RCPT.2: with the same inputs, a receiver reruns the check and gets the result the receipt names (k/k); with any one input changed, the mismatch is reported. The readable form says that a check ran, that this is not a clearance, and that a receiver without the inputs relies on the signer **Status: open** | I |
 | **REG.3 and TIME — time evidence in one step** | | | |
@@ -553,7 +570,7 @@ These stay with the owner. No agent or supervision loop decides them or does the
 - New diagrams.
 - M3.5: naming the person who repeats runbook step 17. Any day is fine ([owner decisions, 2026-12-25](#owner-decisions-2026-12-25), item 2).
 - WEB.6: the physical Windows computer and Android phone, or a reviewed rule change, and later permission to run ([owner questions](research/drafts/web6-baseline-protocol-v1/owner-questions.md)).
-- RCPT.2: approving the receipt format. REG.3: seeing the list of time services before the one test ([owner decisions, 2026-12-30](#owner-decisions-2026-12-30), items 2 and 3).
+- REG.3: seeing the list of time services before the one test ([owner decisions, 2026-12-30](#owner-decisions-2026-12-30), item 3).
 - First outside users: naming them, and approving a separate plan (item 5 of the same record).
 - Paid services.
 - Corpus acquisition beyond the approved 48 repositories and their mechanical replacements (approved 2026-11-23).

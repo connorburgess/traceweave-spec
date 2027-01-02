@@ -1,0 +1,70 @@
+{
+  "description": "Two identical files. Long token runs and a wide window leave one fingerprint, which hides the match in both modes. The signed settings show it.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/extraction-too-coarse.json",
+  "inputs": {
+    "manifest": "manifests/extraction-too-coarse.bin",
+    "candidateCatalogue": {
+      "source": "inputs/coarse-candidate.json",
+      "nonceHex": "18c1e0666734e5108afcec6798414ab82f997b06b6df76b3bfdb2d3e02d007f3"
+    },
+    "candidateFiles": [
+      {
+        "id": "m.rs",
+        "source": "../extraction/rust.json#rust-lifetimes-chars"
+      }
+    ],
+    "referenceCatalogue": {
+      "source": "inputs/coarse-reference.json",
+      "nonceHex": "d79b9fdbb8c659fb848338f54c9e962e61b6fe874181f2eb82e5eaa1403298c2"
+    },
+    "referenceFiles": [
+      {
+        "id": "l.rs",
+        "source": "../extraction/rust.json#rust-lifetimes-chars"
+      }
+    ],
+    "expectedSettings": {
+      "comparison": "traceweave-seed-merge-draft-2",
+      "modes": [
+        "exact",
+        "normalized"
+      ],
+      "minRegionDistinctHashes": 2,
+      "mergeGap": 4,
+      "maxSeedsPerMode": 100000,
+      "maxRegionsPerMode": 1000,
+      "extraction": {
+        "k": 5,
+        "window": 4,
+        "maxInputBytes": 1048576
+      },
+      "profile": {
+        "id": "rust2024-tokens",
+        "version": "draft-1"
+      },
+      "suppression": "none"
+    },
+    "report": {
+      "source": "inputs/extraction-too-coarse.report.json",
+      "nonceHex": "0d881a06768c2d485fab57165e501cafe6a80e4247fb5f8492779d7ff1f09733"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "match",
+    "settings": "differs",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "agrees",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "agrees",
+    "report": "agrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "same-result"
+  }
+}

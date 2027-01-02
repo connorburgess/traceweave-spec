@@ -1,0 +1,11 @@
+{
+  "description": "Suppressed entries although no suppression catalogue was used.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/suppressed-without-suppression.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-inconsistent"
+    ]
+  }
+}
