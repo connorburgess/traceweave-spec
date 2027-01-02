@@ -3,51 +3,45 @@
   "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
   "bundle": "bundles/catalogue-file-not-in-commit.json",
   "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
     "manifest": "manifests/catalogue-file-not-in-commit.bin",
     "candidateCatalogue": {
       "source": "inputs/candidate-with-foreign-file.json",
       "nonceHex": "0975774ac6087fb076c8599dc385a296bdc573440333afee48483d2c3ca35009"
     },
     "candidateFiles": [
-      {
-        "id": "host.go",
-        "source": "extraction-go.json#mv-go-host"
-      },
-      {
-        "id": "cbad.go",
-        "source": "../extraction/go.json#go-err-unterminated-comment"
-      }
+      "extraction-go.json#mv-go-host",
+      "../extraction/go.json#go-err-unterminated-comment"
     ],
     "referenceCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
       "nonceHex": "f355222dc6be16922d03d5277526770a7a220b1e2d91c1cefe8830f0a78c1ad8"
     },
     "referenceFiles": [
-      {
-        "id": "sum.go",
-        "source": "extraction-go.json#mv-go-sum"
-      }
+      "extraction-go.json#mv-go-sum"
     ],
     "expectedSettings": {
-      "comparison": "traceweave-seed-merge-draft-2",
-      "modes": [
-        "exact",
-        "normalized"
-      ],
-      "minRegionDistinctHashes": 2,
-      "mergeGap": 4,
-      "maxSeedsPerMode": 100000,
-      "maxRegionsPerMode": 1000,
-      "extraction": {
-        "k": 5,
-        "window": 4,
-        "maxInputBytes": 1048576
-      },
       "profile": {
         "id": "go-tokens",
         "version": "draft-1"
       },
-      "suppression": "none"
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
     },
     "report": {
       "source": "inputs/catalogue-file-not-in-commit.report.json",
@@ -57,6 +51,9 @@
   "expected": {
     "signatures": [
       "valid"
+    ],
+    "signerTrust": [
+      "trusted"
     ],
     "commit": "match",
     "settings": "as-expected",

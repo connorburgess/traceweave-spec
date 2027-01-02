@@ -1,0 +1,11 @@
+{
+  "description": "A malformed key, and a payload that is not JSON.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/order-envelope-then-payload.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "envelope-shape"
+    ]
+  }
+}

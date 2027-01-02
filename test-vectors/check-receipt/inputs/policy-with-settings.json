@@ -1,0 +1,26 @@
+{
+  "quorum": 1,
+  "timeRoots": [],
+  "trustedKeys": [
+    "0038d0d0a0f2afc9a2647a80ec78b27efd4c208d6c3751662b9f819e6d056cac"
+  ],
+  "compromiseLookbackSeconds": 2592000,
+  "verificationTime": "2026-12-30T00:00:00Z",
+  "settings": {
+    "comparison": "traceweave-seed-merge-draft-2",
+    "modes": [
+      "exact",
+      "normalized"
+    ],
+    "minRegionDistinctHashes": 2,
+    "mergeGap": 4,
+    "maxSeedsPerMode": 100000,
+    "maxRegionsPerMode": 1000,
+    "extraction": {
+      "k": 5,
+      "window": 4,
+      "maxInputBytes": 1048576
+    },
+    "suppression": "none"
+  }
+}

@@ -3,47 +3,44 @@
   "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
   "bundle": "bundles/other-entries.json",
   "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
     "manifest": "manifests/other-entries.bin",
     "candidateCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/1/candidate/canonical",
       "nonceHex": "d28cd175c862e9e77fd4b7b41bf1c1067b21285d768c6d49cc1d80d59c28bf83"
     },
     "candidateFiles": [
-      {
-        "id": "host.go",
-        "source": "extraction-go.json#mv-go-host"
-      }
+      "extraction-go.json#mv-go-host"
     ],
     "referenceCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
       "nonceHex": "f8020e1d801e4a0690828d0eb0067d54bc2fe4470ddfa940bc4f2af1715da3b3"
     },
     "referenceFiles": [
-      {
-        "id": "sum.go",
-        "source": "extraction-go.json#mv-go-sum"
-      }
+      "extraction-go.json#mv-go-sum"
     ],
     "expectedSettings": {
-      "comparison": "traceweave-seed-merge-draft-2",
-      "modes": [
-        "exact",
-        "normalized"
-      ],
-      "minRegionDistinctHashes": 2,
-      "mergeGap": 4,
-      "maxSeedsPerMode": 100000,
-      "maxRegionsPerMode": 1000,
-      "extraction": {
-        "k": 5,
-        "window": 4,
-        "maxInputBytes": 1048576
-      },
       "profile": {
         "id": "go-tokens",
         "version": "draft-1"
       },
-      "suppression": "none"
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
     },
     "report": {
       "source": "inputs/other-entries.report.json",
@@ -53,6 +50,9 @@
   "expected": {
     "signatures": [
       "valid"
+    ],
+    "signerTrust": [
+      "trusted"
     ],
     "commit": "match",
     "settings": "as-expected",

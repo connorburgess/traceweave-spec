@@ -7,6 +7,9 @@
     "signatures": [
       "valid"
     ],
+    "signerTrust": [
+      "not-evaluated"
+    ],
     "commit": "not-supplied",
     "settings": "not-checked",
     "candidateCatalogue": "not-supplied",

@@ -1,0 +1,11 @@
+{
+  "description": "No signature, and a malformed key.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/order-signatures-then-envelope.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-signatures"
+    ]
+  }
+}

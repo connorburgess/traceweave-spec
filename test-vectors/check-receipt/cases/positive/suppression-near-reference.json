@@ -9,45 +9,41 @@
       "nonceHex": "713c8c6261fde33bdb23bd329d8a7f9518b87f6786aa61d8caf0c71d08abeea7"
     },
     "candidateFiles": [
-      {
-        "id": "host.go",
-        "source": "extraction-go.json#mv-go-host"
-      }
+      "extraction-go.json#mv-go-host"
     ],
     "referenceCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
       "nonceHex": "4e43fc03865a800e0aac5a2008ce81e20df2168fdde6fe45de7f5deb5b3831a9"
     },
     "referenceFiles": [
-      {
-        "id": "sum.go",
-        "source": "extraction-go.json#mv-go-sum"
-      }
+      "extraction-go.json#mv-go-sum"
     ],
     "suppressionCatalogue": {
       "source": "inputs/near-reference.json",
       "nonceHex": "80ba54fb950c629cc8eefbda2cd301a2594363e732513207fee4ec1303dcf669"
     },
     "expectedSettings": {
-      "comparison": "traceweave-seed-merge-draft-2",
-      "modes": [
-        "exact",
-        "normalized"
-      ],
-      "minRegionDistinctHashes": 2,
-      "mergeGap": 4,
-      "maxSeedsPerMode": 100000,
-      "maxRegionsPerMode": 1000,
-      "extraction": {
-        "k": 5,
-        "window": 4,
-        "maxInputBytes": 1048576
-      },
       "profile": {
         "id": "go-tokens",
         "version": "draft-1"
       },
-      "suppression": "none"
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
     },
     "report": {
       "source": "inputs/suppression-near-reference.report.json",
@@ -57,6 +53,9 @@
   "expected": {
     "signatures": [
       "valid"
+    ],
+    "signerTrust": [
+      "not-evaluated"
     ],
     "commit": "match",
     "settings": "differs",

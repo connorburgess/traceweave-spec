@@ -1,0 +1,13 @@
+{
+  "description": "A receipt policy that also holds the expected settings. The policy format is closed.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/match.json",
+  "inputs": {
+    "receiptPolicy": "inputs/policy-with-settings.json"
+  },
+  "expected": {
+    "refused": [
+      "result-mismatch"
+    ]
+  }
+}

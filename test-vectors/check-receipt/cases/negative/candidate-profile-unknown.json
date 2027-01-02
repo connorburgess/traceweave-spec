@@ -1,0 +1,11 @@
+{
+  "description": "Only the candidate's profile is unknown.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/candidate-profile-unknown.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "unsupported-profile"
+    ]
+  }
+}

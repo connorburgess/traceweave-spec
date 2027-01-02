@@ -1,0 +1,11 @@
+{
+  "description": "A count written -0.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/count-minus-zero.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-shape"
+    ]
+  }
+}

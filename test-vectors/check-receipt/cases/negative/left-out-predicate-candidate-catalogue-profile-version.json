@@ -1,0 +1,11 @@
+{
+  "description": "The required field predicate.candidate.catalogue.profile.version is left out.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/left-out-predicate-candidate-catalogue-profile-version.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-shape"
+    ]
+  }
+}

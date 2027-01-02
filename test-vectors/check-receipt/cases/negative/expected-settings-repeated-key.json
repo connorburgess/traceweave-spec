@@ -1,0 +1,13 @@
+{
+  "description": "Expected settings with two merge gaps.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/match.json",
+  "inputs": {
+    "expectedSettings": "inputs/expected-settings-repeated-key.json"
+  },
+  "expected": {
+    "refused": [
+      "expected-settings-shape"
+    ]
+  }
+}

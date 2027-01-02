@@ -1,3 +1,4 @@
+import functools
 import types
 import unittest
 
@@ -11,6 +12,7 @@ MUTATIONS = {
     "predicate type": ('st.get("predicateType") != PREDICATE_TYPE', "False"),
     "schema": ("not SCHEMA.is_valid(st) or ", ""),
     "newlines": (' or any("\\n" in s for s in strings(st))', ""),
+    "minus zero": (" or holds_minus_zero(st)", ""),
     "claimed time is a date": ("claimed is not None and not REG.is_time(claimed)", "False"),
     "modes are the settings'": ('set(modes) == set(settings["modes"])', "True"),
     "equal totals": ("len(entries) == 1", "True"),
@@ -23,13 +25,33 @@ MUTATIONS = {
         'settings["suppression"] != "none" or not any(m["noMatchSuppressed"] for m in modes.values())', "True"),
     "one profile": ('all(c["profile"] == p["reference"]["profile"] for c in commitments)', "True"),
     "extraction values": ('hashlib.sha256(configuration).hexdigest() == p["reference"]["profile"]["configSha256"]', "True"),
-    "known profile": ("if configuration is None:", "if False:"),
+    "known profile": ("for c in commitments):\n        return \"unsupported-profile\"", "for c in ()):\n        return \"unsupported-profile\""),
+    "every profile is known": ("is None for c in commitments):", 'is None for c in (p["reference"],)):'),
     "distinct commitments": ('len({c["sha256"] for c in commitments}) == len(commitments)', "True"),
     "suppression counted apart": ('"noMatchSuppressed" if value["sharedCommonDistinctHashes"] else "noMatch"', '"noMatch"'),
     "strongest outcome": ("next((n for n in order if", "next((n for n in reversed(order) if"),
+    # the envelope, and the order of faults
+    "one signature": ("len(signatures) != 1", "False"),
+    "signatures before the envelope": ('        return None, "receipt-signatures"\n', '        pass\n'),
+    "envelope before statement": ("[code for code in BEFORE_STATEMENT if code in out] + [code for code in found if code]",
+                                  "[code for code in found if code] + [code for code in BEFORE_STATEMENT if code in out]"),
+    "statement before signature": ("[code for code in found if code] + sorted(out)", "sorted(out) + [code for code in found if code]"),
+    "bundle size": ("if len(bundle_bytes) > REG.MAX_BUNDLE_BYTES:", "if False:"),
+    # the receipt policy
+    "policy rules": ("    REG.check_policy(policy, out)\n", ""),
+    "policy size": ("if len(raw) > REG.MAX_POLICY_BYTES:", "if False:"),
+    "no fallback to the registration policy": (
+        '    if "receiptPolicy" in inputs:\n', '    inputs = {"receiptPolicy": inputs["registrationPolicy"]} | inputs if "registrationPolicy" in inputs else inputs\n'
+        '    if "receiptPolicy" in inputs:\n'),
+    "receipt policy over registration policy": ('read_policy(inputs["receiptPolicy"])', 'read_policy(inputs.get("registrationPolicy", inputs["receiptPolicy"]))'),
+    "no policy": ('return ["not-evaluated" for _', 'return ["untrusted" for _'),
+    "trusted keys": ("[REG.signer_trust(digest, outcome,", '[REG.signer_trust(policy["trustedKeys"][0], outcome,'),
+    "unchecked signature": ("[REG.signer_trust(digest, outcome,", '[REG.signer_trust(digest, "valid",'),
     # settings
+    "expected settings form": (" and EXPECTED_SCHEMA.is_valid(expected)", ""),
+    "expected settings size": ("if len(raw) > MAX_EXPECTED_SETTINGS_BYTES:", "if False:"),
     "expected settings": ('"as-expected" if same else "differs"', '"as-expected"'),
-    "expected profile": ('p["settings"] | {"profile": profile}', 'p["settings"] | {"profile": inputs["expectedSettings"]["profile"]}'),
+    "expected profile": ('expected == {"profile": profile,', 'expected == {"profile": expected["profile"],'),
     # commit
     "executable files": ('(b"100644 ", b"100755 ")', 'b"100644 "'),
     "manifest digest": ("hashlib.sha256(manifest).hexdigest() != subject_sha256", "False"),
@@ -47,8 +69,11 @@ MUTATIONS = {
     "catalogue commitment": (' or REG.catalogue_commitment(bytes.fromhex(nonce), raw) != commitment["sha256"]', ""),
     "valid catalogue": ("error is None and catalogue", "catalogue is None or catalogue"),
     "opened profile": (' and catalogue["profile"] == commitment["profile"]', ""),
-    "extraction": (
-        '"agrees" if extract(inputs[f"{side}Files"], catalogue["extractionConfig"]) == catalogue else "disagrees"', '"agrees"'),
+    "extraction": ('check_extraction(catalogue, inputs[f"{side}Files"])', '"agrees"'),
+    "extraction: missing file": ("            missing = True\n", "            pass\n"),
+    "extraction: missing file over the limit": ("missing or unread > over_limit", "missing"),
+    "extraction: entries without a digest": ('        if artifact["sha256"] is None:\n            continue\n', ""),
+    "extraction: a false entry outweighs a missing file": ('            return "disagrees"\n', '            return "incomplete" if missing else "disagrees"\n'),
     # coverage
     "foreign files": ('if {a["sha256"] for a in catalogue["artifacts"]} - {None} - set(files):', "if False:"),
     "covered count": ('covered(files, parsed["candidate"]) == p["candidate"]["filesCovered"]',
@@ -93,14 +118,25 @@ class CheckReceiptTests(unittest.TestCase):
         code, output = run_checker(["test-vectors/check-receipt/build_fixtures.py", "--check"], cwd=ROOT)
         self.assertEqual(code, 0, output[-2000:])
 
+    def test_a_new_required_field_needs_a_vector(self):
+        module = types.ModuleType("changed_schema_check_receipts")
+        module.__file__ = str(CHECKER)
+        exec(compile(CHECKER.read_text(encoding="utf-8"), str(CHECKER), "exec"), module.__dict__)
+        module.SCHEMA.schema["properties"]["predicate"]["properties"]["claims"]["required"] = ["checkedAt"]
+        with self.assertRaisesRegex(ValueError, r"required field predicate\.claims\.checkedAt$"):
+            module.check_left_out({module.payload(f"bundles/{p.name}") for p in (CHECKER.parent / "bundles").glob("left-out-*.json")})
+
     def test_every_check_has_a_vector(self):
         source = CHECKER.read_text(encoding="utf-8")
+        verified = None  # the same signatures are checked for every mutation, and no mutation touches that function
         for name, (old, new) in MUTATIONS.items():
             with self.subTest(name):
                 self.assertEqual(source.count(old), 1, "the mutation no longer names one place in the checker")
                 module = types.ModuleType("mutated_check_receipts")
                 module.__file__ = str(CHECKER)
                 exec(compile(source.replace(old, new), str(CHECKER), "exec"), module.__dict__)
+                verified = verified or functools.lru_cache(maxsize=None)(module.REG.ed25519_verify)
+                module.REG.ed25519_verify = verified
                 with self.assertRaises(Exception):
                     module.check_all()
 

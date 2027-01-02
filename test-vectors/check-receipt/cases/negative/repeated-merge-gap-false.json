@@ -1,0 +1,70 @@
+{
+  "description": "The same receipt with every input. Only the rerun shows it.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/repeated-merge-gap-false.json",
+  "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
+    "manifest": "manifests/repeated-merge-gap-false.bin",
+    "candidateCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/20/candidate/canonical",
+      "nonceHex": "415e541602d1ccadc75958902be6451d108211a18b3c6a35e6f15c9e5a4a64a8"
+    },
+    "candidateFiles": [
+      "../extraction/rust.json#rust-lifetimes-chars"
+    ],
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/20/reference/canonical",
+      "nonceHex": "954101ff8cc2eee70bc4019fa91056eb1b04ca56104c41da7ad718d8b4f631df"
+    },
+    "referenceFiles": [
+      "../extraction/rust.json#rust-lifetimes-chars"
+    ],
+    "expectedSettings": {
+      "profile": {
+        "id": "rust2024-tokens",
+        "version": "draft-1"
+      },
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
+    },
+    "report": {
+      "source": "inputs/repeated-merge-gap-false.report.json",
+      "nonceHex": "24a4ca2e08a03cd920fe94863de1f1303b5e00b1def297d130ca509dc439c5f7"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "signerTrust": [
+      "trusted"
+    ],
+    "commit": "match",
+    "settings": "as-expected",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "agrees",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "agrees",
+    "report": "agrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "different"
+  }
+}

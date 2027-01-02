@@ -1,0 +1,11 @@
+{
+  "description": "The required field predicateType is left out.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/left-out-predicateType.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "predicate-type"
+    ]
+  }
+}

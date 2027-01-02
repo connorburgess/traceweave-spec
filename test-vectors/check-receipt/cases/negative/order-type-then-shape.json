@@ -1,0 +1,11 @@
+{
+  "description": "Another predicate type, and a field that is not allowed.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/order-type-then-shape.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "predicate-type"
+    ]
+  }
+}

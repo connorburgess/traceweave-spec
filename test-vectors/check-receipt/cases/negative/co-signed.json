@@ -1,0 +1,11 @@
+{
+  "description": "Two valid signatures by different keys. A receipt has one signer.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/co-signed.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-signatures"
+    ]
+  }
+}

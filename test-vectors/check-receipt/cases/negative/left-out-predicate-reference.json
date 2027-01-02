@@ -1,0 +1,11 @@
+{
+  "description": "The required field predicate.reference is left out.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/left-out-predicate-reference.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-shape"
+    ]
+  }
+}

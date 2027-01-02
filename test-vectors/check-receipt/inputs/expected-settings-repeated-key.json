@@ -1,0 +1,24 @@
+{
+  "profile": {
+    "id": "go-tokens",
+    "version": "draft-1"
+  },
+  "settings": {
+    "mergeGap": 1,
+    "comparison": "traceweave-seed-merge-draft-2",
+    "modes": [
+      "exact",
+      "normalized"
+    ],
+    "minRegionDistinctHashes": 2,
+    "mergeGap": 4,
+    "maxSeedsPerMode": 100000,
+    "maxRegionsPerMode": 1000,
+    "extraction": {
+      "k": 5,
+      "window": 4,
+      "maxInputBytes": 1048576
+    },
+    "suppression": "none"
+  }
+}

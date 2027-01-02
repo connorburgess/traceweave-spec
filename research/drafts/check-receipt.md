@@ -1,6 +1,6 @@
 # Signed check receipt: format draft
 
-Status: **approved by the owner on 2027-01-02 (§10); implementations may adopt it (RCPT.3, RCPT.4 open).** Format `traceweave-check-receipt-draft-1`, written 2026-12-30 and revised after non-author reviews. It is not part of the normative documents in `spec/`, and it changes no existing format.
+Status: **approved by the owner on 2027-01-02 (§10); implementations may adopt it (RCPT.3, RCPT.4 open).** Format `traceweave-check-receipt-draft-1`, written 2026-12-30 and revised after non-author reviews. On 2027-01-02 a follow-up settled points where two tools could have disagreed (mainly §3.3, §4, §5 and §5.1); it changed no signed field, limit or owner decision. It is not part of the normative documents in `spec/`, and it changes no existing format.
 
 Files: [schema](../../schemas/check-receipt.schema.json), [vectors and checker](../../test-vectors/check-receipt/README.md), [example statement](../../test-vectors/check-receipt/statement-match.json).
 
@@ -32,7 +32,7 @@ It is for handing over code between teams, vendors or agents. A receiver can che
 
 The subject is exactly one entry: the name `git-tree-manifest` and the SHA-256 of the checked commit's manifest. The manifest must say `paths all`, so nothing in the commit is left out of the counts.
 
-The predicate type is `https://traceweave.org/predicate/check-receipt/draft-1`. Every object is closed: an unknown field is refused.
+The predicate type is `https://traceweave.org/predicate/check-receipt/draft-1`. Every object is closed: an unknown field is refused. Every field in the table is required except `claims.checkedAt`. A number is a plain JSON integer, never written `-0`, with a fraction or with an exponent, as in a registration.
 
 | Field | Content |
 | --- | --- |
@@ -58,7 +58,7 @@ A Git LFS file is stored in git as a small pointer. The receipt sees only the po
 Each candidate catalogue entry is counted once per mode, under its strongest outcome over all its pairs, in this order:
 
 1. `match`
-2. `abstain`
+2. `abstain`: a **mode** of a compared pair has an outcome of class `abstain` (catalogue and report contract §6.4). The contract gives the same class to a whole **pair** with too few tokens, but that pair was not compared, so it counts under 5 (vector `too-short`)
 3. `noMatchSuppressed`: no match, but the entry shares at least one fingerprint with the reference that the suppression catalogue lists as common
 4. `noMatch`: any other no-match
 5. `notCompared`: no pair was compared
@@ -92,6 +92,9 @@ A producer:
 - reads the files from git's object store at the commit, not from the working tree;
 - signs only a result it has just computed itself, and only when the report's status is `compared`;
 - draws every new nonce from the operating system's random source, never uses one for two commitments, and never uses an all-zero one;
+- puts in the candidate catalogue every regular file of the commit that it takes to be in the receipt's language, and no file from elsewhere. Files with equal bytes share one entry (contract §3.2) and each counts in `filesCovered` (vector `same-bytes-twice`). A file over the size limit has no digest, so each gets its own entry. How a tool recognises a language is not fixed here, so two tools may cover different files; `files` and `filesCovered` show how many were left;
+- writes `checkedAt` only when the signer states a time. A tool never fills it in, from its own clock or otherwise, as for a registration's `createdAt` (registration record §4.6);
+- writes the statement as canonical JSON (RFC 8785);
 - makes a fresh report commitment for each receipt. This also keeps the signature's digest unguessable when it is sent to a time service;
 - keeps the exact catalogue bytes, report body and nonces, privately;
 - does not sign with an A2A Agent Card key, which has another purpose.
@@ -154,26 +157,53 @@ A receipt for a profile the verifier does not know is refused as `unsupported-pr
 
 ## 4. What is signed
 
-The signature covers the exact statement bytes under DSSE, as for a registration. The time evidence and the listed public keys are outside it, and each is checked by its own rules.
+The signature covers the exact statement bytes under DSSE, as for a registration. The time evidence and the listed public keys are outside it, and each is checked by its own rules. A verifier accepts any strict JSON, canonical or not, because the signature covers the exact bytes (vector `statement-not-canonical`).
+
+**A receipt has exactly one signature.** The bundle format allows up to 64, but a receipt is one signer's statement, and a list of signatures is not itself signed, so anyone could add theirs. Any other number is refused as `receipt-signatures` (vectors `co-signed`, `no-signature`), as a key event is (registration record §8). A second party who ran the check signs a receipt of their own.
 
 ### 4.1 Whose signature counts
 
 **Trusting a key for registrations does not trust it for receipts.** A registration says "I held these bytes". A receipt asks the receiver to believe a result. The existing policy lists `trustedKeys` without a purpose, so a receiver keeps **a separate policy file for receipts**, in the same format, that lists only the keys they trust to report a check. A verifier must be given that policy by name and must not fall back to the one for registrations. No format changes.
 
+- **The input.** A tool takes the receipt policy as an input of its own, named for receipts. The format has no field for its purpose, so a tool cannot notice that it was handed the wrong file.
+- **No receipt policy given:** the receipt is not refused. `signerTrust` is `not-evaluated`, never `trusted` or `untrusted`, even if a registration policy is at hand that lists the key (vector `no-receipt-policy`). Time evidence is not evaluated either, because its roots come from the policy, and `checkedAt` is `not-compared`, or `absent` when it is not stated. The other steps run as usual. A display must say that the signer was not checked.
+- **A receipt policy that does not list the key:** `untrusted`, although the signature is valid (vectors `signer-untrusted`, `signer-trusted-for-registrations-only`).
+- **A malformed receipt policy** refuses the verification, with the codes of registration record §10 (§5.1).
+
 ## 5. Verification
 
-Every step works offline and reports its own outcome. There is no combined result.
+Every step works offline and reports its own outcome. A failure in one step does not change another step's outcome. There is no combined result. The codes that refuse a receipt altogether, and their order, are in §5.1.
 
-1. **Bundle, signatures, key events, signer trust, time.** Registration record §10 steps 1–4, 9 and 10, under the receipt policy (§4.1). Compare `checkedAt` as step 11 compares `createdAt`.
-2. **Statement.** Refuse another predicate type (`predicate-type`), a wrong shape (`receipt-shape`), a profile you do not know (`unsupported-profile`), or counts or settings that cannot be true (`receipt-inconsistent`).
-3. **`settings`:** `as-expected`, `differs` or `not-checked`. Compare the profile's `id` and `version` and every value in `settings` with the ones **you** chose beforehand. Take them from your own policy or agreement, never from the receipt or its signer. The suppression value you expect is `none` or a commitment you have agreed to. This step needs only the receipt, so it compares the settings the signer **states**. A catalogue and a report only declare settings too. Only extracting the files again (step 6) can show false extraction values that the catalogue repeats, and only the rerun (step 10) a false `mergeGap` or other comparison setting that the report repeats (§3.5). `differs` is not a failure: it says that the result answers another question than yours, and a display must list each difference (§6).
+1. **Bundle, signatures, key events, signer trust, time.** Registration record §10 steps 1–4, 9 and 10, under the receipt policy (§4.1). `signatures` is `valid` or `unknown-key`, and `signerTrust` is `trusted`, `untrusted`, `disputed` or `not-evaluated`. A signature whose key is not in the bundle is `unknown-key`, and its signer `not-evaluated` (vector `key-not-in-bundle`). Compare `checkedAt` as step 11 compares `createdAt`.
+2. **Statement.** Refuse a payload that is not strict JSON, another predicate type, a wrong shape, a profile you do not know, or counts or settings that cannot be true (§5.1).
+3. **`settings`:** `as-expected`, `differs` or `not-checked`. Compare the profile's `id` and `version` and every value in `settings` with the ones **you** chose beforehand. Take them from your own file of expected settings (below), never from the receipt or its signer. Without that file the outcome is `not-checked`. The suppression value you expect is `none` or a commitment you have agreed to. This step needs only the receipt, so it compares the settings the signer **states**. A catalogue and a report only declare settings too. Only extracting the files again (step 6) can show false extraction values that the catalogue repeats, and only the rerun (step 10) a false `mergeGap` or other comparison setting that the report repeats (§3.5). `differs` is not a failure: it says that the result answers another question than yours, and a display must list each difference (§6).
 4. **`commit`:** `match`, `mismatch` or `not-supplied`. Take the commit **you received**, build its manifest from your own clone, and compare its digest with the subject. Its commit id, file count and count of other entries must also agree. Do not look up the commit the receipt names and stop there.
-5. **`candidateCatalogue`, `referenceCatalogue`, `suppressionCatalogue`:** `opens`, `does-not-open`, `not-supplied` or `not-used`. The supplied bytes and nonce must give the commitment, the catalogue must be valid, and its profile must be the receipt's. A nonce supplied for two commitments opens neither.
-6. **`candidateExtraction`, `referenceExtraction`, `suppressionExtraction`:** `agrees`, `disagrees`, `not-run` or `not-used`. Extract that side's source files again with the receipt's extraction values, and compare the result with the opened catalogue. **Without this step a catalogue's fingerprints are only the signer's word:** false ones can sit beside a file's true digest (vector `candidate-fingerprints-forged`). For the candidate it needs the commit and nothing of the reference.
-7. **`coverage`:** `agrees`, `disagrees` or `not-checked`. With the manifest and the candidate catalogue, recompute `filesCovered`. Every digest in the catalogue must belong to a regular file of the commit. An entry for a file over the size limit has no digest, so only step 6 checks it.
-8. **`report`:** `agrees`, `disagrees`, `does-not-open` or `not-supplied`. The body must open its commitment, be a valid `compared` body, and give the receipt's settings and counts. `referenceComplete` must not contradict its pairs. Its input digests must be those of any opened catalogues.
-9. **`reportFiles`:** `in-commit`, `not-in-commit` or `not-checked`. With the manifest and the report, every candidate digest in the report must belong to a regular file of the commit.
-10. **`rerunFromCatalogues`:** `same-result`, `different` or `not-run`. With all catalogues opened, run the comparison again. The counts and `referenceComplete` must agree, and so must the report body if supplied. **This repeats the comparison, not the extraction.** It says nothing about whether the catalogues describe the files.
+5. **`candidateCatalogue`, `referenceCatalogue`, `suppressionCatalogue`:** `opens`, `does-not-open`, `not-supplied` or `not-used`. The supplied bytes and nonce must give the commitment, the catalogue must be valid, and its profile must be the receipt's. A catalogue that gives the commitment but is not valid is `does-not-open`. A nonce supplied twice opens neither commitment. **Every nonce you supply counts here,** also that of an input that is too large to read or that the receipt does not use (vector `unused-input-repeats-nonce`).
+6. **`candidateExtraction`, `referenceExtraction`, `suppressionExtraction`:** `agrees`, `disagrees`, `incomplete`, `not-run` or `not-used`. Extract that side's source files again with the receipt's extraction values, and compare the result with the opened catalogue, entry by entry, as described below. **Without this step a catalogue's fingerprints are only the signer's word:** false ones can sit beside a file's true digest (vector `candidate-fingerprints-forged`). For the candidate it needs the commit and nothing of the reference.
+7. **`coverage`:** `agrees`, `disagrees` or `not-checked`. When `commit` is `match` and the candidate catalogue opens, recompute `filesCovered` from the manifest; otherwise `not-checked`. Every digest in the catalogue must belong to a regular file of the commit. An entry for a file over the size limit has no digest and is skipped; only step 6 checks it.
+8. **`report`:** `agrees`, `disagrees`, `does-not-open` or `not-supplied`. The body must open its commitment, be a valid `compared` body, and give the receipt's settings and counts. `referenceComplete` must not contradict its pairs (below). Its input digests must be those of any opened catalogues. A body that opens the commitment but is not a valid `compared` body is `disagrees` (vector `report-not-json`).
+9. **`reportFiles`:** `in-commit`, `not-in-commit` or `not-checked`. When `commit` is `match` and the report opens as a valid `compared` body, every candidate digest in the report must belong to a regular file of the commit. An entry without a digest is skipped. Otherwise `not-checked`.
+10. **`rerunFromCatalogues`:** `same-result`, `different` or `not-run`. With all catalogues opened, run the comparison again. The counts and `referenceComplete` must agree with the receipt. The new body must also equal the supplied report, **but only if that report opened in step 8 and is a valid `compared` body.** One that did not, or that was too large to read, is ignored here, because step 8 already reports it (vectors `report-wrong-nonce`, `report-not-json-all-inputs`). **This repeats the comparison, not the extraction.** It says nothing about whether the catalogues describe the files.
+
+**The expected settings (step 3)** are a local file of the receiver's own. They cannot be kept in the trust policy, which is a closed format and refuses other fields (vector `policy-with-settings`). The file is one JSON object with exactly two fields, `{"profile": {"id": …, "version": …}, "settings": {…}}`:
+- `settings` has the same shape as `settings` in a receipt, with every field present. The schema has it as `$defs/expectedSettings`.
+- The outcome is `as-expected` when the profile's `id` and `version` and the whole `settings` object equal the receipt's as JSON values, with lists in the same order. Otherwise it is `differs`.
+- A file that is over 1 MiB, is not strict JSON, repeats a key, or lacks or adds a field refuses the verification as `expected-settings-shape`. It is never read as `differs` or `not-checked` (vectors `expected-settings-incomplete`, `expected-settings-repeated-key`).
+
+**Matching source files to entries (step 6).** An entry's `id` is a free label. It is not a path, and it is never compared with a file name.
+1. An entry with a digest belongs to the supplied file whose bytes have that SHA-256. Extract that file. Everything in the entry except `id` must equal the result; if not, the outcome is `disagrees`.
+2. An entry without a digest is for a file over `maxInputBytes`, and cannot be told from another such entry. There must be at least as many supplied files over that limit as there are such entries.
+3. Supplied files that belong to no entry are ignored. For the candidate they are the files that were not covered (vector `source-file-without-entry`).
+4. If nothing disagrees but some entry has no file under rule 1 or 2, the outcome is `incomplete` (vectors `source-files-partial`, `source-file-over-limit-missing`). A false entry outweighs a missing file (`source-files-partial-forged`).
+5. With no source files at all, or when the catalogue did not open, the outcome is `not-run`.
+
+For the candidate, the source files are the regular files of the commit you received.
+
+**What the pairs show about `referenceComplete` (step 8).** Take the first rule that applies:
+1. Every reference entry named in the pairs is in at least one `compared` pair: it must be `true`.
+2. Some pair has the code `reference-extraction-error`: it must be `false`.
+3. Some pair has the code `insufficient-tokens`, and its candidate entry is in another pair that was `compared`. The reference entry was then the short one: it must be `false`.
+4. Otherwise the pairs do not show it, and either value passes this step.
 
 What a receiver can check depends on what they hold:
 
@@ -187,6 +217,29 @@ What a receiver can check depends on what they hold:
 | + the source files of the reference and of any suppression catalogue | Extraction and comparison, both repeated in full. Still not whether files were left out of the reference |
 
 A receiver may refuse work that arrives without a receipt from a signer they trust. That is a rule about paperwork. The counts do not support an automatic pass or fail: no study has measured error rates for that use.
+
+### 5.1 When a receipt is refused
+
+A refused receipt has no other outcome, and exactly one code is reported: **the first in this order.**
+
+| | Checked | Code |
+| --- | --- | --- |
+| 1 | The receipt policy, if given: over 1 MiB; a repeated key; keys named by hint; anything else malformed | `input-too-large`; `duplicate-key`; `key-identity-by-hint`; `result-mismatch` |
+| 2 | The expected settings, if given | `expected-settings-shape` |
+| 3 | The bundle file: over 16 MiB; a repeated key; otherwise not strict JSON | `input-too-large`; `duplicate-key`; `envelope-shape` |
+| 4 | The envelope's `signatures` is a list of any length but one | `receipt-signatures` |
+| 5 | The rest of the bundle, the envelope and the listed keys | `envelope-shape` |
+| 6 | The payload: a repeated key; otherwise not strict JSON | `duplicate-key`; `statement-shape` |
+| 7 | The payload is an object whose `predicateType` is missing or another one | `predicate-type` |
+| 8 | Anything else that breaks the schema or is no valid time, a payload that is not an object, and a number written `-0` | `receipt-shape` |
+| 9 | The profile `id` and `version` of **any** of the commitments is one you do not know | `unsupported-profile` |
+| 10 | The rules of §3.1 | `receipt-inconsistent` |
+| 11 | Time evidence and key events | Registration record §10 |
+| 12 | The signature does not verify | `signature-invalid` |
+
+Rows 1, 3, 5, 11 and 12 are the registration's own rules. Strict JSON is as defined there: UTF-8, no repeated key, at most 64 levels deep, and no number with a fraction or an exponent. The vectors whose names begin with `order-` each have two faults.
+
+Rows 1 and 2 are faults in the receiver's own files. They say nothing about the receipt, and a display must say so.
 
 ## 6. What a receipt does not say
 
@@ -262,7 +315,7 @@ They work together without a new field. If the reference was registered, the rec
 
 ## 9. With A2A and CI
 
-- **A2A.** A receipt travels as data beside the work. The Agent Card, the transport and a completed task add no trust to it; the receiver verifies it under their own receipt policy. The draft adds no operation to the adapter. The [consumer guide](../../spec/a2a-consumer.md) changes only if the format is adopted.
+- **A2A.** A receipt travels as data beside the work. The Agent Card, the transport and a completed task add no trust to it; the receiver verifies it under their own receipt policy. The draft adds no operation to the adapter. The [consumer guide](../../spec/a2a-consumer.md) does not mention receipts yet. Adding them is a separate change.
 - **CI identities: not in this version.** A receipt is signed with the signer's own key. A verifier must not accept a CI binding as a reason to trust a receipt, even if the CI check reports `verified`. That check never reads the predicate type, so a policy written for registrations would pass a receipt too. Before a later version allows it, all of these are needed:
   1. the CI verifier reads the predicate type and refuses one that the matching policy entry does not list. An entry without a list means registrations only;
   2. the CI identity policy, its schema and its vectors carry that list;
@@ -285,7 +338,7 @@ The owner approved all seven format decisions as recommended.
 
 ## 11. Still open
 
-- **RCPT.1:** the vectors have no case for each required field left out, and none for an untrusted key.
+- **RCPT.1:** a non-author review against its criterion. The vectors now leave out each required field in turn and have an untrusted key.
 - **RCPT.3:** a second implementation should pass the vectors before the format is called stable.
 - **RCPT.4:** a receiver's rerun, and wording for how tools display a receipt (the registration §11 list has no receipt lines).
 

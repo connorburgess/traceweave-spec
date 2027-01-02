@@ -1,0 +1,11 @@
+{
+  "description": "An empty list of signatures.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/no-signature.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-signatures"
+    ]
+  }
+}

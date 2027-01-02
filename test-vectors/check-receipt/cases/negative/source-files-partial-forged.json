@@ -1,0 +1,71 @@
+{
+  "description": "One of the three reference files is supplied and its entry is false. That outweighs the missing files.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/source-files-partial-forged.json",
+  "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
+    "manifest": "manifests/source-files-partial-forged.bin",
+    "candidateCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/30/candidate/canonical",
+      "nonceHex": "74bcc9b7709a86d95dc6860c77abfd4e231f6b06e261679ff6f1326306a14472"
+    },
+    "candidateFiles": [
+      "../extraction/go.json#go-err-unterminated-comment",
+      "extraction-go.json#mv-go-sum"
+    ],
+    "referenceCatalogue": {
+      "source": "inputs/forged-partial-reference.json",
+      "nonceHex": "b734eb2d3243b81e03f89bac842257eab1000c08478f55de29a80251bb20259c"
+    },
+    "referenceFiles": [
+      "extraction-go.json#mv-go-sum"
+    ],
+    "expectedSettings": {
+      "profile": {
+        "id": "go-tokens",
+        "version": "draft-1"
+      },
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
+    },
+    "report": {
+      "source": "inputs/source-files-partial-forged.report.json",
+      "nonceHex": "518fda09f7ce2708058b19fb29890c16683d687533cdfc075b1c1e159901c608"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "signerTrust": [
+      "trusted"
+    ],
+    "commit": "match",
+    "settings": "as-expected",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "disagrees",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "agrees",
+    "report": "agrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "same-result"
+  }
+}

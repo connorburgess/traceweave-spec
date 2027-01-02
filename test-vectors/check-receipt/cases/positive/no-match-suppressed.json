@@ -3,72 +3,60 @@
   "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
   "bundle": "bundles/suppressed.json",
   "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
     "manifest": "manifests/suppressed.bin",
     "candidateCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/21/candidate/canonical",
       "nonceHex": "53383ca0e32fee2ca19187319fc201a9f6390512892649d80665140e19bf6ef2"
     },
     "candidateFiles": [
-      {
-        "id": "put.go",
-        "source": "extraction-go.json#mv-go-put"
-      },
-      {
-        "id": "pair.go",
-        "source": "extraction-go.json#mv-go-pair"
-      }
+      "extraction-go.json#mv-go-put",
+      "extraction-go.json#mv-go-pair"
     ],
     "referenceCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/21/reference/canonical",
       "nonceHex": "4dfb49026a6f3d586f444d609034712c21d525e7d7a4893d8335a03cdab5f1a7"
     },
     "referenceFiles": [
-      {
-        "id": "b1.go",
-        "source": "extraction-go.json#mv-go-b1"
-      }
+      "extraction-go.json#mv-go-b1"
     ],
     "suppressionCatalogue": {
       "source": "test-vectors/matching/matching.json#/vectors/21/suppression/canonical",
       "nonceHex": "db72707c1bc5e266d563df8049e160047e3b1d45121ed33936ca64f4b2ea4fbc"
     },
     "suppressionFiles": [
-      {
-        "id": "b2.go",
-        "source": "extraction-go.json#mv-go-b2"
-      },
-      {
-        "id": "b3.go",
-        "source": "extraction-go.json#mv-go-b3"
-      }
+      "extraction-go.json#mv-go-b2",
+      "extraction-go.json#mv-go-b3"
     ],
     "expectedSettings": {
-      "comparison": "traceweave-seed-merge-draft-2",
-      "modes": [
-        "exact",
-        "normalized"
-      ],
-      "minRegionDistinctHashes": 2,
-      "mergeGap": 4,
-      "maxSeedsPerMode": 100000,
-      "maxRegionsPerMode": 1000,
-      "extraction": {
-        "k": 5,
-        "window": 4,
-        "maxInputBytes": 1048576
-      },
       "profile": {
         "id": "go-tokens",
         "version": "draft-1"
       },
-      "suppression": {
-        "scheme": "sha256-salted-catalogue-v1",
-        "profile": {
-          "configSha256": "dfbc5fe3517e9da65189cf2ef32c4655b5ec662441f2e71f508543a0a5c8f7b2",
-          "id": "go-tokens",
-          "version": "draft-1"
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
         },
-        "sha256": "8e3f81840d12fb298cda794e92bd1f373b7401dd21e0053c0a2871acb91b1634"
+        "suppression": {
+          "scheme": "sha256-salted-catalogue-v1",
+          "profile": {
+            "configSha256": "dfbc5fe3517e9da65189cf2ef32c4655b5ec662441f2e71f508543a0a5c8f7b2",
+            "id": "go-tokens",
+            "version": "draft-1"
+          },
+          "sha256": "8e3f81840d12fb298cda794e92bd1f373b7401dd21e0053c0a2871acb91b1634"
+        }
       }
     },
     "report": {
@@ -79,6 +67,9 @@
   "expected": {
     "signatures": [
       "valid"
+    ],
+    "signerTrust": [
+      "trusted"
     ],
     "commit": "match",
     "settings": "as-expected",
