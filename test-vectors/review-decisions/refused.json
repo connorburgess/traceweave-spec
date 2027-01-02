@@ -1,0 +1,4234 @@
+{
+  "note": "TEST ONLY. Synthetic files and a public test key. Matches are written by hand; no comparison was run.",
+  "files": {
+    "pad.go": "package strutil\n\n// PadLeft fills text on the left until it is width runes wide.\nfunc PadLeft(text string, width int, fill rune) string {\n\tmissing := width - len([]rune(text))\n\tif missing <= 0 {\n\t\treturn text\n\t}\n\treturn strings.Repeat(string(fill), missing) + text\n}\n",
+    "pad-reference.go": "package strutil\n\n// PadLeft fills text on the left until it is width runes wide.\nfunc PadLeft(text string, width int, fill rune) string {\n\tshort := width - len([]rune(text))\n\tif short <= 0 {\n\t\treturn text\n\t}\n\treturn strings.Repeat(string(fill), short) + text\n}\n",
+    "pad-edited-above.go": "package strutil\n\nimport \"strings\"\n\n// PadLeft fills text on the left until it is width runes wide.\nfunc PadLeft(text string, width int, fill rune) string {\n\tmissing := width - len([]rune(text))\n\tif missing <= 0 {\n\t\treturn text\n\t}\n\treturn strings.Repeat(string(fill), missing) + text\n}\n",
+    "pad-line-changed.go": "package strutil\n\n// PadLeft fills text on the left until it is width runes wide.\nfunc PadLeft(text string, width int, fill rune) string {\n\tmissing := width - len([]rune(text))\n\tif missing < 1 {\n\t\treturn text\n\t}\n\treturn strings.Repeat(string(fill), missing) + text\n}\n",
+    "pad-comment-added.go": "package strutil\n\n// PadLeft fills text on the left until it is width runes wide.\nfunc PadLeft(text string, width int, fill rune) string {\n\tmissing := width - len([]rune(text))\n\tif missing <= 0 {\n\t\treturn text // already wide enough\n\t}\n\treturn strings.Repeat(string(fill), missing) + text\n}\n",
+    "pad-reindented.go": "package strutil\n\n// PadLeft fills text on the left until it is width runes wide.\nfunc PadLeft(text string, width int, fill rune) string {\n    missing := width - len([]rune(text))\n    if missing <= 0 {\n        return text\n    }\n    return strings.Repeat(string(fill), missing) + text\n}\n",
+    "pad-renamed.go": "package strutil\n\n// PadLeft fills text on the left until it is width runes wide.\nfunc PadLeft(text string, width int, fill rune) string {\n\tgap := width - len([]rune(text))\n\tif gap <= 0 {\n\t\treturn text\n\t}\n\treturn strings.Repeat(string(fill), gap) + text\n}\n",
+    "pad-crlf.go": "package strutil\r\n\r\n// PadLeft fills text on the left until it is width runes wide.\r\nfunc PadLeft(text string, width int, fill rune) string {\r\n\tmissing := width - len([]rune(text))\r\n\tif missing <= 0 {\r\n\t\treturn text\r\n\t}\r\n\treturn strings.Repeat(string(fill), missing) + text\r\n}\r\n",
+    "pad-twice.go": "package strutil\n\n// PadLeft fills text on the left until it is width runes wide.\nfunc PadLeft(text string, width int, fill rune) string {\n\tmissing := width - len([]rune(text))\n\tif missing <= 0 {\n\t\treturn text\n\t}\n\treturn strings.Repeat(string(fill), missing) + text\n}\n\nfunc PadLeft(text string, width int, fill rune) string {\n\tmissing := width - len([]rune(text))\n\tif missing <= 0 {\n\t\treturn text\n\t}\n\treturn strings.Repeat(string(fill), missing) + text\n}\n",
+    "pad-reference-changed.go": "package strutil\n\n// PadLeft fills text on the left until it is width runes wide.\nfunc PadLeft(text string, width int, fill rune) string {\n\tshort := width - len([]rune(text))\n\tif short < 1 {\n\t\treturn text\n\t}\n\treturn strings.Repeat(string(fill), short) + text\n}\n",
+    "pad-reference-reindented.go": "package strutil\n\n// PadLeft fills text on the left until it is width runes wide.\nfunc PadLeft(text string, width int, fill rune) string {\n  short := width - len([]rune(text))\n  if short <= 0 {\n    return text\n  }\n  return strings.Repeat(string(fill), short) + text\n}\n",
+    "clamp.py": "def clamp(value, low, high):\n    if low > high:\n        raise ValueError(\"low is above high\")\n    return max(low, min(value, high))\n",
+    "clamp-reference.py": "def clamp(number, low, high):\n    if low > high:\n        raise ValueError(\"low is above high\")\n    return max(low, min(number, high))\n"
+  },
+  "cases": [
+    {
+      "id": "missing-decisionsVersion",
+      "description": "Required member decisionsVersion removed.",
+      "list": {
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-notice",
+      "description": "Required member notice removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-decisions",
+      "description": "Required member decisions removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side."
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-project",
+      "description": "Required member project removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-project.path",
+      "description": "Required member project.path removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-project.lines",
+      "description": "Required member project.lines removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-project.linesSha256",
+      "description": "Required member project.linesSha256 removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ]
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-reference",
+      "description": "Required member reference removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-reference.linesSha256",
+      "description": "Required member reference.linesSha256 removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {},
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-decision",
+      "description": "Required member decision removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-decision.kind",
+      "description": "Required member decision.kind removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-decision.package",
+      "description": "Required member decision.package removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency"
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-decision.package.name",
+      "description": "Required member decision.package.name removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-decision.package.version",
+      "description": "Required member decision.package.version removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-decidedBy",
+      "description": "Required member decidedBy removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-decidedAt",
+      "description": "Required member decidedAt removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-decision.reason",
+      "description": "Required member decision.reason removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "reviewed"
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z",
+            "expiresAt": "2027-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "missing-expiresAt",
+      "description": "Required member expiresAt removed.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "reviewed",
+              "reason": "Argument order and early return follow the usual padding idiom; compared with the team on 1 December."
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "unknown-kind",
+      "description": "A kind this version does not have.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "cleared"
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "verdict-field",
+      "description": "There is no field for a verdict.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              },
+              "permitted": true
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "reference-path",
+      "description": "The reference's file names stay out of the list.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d",
+              "path": "lib/pad.go"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "reason-too-long",
+      "description": "301 characters.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "reviewed",
+              "reason": "a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason a reason long"
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z",
+            "expiresAt": "2027-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "reason-too-short",
+      "description": "Two characters explain nothing.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "reviewed",
+              "reason": "ok"
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z",
+            "expiresAt": "2027-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "reason-two-lines",
+      "description": "A reason is one line.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "reviewed",
+              "reason": "Looked at it twice.\nStill fine."
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z",
+            "expiresAt": "2027-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "reason-hidden-direction",
+      "description": "A character that reorders the text on screen.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "reviewed",
+              "reason": "Looked at ‮twice with the team."
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z",
+            "expiresAt": "2027-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "reason-on-vendored",
+      "description": "Only the reviewed kind has free text.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              },
+              "reason": "Argument order and early return follow the usual padding idiom; compared with the team on 1 December."
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "digest-upper-case",
+      "description": "Digests are lower case.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "D686E6863C06754A339D790BD50F2D7B7A5C738041B612572E96406926D4BF6D"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "path-absolute",
+      "description": "A path is relative to the project folder.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "/vendor/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "path-parent",
+      "description": "A path stays inside the project folder.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/../pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "path-trailing-slash",
+      "description": "An entry names a file, never a folder.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "path-trailing-newline",
+      "description": "No control characters.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go\n",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "lines-reversed",
+      "description": "The first line comes first.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                10,
+                4
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "decided-by-email",
+      "description": "A handle, not an email address.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer@example.invalid",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "decided-at-no-such-day",
+      "description": "30 February.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-02-30T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "version-unknown",
+      "description": "Another version of the list.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-2",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "notice-changed",
+      "description": "The fixed text was edited.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "All matches are resolved.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "expires-before-decided",
+      "description": "The end date comes first.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z",
+            "expiresAt": "2026-11-01T00:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: expiry-out-of-range",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "reviewed-too-long",
+      "description": "A reviewed decision lasts at most 366 days.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "reviewed",
+              "reason": "Argument order and early return follow the usual padding idiom; compared with the team on 1 December."
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z",
+            "expiresAt": "2028-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: expiry-out-of-range",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "reason-verdict",
+      "description": "A decision is not a clearance.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "reviewed",
+              "reason": "Cleared by the legal team in December."
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z",
+            "expiresAt": "2027-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: reason-not-allowed",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "reason-not-copied",
+      "description": "A reviewer's note does not settle this.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "reviewed",
+              "reason": "This was not copied, both teams agree."
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z",
+            "expiresAt": "2027-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: reason-not-allowed",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "reason-licence-verdict",
+      "description": "Nor this.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "reviewed",
+              "reason": "The package is licensed for our use."
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z",
+            "expiresAt": "2027-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: reason-not-allowed",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "reason-secret-like",
+      "description": "A long unbroken string looks like a key or token.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "reviewed",
+              "reason": "Agreed with the owner, access token 0123456789abcdef0123456789abcdef"
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z",
+            "expiresAt": "2027-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: reason-not-allowed",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "reason-blank",
+      "description": "Spaces do not count towards the minimum.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "reviewed",
+              "reason": "fine            "
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z",
+            "expiresAt": "2027-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: reason-not-allowed",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "one-bad-entry",
+      "description": "One bad entry makes the whole list unusable, so the good one covers nothing either.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "src/clamp.py",
+              "lines": [
+                1,
+                4
+              ],
+              "linesSha256": "b312b80e6bcd20ef9de7636172101daa709537416910729d55a6a0d4a1ac732b"
+            },
+            "reference": {
+              "linesSha256": "2e51f4ced12ee30323c301e24aabe7aa5b3b428eb5fc1f89b99769833942b52f"
+            },
+            "decision": {
+              "kind": "own-origin"
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          },
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "src/clamp.py",
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        },
+        {
+          "path": "src/clamp.py",
+          "lines": [
+            1,
+            4
+          ],
+          "file": "clamp.py",
+          "referencePath": "lib/clamp.py",
+          "referenceLines": [
+            1,
+            4
+          ],
+          "referenceFile": "clamp-reference.py"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          },
+          {
+            "path": "src/clamp.py",
+            "lines": [
+              1,
+              4
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 2,
+          "open": 2,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "same-match-twice",
+      "description": "Two decisions about one match.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          },
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "own-origin",
+              "repositoryCommit": "1111111111111111111111111111111111111111"
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: duplicate-binding",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "duplicate-key",
+      "description": "The same member twice.",
+      "listText": "{\n  \"decisionsVersion\": \"traceweave-review-decisions-draft-1\",\n  \"notice\": \"Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.\",\n  \"decisions\": [\n    {\n      \"project\": {\n        \"path\": \"vendor/strutil/pad.go\",\n        \"lines\": [\n          4,\n          10\n        ],\n        \"linesSha256\": \"2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf\"\n      },\n      \"reference\": {\n        \"linesSha256\": \"d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d\"\n      },\n      \"decision\": {\n        \"kind\": \"vendored-dependency\",\n        \"package\": {\n          \"name\": \"example.org/strutil\",\n          \"version\": \"1.4.0\"\n        }\n      },\n      \"decidedBy\": \"reviewer-a\", \"decidedBy\": \"reviewer-b\",\n      \"decidedAt\": \"2026-12-01T09:00:00Z\"\n    }\n  ]\n}\n",
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: duplicate-key",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "not-json",
+      "description": "A merge conflict left in the file.",
+      "listText": "<<<<<<< ours\n{\n  \"decisionsVersion\": \"traceweave-review-decisions-draft-1\",\n  \"notice\": \"Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.\",\n  \"decisions\": [\n    {\n      \"project\": {\n        \"path\": \"vendor/strutil/pad.go\",\n        \"lines\": [\n          4,\n          10\n        ],\n        \"linesSha256\": \"2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf\"\n      },\n      \"reference\": {\n        \"linesSha256\": \"d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d\"\n      },\n      \"decision\": {\n        \"kind\": \"vendored-dependency\",\n        \"package\": {\n          \"name\": \"example.org/strutil\",\n          \"version\": \"1.4.0\"\n        }\n      },\n      \"decidedBy\": \"reviewer-a\",\n      \"decidedAt\": \"2026-12-01T09:00:00Z\"\n    }\n  ]\n}\n",
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-not-json",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "fraction",
+      "description": "No fractions or exponents, as in other strict JSON here.",
+      "listText": "{\n  \"decisionsVersion\": \"traceweave-review-decisions-draft-1\",\n  \"notice\": \"Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.\",\n  \"decisions\": [\n    {\n      \"project\": {\n        \"path\": \"vendor/strutil/pad.go\",\n        \"lines\": [\n          4.0,\n          10\n        ],\n        \"linesSha256\": \"2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf\"\n      },\n      \"reference\": {\n        \"linesSha256\": \"d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d\"\n      },\n      \"decision\": {\n        \"kind\": \"vendored-dependency\",\n        \"package\": {\n          \"name\": \"example.org/strutil\",\n          \"version\": \"1.4.0\"\n        }\n      },\n      \"decidedBy\": \"reviewer-a\",\n      \"decidedAt\": \"2026-12-01T09:00:00Z\"\n    }\n  ]\n}\n",
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "expected": {
+        "list": "refused: list-shape",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "signature-invalid",
+      "description": "The signature does not verify.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "reviewers": {
+        "quorum": 1,
+        "timeRoots": [],
+        "trustedKeys": [
+          "f893edf8a85e422e1937cfb79448db702723253c694e8cae735e3941d6f2c4d2"
+        ],
+        "recoveryKeys": [],
+        "revocationData": [],
+        "compromiseLookbackSeconds": 0,
+        "verificationTime": "2027-01-02T12:00:00Z"
+      },
+      "expected": {
+        "list": "refused: signature-invalid",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      },
+      "signature": {
+        "bundleVersion": "traceweave-registration-bundle-draft-5",
+        "envelope": {
+          "payloadType": "application/vnd.in-toto+json",
+          "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY2xhaW1zIjp7ImNyZWF0ZWRBdCI6IjIwMjYtMTItMDFUMDk6MDU6MDBaIn0sImNvbnRlbnRLaW5kIjoicmV2aWV3LWRlY2lzaW9ucyIsImltcGxlbWVudGF0aW9uIjp7ImNvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJuYW1lIjoiYnVpbGRfZml4dHVyZXMucHkiLCJ2ZXJzaW9uIjoiZHJhZnQtMSJ9LCJub25jZSI6IjI4YjFlMjkxMTRjNDYwYjEyMjFmNWIwZmFhMzRjMzI5YzUxNzIxM2Q1MjYxNDg0YmZiYTYxMWNmMjYyYzUxNTUiLCJwb3NzZXNzaW9uIjpbeyJzY2hlbWUiOiJzaGEyNTYtc2FsdGVkLXBvc3Nlc3Npb24tdjEiLCJzaGEyNTYiOiJkNmNiYzg3ZWJhZGRmYjNlMzYyNjEyODY4ZjE1MzlkZDhjYjhkYjNmOWI3YmExMzY0MzMwZTAyN2RlNmQ2N2U3Iiwic3ViamVjdEluZGV4IjowfV0sInJlZ2lzdHJhdGlvblZlcnNpb24iOiJ0cmFjZXdlYXZlLXJlZ2lzdHJhdGlvbi1kcmFmdC01Iiwic3BlY0NvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifSwicHJlZGljYXRlVHlwZSI6Imh0dHBzOi8vdHJhY2V3ZWF2ZS5vcmcvcHJlZGljYXRlL3JlZ2lzdHJhdGlvbi9kcmFmdC01Iiwic3ViamVjdCI6W3siZGlnZXN0Ijp7InNoYTI1NiI6ImNmMWYxNzdhYzE1M2FkODViYjk4MDYzNTdhYzVjYmY3YzMzMjBkZjUxNWZmZGE4ZGFlNGZiMTY0ZGExYjU1NzcifSwibmFtZSI6InJldmlldy1kZWNpc2lvbnMuanNvbiJ9XX0=",
+          "signatures": [
+            {
+              "keyid": "f893edf8a85e422e",
+              "sig": "pgQUFVJ/gjQ/7S+pmO8+WsEdl0+dJOYtCoaAxK/GgG8R6+id8Ff4y6WyvENICvQqfQcNdfMLXqtxKir4UF3aCQ=="
+            }
+          ]
+        },
+        "verificationMaterial": {
+          "publicKeys": [
+            {
+              "keyid": "f893edf8a85e422e",
+              "alg": "ed25519",
+              "publicKeyHex": "0b32e5b4476d51debed86c4577da24c9edfd86e7ad2cb3f546d035ecb81db7fe"
+            }
+          ]
+        },
+        "timeEvidence": []
+      }
+    },
+    {
+      "id": "signature-of-other-list",
+      "description": "The list was edited after signing.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "reviewers": {
+        "quorum": 1,
+        "timeRoots": [],
+        "trustedKeys": [
+          "f893edf8a85e422e1937cfb79448db702723253c694e8cae735e3941d6f2c4d2"
+        ],
+        "recoveryKeys": [],
+        "revocationData": [],
+        "compromiseLookbackSeconds": 0,
+        "verificationTime": "2027-01-02T12:00:00Z"
+      },
+      "expected": {
+        "list": "refused: signature-of-other-list",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      },
+      "signature": {
+        "bundleVersion": "traceweave-registration-bundle-draft-5",
+        "envelope": {
+          "payloadType": "application/vnd.in-toto+json",
+          "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY2xhaW1zIjp7ImNyZWF0ZWRBdCI6IjIwMjYtMTItMDFUMDk6MDU6MDBaIn0sImNvbnRlbnRLaW5kIjoicmV2aWV3LWRlY2lzaW9ucyIsImltcGxlbWVudGF0aW9uIjp7ImNvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJuYW1lIjoiYnVpbGRfZml4dHVyZXMucHkiLCJ2ZXJzaW9uIjoiZHJhZnQtMSJ9LCJub25jZSI6IjI4YjFlMjkxMTRjNDYwYjEyMjFmNWIwZmFhMzRjMzI5YzUxNzIxM2Q1MjYxNDg0YmZiYTYxMWNmMjYyYzUxNTUiLCJwb3NzZXNzaW9uIjpbeyJzY2hlbWUiOiJzaGEyNTYtc2FsdGVkLXBvc3Nlc3Npb24tdjEiLCJzaGEyNTYiOiIwMTllOThjYWUyNTM0ODIzMTBiNjRiMzdhZjUzZTdlN2E2YmM5MmNhNTQzY2EyMWRmNWY3ODRjZTU0MjJjNmUxIiwic3ViamVjdEluZGV4IjowfV0sInJlZ2lzdHJhdGlvblZlcnNpb24iOiJ0cmFjZXdlYXZlLXJlZ2lzdHJhdGlvbi1kcmFmdC01Iiwic3BlY0NvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifSwicHJlZGljYXRlVHlwZSI6Imh0dHBzOi8vdHJhY2V3ZWF2ZS5vcmcvcHJlZGljYXRlL3JlZ2lzdHJhdGlvbi9kcmFmdC01Iiwic3ViamVjdCI6W3siZGlnZXN0Ijp7InNoYTI1NiI6ImU4YTU5MDZkYWRlZWUxNGFmNWUyMTg0MzkxNjY0ZmI4MWY2ZWU1OGFhMzEwYWE2M2I3NTFjODcyM2I2YzhmNzMifSwibmFtZSI6InJldmlldy1kZWNpc2lvbnMuanNvbiJ9XX0=",
+          "signatures": [
+            {
+              "keyid": "f893edf8a85e422e",
+              "sig": "cDkcfwkDXhHUe5AK7o49J1kabKcDPMu366Kn8O+SjLkhk+siy+yg7KNTEMdzUrOUlUF1woK2m4eLZgqtryftAQ=="
+            }
+          ]
+        },
+        "verificationMaterial": {
+          "publicKeys": [
+            {
+              "keyid": "f893edf8a85e422e",
+              "alg": "ed25519",
+              "publicKeyHex": "0b32e5b4476d51debed86c4577da24c9edfd86e7ad2cb3f546d035ecb81db7fe"
+            }
+          ]
+        },
+        "timeEvidence": []
+      }
+    },
+    {
+      "id": "signature-of-other-kind-of-file",
+      "description": "A registration of the same bytes under another name is not a reviewer's signature.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "reviewers": {
+        "quorum": 1,
+        "timeRoots": [],
+        "trustedKeys": [
+          "f893edf8a85e422e1937cfb79448db702723253c694e8cae735e3941d6f2c4d2"
+        ],
+        "recoveryKeys": [],
+        "revocationData": [],
+        "compromiseLookbackSeconds": 0,
+        "verificationTime": "2027-01-02T12:00:00Z"
+      },
+      "expected": {
+        "list": "refused: signature-of-other-list",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      },
+      "signature": {
+        "bundleVersion": "traceweave-registration-bundle-draft-5",
+        "envelope": {
+          "payloadType": "application/vnd.in-toto+json",
+          "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY2xhaW1zIjp7ImNyZWF0ZWRBdCI6IjIwMjYtMTItMDFUMDk6MDU6MDBaIn0sImNvbnRlbnRLaW5kIjoicmV2aWV3LWRlY2lzaW9ucyIsImltcGxlbWVudGF0aW9uIjp7ImNvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJuYW1lIjoiYnVpbGRfZml4dHVyZXMucHkiLCJ2ZXJzaW9uIjoiZHJhZnQtMSJ9LCJub25jZSI6IjI4YjFlMjkxMTRjNDYwYjEyMjFmNWIwZmFhMzRjMzI5YzUxNzIxM2Q1MjYxNDg0YmZiYTYxMWNmMjYyYzUxNTUiLCJwb3NzZXNzaW9uIjpbeyJzY2hlbWUiOiJzaGEyNTYtc2FsdGVkLXBvc3Nlc3Npb24tdjEiLCJzaGEyNTYiOiJkNmNiYzg3ZWJhZGRmYjNlMzYyNjEyODY4ZjE1MzlkZDhjYjhkYjNmOWI3YmExMzY0MzMwZTAyN2RlNmQ2N2U3Iiwic3ViamVjdEluZGV4IjowfV0sInJlZ2lzdHJhdGlvblZlcnNpb24iOiJ0cmFjZXdlYXZlLXJlZ2lzdHJhdGlvbi1kcmFmdC01Iiwic3BlY0NvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifSwicHJlZGljYXRlVHlwZSI6Imh0dHBzOi8vdHJhY2V3ZWF2ZS5vcmcvcHJlZGljYXRlL3JlZ2lzdHJhdGlvbi9kcmFmdC01Iiwic3ViamVjdCI6W3siZGlnZXN0Ijp7InNoYTI1NiI6ImNmMWYxNzdhYzE1M2FkODViYjk4MDYzNTdhYzVjYmY3YzMzMjBkZjUxNWZmZGE4ZGFlNGZiMTY0ZGExYjU1NzcifSwibmFtZSI6InJlbGVhc2UuanNvbiJ9XX0=",
+          "signatures": [
+            {
+              "keyid": "f893edf8a85e422e",
+              "sig": "M4myudt4sOPLQfx9sNXmdGQqB1LbXEx5CNsdq18HaClzZy7rtKso+lVB4h6b/U0599n0HIFC894X5eNzcrffBQ=="
+            }
+          ]
+        },
+        "verificationMaterial": {
+          "publicKeys": [
+            {
+              "keyid": "f893edf8a85e422e",
+              "alg": "ed25519",
+              "publicKeyHex": "0b32e5b4476d51debed86c4577da24c9edfd86e7ad2cb3f546d035ecb81db7fe"
+            }
+          ]
+        },
+        "timeEvidence": []
+      }
+    },
+    {
+      "id": "signer-not-a-reviewer",
+      "description": "The signature is valid, by a key the receiver does not list.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "reviewers": {
+        "quorum": 1,
+        "timeRoots": [],
+        "trustedKeys": [
+          "72cd6e8422c407fb6d098690f1130b7ded7ec2f7f5e1d30bd9d521f015363793"
+        ],
+        "recoveryKeys": [],
+        "revocationData": [],
+        "compromiseLookbackSeconds": 0,
+        "verificationTime": "2027-01-02T12:00:00Z"
+      },
+      "expected": {
+        "list": "refused: signer-not-trusted",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      },
+      "signature": {
+        "bundleVersion": "traceweave-registration-bundle-draft-5",
+        "envelope": {
+          "payloadType": "application/vnd.in-toto+json",
+          "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY2xhaW1zIjp7ImNyZWF0ZWRBdCI6IjIwMjYtMTItMDFUMDk6MDU6MDBaIn0sImNvbnRlbnRLaW5kIjoicmV2aWV3LWRlY2lzaW9ucyIsImltcGxlbWVudGF0aW9uIjp7ImNvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJuYW1lIjoiYnVpbGRfZml4dHVyZXMucHkiLCJ2ZXJzaW9uIjoiZHJhZnQtMSJ9LCJub25jZSI6IjI4YjFlMjkxMTRjNDYwYjEyMjFmNWIwZmFhMzRjMzI5YzUxNzIxM2Q1MjYxNDg0YmZiYTYxMWNmMjYyYzUxNTUiLCJwb3NzZXNzaW9uIjpbeyJzY2hlbWUiOiJzaGEyNTYtc2FsdGVkLXBvc3Nlc3Npb24tdjEiLCJzaGEyNTYiOiJkNmNiYzg3ZWJhZGRmYjNlMzYyNjEyODY4ZjE1MzlkZDhjYjhkYjNmOWI3YmExMzY0MzMwZTAyN2RlNmQ2N2U3Iiwic3ViamVjdEluZGV4IjowfV0sInJlZ2lzdHJhdGlvblZlcnNpb24iOiJ0cmFjZXdlYXZlLXJlZ2lzdHJhdGlvbi1kcmFmdC01Iiwic3BlY0NvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifSwicHJlZGljYXRlVHlwZSI6Imh0dHBzOi8vdHJhY2V3ZWF2ZS5vcmcvcHJlZGljYXRlL3JlZ2lzdHJhdGlvbi9kcmFmdC01Iiwic3ViamVjdCI6W3siZGlnZXN0Ijp7InNoYTI1NiI6ImNmMWYxNzdhYzE1M2FkODViYjk4MDYzNTdhYzVjYmY3YzMzMjBkZjUxNWZmZGE4ZGFlNGZiMTY0ZGExYjU1NzcifSwibmFtZSI6InJldmlldy1kZWNpc2lvbnMuanNvbiJ9XX0=",
+          "signatures": [
+            {
+              "keyid": "f893edf8a85e422e",
+              "sig": "pwQUFVJ/gjQ/7S+pmO8+WsEdl0+dJOYtCoaAxK/GgG8R6+id8Ff4y6WyvENICvQqfQcNdfMLXqtxKir4UF3aCQ=="
+            }
+          ]
+        },
+        "verificationMaterial": {
+          "publicKeys": [
+            {
+              "keyid": "f893edf8a85e422e",
+              "alg": "ed25519",
+              "publicKeyHex": "0b32e5b4476d51debed86c4577da24c9edfd86e7ad2cb3f546d035ecb81db7fe"
+            }
+          ]
+        },
+        "timeEvidence": []
+      }
+    },
+    {
+      "id": "signature-required-but-missing",
+      "description": "The receiver asks for a signature and there is none.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "reviewers": {
+        "quorum": 1,
+        "timeRoots": [],
+        "trustedKeys": [
+          "f893edf8a85e422e1937cfb79448db702723253c694e8cae735e3941d6f2c4d2"
+        ],
+        "recoveryKeys": [],
+        "revocationData": [],
+        "compromiseLookbackSeconds": 0,
+        "verificationTime": "2027-01-02T12:00:00Z"
+      },
+      "signatureRequired": true,
+      "expected": {
+        "list": "refused: signature-missing",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      }
+    },
+    {
+      "id": "signature-required-no-reviewers",
+      "description": "The receiver asks for a signature but names no reviewer.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "signatureRequired": true,
+      "expected": {
+        "list": "refused: reviewers-not-supplied",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      },
+      "signature": {
+        "bundleVersion": "traceweave-registration-bundle-draft-5",
+        "envelope": {
+          "payloadType": "application/vnd.in-toto+json",
+          "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY2xhaW1zIjp7ImNyZWF0ZWRBdCI6IjIwMjYtMTItMDFUMDk6MDU6MDBaIn0sImNvbnRlbnRLaW5kIjoicmV2aWV3LWRlY2lzaW9ucyIsImltcGxlbWVudGF0aW9uIjp7ImNvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJuYW1lIjoiYnVpbGRfZml4dHVyZXMucHkiLCJ2ZXJzaW9uIjoiZHJhZnQtMSJ9LCJub25jZSI6IjI4YjFlMjkxMTRjNDYwYjEyMjFmNWIwZmFhMzRjMzI5YzUxNzIxM2Q1MjYxNDg0YmZiYTYxMWNmMjYyYzUxNTUiLCJwb3NzZXNzaW9uIjpbeyJzY2hlbWUiOiJzaGEyNTYtc2FsdGVkLXBvc3Nlc3Npb24tdjEiLCJzaGEyNTYiOiJkNmNiYzg3ZWJhZGRmYjNlMzYyNjEyODY4ZjE1MzlkZDhjYjhkYjNmOWI3YmExMzY0MzMwZTAyN2RlNmQ2N2U3Iiwic3ViamVjdEluZGV4IjowfV0sInJlZ2lzdHJhdGlvblZlcnNpb24iOiJ0cmFjZXdlYXZlLXJlZ2lzdHJhdGlvbi1kcmFmdC01Iiwic3BlY0NvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifSwicHJlZGljYXRlVHlwZSI6Imh0dHBzOi8vdHJhY2V3ZWF2ZS5vcmcvcHJlZGljYXRlL3JlZ2lzdHJhdGlvbi9kcmFmdC01Iiwic3ViamVjdCI6W3siZGlnZXN0Ijp7InNoYTI1NiI6ImNmMWYxNzdhYzE1M2FkODViYjk4MDYzNTdhYzVjYmY3YzMzMjBkZjUxNWZmZGE4ZGFlNGZiMTY0ZGExYjU1NzcifSwibmFtZSI6InJldmlldy1kZWNpc2lvbnMuanNvbiJ9XX0=",
+          "signatures": [
+            {
+              "keyid": "f893edf8a85e422e",
+              "sig": "pwQUFVJ/gjQ/7S+pmO8+WsEdl0+dJOYtCoaAxK/GgG8R6+id8Ff4y6WyvENICvQqfQcNdfMLXqtxKir4UF3aCQ=="
+            }
+          ]
+        },
+        "verificationMaterial": {
+          "publicKeys": [
+            {
+              "keyid": "f893edf8a85e422e",
+              "alg": "ed25519",
+              "publicKeyHex": "0b32e5b4476d51debed86c4577da24c9edfd86e7ad2cb3f546d035ecb81db7fe"
+            }
+          ]
+        },
+        "timeEvidence": []
+      }
+    },
+    {
+      "id": "reviewers-file-malformed",
+      "description": "The receiver's own list of reviewers cannot be read.",
+      "list": {
+        "decisionsVersion": "traceweave-review-decisions-draft-1",
+        "notice": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side.",
+        "decisions": [
+          {
+            "project": {
+              "path": "vendor/strutil/pad.go",
+              "lines": [
+                4,
+                10
+              ],
+              "linesSha256": "2f4727365be5f29b7060943a98a645e72a1eb81ecc6164e71552606ca0a837bf"
+            },
+            "reference": {
+              "linesSha256": "d686e6863c06754a339d790bd50f2d7b7a5c738041b612572e96406926d4bf6d"
+            },
+            "decision": {
+              "kind": "vendored-dependency",
+              "package": {
+                "name": "example.org/strutil",
+                "version": "1.4.0"
+              }
+            },
+            "decidedBy": "reviewer-a",
+            "decidedAt": "2026-12-01T09:00:00Z"
+          }
+        ]
+      },
+      "asOf": "2027-01-02T12:00:00Z",
+      "filesChecked": [
+        "vendor/strutil/pad.go"
+      ],
+      "places": [
+        {
+          "path": "vendor/strutil/pad.go",
+          "lines": [
+            4,
+            10
+          ],
+          "file": "pad.go",
+          "referencePath": "lib/pad.go",
+          "referenceLines": [
+            4,
+            10
+          ],
+          "referenceFile": "pad-reference.go"
+        }
+      ],
+      "incomplete": 0,
+      "reviewers": {
+        "trustedKeys": "all"
+      },
+      "expected": {
+        "list": "refused: reviewers-invalid",
+        "signature": "not-used",
+        "decisions": [],
+        "places": [
+          {
+            "path": "vendor/strutil/pad.go",
+            "lines": [
+              4,
+              10
+            ],
+            "state": "open"
+          }
+        ],
+        "matches": {
+          "total": 1,
+          "open": 1,
+          "quiet": 0
+        },
+        "incomplete": 0,
+        "reviewSuggested": true
+      },
+      "signature": {
+        "bundleVersion": "traceweave-registration-bundle-draft-5",
+        "envelope": {
+          "payloadType": "application/vnd.in-toto+json",
+          "payload": "eyJfdHlwZSI6Imh0dHBzOi8vaW4tdG90by5pby9TdGF0ZW1lbnQvdjEiLCJwcmVkaWNhdGUiOnsiY2xhaW1zIjp7ImNyZWF0ZWRBdCI6IjIwMjYtMTItMDFUMDk6MDU6MDBaIn0sImNvbnRlbnRLaW5kIjoicmV2aWV3LWRlY2lzaW9ucyIsImltcGxlbWVudGF0aW9uIjp7ImNvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJuYW1lIjoiYnVpbGRfZml4dHVyZXMucHkiLCJ2ZXJzaW9uIjoiZHJhZnQtMSJ9LCJub25jZSI6IjI4YjFlMjkxMTRjNDYwYjEyMjFmNWIwZmFhMzRjMzI5YzUxNzIxM2Q1MjYxNDg0YmZiYTYxMWNmMjYyYzUxNTUiLCJwb3NzZXNzaW9uIjpbeyJzY2hlbWUiOiJzaGEyNTYtc2FsdGVkLXBvc3Nlc3Npb24tdjEiLCJzaGEyNTYiOiJkNmNiYzg3ZWJhZGRmYjNlMzYyNjEyODY4ZjE1MzlkZDhjYjhkYjNmOWI3YmExMzY0MzMwZTAyN2RlNmQ2N2U3Iiwic3ViamVjdEluZGV4IjowfV0sInJlZ2lzdHJhdGlvblZlcnNpb24iOiJ0cmFjZXdlYXZlLXJlZ2lzdHJhdGlvbi1kcmFmdC01Iiwic3BlY0NvbW1pdCI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAifSwicHJlZGljYXRlVHlwZSI6Imh0dHBzOi8vdHJhY2V3ZWF2ZS5vcmcvcHJlZGljYXRlL3JlZ2lzdHJhdGlvbi9kcmFmdC01Iiwic3ViamVjdCI6W3siZGlnZXN0Ijp7InNoYTI1NiI6ImNmMWYxNzdhYzE1M2FkODViYjk4MDYzNTdhYzVjYmY3YzMzMjBkZjUxNWZmZGE4ZGFlNGZiMTY0ZGExYjU1NzcifSwibmFtZSI6InJldmlldy1kZWNpc2lvbnMuanNvbiJ9XX0=",
+          "signatures": [
+            {
+              "keyid": "f893edf8a85e422e",
+              "sig": "pwQUFVJ/gjQ/7S+pmO8+WsEdl0+dJOYtCoaAxK/GgG8R6+id8Ff4y6WyvENICvQqfQcNdfMLXqtxKir4UF3aCQ=="
+            }
+          ]
+        },
+        "verificationMaterial": {
+          "publicKeys": [
+            {
+              "keyid": "f893edf8a85e422e",
+              "alg": "ed25519",
+              "publicKeyHex": "0b32e5b4476d51debed86c4577da24c9edfd86e7ad2cb3f546d035ecb81db7fe"
+            }
+          ]
+        },
+        "timeEvidence": []
+      }
+    }
+  ]
+}

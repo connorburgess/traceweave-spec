@@ -132,6 +132,7 @@ VECTOR_CHECKERS = (
     ("GitHub Actions JWKS archive (CI.7)", ("tools/jwks_archive.py", "check")),
     ("CI signing binding and manifest fixtures (CI.1, proposed; with self-tests)",
      ("test-vectors/ci-signing/check_ci_signing.py",)),
+    ("review decisions (proposed)", ("test-vectors/review-decisions/check_review_decisions.py",)),
     ("README claim map (M5.2 / TW-07)", ("tools/check_readme_claims.py",)),
     ("requirement maps (M1.5 / M5.1) and registration item map (M1.1)", ("tools/check_requirement_map.py",)),
 )

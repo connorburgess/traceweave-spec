@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/connorburgess/traceweave-spec/blob/main/schemas/review-decisions.schema.json",
+  "title": "Traceweave review decisions list (traceweave-review-decisions-draft-1), proposed",
+  "description": "Proposed draft schema for the list of research/drafts/review-decisions.md. Structure only. Strict JSON, dates, the reason rules, repeated bindings, the optional signature and whether a decision still fits a match are checked by test-vectors/review-decisions/check_review_decisions.py. Not normative and not adopted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["decisionsVersion", "notice", "decisions"],
+  "properties": {
+    "decisionsVersion": {"const": "traceweave-review-decisions-draft-1"},
+    "notice": {"const": "Each entry is a reviewer's own note about one match they looked at. It does not show where the code came from or whether it may be used. A match noted here is still counted and listed, and it returns when the matched lines change on either side."},
+    "decisions": {"type": "array", "maxItems": 5000, "items": {"$ref": "#/$defs/entry"}}
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project", "reference", "decision", "decidedBy", "decidedAt"],
+      "properties": {
+        "project": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "lines", "linesSha256"],
+          "properties": {
+            "path": {
+              "description": "One file, relative to the checked project folder. Every character stands for itself: there is no wildcard. No empty, '.' or '..' part, no backslash, no control character.",
+              "type": "string",
+              "maxLength": 1024,
+              "pattern": "^(?!.*(?:^|/)\\.{0,2}(?:/|$))[^\\\\\\u0000-\\u001f\\u007f]+$"
+            },
+            "lines": {
+              "description": "First and last matched line when the decision was made. For the reader only; never used to decide whether the entry fits.",
+              "type": "array", "minItems": 2, "maxItems": 2,
+              "items": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+            },
+            "linesSha256": {"$ref": "review-packet.schema.json#/$defs/sha256"}
+          }
+        },
+        "reference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["linesSha256"],
+          "properties": {"linesSha256": {"$ref": "review-packet.schema.json#/$defs/sha256"}}
+        },
+        "decision": {
+          "oneOf": [
+            {"$ref": "#/$defs/vendoredDependency"},
+            {"$ref": "#/$defs/ownOrigin"},
+            {"$ref": "#/$defs/reviewed"}
+          ]
+        },
+        "decidedBy": {
+          "description": "A name or handle the reviewer chose. Self-declared. No spaces and no '@', so not an email address.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+        },
+        "decidedAt": {"$ref": "#/$defs/time"},
+        "expiresAt": {"$ref": "#/$defs/time"}
+      },
+      "if": {"properties": {"decision": {"properties": {"kind": {"const": "reviewed"}}, "required": ["kind"]}}},
+      "then": {"required": ["expiresAt"]}
+    },
+    "time": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"},
+    "vendoredDependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "package"],
+      "properties": {
+        "kind": {"const": "vendored-dependency"},
+        "package": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "version"],
+          "properties": {
+            "name": {
+              "description": "Wider than in a review packet, which refuses npm scopes and capital letters.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9@][A-Za-z0-9._/@~+-]{0,213}$"
+            },
+            "version": {"$ref": "review-packet.schema.json#/$defs/label"}
+          }
+        }
+      }
+    },
+    "ownOrigin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {"const": "own-origin"},
+        "repositoryCommit": {"$ref": "review-packet.schema.json#/$defs/commit"}
+      }
+    },
+    "reviewed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "reason"],
+      "properties": {
+        "kind": {"const": "reviewed"},
+        "reason": {
+          "description": "One line in the reviewer's own words. No source code, secret, reference file name or verdict. No control, line-separator, direction or zero-width characters.",
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 300,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u2069\\ufeff]+$"
+        }
+      }
+    }
+  }
+}
