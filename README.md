@@ -8,7 +8,7 @@
 
 Offline, deterministic code and text similarity evidence and signed registration records. Anyone holding the same inputs can re-check them, with no hosted Traceweave service and no LLM.
 
-Experimental draft specification — not yet a production release; see [ROADMAP.md](ROADMAP.md) for current gate status and empirical evaluations. The Rust and Go engines that extract and compare are in a separate repository that is not yet public.
+Experimental draft specification; see [ROADMAP.md](ROADMAP.md) for current gate status and empirical evaluations. The Rust and Go engines that extract and compare are in a separate repository that is not yet public.
 
 [Website](https://traceweave.org) · [Docs](https://docs.traceweave.org) · [Spec Index](docs/index.md) · [Roadmap](ROADMAP.md) · [Verify Repo](docs/verify-repo.md) · [License](LICENSE.md)
 
