@@ -33,9 +33,18 @@ MUTATIONS = {
     # the envelope, and the order of faults
     "one signature": ("len(signatures) != 1", "False"),
     "signatures before the envelope": ('        return None, "receipt-signatures"\n', '        pass\n'),
-    "envelope before statement": ("[code for code in BEFORE_STATEMENT if code in out] + [code for code in found if code]",
-                                  "[code for code in found if code] + [code for code in BEFORE_STATEMENT if code in out]"),
-    "statement before signature": ("[code for code in found if code] + sorted(out)", "sorted(out) + [code for code in found if code]"),
+    "envelope before statement": ('if not before - {"signature-invalid"}:', "if True:"),
+    "statement before time evidence and signature": (
+        "[code for code in found if code] + [code for code in BEFORE_STATEMENT if code in out] + sorted(out)",
+        "[code for code in BEFORE_STATEMENT if code in out] + sorted(out) + [code for code in found if code]"),
+    "repeated key in a broken payload": ('codes[0] == "duplicate-key" and not well_formed', 'codes[0] == "duplicate-key" and False and not well_formed'),
+    "repeated key in a broken bundle": ("if well_formed(bundle_bytes) else", "if True else"),
+    "repeated key in a broken policy": ("if well_formed(raw) else", "if True else"),
+    "own files before the receipt": (
+        '    if "expectedSettings" in inputs:\n',
+        '    if open_receipt(bundle_bytes, None)[1] and policy is None:\n        return {"refused": [open_receipt(bundle_bytes, None)[1]]}\n'
+        '    if "expectedSettings" in inputs:\n'),
+    "suppression profile is known": ("is None for c in commitments):", "is None for c in commitments[:2]):"),
     "bundle size": ("if len(bundle_bytes) > REG.MAX_BUNDLE_BYTES:", "if False:"),
     # the receipt policy
     "policy rules": ("    REG.check_policy(policy, out)\n", ""),
@@ -69,12 +78,21 @@ MUTATIONS = {
     "catalogue commitment": (' or REG.catalogue_commitment(bytes.fromhex(nonce), raw) != commitment["sha256"]', ""),
     "valid catalogue": ("error is None and catalogue", "catalogue is None or catalogue"),
     "opened profile": (' and catalogue["profile"] == commitment["profile"]', ""),
-    "extraction": ('check_extraction(catalogue, inputs[f"{side}Files"])', '"agrees"'),
+    "extraction": ('check_extraction(catalogue, inputs[f"{side}Files"], side)', '"agrees"'),
     "extraction: missing file": ("            missing = True\n", "            pass\n"),
-    "extraction: missing file over the limit": ("missing or unread > over_limit", "missing"),
+    "extraction: missing file over the limit": ("missing = missing or unread > over_limit", "pass"),
     "extraction: entries without a digest": ('        if artifact["sha256"] is None:\n            continue\n', ""),
     "extraction: a false entry outweighs a missing file": ('            return "disagrees"\n', '            return "incomplete" if missing else "disagrees"\n'),
+    "extraction: more files over the limit than entries": ("unread > over_limit", "unread != over_limit"),
+    "extraction: left-over files": ("if left_over and (missing", "if False and (missing"),
+    "extraction: left-over file beside an entry without one": ('(missing or side != "candidate")', '(side != "candidate")'),
+    "extraction: left-over reference file": ('(missing or side != "candidate")', "missing"),
+    "extraction: uncovered candidate file": ('(missing or side != "candidate")', "True"),
+    "nonce of an unread input": ("for name, value in inputs.items() if name ==", "for name, value in inputs.items() "
+                                 "if len(value[0]) <= REG.MAX_CATALOGUE_BYTES if name =="),
     # coverage
+    "files over the limit": ("too_large <= files_over(", "True or files_over("),
+    "more files over the limit than entries": ("too_large <= files_over(", "too_large == files_over("),
     "foreign files": ('if {a["sha256"] for a in catalogue["artifacts"]} - {None} - set(files):', "if False:"),
     "covered count": ('covered(files, parsed["candidate"]) == p["candidate"]["filesCovered"]',
                       'covered(files, parsed["candidate"]) is not None'),

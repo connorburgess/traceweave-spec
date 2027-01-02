@@ -128,6 +128,13 @@ def hashes_of_longer_runs(source, k):
     return change
 
 
+def enter_as_too_large(catalogue):
+    """Replace the first entry, for a file that can be read, by one that says the file is over the size limit."""
+    artifact = catalogue["artifacts"][0]
+    catalogue["artifacts"][0] = {"id": artifact["id"], "byteLength": None, "sha256": None, "status": "error",
+                                 "error": {"code": "input-too-large", "offset": 0}}
+
+
 # ---------------------------------------------------------------- policies
 
 def policy(*seeds) -> dict:
@@ -389,6 +396,10 @@ def build():
     match.case("unused-input-repeats-nonce", "A catalogue the receipt does not use is supplied with the candidate's nonce. Every supplied nonce "
                "counts, so the candidate does not open.", replace={"suppressionCatalogue": match.inputs["candidateCatalogue"]},
                candidateCatalogue="does-not-open", candidateExtraction="not-run", coverage="not-checked", rerunFromCatalogues="not-run")
+    match.case("oversized-input-repeats-nonce", "A reference catalogue over 1 MiB is supplied with the candidate's nonce. It is not read, and its nonce "
+               "still counts.", replace={"referenceCatalogue": {"spaces": 1048577, "nonceHex": match.inputs["candidateCatalogue"]["nonceHex"]}},
+               candidateCatalogue="does-not-open", candidateExtraction="not-run", coverage="not-checked",
+               **(closed | {"referenceCatalogue": "not-supplied"}))
     match.case("nonce-upper-case", "The right nonce, in upper case.", replace={"referenceCatalogue": match.inputs["referenceCatalogue"] | {
         "nonceHex": match.inputs["referenceCatalogue"]["nonceHex"].upper()}}, **closed)
     match.case("report-wrong-nonce", "The report does not open its commitment.",
@@ -527,9 +538,21 @@ def signers(match):
     FILES["bundles/key-not-in-bundle.json"] = dump(unlisted)
     match.case("key-not-in-bundle", "The bundle does not hold the signer's key, so the signature cannot be checked and the signer is not evaluated.",
                only=only, bundle="key-not-in-bundle", signatures=["unknown-key"], signerTrust=["not-evaluated"])
+    signature = base64.b64decode(unlisted["envelope"]["signatures"][0]["sig"])
+    FILES["bundles/time-evidence.json"] = dump(bundle(match.statement) | {"timeEvidence": [pending(signature)]})
+    match.case("time-evidence-without-policy", "Well-formed time evidence and no receipt policy. It is read and not evaluated.", only=("manifest",),
+               bundle="time-evidence")
     FILES["bundles/statement-not-canonical.json"] = dump(bundle(match.statement, payload=dump(match.statement)))
     match.case("statement-not-canonical", "The signed statement is strict JSON and not canonical. The signature covers its exact bytes.",
                only=only, bundle="statement-not-canonical")
+
+
+def pending(signature: bytes) -> dict:
+    """A placeholder for a pending OpenTimestamps proof over the signature."""
+    return {"evidenceVersion": REG.EVIDENCE_VERSION, "type": "opentimestamps", "placeholder": True, "notice": REG.PLACEHOLDER_NOTICE,
+            "target": {"kind": "dsse-signature", "signatureIndex": 0, "sha256": sha(signature)},
+            "root": {"kind": "bitcoin-proof-of-work", "anchorSha256": "0" * 64}, "token": "PLACEHOLDER",
+            "opentimestamps": {"status": "pending"}}
 
 
 def source_files(match, large):
@@ -549,6 +572,25 @@ def source_files(match, large):
     over = Check("source-file-over-limit-missing", large, side(v, "candidate"), side(v, "reference"))
     over.case("source-file-over-limit-missing", "Two entries are for files over the size limit, which have no digest, and only one such file is supplied.",
               replace={"candidateFiles": over.inputs["candidateFiles"][:2]}, settings="differs", candidateExtraction="incomplete")
+    fewer = Check("file-over-limit-without-entry", large, changed(side(v, "candidate"), "one-entry-over-limit", lambda c: c["artifacts"].pop() and None),
+                  side(v, "reference"))
+    fewer.case("file-over-limit-without-entry", "The commit has two files over the size limit and the catalogue an entry for one. The other was not "
+               "covered, which the counts show.", settings="differs")
+
+    # Files that the catalogue hides or leaves out.
+    v = "go-function-in-host"
+    hidden = Check("file-entered-as-too-large", HOST, changed(side(v, "candidate"), "candidate-entered-as-too-large", enter_as_too_large),
+                   side(v, "reference"))
+    hidden.case("file-entered-as-too-large", "The candidate catalogue says that a small file, which matches the reference, is over the size limit.",
+                candidateExtraction="disagrees", coverage="disagrees")
+    hidden.case("file-entered-as-too-large-without-source-files", "The same without the source files. The manifest holds each file's length, so "
+                "coverage shows it.", only=[k for k in hidden.inputs if not k.endswith("Files")], coverage="disagrees")
+    hidden = Check("reference-file-entered-as-too-large", HOST, side(v, "candidate"),
+                   changed(side(v, "reference"), "reference-entered-as-too-large", enter_as_too_large))
+    hidden.case("reference-file-entered-as-too-large", "The same with a reference file. The supplied file belongs to no entry, and the entry has no file.",
+                referenceExtraction="disagrees")
+    match.case("reference-file-without-entry", "One of the supplied reference files is in no catalogue entry. No count in the receipt shows that.",
+               replace={"referenceFiles": [*match.inputs["referenceFiles"], go + "mv-go-pair"]}, referenceExtraction="disagrees")
     twice = Check("same-bytes-twice", HOST | {"copy.go": HOST["host.go"]}, side("go-function-in-host", "candidate"),
                   side("go-function-in-host", "reference"))
     twice.case("same-bytes-twice", "Two files of the commit have the same bytes. They share one catalogue entry, and both count as covered.")
@@ -613,6 +655,31 @@ def refusals(match):
             lambda s, p: (unknown(p["candidate"]["catalogue"], p["reference"]), p["candidate"].update(filesCovered=3)))
     refused("order-counts-then-signature", "More files covered than the commit has, changed after signing.", "receipt-inconsistent",
             payload=payload.replace(b'"filesCovered":1', b'"filesCovered":3'), signed=payload)
+    suppressed = json.loads(base64.b64decode(json.loads(FILES["bundles/suppressed.json"])["envelope"]["payload"]))
+    unknown(suppressed["predicate"]["settings"]["suppression"])
+    refused("suppression-profile-unknown", "Only the profile of the common-code list is unknown.", "unsupported-profile", payload=REG.jcs(suppressed))
+
+    # Time evidence, without a receipt policy.
+    def evidence(change):
+        def envelope(value):
+            value["timeEvidence"] = change(pending(base64.b64decode(value["envelope"]["signatures"][0]["sig"])))
+        return envelope
+
+    refused("time-evidence-malformed", "Time evidence of an unknown type, and no receipt policy. It is refused although it would not be evaluated.",
+            "evidence-shape", envelope=evidence(lambda e: [e | {"type": "other"}]))
+    refused("time-evidence-wrong-target", "Time evidence for another signature, and no receipt policy.", "evidence-wrong-target",
+            envelope=evidence(lambda e: [e | {"target": e["target"] | {"sha256": "1" * 64}}]))
+    refused("time-evidence-not-a-list", "The bundle's timeEvidence is text.", "envelope-shape", envelope=evidence(lambda e: "none"))
+    refused("time-evidence-257", "More than 256 time evidences.", "envelope-shape", envelope=evidence(lambda e: [{}] * 257))
+    refused("order-counts-then-evidence-count", "More files covered than the commit has, and more than 256 time evidences.", "receipt-inconsistent",
+            lambda s, p: p["candidate"].update(filesCovered=3), envelope=evidence(lambda e: [{}] * 257))
+
+    # A repeated key in text that is not JSON for another reason. The repeated key comes first, and is complete.
+    broken = b'{"a":{"b":1,"b":2},}'
+    refused("repeated-key-payload-not-json", "A payload with a repeated key and a stray comma.", "statement-shape", payload=broken)
+    FILES["bundles/repeated-key-bundle-not-json.json"] = broken
+    write_case("repeated-key-bundle-not-json", "A bundle file with a repeated key and a stray comma.", "bundles/repeated-key-bundle-not-json.json", {},
+               {"refused": ["envelope-shape"]})
     refused("candidate-profile-unknown", "Only the candidate's profile is unknown.", "unsupported-profile",
             lambda s, p: unknown(p["candidate"]["catalogue"]))
 
@@ -629,6 +696,15 @@ def refusals(match):
              receiptPolicy="inputs/policy-with-settings.json")
     own_file("expected-settings-incomplete", "Expected settings without a merge gap. A missing value is not read as any value.",
              "expected-settings-shape", expectedSettings=some)
+    own_file("expected-settings-zero", "Expected settings with every field, and a merge gap of 0, which no receipt can have.",
+             "expected-settings-shape", expectedSettings=usual | {"settings": usual["settings"] | {"mergeGap": 0}})
+    own_file("expected-settings-text-for-number", "Expected settings with a merge gap written as text.", "expected-settings-shape",
+             expectedSettings=usual | {"settings": usual["settings"] | {"mergeGap": "4"}})
+    FILES["inputs/policy-repeated-key-not-json.json"] = broken
+    own_file("repeated-key-policy-not-json", "A receipt policy with a repeated key and a stray comma.", "result-mismatch",
+             receiptPolicy="inputs/policy-repeated-key-not-json.json")
+    refused("order-expected-settings-then-receipt", "Malformed expected settings, and a receipt with another predicate type.", "expected-settings-shape",
+            lambda s, p: s.update(predicateType="other"), inputs={"expectedSettings": some})
     own_file("expected-settings-repeated-key", "Expected settings with two merge gaps.", "expected-settings-shape",
              expectedSettings="inputs/expected-settings-repeated-key.json")
     own_file("order-policy-then-expected-settings", "A malformed receipt policy, and malformed expected settings.", "result-mismatch",

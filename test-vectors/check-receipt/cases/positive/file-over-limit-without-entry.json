@@ -1,0 +1,72 @@
+{
+  "description": "The commit has two files over the size limit and the catalogue an entry for one. The other was not covered, which the counts show.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/file-over-limit-without-entry.json",
+  "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
+    "manifest": "manifests/file-over-limit-without-entry.bin",
+    "candidateCatalogue": {
+      "source": "inputs/one-entry-over-limit.json",
+      "nonceHex": "0298cf2d624727a539906524cb4c5b93c0e46c7ba76be5692afe279869f531eb"
+    },
+    "candidateFiles": [
+      "../extraction/limits-go.json#go-limit-exact",
+      "../extraction/limits-go.json#go-limit-over",
+      "../extraction/limits-go.json#go-limit-precedence"
+    ],
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/59/reference/canonical",
+      "nonceHex": "4edb9009a0ea592abe46d81b39b358d1630669ea1000629fc2ca67bf7e42c531"
+    },
+    "referenceFiles": [
+      "../extraction/limits-go.json#go-limit-exact"
+    ],
+    "expectedSettings": {
+      "profile": {
+        "id": "go-tokens",
+        "version": "draft-1"
+      },
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
+    },
+    "report": {
+      "source": "inputs/file-over-limit-without-entry.report.json",
+      "nonceHex": "deb69a76a3b92b79974cea7ea72994c4134aa4cfe89511f6dc2a7d1a1b0337ab"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "signerTrust": [
+      "trusted"
+    ],
+    "commit": "match",
+    "settings": "differs",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "agrees",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "agrees",
+    "report": "agrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "same-result"
+  }
+}

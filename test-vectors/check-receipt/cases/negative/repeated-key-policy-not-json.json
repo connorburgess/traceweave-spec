@@ -1,0 +1,13 @@
+{
+  "description": "A receipt policy with a repeated key and a stray comma.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/match.json",
+  "inputs": {
+    "receiptPolicy": "inputs/policy-repeated-key-not-json.json"
+  },
+  "expected": {
+    "refused": [
+      "result-mismatch"
+    ]
+  }
+}

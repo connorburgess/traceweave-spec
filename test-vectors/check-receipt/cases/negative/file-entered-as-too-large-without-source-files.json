@@ -1,0 +1,64 @@
+{
+  "description": "The same without the source files. The manifest holds each file's length, so coverage shows it.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/file-entered-as-too-large.json",
+  "inputs": {
+    "receiptPolicy": "inputs/receipt-policy.json",
+    "manifest": "manifests/file-entered-as-too-large.bin",
+    "candidateCatalogue": {
+      "source": "inputs/candidate-entered-as-too-large.json",
+      "nonceHex": "a1a5b1cbcd6dc688aa5998478e1cebed2f4808988414743a6bd60391b41c4a4a"
+    },
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/reference/canonical",
+      "nonceHex": "7b9728d249fe6356a506314ab7b83f848c824a9c16f442a78443ef1c67c6505f"
+    },
+    "expectedSettings": {
+      "profile": {
+        "id": "go-tokens",
+        "version": "draft-1"
+      },
+      "settings": {
+        "comparison": "traceweave-seed-merge-draft-2",
+        "modes": [
+          "exact",
+          "normalized"
+        ],
+        "minRegionDistinctHashes": 2,
+        "mergeGap": 4,
+        "maxSeedsPerMode": 100000,
+        "maxRegionsPerMode": 1000,
+        "extraction": {
+          "k": 5,
+          "window": 4,
+          "maxInputBytes": 1048576
+        },
+        "suppression": "none"
+      }
+    },
+    "report": {
+      "source": "inputs/file-entered-as-too-large.report.json",
+      "nonceHex": "33bc7ff4c3540f5571465af7e02a05154c6364f3bbeef747eccc2c8226a833d0"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "signerTrust": [
+      "trusted"
+    ],
+    "commit": "match",
+    "settings": "as-expected",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "not-run",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "not-run",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "disagrees",
+    "report": "agrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "same-result"
+  }
+}

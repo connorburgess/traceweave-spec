@@ -4,7 +4,8 @@
 Offline. Reuses the repository's checkers for the bundle, Ed25519 and DSSE (registration), the git
 tree manifest (ci-signing), the trust policy (registration) and the comparison (matching). Key events and
 time evidence follow registration-record.md section 10 unchanged and are covered by the registration
-vectors, so no bundle here has any. Not a production verifier.
+vectors. Here time evidence is read only without a receipt policy, when it can be malformed but is not
+evaluated. Not a production verifier.
 """
 
 from __future__ import annotations
@@ -45,8 +46,7 @@ SIDES = ("candidate", "reference", "suppression")
 MAX_REPORT_BYTES = 67_108_864  # draft section 3.4
 MAX_EXPECTED_SETTINGS_BYTES = 1_048_576  # draft section 5 step 3
 FAILED = {"untrusted", "mismatch", "does-not-open", "disagrees", "not-in-commit", "different"}
-# Draft section 5.1: the order in which faults of the envelope and the payload are reported. The statement's own
-# faults come after the first three, and a signature that does not verify last.
+# Draft section 5.1: the order in which faults of the envelope and the payload are reported.
 BEFORE_STATEMENT = ("envelope-shape", "duplicate-key", "statement-shape")
 # registrationPolicy is accepted so that the vectors can show that it is never used.
 INPUTS = {"manifest", "report", "expectedSettings", "receiptPolicy", "registrationPolicy", *(f"{s}Catalogue" for s in SIDES), *(f"{s}Files" for s in SIDES)}
@@ -93,7 +93,7 @@ def extract_file(source: str, config: dict) -> dict:
                "partialWindow": channel["partialWindow"]} for name, channel in result["channels"].items()}}
 
 
-def check_extraction(catalogue: dict, sources: list[str]) -> str:
+def check_extraction(catalogue: dict, sources: list[str], side: str) -> str:
     """Draft section 5 step 6. Files are matched to entries by the digest of their bytes, never by id or path."""
     if not sources:
         return "not-run"
@@ -111,7 +111,14 @@ def check_extraction(catalogue: dict, sources: list[str]) -> str:
     # An entry for a file over the size limit has no digest, so such entries are only counted.
     unread = sum(a["sha256"] is None for a in catalogue["artifacts"])
     over_limit = sum(len(data) > config["maxInputBytes"] for _, data in files)
-    return "incomplete" if missing or unread > over_limit else "agrees"
+    missing = missing or unread > over_limit
+    entered = {a["sha256"] for a in catalogue["artifacts"]}
+    readable = {digest for digest, source in by_digest.items() if len(SOURCES.get(source)[1]) <= config["maxInputBytes"]}
+    left_over = bool(readable - entered) or over_limit > unread
+    # A commit may hold files that were not covered. Nothing else may be left over, and not beside an entry without a file.
+    if left_over and (missing or side != "candidate"):
+        return "disagrees"
+    return "incomplete" if missing else "agrees"
 
 
 def count_candidates(body: dict) -> dict:
@@ -153,6 +160,12 @@ def manifest_records(data: bytes) -> tuple[list[str], int]:
     records = data.partition(b"\n\n")[2].split(b"\x00")[:-1]
     files = [r.split(b" ", 2)[1].decode() for r in records if r.startswith((b"100644 ", b"100755 "))]
     return files, len(records) - len(files)
+
+
+def files_over(data: bytes, limit: int) -> int:
+    """How many regular files of a manifest are longer than limit."""
+    records = data.partition(b"\n\n")[2].split(b"\x00")[:-1]
+    return sum(int(r.split(b" ", 3)[2]) > limit for r in records if r.startswith(b"100"))
 
 
 def covered(files: list[str], catalogue: dict):
@@ -267,6 +280,18 @@ def report_agrees(body, p, raws) -> bool:
     return all(agrees)
 
 
+def well_formed(raw: bytes) -> bool:
+    """Whether raw is JSON text in UTF-8, repeated keys aside. Only then is a repeated key the fault to report."""
+    def constant(value):
+        raise ValueError(value)
+
+    try:
+        json.loads(raw.decode("utf-8"), parse_constant=constant, parse_int=str)
+    except (ValueError, RecursionError):
+        return False
+    return True
+
+
 def read_policy(raw: bytes):
     """A receipt policy and None, or None and the code that refuses it: the rules for a registration's policy."""
     if len(raw) > REG.MAX_POLICY_BYTES:
@@ -274,7 +299,7 @@ def read_policy(raw: bytes):
     try:
         policy = REG.strict_loads(raw.decode("utf-8"))
     except REG.Dup:
-        return None, "duplicate-key"
+        return None, "duplicate-key" if well_formed(raw) else "result-mismatch"
     except ValueError:
         return None, "result-mismatch"
     out: set[str] = set()
@@ -294,14 +319,14 @@ def read_expected_settings(raw: bytes):
     return expected if valid else None
 
 
-def open_receipt(bundle_bytes: bytes):
+def open_receipt(bundle_bytes: bytes, policy):
     """The opened bundle and None, or None and the one code that refuses the receipt (draft section 5.1)."""
     if len(bundle_bytes) > REG.MAX_BUNDLE_BYTES:
         return None, "input-too-large"
     try:
         bundle = REG.strict_loads(bundle_bytes.decode("utf-8"))
     except REG.Dup:
-        return None, "duplicate-key"
+        return None, "duplicate-key" if well_formed(bundle_bytes) else "envelope-shape"
     except ValueError:
         return None, "envelope-shape"
     if not REG.json_strict_ok(bundle):
@@ -310,16 +335,20 @@ def open_receipt(bundle_bytes: bytes):
     signatures = envelope.get("signatures") if isinstance(envelope, dict) else None
     if isinstance(signatures, list) and len(signatures) != 1:
         return None, "receipt-signatures"
-    if isinstance(bundle, dict) and bundle.get("timeEvidence"):
-        raise ValueError("this checker reads no time evidence")
+    if policy is not None and isinstance(bundle, dict) and isinstance(bundle.get("timeEvidence"), list) and bundle["timeEvidence"]:
+        raise ValueError("this checker does not evaluate time evidence")
     out: set[str] = set()
     found = []
 
-    def statement_check(st, _artifacts, _out):
-        found.append(check_statement(st))
+    def statement_check(st, _artifacts, before):
+        if not before - {"signature-invalid"}:
+            found.append(check_statement(st))
 
     opened = REG.check_bundle(bundle, [], out, statement_check=statement_check)
-    codes = [code for code in BEFORE_STATEMENT if code in out] + [code for code in found if code] + sorted(out)
+    # A fault of the time evidence comes after the statement's, also when its code is envelope-shape.
+    codes = [code for code in found if code] + [code for code in BEFORE_STATEMENT if code in out] + sorted(out)
+    if codes and codes[0] == "duplicate-key" and not well_formed(REG.b64d(envelope["payload"])):
+        codes = ["statement-shape"]
     return (None, codes[0]) if codes else (opened, None)
 
 
@@ -327,7 +356,7 @@ def signer_trust(opened: dict, policy) -> list[str]:
     """Registration record section 10 step 4 under the receipt policy. Without one, no signer is evaluated."""
     if policy is None:
         return ["not-evaluated" for _ in opened["sigOutcomes"]]
-    # No time evidence and no key events here, so no signature has a bound.
+    # No time evidence and no key events under a policy here, so no signature has a bound.
     return [REG.signer_trust(digest, outcome, {"quorum": None}, policy, [], [])
             for digest, outcome in zip(opened["keyDigests"], opened["sigOutcomes"])]
 
@@ -344,7 +373,7 @@ def verify(bundle_bytes: bytes, inputs: dict) -> dict:
         expected = read_expected_settings(inputs["expectedSettings"])
         if expected is None:
             return {"refused": ["expected-settings-shape"]}
-    opened, code = open_receipt(bundle_bytes)
+    opened, code = open_receipt(bundle_bytes, policy)
     if code:
         return {"refused": [code]}
     statement = opened["statement"]
@@ -380,11 +409,13 @@ def verify(bundle_bytes: bytes, inputs: dict) -> dict:
         if error is None and catalogue["profile"] == commitment["profile"]:
             result[name], raws[side], parsed[side] = "opens", raw, catalogue
             if f"{side}Files" in inputs:
-                result[extraction] = check_extraction(catalogue, inputs[f"{side}Files"])
+                result[extraction] = check_extraction(catalogue, inputs[f"{side}Files"], side)
 
     result["coverage"] = "not-checked"
     if files is not None and "candidate" in parsed:
-        agrees = covered(files, parsed["candidate"]) == p["candidate"]["filesCovered"]
+        too_large = sum(a["sha256"] is None for a in parsed["candidate"]["artifacts"])
+        agrees = (covered(files, parsed["candidate"]) == p["candidate"]["filesCovered"]
+                  and too_large <= files_over(manifest, p["settings"]["extraction"]["maxInputBytes"]))
         result["coverage"] = "agrees" if agrees else "disagrees"
 
     body = None
@@ -437,7 +468,8 @@ def case_inputs(case: dict) -> dict:
         elif name.endswith("Files"):
             inputs[name] = value
         else:
-            inputs[name] = (load_bytes(value["source"]), value["nonceHex"])
+            data = b" " * value["spaces"] if "spaces" in value else load_bytes(value["source"])
+            inputs[name] = (data, value["nonceHex"])
     return inputs
 
 
@@ -499,7 +531,7 @@ def check_all(verbose=False) -> tuple[int, int, int, int]:
                 raise ValueError(f"{kind}/{path.stem}: expected {case['expected']}, got {actual}")
             if fails(actual) != (kind == "negative"):
                 raise ValueError(f"{kind}/{path.stem}: the outcome does not belong in {kind}/")
-            if "refused" in actual:
+            if actual.get("refused") in (["predicate-type"], ["receipt-shape"]):
                 refused.add(payload(case["bundle"]))
             counts[kind] += 1
             if verbose:

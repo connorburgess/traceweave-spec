@@ -1,0 +1,11 @@
+{
+  "description": "More files covered than the commit has, and more than 256 time evidences.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/order-counts-then-evidence-count.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-inconsistent"
+    ]
+  }
+}

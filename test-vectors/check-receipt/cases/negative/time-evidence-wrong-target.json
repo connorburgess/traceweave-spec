@@ -1,0 +1,11 @@
+{
+  "description": "Time evidence for another signature, and no receipt policy.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/time-evidence-wrong-target.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "evidence-wrong-target"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "description": "More than 256 time evidences.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/time-evidence-257.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "envelope-shape"
+    ]
+  }
+}
