@@ -1,0 +1,82 @@
+{
+  "description": "The receipt calls an incomplete reference complete.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/signer-hides-incomplete-reference.json",
+  "inputs": {
+    "manifest": "manifests/signer-hides-incomplete-reference.bin",
+    "candidateCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/30/candidate/canonical",
+      "nonceHex": "54d763f987a7377069ccf53ad63defcfded00a56019d30194cc7e450202c814e"
+    },
+    "candidateFiles": [
+      {
+        "id": "cbad.go",
+        "source": "../extraction/go.json#go-err-unterminated-comment"
+      },
+      {
+        "id": "copy.go",
+        "source": "extraction-go.json#mv-go-sum"
+      }
+    ],
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/30/reference/canonical",
+      "nonceHex": "6fdb3d19570c022fa534cac8b6b3a8452a4767b37430058a90ea694a53a8bc9c"
+    },
+    "referenceFiles": [
+      {
+        "id": "bad.go",
+        "source": "../extraction/go.json#go-err-unterminated-string"
+      },
+      {
+        "id": "short.go",
+        "source": "../extraction/go.json#go-short"
+      },
+      {
+        "id": "sum.go",
+        "source": "extraction-go.json#mv-go-sum"
+      }
+    ],
+    "expectedSettings": {
+      "comparison": "traceweave-seed-merge-draft-2",
+      "modes": [
+        "exact",
+        "normalized"
+      ],
+      "minRegionDistinctHashes": 2,
+      "mergeGap": 4,
+      "maxSeedsPerMode": 100000,
+      "maxRegionsPerMode": 1000,
+      "extraction": {
+        "k": 5,
+        "window": 4,
+        "maxInputBytes": 1048576
+      },
+      "profile": {
+        "id": "go-tokens",
+        "version": "draft-1"
+      },
+      "suppression": "none"
+    },
+    "report": {
+      "source": "inputs/signer-hides-incomplete-reference.report.json",
+      "nonceHex": "7038a8d035e8e1601737aae13a96c6f3fc2c24b566f2f578a6684fc44cf1e721"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "match",
+    "settings": "as-expected",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "agrees",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "agrees",
+    "report": "disagrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "different"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "description": "One candidate file could not be read and the reference is incomplete; the receipt says both.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/partial.json",
+  "inputs": {
+    "manifest": "manifests/partial.bin",
+    "candidateCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/30/candidate/canonical",
+      "nonceHex": "ba786ac3f7bbaba08421053bb39ef7a010f6993a34a8ccb93c59a1f84d45692a"
+    },
+    "candidateFiles": [
+      {
+        "id": "cbad.go",
+        "source": "../extraction/go.json#go-err-unterminated-comment"
+      },
+      {
+        "id": "copy.go",
+        "source": "extraction-go.json#mv-go-sum"
+      }
+    ],
+    "referenceCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/30/reference/canonical",
+      "nonceHex": "986dd447569736be33d9b42eebaaa41fcd3816011e191d1b4ff352d2d5a09644"
+    },
+    "referenceFiles": [
+      {
+        "id": "bad.go",
+        "source": "../extraction/go.json#go-err-unterminated-string"
+      },
+      {
+        "id": "short.go",
+        "source": "../extraction/go.json#go-short"
+      },
+      {
+        "id": "sum.go",
+        "source": "extraction-go.json#mv-go-sum"
+      }
+    ],
+    "expectedSettings": {
+      "comparison": "traceweave-seed-merge-draft-2",
+      "modes": [
+        "exact",
+        "normalized"
+      ],
+      "minRegionDistinctHashes": 2,
+      "mergeGap": 4,
+      "maxSeedsPerMode": 100000,
+      "maxRegionsPerMode": 1000,
+      "extraction": {
+        "k": 5,
+        "window": 4,
+        "maxInputBytes": 1048576
+      },
+      "profile": {
+        "id": "go-tokens",
+        "version": "draft-1"
+      },
+      "suppression": "none"
+    },
+    "report": {
+      "source": "inputs/partial.report.json",
+      "nonceHex": "38472576a74c3828c3a9b24aa88e63c9e770f4cc96507a4de72f6d2f4f369c44"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "match",
+    "settings": "as-expected",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
+    "referenceCatalogue": "opens",
+    "referenceExtraction": "agrees",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "agrees",
+    "report": "agrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "same-result"
+  }
+}

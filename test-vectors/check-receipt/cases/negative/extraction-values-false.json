@@ -1,0 +1,11 @@
+{
+  "description": "The receipt shows a window that is not the one in the profile's configuration digest.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/extraction-values-false.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-inconsistent"
+    ]
+  }
+}

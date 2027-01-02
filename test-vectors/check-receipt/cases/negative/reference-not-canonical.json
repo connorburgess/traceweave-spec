@@ -1,0 +1,70 @@
+{
+  "description": "The committed reference bytes are not a valid catalogue.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/reference-not-canonical.json",
+  "inputs": {
+    "manifest": "manifests/reference-not-canonical.bin",
+    "candidateCatalogue": {
+      "source": "test-vectors/matching/matching.json#/vectors/1/candidate/canonical",
+      "nonceHex": "bcd51d8994f8aac58e5570afd383c340c7b2fd19656f58c30fdff90389708071"
+    },
+    "candidateFiles": [
+      {
+        "id": "host.go",
+        "source": "extraction-go.json#mv-go-host"
+      }
+    ],
+    "referenceCatalogue": {
+      "source": "inputs/reference-not-canonical.json",
+      "nonceHex": "ae5c90670638b6d0699111da8eb9d87019eb5d78a34ed3a12d3f8c04512d07c2"
+    },
+    "referenceFiles": [
+      {
+        "id": "sum.go",
+        "source": "extraction-go.json#mv-go-sum"
+      }
+    ],
+    "expectedSettings": {
+      "comparison": "traceweave-seed-merge-draft-2",
+      "modes": [
+        "exact",
+        "normalized"
+      ],
+      "minRegionDistinctHashes": 2,
+      "mergeGap": 4,
+      "maxSeedsPerMode": 100000,
+      "maxRegionsPerMode": 1000,
+      "extraction": {
+        "k": 5,
+        "window": 4,
+        "maxInputBytes": 1048576
+      },
+      "profile": {
+        "id": "go-tokens",
+        "version": "draft-1"
+      },
+      "suppression": "none"
+    },
+    "report": {
+      "source": "inputs/reference-not-canonical.report.json",
+      "nonceHex": "e192acf18eb8b10281ce9a525ccc4670e3f8e84f3e6e0381bb6fc35a6e7e0e3e"
+    }
+  },
+  "expected": {
+    "signatures": [
+      "valid"
+    ],
+    "commit": "match",
+    "settings": "as-expected",
+    "candidateCatalogue": "opens",
+    "candidateExtraction": "agrees",
+    "referenceCatalogue": "does-not-open",
+    "referenceExtraction": "not-run",
+    "suppressionCatalogue": "not-used",
+    "suppressionExtraction": "not-used",
+    "coverage": "agrees",
+    "report": "agrees",
+    "reportFiles": "in-commit",
+    "rerunFromCatalogues": "not-run"
+  }
+}

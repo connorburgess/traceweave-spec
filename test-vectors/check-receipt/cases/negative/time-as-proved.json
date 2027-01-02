@@ -1,0 +1,11 @@
+{
+  "description": "A time other than the claimed one.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/time-as-proved.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-shape"
+    ]
+  }
+}

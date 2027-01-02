@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/connorburgess/traceweave-spec/blob/main/schemas/check-receipt.schema.json",
+  "title": "Traceweave check receipt statement (traceweave-check-receipt-draft-1)",
+  "description": "Draft schema for the signed statement of research/drafts/check-receipt.md. Structure only. Strict JSON, the signature, the count rules, the commitments and the comparison with supplied inputs are checked by test-vectors/check-receipt/check_receipts.py. Format approved by the owner on 2027-01-02; implementations may adopt it (RCPT.3, RCPT.4 open). Not part of the normative documents in spec/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["_type", "subject", "predicateType", "predicate"],
+  "properties": {
+    "_type": {"const": "https://in-toto.io/Statement/v1"},
+    "predicateType": {"const": "https://traceweave.org/predicate/check-receipt/draft-1"},
+    "subject": {
+      "type": "array", "minItems": 1, "maxItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "digest"],
+        "properties": {
+          "name": {"const": "git-tree-manifest"},
+          "digest": {
+            "type": "object", "additionalProperties": false, "required": ["sha256"],
+            "properties": {"sha256": {"$ref": "#/$defs/sha256"}}
+          }
+        }
+      }
+    },
+    "predicate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["receiptVersion", "candidate", "reference", "settings", "result", "implementation", "specCommit", "claims", "notice"],
+      "properties": {
+        "receiptVersion": {"const": "traceweave-check-receipt-draft-1"},
+        "candidate": {
+          "type": "object", "additionalProperties": false,
+          "required": ["commit", "files", "filesCovered", "otherEntries", "catalogue"],
+          "properties": {
+            "commit": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+            "files": {"$ref": "#/$defs/count", "description": "Regular files (modes 100644 and 100755) in the git tree manifest."},
+            "filesCovered": {"$ref": "#/$defs/count", "description": "Those whose SHA-256 is that of an ok entry of the candidate catalogue."},
+            "otherEntries": {"$ref": "#/$defs/count", "description": "Symbolic links and submodules in the manifest. None is compared."},
+            "catalogue": {"$ref": "#/$defs/catalogueCommitment"}
+          }
+        },
+        "reference": {"$ref": "#/$defs/catalogueCommitment"},
+        "settings": {
+          "type": "object", "additionalProperties": false,
+          "required": ["extraction", "comparison", "modes", "minRegionDistinctHashes", "mergeGap", "maxSeedsPerMode", "maxRegionsPerMode", "suppression"],
+          "properties": {
+            "extraction": {
+              "description": "With the profile and the modes, these values give the extraction configuration, whose SHA-256 must be profile.configSha256.",
+              "type": "object", "additionalProperties": false, "required": ["k", "window", "maxInputBytes"],
+              "properties": {
+                "k": {"type": "integer", "minimum": 1, "maximum": 16},
+                "window": {"type": "integer", "minimum": 1, "maximum": 128},
+                "maxInputBytes": {"type": "integer", "minimum": 1, "maximum": 8388608}
+              }
+            },
+            "comparison": {"const": "traceweave-seed-merge-draft-2"},
+            "modes": {"type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true, "items": {"$ref": "#/$defs/channelName"}},
+            "minRegionDistinctHashes": {"$ref": "#/$defs/u32"},
+            "mergeGap": {"$ref": "#/$defs/u32"},
+            "maxSeedsPerMode": {"type": "integer", "minimum": 1, "maximum": 10000000},
+            "maxRegionsPerMode": {"type": "integer", "minimum": 1, "maximum": 100000},
+            "suppression": {"oneOf": [{"const": "none"}, {"$ref": "#/$defs/catalogueCommitment"}]}
+          }
+        },
+        "result": {
+          "type": "object", "additionalProperties": false,
+          "required": ["modes", "referenceComplete", "report"],
+          "properties": {
+            "modes": {
+              "type": "object", "minProperties": 1, "maxProperties": 8,
+              "propertyNames": {"$ref": "#/$defs/channelName"},
+              "additionalProperties": {
+                "type": "object", "additionalProperties": false,
+                "required": ["match", "abstain", "noMatchSuppressed", "noMatch", "notCompared"],
+                "properties": {
+                  "match": {"$ref": "#/$defs/count"},
+                  "abstain": {"$ref": "#/$defs/count"},
+                  "noMatchSuppressed": {"$ref": "#/$defs/count", "description": "No match, but the entry shares fingerprints with the reference that the suppression catalogue lists as common."},
+                  "noMatch": {"$ref": "#/$defs/count"},
+                  "notCompared": {"$ref": "#/$defs/count"}
+                }
+              }
+            },
+            "referenceComplete": {"type": "boolean", "description": "True exactly when every entry of the reference catalogue has status ok. It says nothing about files that were left out of the catalogue."},
+            "report": {
+              "type": "object", "additionalProperties": false, "required": ["scheme", "sha256"],
+              "properties": {"scheme": {"const": "sha256-salted-report-v1"}, "sha256": {"$ref": "#/$defs/sha256"}}
+            }
+          }
+        },
+        "implementation": {
+          "type": "object", "additionalProperties": false, "required": ["commit", "name", "version"],
+          "properties": {
+            "commit": {"$ref": "#/$defs/commit40"},
+            "name": {"$ref": "#/$defs/label"},
+            "version": {"$ref": "#/$defs/label"}
+          }
+        },
+        "specCommit": {"$ref": "#/$defs/commit40"},
+        "claims": {
+          "type": "object", "additionalProperties": false,
+          "properties": {"checkedAt": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"}}
+        },
+        "notice": {"const": "This receipt records its signer's statement that a comparison was run. It is not a clearance. A match is evidence for review. No match does not show that nothing was reused: files can be left out, code listed as common does not count, and the signer chose the settings that decide what counts as a match. Rerunning the comparison does not check the fingerprints; that needs the source files of both sides."}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "commit40": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "count": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "u32": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+    "name": {"type": "string", "pattern": "^[a-z0-9.-]+$", "maxLength": 64},
+    "label": {"type": "string", "pattern": "^[A-Za-z0-9._+-]{1,64}$"},
+    "channelName": {"type": "string", "pattern": "^[a-z]{1,32}$"},
+    "catalogueCommitment": {
+      "description": "The registration record's catalogue object (section 4.4), unchanged.",
+      "type": "object", "additionalProperties": false, "required": ["scheme", "sha256", "profile"],
+      "properties": {
+        "scheme": {"const": "sha256-salted-catalogue-v1"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "profile": {
+          "type": "object", "additionalProperties": false, "required": ["configSha256", "id", "version"],
+          "properties": {"configSha256": {"$ref": "#/$defs/sha256"}, "id": {"$ref": "#/$defs/name"}, "version": {"$ref": "#/$defs/name"}}
+        }
+      }
+    }
+  }
+}

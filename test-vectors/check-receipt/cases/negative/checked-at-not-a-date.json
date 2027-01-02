@@ -1,0 +1,11 @@
+{
+  "description": "A claimed time on 30 February.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/checked-at-not-a-date.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "receipt-shape"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "description": "The payload repeats a key.",
+  "notice": "TEST ONLY. Synthetic data and a public test key; it records no real check and proves nothing.",
+  "bundle": "bundles/duplicate-key.json",
+  "inputs": {},
+  "expected": {
+    "refused": [
+      "duplicate-key"
+    ]
+  }
+}
