@@ -328,8 +328,8 @@
     {
       "id": "README-092",
       "line": 11,
-      "sentence": "Experimental draft specification — not yet a production release; see [ROADMAP.md](ROADMAP.md) for current gate status and empirical evaluations.",
-      "rationale": "States honestly that this is an experimental draft specification, not a production release, and points to ROADMAP.md for gate status and empirical evaluations.",
+      "sentence": "Experimental draft specification; see [ROADMAP.md](ROADMAP.md) for current gate status and empirical evaluations.",
+      "rationale": "States that this is an experimental draft specification and points to ROADMAP.md for gate status and empirical evaluations.",
       "evidence": [
         {
           "kind": "decision",
